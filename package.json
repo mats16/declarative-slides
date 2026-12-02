@@ -10,10 +10,12 @@
     "typecheck": "tsc --noEmit -p .",
     "viewer": "bun packages/slides/tools/gen_viewer.ts",
     "build:bin": "bun build --compile packages/slides/src/cli.ts --outfile dist/od-slides",
-    "build:npm": "bun build --target=node packages/slides/src/cli.ts --outdir dist/npm"
+    "build:npm": "bun build --target=node packages/slides/src/cli.ts --outdir dist/npm && bun build --target=node packages/slides/src/index.ts --outdir packages/slides/dist",
+    "test:node": "bun run build:npm && node tools/smoke_node.mjs"
   },
   "devDependencies": {
     "@types/bun": "latest",
     "typescript": "^5.8.0"
-  }
+  },
+  "packageManager": "bun@1.2.20"
 }

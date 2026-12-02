@@ -309,6 +309,8 @@ const resolvedReqs = (d: BuildDeck): Req[] => JSON.parse(tools.resolved(d, P) as
 
 /** Slides と Drive の代わり。デッキのページの並びとノートだけを手元で動かす（Python の fake_batch と同じ）。 */
 class FakeGoogle {
+  rev = 1;
+  controls: (string | undefined)[] = [];
   live: string[] = [];
   notes: Record<string, string> = {};
   sent: Req[][] = [];
@@ -338,15 +340,19 @@ class FakeGoogle {
     if (m === "POST" && url.startsWith(UPLOAD)) return json({ id: "tmp" });
     if (m === "GET" && url.startsWith(`${SLIDES}/tmp?`)) return json({ slides: this.made.at(-1)!.map(() => ({ pageElements: [{ image: { contentUrl: "https://carried/img" } }] })) });
     if (m === "GET" && url.includes("fields=slides(objectId,pageElements)") && this.oldLinks) return json(this.oldLinks());
-    if (m === "GET" && url.startsWith(SLIDES)) return json({ ...P, slides: this.slides ? this.slides() : this.live.map((o) => this.slide(o)) });
+    if (m === "GET" && url.startsWith(SLIDES)) return json({ ...P, revisionId: String(this.rev), slides: this.slides ? this.slides() : this.live.map((o) => this.slide(o)) });
     if (m === "POST" && url.endsWith(":batchUpdate")) {
       const reqs: Req[] = body.requests;
+      const required = body.writeControl?.requiredRevisionId;
+      this.controls.push(required);
+      if (required && required !== String(this.rev)) return json("400 revision conflict", 400);
       const kind = this.fails.pop();
       if (kind) return json(`400 Invalid requests[${reqs.findIndex((r) => kind in r)}].${kind}: There was a problem`, 400); // 断る要求の番号は、送った要求の中の位置
       if (this.failBatch?.(reqs)) return json("{}", 500);
       this.sent.push(reqs);
       if (!this.slides) for (const r of reqs) this.apply(r);
-      return json({});
+      this.rev++;
+      return json({ writeControl: { requiredRevisionId: String(this.rev) } });
     }
     throw new Error(`知らない呼び出し: ${m} ${url}`);
   };
@@ -735,4 +741,41 @@ describe("build", () => {
     await run(g, deckOf((x) => { x.page("二"); }), { force: true });
     expect(g.sent[0]!.filter((r) => "createSlide" in r).length).toBe(1);
   });
+});
+
+
+test("通常 build は遅延中の共同編集を上書きせず、stale snapshot を使わない", async () => {
+  const g = new FakeGoogle(); net.fetch = g.fetch; setToken("test");
+  g.live = ["collaborator"];
+  const deck = deckOf((d) => d.page("新しいページ"));
+  const result = await run(g, deck, { p: { ...P, revisionId: "stale", slides: [] } });
+  expect(result.removed).toBe(1);
+  expect(g.controls[0]).toBe("1");
+  expect(g.stamps.length).toBe(1);
+  const h = new FakeGoogle(); net.fetch = h.fetch; h.live = ["keep-edit"];
+  const original = h.fetch;
+  net.fetch = async (url, init) => {
+    // guard と計画が終わった後、最初の書き込みの直前に編集する。
+    if (init.method === "POST" && url.endsWith(":batchUpdate")) h.rev++;
+    return original(url, init);
+  };
+  await expect(run(h, deck)).rejects.toThrow("revision conflict");
+  expect(h.live).toEqual(["keep-edit"]);
+  expect(h.stamps.length).toBe(0);
+});
+
+
+test("theme・ページ・ノートの書き込みはリビジョンを引き継ぎ、共同編集をstampしない", async () => {
+  const g = new FakeGoogle(); net.fetch = g.fetch; setToken("test");
+  const deck = deckOf((d) => { const s = d.page("ページ"); d.notes[s] = "ノート"; });
+  await run(g, deck, { theme: ["navy", { NAVY: "000000" }] });
+  expect(g.controls).toEqual(["1", "2", "3"]);
+  const h = new FakeGoogle(); net.fetch = h.fetch;
+  const fetch = h.fetch;
+  net.fetch = async (url, init) => {
+    if (url.endsWith("?fields=revisionId")) h.rev++; // Drive を読んでから照合するまでに編集する
+    return fetch(url, init);
+  };
+  await expect(run(h, deck)).rejects.toThrow("共同編集");
+  expect(h.stamps.length).toBe(0);
 });

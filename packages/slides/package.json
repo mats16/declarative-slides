@@ -6,7 +6,11 @@
     "od-slides": "./src/cli.ts"
   },
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./src/index.ts",
+      "bun": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
     "./browser": "./src/browser.ts",
     "./viewer": "./src/viewer.ts"
   },

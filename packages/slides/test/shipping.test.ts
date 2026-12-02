@@ -168,3 +168,22 @@ test("viewer は未登録・読み込み失敗・太さ不足の書体を欠落�
   expect(missingFonts(required, faces, () => true)).toEqual(required.slice(0, 3));
   expect(missingFonts(["Variable:700"], faces, () => false)).toEqual(["Variable:700"]);
 });
+
+
+test("コンパイルは入れ子の specimen を待てて、外側の別処理とは重ならない", async () => {
+  const { compile } = await import("../src/compile.ts");
+  const seen: string[] = [];
+  let release!: () => void;
+  const gate = new Promise<void>((r) => { release = r; });
+  const first = compile(async () => {
+    seen.push("start");
+    await gate;
+    await compile(async () => { seen.push("nested"); });
+    seen.push("end");
+  });
+  const second = compile(async () => { seen.push("second"); });
+  await Promise.resolve();
+  expect(seen).toEqual(["start"]);
+  release(); await Promise.all([first, second]);
+  expect(seen).toEqual(["start", "nested", "end", "second"]);
+});

@@ -95,7 +95,7 @@ export function pagesOf(deck: BuildDeck, reqs: Req[]): [string[], Record<string,
   return [owner, digest(false), links, digest(true)];
 }
 
-export const PLAN_FIELDS = "slides(objectId,slideProperties(notesPage(notesProperties,pageElements(objectId,shape(text)))),"
+export const PLAN_FIELDS = "revisionId,slides(objectId,slideProperties(notesPage(notesProperties,pageElements(objectId,shape(text)))),"
   + `pageElements(objectId,image(contentUrl,sourceUrl),elementGroup(children(objectId,image(contentUrl,sourceUrl))))),${DECK_FIELDS}`; // テーマ・差分・前のノート・前に組んだ画像を 1 回の GET で読む
 export const IMG_SHA = /i([0-9a-f]{12})$/; // build が手元の画像の ID の末尾に付ける、画像の中身のハッシュ
 
@@ -296,7 +296,7 @@ const quiet = <T>(x: Promise<T>) => { x.catch(() => undefined); return x; }; // 
 
 /** pid のプレゼンのページを、deck のページに置き換える（buildPlan のとおりに送る）。force=false なら、先に guard で画面での修正とコメントを確かめる。
  * theme を渡すと、確かめたあとでマスターをその値にそろえる（先に書くと、自分の書いたリビジョンを画面での修正と取り違える）。
- * Google への往復は重ねる: guard の読み取りは差分を出すのと並べ、手元の画像を運ぶのと書くのは guard が通ってから（止まる build は Drive に何も上げない）。
+ * guard と最新の snapshot を確かめてから計画する。画像を運ぶのと URL の先読みは並べ、各書き込みの直前には API のリビジョン条件で共同編集を守る。
  * 戻りは Python の build が標準出力に書く 1 行の JSON の中身。 */
 export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: BuildOpts = {}): Promise<BuildResult> {
   const { force = false, theme = null, only = null } = o;
@@ -305,16 +305,41 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
   const carriers: string[] = [], fresh: number[] = [];
   let reused: number[] = [];
   const guarded = o.guarded ?? (force ? null : quiet(guard(pid, () => revision(pid), STAMP, GUARD_SRC, { workspace: o.workspace })));
+  let expected: string | undefined;
+  // Slides のリビジョンは batch の応答だけで進める。読み直した値で共同編集を追認しない。
+  const write = async (reqs: Req[]): Promise<void> => {
+    if (!reqs.length) return;
+    const r = await batch(pid, reqs, force ? undefined : expected);
+    if (!force) {
+      const next = r.writeControl?.requiredRevisionId;
+      if (!next) throw new OdError("書き込んだリビジョンを取得できないため、ここで止める");
+      expected = next;
+    }
+  };
+  const record = async (): Promise<void> => {
+    const driveRevision = await revision(pid);
+    if (!force) {
+      const current = await request("GET", `${SLIDES}/${pid}?fields=revisionId`);
+      if (current.revisionId !== expected) throw new OdError("組んでいる間に共同編集されたため、リビジョンを記録せずに止める");
+    }
+    // Drive を先に読む。照合後に編集されても古い値だけを残し、次の guard が検出する。
+    await stamp(pid, driveRevision, STAMP);
+  };
   let x: Plan, ids: Record<string, string>, keep: Record<string, string>, old: Req[], send: Req[], used: number[];
   try {
-    x = await buildPlan(pid, deck, tools, { force, theme, only, p: o.p });
+    if (guarded) await guarded;
+    // 呼ぶ側の snapshot は guard より古い場合がある。通常の書き込みは必ずここで読み直す。
+    const p = force ? o.p : await request("GET", `${SLIDES}/${pid}?fields=${PLAN_FIELDS}`);
+    if (!force) {
+      expected = p.revisionId;
+      if (!expected) throw new OdError("Slides のリビジョンを取得できないため、書き込まずに止める");
+      await guard(pid, () => revision(pid), STAMP, GUARD_SRC, { workspace: o.workspace });
+    }
+    x = await buildPlan(pid, deck, tools, { force, theme, only, p });
     ({ ids, keep, old } = x);
     let body = x.body;
-    const { moves, font } = x;
-    if (guarded) {
-      await guarded;
-      CLOCK.lap("画面での修正の確認");
-    }
+    const { moves } = x;
+    if (guarded) CLOCK.lap("画面での修正の確認");
     const urls: Record<number, string> = {}; // 手元の画像の番号 → Slides API が読める URL
     used = [...new Set([...body.matchAll(/"@IMG(\d+)"/g)].map((m) => Number(m[1])))].sort((a, b) => a - b); // 作り直すページの手元の画像だけを運ぶ
     if (used.length) {
@@ -332,8 +357,8 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
     const tmpl = body;
     const warmed = quiet(warm(body, o.warmGet)); // 運ぶのと並べる（guard はもう済んでいる）
     if (x.themed.length) {
-      await batch(pid, tools.themeReqs!(theme![0], theme![1], ...tools.deckParts!(x.p)));
-      if (!force) await stamp(pid, await revision(pid), STAMP); // 自分の書き込みのリビジョンを残す（このあとページを組めずに止まっても、次の build が取り違えない）
+      await write(tools.themeReqs!(theme![0], theme![1], ...tools.deckParts!(x.p)));
+      if (!force) await record(); // 自分の書き込みのリビジョンを残す（このあとページを組めずに止まっても、次の build が取り違えない）
       const shots = `/tmp/slides_${pid.slice(0, 8)}/shots.json`; // ID の変わらないページも色が替わるので、check が前の画像を使わずに全ページを取る
       if (existsSync(shots)) rmSync(shots);
       net.err(`テーマ ${theme![0]} のファイルの値（${x.themed.join("・")}）を、デッキのマスターに書いた`);
@@ -348,7 +373,7 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
     send = [...JSON.parse(fill()), ...old, ...moves];
     await warmed;
     try {
-      await batch(pid, send);
+      await write(send);
     } catch (e) { // 前に組んだ画像の URL を Google が読めなかった。運び直して 1 回だけ送り直す（まとめて送った要求は、失敗すれば 1 つも入らない）
       const bad = e instanceof ApiError ? /requests\[(\d+)\]\.createImage/.exec(e.message) : null;
       const reusedUrls = new Set(reused.map((i) => urls[i]));
@@ -359,7 +384,7 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
       reused.forEach((i, k) => { urls[i] = got[k]!; });
       send = [...JSON.parse(fill()), ...old, ...moves];
       reused = [];
-      await batch(pid, send);
+      await write(send);
     }
     CLOCK.lap(`batchUpdate（${send.length} 件${reused.length ? `。前に組んだ画像 ${reused.length} 枚は運ばない` : ""}）`);
   } catch (e) {
@@ -390,10 +415,10 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
   if (Object.entries(want).some(([i, t]) => t !== null && t !== before[i])) { // 書くノートがなければ、ノートの枠を読み直さない
     const q = await request("GET", `${SLIDES}/${pid}?fields=slides(objectId,slideProperties(notesPage(notesProperties,pageElements(objectId,shape(text)))))`);
     nreqs = noteReqs(q.slides, want, x.font);
-    if (nreqs.length) await batch(pid, nreqs);
+    if (nreqs.length) await write(nreqs);
     CLOCK.lap("ノート（GET と batchUpdate）");
   }
-  await stamp(pid, await revision(pid), STAMP);
+  await record();
   CLOCK.lap("リビジョンの記録");
   const cleaned = cleanup ? await cleanup : null;
   if (used.length || Object.keys(readPlaced(pid)).length) { // 入れた画像の URL を残す（次の build が sourceUrl と比べる）。消したページの ID は落とす。残せなくても組んだことは変わらない

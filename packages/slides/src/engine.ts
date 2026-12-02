@@ -1,3 +1,4 @@
+import { compile } from "./compile.ts";
 // JSON のデッキを解いて組む要求にする（build_slides.py の deck_context・phrase_prefetch・make_deck・resolved を、JSON のデッキ向けにつないだもの）。
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
@@ -29,24 +30,26 @@ export type Loaded = { deck: Deck; pages: Dict; requests: Dict[]; theme: string 
 
 /** deck.json（か 1 ページの JSON）を解いて組む。Google は呼ばない。 */
 export async function loadDeck(path: string, o: LoadOpts): Promise<Loaded> {
-  const file = resolve(path);
-  const data = JSON.parse(readFileSync(file, "utf8"));
-  const name: string = data.kind === "deck" && typeof data.name === "string" ? data.name : "dry";
-  const theme = o.theme ?? (data.kind === "deck" && typeof data.theme === "string" ? data.theme : "navy");
-  useBrand(o.copyright, o.company ?? "");
-  const [, , pages] = deckContext(theme, { themeFiles: o.themeFiles });
-  env.hexOf = hexOf;
-  env.asset = (p: string) => {
-    for (const d of o.assetsDirs ?? []) {
-      const f = isAbsolute(d) ? join(d, p) : join(dirname(file), d, p);
-      if (existsSync(f)) return f;
-    }
-    throw new OdError(`assets にない: ${p}（${(o.assetsDirs ?? []).join("、") || "assetsDirs を渡していない"} を見た）`);
-  };
-  const make = (d: Deck) => void specDeck(d, file);
-  await phrasePrefetch(() => make(new Deck(name)), segment);
-  const deck = makeDeck(make, name, { run: o.run });
-  return { deck, pages, requests: resolved(deck, pages), theme };
+  return compile(async () => {
+    const file = resolve(path);
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    const name: string = data.kind === "deck" && typeof data.name === "string" ? data.name : "dry";
+    const theme = o.theme ?? (data.kind === "deck" && typeof data.theme === "string" ? data.theme : "navy");
+    useBrand(o.copyright, o.company ?? "");
+    const [, , pages] = deckContext(theme, { themeFiles: o.themeFiles });
+    env.hexOf = hexOf;
+    env.asset = (p: string) => {
+      for (const d of o.assetsDirs ?? []) {
+        const f = isAbsolute(d) ? join(d, p) : join(dirname(file), d, p);
+        if (existsSync(f)) return f;
+      }
+      throw new OdError(`assets にない: ${p}（${(o.assetsDirs ?? []).join("、") || "assetsDirs を渡していない"} を見た）`);
+    };
+    const make = (d: Deck) => void specDeck(d, file);
+    await phrasePrefetch(() => make(new Deck(name)), segment);
+    const deck = makeDeck(make, name, { run: o.run });
+    return { deck, pages, requests: resolved(deck, pages), theme };
+  });
 }
 
 /** 組む要求を presentations.get の形にする（描画のため、表の行の高さと罫線も入れる）。 */

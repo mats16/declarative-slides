@@ -153,7 +153,7 @@ export async function request(method: string, url: string, body?: unknown, opts:
 }
 
 /** presentations.batchUpdate。まとめて送った要求は、どれか 1 つが失敗すると全部が入らない。 */
-export const batch = async (pid: string, reqs: unknown[]): Promise<any> => (reqs.length ? request("POST", `${SLIDES}/${pid}:batchUpdate`, { requests: reqs }) : {});
+export const batch = async (pid: string, reqs: unknown[], requiredRevisionId?: string): Promise<any> => (reqs.length ? request("POST", `${SLIDES}/${pid}:batchUpdate`, { requests: reqs, ...(requiredRevisionId ? { writeControl: { requiredRevisionId } } : {}) }) : {});
 
 /** この機械の使っている人の名前（Python の getpass.getuser: LOGNAME・USER・LNAME・USERNAME、なければ passwd）。取れなければ "user"。 */
 export function user(): string {
@@ -203,4 +203,3 @@ export async function pace(path = thumbs.log, limit = THUMB_PER_MIN, window = 61
 /** Google が描いたページの画像（1600 × 900）の情報。contentUrl は 30 分で切れ、知っていれば誰でも開ける（人に見せない）。上限を見越して待つ（pace）。 */
 export const thumbnail = (pid: string, obj: string): Promise<any> =>
   request("GET", `${SLIDES}/${pid}/pages/${obj}/thumbnail?thumbnailProperties.thumbnailSize=LARGE&thumbnailProperties.mimeType=PNG`, undefined, { paced: true });
-
