@@ -1,0 +1,165 @@
+{
+ "title": "",
+ "masters": [
+  {
+   "objectId": "theme_m",
+   "pageProperties": {
+    "colorScheme": {
+     "colors": [
+      {
+       "type": "DARK1",
+       "color": {
+        "red": 0.047058823529411764,
+        "green": 0.3333333333333333,
+        "blue": 0.6078431372549019
+       }
+      },
+      {
+       "type": "LIGHT1",
+       "color": {
+        "red": 1.0,
+        "green": 1.0,
+        "blue": 1.0
+       }
+      },
+      {
+       "type": "DARK2",
+       "color": {
+        "red": 1.0,
+        "green": 0.7333333333333333,
+        "blue": 0.43529411764705883
+       }
+      },
+      {
+       "type": "LIGHT2",
+       "color": {
+        "red": 0.9333333333333333,
+        "green": 0.9647058823529412,
+        "blue": 0.9882352941176471
+       }
+      },
+      {
+       "type": "ACCENT1",
+       "color": {
+        "red": 0.0,
+        "green": 0.38823529411764707,
+        "blue": 0.6980392156862745
+       }
+      },
+      {
+       "type": "ACCENT2",
+       "color": {
+        "red": 0.0,
+        "green": 0.6627450980392157,
+        "blue": 0.4470588235294118
+       }
+      },
+      {
+       "type": "ACCENT3",
+       "color": {
+        "red": 0.7725490196078432,
+        "green": 0.22745098039215686,
+        "blue": 0.0
+       }
+      },
+      {
+       "type": "ACCENT4",
+       "color": {
+        "red": 1.0,
+        "green": 0.6705882352941176,
+        "blue": 0.0
+       }
+      },
+      {
+       "type": "ACCENT5",
+       "color": {
+        "red": 0.4,
+        "green": 0.4,
+        "blue": 0.4
+       }
+      },
+      {
+       "type": "ACCENT6",
+       "color": {
+        "red": 0.13333333333333333,
+        "green": 0.4470588235294118,
+        "blue": 0.7058823529411765
+       }
+      },
+      {
+       "type": "HYPERLINK",
+       "color": {
+        "red": 0.8941176470588236,
+        "green": 0.43529411764705883,
+        "blue": 0.0
+       }
+      },
+      {
+       "type": "FOLLOWED_HYPERLINK",
+       "color": {
+        "red": 0.5843137254901961,
+        "green": 0.30980392156862746,
+        "blue": 0.4470588235294118
+       }
+      }
+     ]
+    }
+   },
+   "pageElements": [
+    {
+     "objectId": "theme_m_n",
+     "description": "ai-deck-factory theme=blue {\"description\":\"白地の本文、濃い青の表紙と扉、淡い水色のパネル、オレンジの強調の明るいテーマ。明るく清潔な印象にしたい顧客向けの提案・説明。会社の色にそろえる資料には使わない（会社のテンプレートから作ったテーマを使う）\",\"colors\":{\"TEXT\":\"434343\",\"RULE\":\"D8DFE7\",\"RED_SOFT\":\"FFECCC\",\"STAGE_TEXT\":\"222222\",\"DECOR\":\"77A8DD\",\"HEAD\":\"0C559B\"}}",
+     "shape": {
+      "placeholder": {
+       "type": "SLIDE_NUMBER"
+      },
+      "text": {
+       "textElements": [
+        {
+         "textRun": {
+          "content": "\n",
+          "style": {
+           "fontFamily": "Noto Sans JP"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "layouts": [
+  {
+   "objectId": "theme_blank",
+   "layoutProperties": {
+    "displayName": "Content E - Blank",
+    "masterObjectId": "theme_m"
+   },
+   "pageElements": [
+    {
+     "objectId": "theme_blank_n",
+     "description": "ai-deck-factory theme=blue {\"description\":\"白地の本文、濃い青の表紙と扉、淡い水色のパネル、オレンジの強調の明るいテーマ。明るく清潔な印象にしたい顧客向けの提案・説明。会社の色にそろえる資料には使わない（会社のテンプレートから作ったテーマを使う）\",\"colors\":{\"TEXT\":\"434343\",\"RULE\":\"D8DFE7\",\"RED_SOFT\":\"FFECCC\",\"STAGE_TEXT\":\"222222\",\"DECOR\":\"77A8DD\",\"HEAD\":\"0C559B\"}}",
+     "shape": {
+      "placeholder": {
+       "type": "SLIDE_NUMBER"
+      },
+      "text": {
+       "textElements": [
+        {
+         "textRun": {
+          "content": "\n",
+          "style": {
+           "fontFamily": "Noto Sans JP"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

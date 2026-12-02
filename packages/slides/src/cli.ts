@@ -1,0 +1,296 @@
+#!/usr/bin/env node
+// od-slides の CLI。JSON のページを解いて、手元に描く（SVG・WebP・index.html）か、Google Slides に組む。
+import { existsSync, readFileSync, watch, writeFileSync, mkdirSync } from "node:fs";
+import { createServer } from "node:http";
+import { homedir } from "node:os";
+import { dirname, extname, join, resolve } from "node:path";
+import { serializedRebuild } from "./rebuild.ts";
+import { OdError } from "@od/core/errors";
+import { loadDeck, presentationOf, type Loaded, type LoadOpts } from "./engine.ts";
+import { build, chosen, cmdPlan, PLAN_FIELDS } from "./google/build.ts";
+import { fileId, folderId, trash } from "./google/drive.ts";
+import { DECK_FIELDS } from "./google/notes.ts";
+import { CLOCK, DRIVE, request, SLIDES } from "./google/request.ts";
+import { thumbnails } from "./google/thumbs.ts";
+import { deckThemeTools } from "./google/tools.ts";
+import { toHtml } from "./html.ts";
+import { audit, template } from "./template.ts";
+import { fetchFonts, renderImages, SIZES, type Size } from "./raster.ts";
+import { specFiles } from "./spec/files.ts";
+import { specBrief, specSchema, specUpgrade } from "./spec/schema.ts";
+import { briefV2, schemaV2 } from "./spec/v2.ts";
+import { upgradeDeckV2, upgradeThemeV2 } from "./upgrade.ts";
+import type { Presentation, ResolveImage } from "./svg.ts";
+import { deckFont, deckTheme, loadTheme, state as themeState, themePath, useBrand, type Dict } from "./theme.ts";
+
+const USAGE = `usage: od-slides <コマンド> [引数]
+  手元（Google を呼ばない）:
+    schema [--brief] [--v2]                   JSON のページの書く形（JSON Schema か早見表。--v2 は色を使い方の名前で書く slides/v2）
+    lint <deck.json>                          形を確かめ、組むときの警告を出す
+    requests <deck.json>                      Google Slides の batchUpdate の要求
+    render <deck.json> [--size large|medium|small] [--pages 3,5] (--out <フォルダ> | --base64)
+    html <deck.json> [--out <フォルダ>]       JSON・JS・書体を埋め込んだ index.html を 1 つ書く
+    serve <deck.json> [--port 8080]           JSON が変わったら描き直すページを開く
+    upgrade <ファイル>…                       raw のうち形のキーで書けるものを書き換える
+    upgrade --v2 <deck.json> [<テーマのファイル>…]   slides/v2 に書き換える（組む要求が変わらないことを確かめてから書く）
+  Google（トークンは GOOGLE_OAUTH_ACCESS_TOKEN か、GOOGLE_APPLICATION_CREDENTIALS・gcloud の ADC）:
+    new <テンプレート> <Drive のフォルダ> <YYYYMMDD_名前> <deck.json>   テンプレートを複製して組む
+    plan <デッキ> <deck.json> [<ページのファイル>…]                      build が書くもの（書かない）
+    build <デッキ> <deck.json> [<ページのファイル>…] [--force]           変わったページだけを組む
+    thumbnails <デッキ> [--size …] [--pages 3,5] [--lossless] (--out <フォルダ> | --base64)
+    template audit <テンプレート>                                       元にするテンプレートを読んで確かめる
+    template <テーマ> --presentation <テンプレート>                     テーマに合わせ直す（ID は変わらない）
+    template <テーマ> --from-base [<元のテンプレート>] --folder <Drive のフォルダ（その下の Themes に作る）> [--write-theme <フォルダ>]
+                                                 複製して作り直す（元を渡さなければ白紙の pptx）。ID を出す
+  組むときの値:
+    --copyright <文>   全ページの左下の著作権表示（OD_COPYRIGHT でも渡せる）
+    --company <名前>   表紙の左下の社名（OD_COMPANY）
+    --theme-file <パス>  ワークスペースのテーマのファイル（何度でも）
+    --assets <フォルダ>  asset() で探すフォルダ（何度でも）
+    --fonts <フォルダ>   書体のファイルを置く・取ってくるフォルダ（既定 ~/.cache/od-slides/fonts）`;
+
+type Args = { pos: string[]; flags: Map<string, string[]>; bools: Set<string> };
+const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--v2"]);
+const OPTIONAL = new Set(["--from-base"]);
+
+function parse(argv: string[]): Args {
+  const a: Args = { pos: [], flags: new Map(), bools: new Set() };
+  for (let i = 0; i < argv.length; i++) {
+    const x = argv[i]!;
+    if (BOOLS.has(x)) a.bools.add(x);
+    else if (OPTIONAL.has(x) && (argv[i + 1] === undefined || argv[i + 1]!.startsWith("--"))) a.bools.add(x); // 値を省ける（--from-base）
+    else if (x.startsWith("--")) {
+      const v = argv[++i];
+      if (v === undefined) throw new OdError(`${x} の値がない`);
+      a.flags.set(x, [...(a.flags.get(x) ?? []), v]);
+    } else a.pos.push(x);
+  }
+  return a;
+}
+
+const one = (a: Args, k: string): string | undefined => a.flags.get(k)?.at(-1);
+const pages = (a: Args): number[] | undefined => {
+  const v = one(a, "--pages");
+  if (v === undefined) return undefined;
+  const ns = v.split(",").map((s) => Number(s.trim()));
+  if (ns.some((n) => !Number.isInteger(n) || n < 1)) throw new OdError(`--pages は 1 から始まる番号をカンマで並べる（3,5）: ${v}`);
+  return ns;
+};
+const size = (a: Args): Size => {
+  const s = one(a, "--size") ?? "medium";
+  if (!(s in SIZES)) throw new OdError(`--size は large・medium・small のどれか: ${s}`);
+  return s as Size;
+};
+
+function loadOpts(a: Args, theme?: string): LoadOpts {
+  const copyright = one(a, "--copyright") ?? process.env.OD_COPYRIGHT ?? "";
+  return { copyright, company: one(a, "--company") ?? process.env.OD_COMPANY ?? "", themeFiles: a.flags.get("--theme-file") ?? [], assetsDirs: a.flags.get("--assets") ?? [], theme };
+}
+
+const need = (a: Args, n: number): void => {
+  if (a.pos.length < n) throw new OdError(USAGE);
+};
+
+const MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml" };
+
+/** 描くページの画像（手元の画像の @IMG<番号> と、URL）を data: の URL にする。URL は取ってくる（取れなければ描かない）。 */
+async function imageResolver(p: Presentation, images: string[]): Promise<ResolveImage> {
+  const refs = new Set<string>();
+  const walk = (o: unknown) => {
+    if (Array.isArray(o)) o.forEach(walk);
+    else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) (k === "contentUrl" || k === "sourceUrl") && typeof v === "string" ? refs.add(v) : walk(v);
+  };
+  walk(p.slides);
+  const map = new Map<string, string>();
+  await Promise.all([...refs].map(async (ref) => {
+    const m = /^@IMG(\d+)$/.exec(ref);
+    try {
+      if (m) {
+        const f = images[Number(m[1])]!;
+        map.set(ref, `data:${MIME[extname(f).toLowerCase()] ?? "image/png"};base64,${readFileSync(f).toString("base64")}`);
+      } else if (/^https?:\/\//.test(ref)) {
+        const r = await fetch(ref);
+        if (r.ok) map.set(ref, `data:${r.headers.get("content-type")?.split(";")[0] ?? "image/png"};base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`);
+      }
+    } catch {
+      // 取れない画像は描かない（svg が警告を出す）
+    }
+  }));
+  return (u) => map.get(u) ?? null;
+}
+
+const fontsDir = (a: Args) => one(a, "--fonts") ?? join(homedir(), ".cache", "od-slides", "fonts");
+/** そのデッキの本文と等幅の書体（通常と太字）。なければ取ってくる */
+const deckFonts = (a: Args, l: Loaded) => fetchFonts(fontsDir(a), [...new Set([deckFont(l.pages), themeState.mono])]);
+
+async function local(a: Args): Promise<[Loaded, Presentation]> {
+  need(a, 2);
+  const l = await loadDeck(a.pos[1]!, loadOpts(a));
+  return [l, presentationOf(l) as Presentation];
+}
+
+/** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
+async function remote(a: Args, pid: string, file: string, fields: string) {
+  const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
+  const mark = deckTheme(p);
+  const want = JSON.parse(readFileSync(file, "utf8")).theme as string | undefined;
+  if (want && mark && want !== mark)
+    throw new OdError(`deck.json の theme は ${want} だが、デッキのテーマは ${mark}。2 つをそろえる。テーマを替えるなら、deck.json を新しいテーマにして new で作り直す`);
+  const o = loadOpts(a, mark ?? want);
+  const t = loadTheme(mark, o.themeFiles);
+  // shortcut: テーマのファイルがないデッキ（ほかの人のテーマ）は、Python はデッキが持つ値で組む。ここではまだ止める
+  if (t === null) throw new OdError(`デッキのテーマ ${mark ?? "（目印なし）"} のファイルがない。--theme-file で渡す`);
+  const l = await loadDeck(file, o);
+  return { p, mark, own: [mark!, t] as [string, Dict], l, o };
+}
+
+function only(a: Args, l: Loaded, mark: string | null, o: LoadOpts): Set<string> | null {
+  const files = a.pos.slice(3).filter((f) => f.endsWith(".json"));
+  if (!files.length) return null;
+  return chosen(files, l.deck, mark, {
+    fileKind: (f) => {
+      try {
+        return JSON.parse(readFileSync(f, "utf8")).kind ?? null;
+      } catch {
+        return null;
+      }
+    },
+    specNames: (f) => [...specFiles(resolve(f), null, null, true)].map((x) => x[3]),
+    themePath: (m) => (m ? themePath(m, o.themeFiles) : null),
+  });
+}
+
+const out = (o: unknown) => console.log(typeof o === "string" ? o : JSON.stringify(o, null, 1));
+
+export async function main(argv = process.argv.slice(2)): Promise<void> {
+  const a = parse(argv);
+  const cmd = a.pos[0];
+  switch (cmd) {
+    case "schema":
+      if (a.bools.has("--v2")) return out(a.bools.has("--brief") ? briefV2(specBrief()) : schemaV2(specSchema()));
+      return out(a.bools.has("--brief") ? specBrief() : specSchema());
+    case "lint": {
+      const [l] = await local(a);
+      return out({ file: a.pos[1], slides: l.deck.slides.length, warnings: l.deck.warnings });
+    }
+    case "requests":
+      return out((await local(a))[0].requests);
+    case "render": {
+      const [l, p] = await local(a);
+      const r = await renderImages(p, { size: size(a), pages: pages(a), fonts: await deckFonts(a, l), resolveImage: await imageResolver(p, l.deck.images), out: a.bools.has("--base64") ? undefined : (one(a, "--out") ?? "render") } as never);
+      return out(r);
+    }
+    case "html": {
+      const [l, p] = await local(a);
+      const dir = one(a, "--out") ?? ".";
+      mkdirSync(dir, { recursive: true });
+      const f = join(dir, "index.html");
+      writeFileSync(f, toHtml(p, { fonts: await deckFonts(a, l), resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name }));
+      return out(f);
+    }
+    case "serve":
+      return serve(a);
+    case "upgrade":
+      need(a, 2);
+      if (a.bools.has("--v2")) {
+        const [deck, ...themes] = a.pos.slice(1);
+        const r = await upgradeDeckV2(deck!, loadOpts(a));
+        return out({ ...r, themes: themes.filter((t) => upgradeThemeV2(t)) });
+      }
+      return out(`${specUpgrade(a.pos.slice(1), (s) => console.error(s))} か所を書き換えた`);
+    case "new": {
+      need(a, 5);
+      const [, tpl, folder, name, file] = a.pos as [string, string, string, string, string];
+      if (!/^\d{8}_/.test(name)) throw new OdError("Drive 上の名前は YYYYMMDD_ で始める: " + name);
+      const { own, l } = await remote(a, fileId(tpl), file, DECK_FIELDS); // テンプレートのテーマで組む（複製は同じ目印を持つ）
+      deckThemeTools.needBrand(); // 複製する前に止める
+      const pid = (await request("POST", `${DRIVE}/files/${fileId(tpl)}/copy?supportsAllDrives=true&fields=id`, { name, parents: [folderId(folder)] })).id as string;
+      try {
+        return out(await build(pid, l.deck as never, deckThemeTools, { force: true, theme: own })); // 複製したばかりなので、画面での修正もコメントもない
+      } catch (e) {
+        await trash(pid);
+        console.error(`組めなかったので、作った複製 ${pid} をゴミ箱に移した`);
+        throw e;
+      }
+    }
+    case "plan":
+    case "build": {
+      need(a, 3);
+      const pid = fileId(a.pos[1]!);
+      const { p, mark, own, l, o } = await remote(a, pid, a.pos[2]!, cmd === "build" ? PLAN_FIELDS : `slides(objectId),${DECK_FIELDS}`);
+      CLOCK.lap("要求を作る");
+      const sel = only(a, l, mark, o);
+      if (cmd === "plan") return out(await cmdPlan(pid, l.deck as never, deckThemeTools, own, sel, p));
+      return out(await build(pid, l.deck as never, deckThemeTools, { force: a.bools.has("--force"), theme: own, only: sel, p }));
+    }
+    case "thumbnails": {
+      need(a, 2);
+      return out(await thumbnails(fileId(a.pos[1]!), { size: size(a), pages: pages(a), lossless: a.bools.has("--lossless"), out: a.bools.has("--base64") ? undefined : (one(a, "--out") ?? "thumbnails") }));
+    }
+    case "template": {
+      need(a, 2);
+      if (a.pos[1] === "audit") {
+        need(a, 3);
+        return out(await audit(a.pos[2]!));
+      }
+      const o = loadOpts(a);
+      useBrand(o.copyright, o.company ?? "");
+      const fromBase = a.flags.has("--from-base") || a.bools.has("--from-base");
+      const r = await template(a.pos[1]!, {
+        fromBase, base: one(a, "--from-base") ?? "", pid: one(a, "--presentation") ? fileId(one(a, "--presentation")!) : null,
+        desk: one(a, "--folder") ?? null, themeFiles: o.themeFiles, wsThemes: one(a, "--write-theme") ?? null,
+      });
+      return out({ presentationId: r.id, url: `https://docs.google.com/presentation/d/${r.id}/edit`, changed: r.changed, theme: r.theme });
+    }
+    default:
+      throw new OdError(USAGE);
+  }
+}
+
+/** deck.json のフォルダの JSON が変わったら描き直し、開いているページに SSE で知らせる。 */
+async function serve(a: Args): Promise<void> {
+  need(a, 2);
+  const file = resolve(a.pos[1]!);
+  let page = "", error = "";
+  const clients = new Set<import("node:http").ServerResponse>();
+  const make = serializedRebuild(async () => {
+    try {
+      const l = await loadDeck(file, loadOpts(a));
+      const p = presentationOf(l) as Presentation;
+      const fonts = await deckFonts(a, l);
+      // 描き直しを知らせる小さなスクリプトを、CSP のハッシュに載せずに足せないので、別の URL（/events）を読むだけの script を外のファイルにする
+      page = toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name }).replace("</body>", '<script src="/reload.js"></script></body>').replace("script-src ", "script-src 'self' ").replace("default-src 'none'", "default-src 'none'; connect-src 'self'");
+      error = "";
+    } catch (e) {
+      error = (e as Error).message;
+    }
+    for (const c of clients) c.write("data: reload\n\n");
+  });
+  await make();
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  watch(dirname(file), { recursive: true }, (_, f) => {
+    if (!f || !String(f).endsWith(".json")) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(make, 150);
+  });
+  const port = Number(one(a, "--port") ?? 8080);
+  createServer((req, res) => {
+    if (req.url === "/events") {
+      res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
+      clients.add(res);
+      req.on("close", () => clients.delete(res));
+    } else if (req.url === "/reload.js") {
+      res.writeHead(200, { "content-type": "text/javascript" });
+      res.end('new EventSource("/events").onmessage = () => location.reload();');
+    } else {
+      res.writeHead(error ? 500 : 200, { "content-type": "text/html; charset=utf-8" });
+      res.end(error ? `<pre>${error.replace(/[<&]/g, (c) => (c === "<" ? "&lt;" : "&amp;"))}</pre><script src="/reload.js"></script>` : page);
+    }
+  }).listen(port, "127.0.0.1", () => console.error(`http://127.0.0.1:${port}/ （${file} を見張る）`));
+}
+
+if (import.meta.main ?? process.argv[1] === new URL(import.meta.url).pathname)
+  main().catch((e) => {
+    console.error(e instanceof OdError ? e.message : e);
+    process.exit(1);
+  });

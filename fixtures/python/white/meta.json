@@ -1,0 +1,43 @@
+{
+ "slides": [
+  "r0_0001",
+  "r0_0006",
+  "r0_0010",
+  "r0_0066",
+  "r0_0207",
+  "r0_0265",
+  "r0_0337",
+  "r0_0392",
+  "r0_0445",
+  "r0_0492",
+  "r0_0497",
+  "r0_0605",
+  "r0_0755",
+  "r0_0876",
+  "r0_0982",
+  "r0_1054",
+  "r0_1091",
+  "r0_1123",
+  "r0_1197",
+  "r0_1259",
+  "r0_1315",
+  "r0_1319"
+ ],
+ "images": [
+  "<ai-desktools>/skills/build-slides/assets/gcp/bigquery.png",
+  "<ai-desktools>/skills/build-slides/assets/gcp/bigquery.png",
+  "<ai-desktools>/skills/build-slides/assets/gcp/bigquery.png"
+ ],
+ "notes": {
+  "r0_0001": "見本の表紙。title の改行は文節の切れ目に入れる。",
+  "r0_0006": "章の扉。",
+  "r0_0010": "記法は太字、赤の太字、一部の大きさ、リンク、段落の中の改行。箇条書きは別の text に分ける。",
+  "r0_1315": "型のないページ。全面に画像を置く流用のページは pages.py で組む。"
+ },
+ "warnings": [],
+ "dark": [
+  "r0_0001",
+  "r0_0006",
+  "r0_1319"
+ ]
+}

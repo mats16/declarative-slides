@@ -1,0 +1,7 @@
+{
+  "name": "@od/core",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "dependencies": { "budoux": "0.9.3" }
+}

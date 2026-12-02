@@ -1,0 +1,7 @@
+// index.html の中で動く入口（html.ts がまとめて埋め込む）。埋め込んだ JSON を読み、browser と viewer で描く。
+import { createRenderer } from "./browser.ts";
+import { mountViewer } from "./viewer.ts";
+
+const data = JSON.parse(document.getElementById("od-data")!.textContent!) as { deck: Parameters<typeof mountViewer>[1]; images: Record<string, string> };
+const renderer = createRenderer({ resolveImage: (u) => data.images[u] ?? null });
+mountViewer(document.getElementById("od-root")!, data.deck, { renderer });
