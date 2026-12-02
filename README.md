@@ -22,6 +22,8 @@ od-slides html deck.json --copyright … --out view                  # 1 つの 
 od-slides serve deck.json --copyright …                            # JSON を直すたびに描き直す
 od-slides build <Google Slides の URL> deck.json --copyright …     # 変わったページだけを組む
 od-slides thumbnails <Google Slides の URL> --size large --lossless --out img
+od-slides compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
+od-slides compare deck.json --google cmp/google/medium --copyright … --out cmp             # 保存した画像で比べ直す（Google を呼ばない）
 od-slides schema --brief --v2                                      # 色を使い方の名前で書く slides/v2 の早見表
 ```
 
@@ -42,4 +44,5 @@ bun run build:bin   # 単体バイナリ dist/od-slides（Node も Bun も要ら
 bun run build:npm   # Node 向けの CLI とライブラリ
 bun run test:node   # Node から公開入口を読み込んでデッキを組む
 OD_LIVE_FOLDER=<Drive のフォルダの ID> bun test packages/slides/test/live.test.ts   # 本物の Google で組む（渡したときだけ。docs/live-check.md）
+OD_UPDATE_COMPARE=1 bun test packages/slides/test/compare.test.ts   # 描画を直して Google との差が減ったら、期待値を書き直す（docs/compare.md）
 ```

@@ -6,7 +6,7 @@ import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { FONT, MONO_DEFAULT } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
 import { toSvg, type Presentation, type ResolveImage } from "./svg.ts";
-import { RESVG_WASM, WEBP_WASM } from "./assets.ts";
+import { RESVG_WASM, WEBP_DEC_WASM, WEBP_WASM } from "./assets.ts";
 
 export type Size = "large" | "medium" | "small";
 export const SIZES: Record<Size, [number, number]> = { large: [1600, 900], medium: [800, 450], small: [200, 113] };
@@ -25,9 +25,9 @@ async function stage<T>(name: string, info: string, fn: () => T | Promise<T>): P
   }
 }
 
-/** SVG を resvg で描き、WebP にする */
-async function svgToWebp(svg: string, opts: ConstructorParameters<typeof Resvg>[1]): Promise<{ data: Uint8Array; width: number; height: number }> {
-  const encode = await codecs();
+/** SVG を resvg で描き、画素（RGBA）を use に渡す */
+async function draw<T>(svg: string, opts: ConstructorParameters<typeof Resvg>[1], use: (px: Uint8Array, width: number, height: number, info: string) => Promise<T>): Promise<T> {
+  await codecs();
   const r = await stage("resvg の読み込み", "", () => new Resvg(svg, opts));
   try {
     const img = await stage("resvg の描画", "", () => r.render());
@@ -35,13 +35,19 @@ async function svgToWebp(svg: string, opts: ConstructorParameters<typeof Resvg>[
       const { width, height } = img, px = img.pixels;
       const info = `${width}×${height}、RGBA ${px.length} バイト`;
       if (px.length !== width * height * 4) throw new Error(`resvg の画素の長さが合わない（${info}）`);
-      return { data: await stage("WebP の符号化", info, () => encode(px, width, height)), width, height };
+      return await use(px, width, height, info);
     } finally {
       img.free();
     }
   } finally {
     r.free();
   }
+}
+
+/** SVG を resvg で描き、WebP にする */
+async function svgToWebp(svg: string, opts: ConstructorParameters<typeof Resvg>[1]): Promise<{ data: Uint8Array; width: number; height: number }> {
+  const encode = await codecs();
+  return draw(svg, opts, async (px, width, height, info) => ({ data: await stage("WebP の符号化", info, () => encode(px, width, height)), width, height }));
 }
 
 let ready: Promise<(rgba: Uint8Array, w: number, h: number) => Promise<Uint8Array>> | null = null;
@@ -65,16 +71,56 @@ export function checkFonts(need: Iterable<string>, fonts: FontFile[]): void {
   if (missing.length) throw new OdError(`書体のファイルがない: ${missing.join("、")}（fetchFonts で取ってくるか、fonts に渡す。代わりの書体では描かない）`);
 }
 
+/** 外側の svg の width・height を描く大きさにする（200 × 113 のように 16:9 から少し外れる大きさも、そのまま埋める） */
+export const sizeSvg = (svg: string, [w, h]: [number, number]): string => svg.replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, `<svg$1 width="${w}" height="${h}" preserveAspectRatio="none"`);
+function sized(svg: string, size: [number, number], fonts: FontFile[]): [string, ConstructorParameters<typeof Resvg>[1]] {
+  return [sizeSvg(svg, size), {
+    fitTo: { mode: "original" },
+    font: { fontBuffers: fonts.map((f) => f.data), defaultFontFamily: fonts[0]?.family ?? FONT, loadSystemFonts: false } as never,
+  }];
+}
+
 /** SVG を width × height の WebP にする。need を渡すと、先に書体がそろっているかを見る */
 export async function rasterize(svg: string, opts: { size?: Size | [number, number]; fonts: FontFile[]; need?: Iterable<string> }): Promise<Uint8Array> {
-  const [w, h] = Array.isArray(opts.size) ? opts.size : SIZES[opts.size ?? "medium"];
   if (opts.need) checkFonts(opts.need, opts.fonts);
-  // 外側の svg の width・height を描く大きさにする（200 × 113 のように 16:9 から少し外れる大きさも、そのまま埋める）
-  const sized = svg.replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, `<svg$1 width="${w}" height="${h}" preserveAspectRatio="none"`);
-  return (await svgToWebp(sized, {
-    fitTo: { mode: "original" },
-    font: { fontBuffers: opts.fonts.map((f) => f.data), defaultFontFamily: opts.fonts[0]?.family ?? FONT, loadSystemFonts: false } as never,
-  })).data;
+  return (await svgToWebp(...sized(svg, Array.isArray(opts.size) ? opts.size : SIZES[opts.size ?? "medium"], opts.fonts))).data;
+}
+
+export type Pixels = { width: number; height: number; rgba: Uint8Array };
+
+/** SVG を width × height の画素（RGBA）にする（compare が Google の画像と同じ大きさで比べる） */
+export async function rasterPixels(svg: string, opts: { size: [number, number]; fonts: FontFile[] }): Promise<Pixels> {
+  return draw(...sized(svg, opts.size, opts.fonts), async (px, width, height) => ({ width, height, rgba: px.slice() }));
+}
+
+/** 画素を WebP の品質 80 にする（compare が並べた画像） */
+export async function pixelsToWebp(p: Pixels): Promise<Uint8Array> {
+  return (await codecs())(p.rgba, p.width, p.height);
+}
+
+/** PNG か WebP（Google の画像）を、拡大縮小せずに画素にする。PNG は resvg でほどく */
+export async function imagePixels(data: Uint8Array): Promise<Pixels> {
+  const head = new TextDecoder("latin1").decode(data.slice(0, 16));
+  if (head.startsWith("RIFF") && head.slice(8, 12) === "WEBP") return webpPixels(data);
+  if (data.length < 24 || head.slice(1, 4) !== "PNG") throw new OdError("PNG でも WebP でもない画像を受け取った");
+  const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const w = v.getUint32(16), h = v.getUint32(20);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><image width="${w}" height="${h}" href="data:image/png;base64,${Buffer.from(data).toString("base64")}"/></svg>`;
+  return draw(svg, { fitTo: { mode: "original" }, font: { loadSystemFonts: false } as never }, async (px, width, height) => ({ width, height, rgba: px.slice() }));
+}
+
+let webpDecode: Promise<(data: Uint8Array) => Promise<ImageData>> | null = null;
+
+/** WebP を画素にする（保存した Google の画像を読む） */
+async function webpPixels(data: Uint8Array): Promise<Pixels> {
+  webpDecode ??= (async () => {
+    const m = await import("@jsquash/webp/decode.js");
+    await stage("WebP の復号の初期化", "", () => (m.init as unknown as (w: WebAssembly.Module) => Promise<unknown>)(new WebAssembly.Module(readFileSync(WEBP_DEC_WASM))));
+    return (d: Uint8Array) => m.default(d.slice().buffer);
+  })();
+  const decode = await webpDecode;
+  const img = await stage("WebP の復号", `${data.length} バイト`, () => decode(data));
+  return { width: img.width, height: img.height, rgba: new Uint8Array(img.data.buffer, img.data.byteOffset, img.data.byteLength) };
 }
 
 /** Google に運ぶ SVG を PNG にする。画像用の既存 wasm を使い、外部プログラムを呼ばない。 */

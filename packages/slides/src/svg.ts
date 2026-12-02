@@ -31,7 +31,7 @@ export function esc(s: string): string {
   return s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 const num = (v: number): string => String(Math.round(v * 100) / 100);
-const pt = (d: Obj | undefined): number => (d?.magnitude ? (d.unit === "PT" ? d.magnitude : d.magnitude / EMU_PT) : 0);
+export const pt = (d: Obj | undefined): number => (d?.magnitude ? (d.unit === "PT" ? d.magnitude : d.magnitude / EMU_PT) : 0);
 
 // ---- 色 ----
 const hex2 = (v: number | undefined): string => Math.round(Math.max(0, Math.min(1, v ?? 0)) * 255).toString(16).padStart(2, "0");
@@ -64,15 +64,15 @@ class Ctx {
 }
 
 // ---- 位置: Google の transform（scaleX shearY shearX scaleY translateX translateY）を pt の行列にする ----
-type M = [number, number, number, number, number, number];
+export type M = [number, number, number, number, number, number];
 const ID: M = [1, 0, 0, 1, 0, 0];
-function mat(t: Obj | undefined): M {
+export function mat(t: Obj | undefined): M {
   if (!t) return ID;
   const k = t.unit === "PT" ? 1 : 1 / EMU_PT;
   return [t.scaleX ?? 0, t.shearY ?? 0, t.shearX ?? 0, t.scaleY ?? 0, (t.translateX ?? 0) * k, (t.translateY ?? 0) * k]; // 省いた値は 0（proto の既定）
 }
-const mul = (p: M, c: M): M => [p[0] * c[0] + p[2] * c[1], p[1] * c[0] + p[3] * c[1], p[0] * c[2] + p[2] * c[3], p[1] * c[2] + p[3] * c[3], p[0] * c[4] + p[2] * c[5] + p[4], p[1] * c[4] + p[3] * c[5] + p[5]];
-const ap = (m: M, x: number, y: number): [number, number] => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+export const mul = (p: M, c: M): M => [p[0] * c[0] + p[2] * c[1], p[1] * c[0] + p[3] * c[1], p[0] * c[2] + p[2] * c[3], p[1] * c[2] + p[3] * c[3], p[0] * c[4] + p[2] * c[5] + p[4], p[1] * c[4] + p[3] * c[5] + p[5]];
+export const ap = (m: M, x: number, y: number): [number, number] => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 
 /** 要素の向きを残したまま、縮尺を外した行列と大きさ（角丸の半径などは描いた大きさで決まるため） */
 function frame(m: M, w: number, h: number): { n: M; W: number; H: number } {
