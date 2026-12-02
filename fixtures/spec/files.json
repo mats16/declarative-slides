@@ -1,0 +1,60 @@
+{
+ "json": {
+  "list.json": [
+   {
+    "title": "t"
+   }
+  ],
+  "deck.json": {
+   "apiVersion": "slides/v1",
+   "kind": "deck",
+   "name": "d",
+   "pages": [
+    "p1.json",
+    "sub/p2.json"
+   ]
+  },
+  "p1.json": {
+   "apiVersion": "slides/v1",
+   "kind": "page",
+   "title": "1 枚目",
+   "body": [
+    {
+     "type": "text",
+     "text": "[2 枚目](#p2)"
+    }
+   ]
+  },
+  "sub/p2.json": {
+   "apiVersion": "slides/v1",
+   "kind": "page",
+   "title": "2 枚目",
+   "lead": "リード"
+  },
+  "dup.json": {
+   "apiVersion": "slides/v1",
+   "kind": "deck",
+   "name": "d",
+   "pages": [
+    "p1.json",
+    "p1.json"
+   ]
+  }
+ },
+ "raw": {
+  "bad_colon.json": "{\"apiVersion\": \"slides/v1\" \"kind\": \"page\"}",
+  "bad_value.json": "{\"apiVersion\": \"slides/v1\", \"kind\": }",
+  "bad_comma.json": "{\"apiVersion\": \"slides/v1\",\n \"kind\": \"page\"\n \"title\": \"t\"}",
+  "bad_trailing.json": "{\"apiVersion\": \"slides/v1\", \"kind\": \"page\", \"title\": \"t\",}",
+  "bad_ctrl.json": "{\"title\": \"改\n行\"}",
+  "bad_unterminated.json": "{\"title\": \"終わらない",
+  "bad_escape.json": "{\"title\": \"\\q\"}",
+  "bad_u.json": "{\"title\": \"\\u12g4\"}",
+  "bad_extra.json": "{\"apiVersion\": \"slides/v1\", \"kind\": \"page\", \"title\": \"t\"}}",
+  "bad_bom.json": "﻿{\"apiVersion\": \"slides/v1\", \"kind\": \"page\", \"title\": \"t\"}",
+  "bad_lines.json": "{\n  \"apiVersion\": \"slides/v1\",\n  \"kind\": \"page\",\n  \"body\": [\n    {\"type\": \"text\", \"text\": \"あいう\"},\n  ]\n}",
+  "bad_empty.json": "",
+  "bad_key.json": "{'title': 't'}",
+  "ok_escapes.json": "{\"apiVersion\": \"slides/v1\", \"kind\": \"page\", \"title\": \"\\u3042\\ud83d\\ude00\\/\\\"\\t\", \"body\": [{\"type\": \"text\", \"text\": \"a\", \"size\": 11.0, \"__proto__\": 1}]}"
+ }
+}

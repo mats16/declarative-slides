@@ -1,0 +1,19 @@
+{
+  "name": "open-declarative-office",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p .",
+    "viewer": "bun packages/slides/tools/gen_viewer.ts",
+    "build:bin": "bun build --compile packages/slides/src/cli.ts --outfile dist/od-slides",
+    "build:npm": "bun build --target=node packages/slides/src/cli.ts --outdir dist/npm"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.8.0"
+  }
+}

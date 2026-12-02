@@ -1,0 +1,565 @@
+// ページを組む要求（batchUpdate）を貯める Deck（build_slides.py の class Deck・make_deck・iconify を写した）。Google の API は呼ばない。
+// 部品のメソッドは (ページ, 引数の dict) で呼ぶ。引数の名前は Python の引数のまま（解いた形の els の call と同じ。spec_page が getattr(d, call)(sid, **kw) で呼ぶ）。
+import { resolve } from "node:path";
+import { COPYRIGHT_PT, FONT, TEXT, WHITE } from "@od/core/brand";
+import { OdError } from "@od/core/errors";
+import { strip, sum } from "@od/core/py";
+import { emWidth, estLines, phraseParts, wrapLines, type Part, type Parts } from "@od/core/text";
+import {
+  ALIGN, BAND_BOTTOM, BAND_PAD_X, BG, CARD, CARD_DOWN, CORNER_RADIUS, CORNERS, EMPH_PT, HEAD, INSET, NAVY, NUM, NUM_SHAPES, ON_RED, PANEL, RED, RED_ON_NAVY,
+  RED_TEXT, RULE, SHAPES, SITE, SUB, SUB_ON_NAVY, TERM_BAR, TERM_GAP, TERM_LIGHTS, TONES, VALIGN, W, X, Y_FOOT, Y_KICK, Y_LEAD, Y_SRC, Y_TITLE,
+} from "./consts.ts";
+import { allBold, bandH, cardGrow, cardH, cardItems, cardPx, cardTop, cellParts, numW, specPlain, tableGrid, tableH, type Cell } from "./measure.ts";
+import { emu, hexOf, monoReqs, numberStyle, numInk, paint, place, pt, runStyle, state, type Dict } from "./theme.ts";
+
+type Num = number;
+type Color = string;
+type Tuple4 = [Num, Num, Num, Num];
+
+/** Python の真偽（空の並び・空の文字・0・None は偽）。 */
+const truthy = (v: unknown): boolean => !(v === null || v === undefined || v === false || v === 0 || v === "" || (Array.isArray(v) && v.length === 0));
+const runText = (p: Part): string => (typeof p === "string" ? p : p[0]);
+const runSt = (p: Part): Dict => (typeof p === "string" ? {} : (p[1] as Dict));
+const uniq = <T>(xs: T[], key: (x: T) => string = String): T[] => {
+  const seen = new Set<string>();
+  return xs.filter((x) => !seen.has(key(x)) && (seen.add(key(x)), true));
+};
+
+/** urllib.parse.quote_plus（安全な字は英数字と _.-~）。 */
+const quotePlus = (s: string): string => encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()).replace(/%7E/g, "~").replace(/%20/g, "+");
+
+/** SVG の URL を、Slides API が読める PNG の URL にする（gapi.png。wsrv.nl が幅 w px に描く）。 */
+export function png(url: string, w = 1024): string {
+  return "https://wsrv.nl/?" + [["url", url], ["output", "png"], ["w", String(w)]].map(([k, v]) => `${k}=${quotePlus(v!)}`).join("&");
+}
+
+/** Iconify のアイコン（"tabler:database"）の PNG の URL。color（6 桁）は 1 色のセットにだけ効く。
+ * shortcut: Python は名前があるかを組む前に HEAD で確かめる（名前の間違いを先に止める）。ここでは確かめず URL だけを返す。ネットワークを使えるところで確かめるなら、build の前に足す。 */
+export function iconify(name: string, color: string = TEXT, w = 512): string {
+  const svg = "https://api.iconify.design/" + name.replace(":", "/") + ".svg";
+  return png(`${svg}?color=%23${color}`, w);
+}
+
+/** react-icons のアイコンを PNG にする（Python は node と sharp で描く）。 */
+export function renderIcon(name: string, _color: string): string {
+  throw new OdError(`react-icons のアイコン（${name}）はまだ組めない。Iconify の名前（"tabler:database" など）で書く`);
+}
+
+let lastRun = 0;
+/** Deck の ID の先頭。ミリ秒の時刻で、同じプロセスの中でも繰り返さない。 */
+export function newRun(): string {
+  lastRun = Math.max(Date.now(), lastRun + 1);
+  return `r${lastRun}`;
+}
+
+export type BoxOpts = { x: Num; y: Num; w: Num; h: Num; fill?: Color | null; line?: Color | null; kind?: string | null; radius?: Num | null; inner?: Num; dash?: boolean; weight?: Num | null; alt?: string | null; title?: string | null };
+export type TextOpts = {
+  x: Num; y: Num; w: Num; h: Num; parts: Parts; size?: Num; color?: Color; bold?: boolean; align?: string; valign?: string; spacing?: Num | null; fill?: Color | null; line?: Color | null;
+  bullets?: boolean; kind?: string | null; fit?: boolean; radius?: Num | null; edge?: boolean; pad?: Num | null; gap?: Num; dash?: boolean; weight?: Num | null; mono?: boolean; wide?: boolean;
+};
+export type ArrowOpts = { x1: Num; y1: Num; x2: Num; y2: Num; color?: Color; head?: boolean; dash?: boolean; weight?: Num; link?: [string, string, string, string] | null; bent?: boolean };
+export type TableOpts = {
+  x: Num; y: Num; widths: Num[]; rows: unknown[][]; size?: Num; row_h?: Num | Num[]; header?: boolean | Num; first_col?: boolean; zebra?: boolean; align?: string[] | null;
+  mono_cols?: Num[]; fills?: [Num | null, Num | null, Color][]; vlines?: [Num, Num] | null; valign?: string; borders?: string;
+};
+export type CardOpts = {
+  x: Num; y: Num; w: Num; h?: Num | null; head?: string | null; body?: Parts | null; items?: [string, string][] | null; fill?: Color | null; line?: Color | null; step?: Num | null;
+  bullets?: boolean; corner?: string; size?: Num; head_size?: Num | null;
+};
+
+export class Deck {
+  reqs: Dict[] = [];
+  notes: Record<string, string> = {};
+  slides: string[] = [];
+  images: string[] = [];
+  n = 0;
+  /** 濃紺の地のページ（表紙・扉。フッターとページ番号を SUB_ON_NAVY にする） */
+  dark = new Set<string>();
+  /** 表紙・扉のパターンのページの、フッターとページ番号の色 */
+  footc: Record<string, string> = {};
+  /** ページへのリンク（要求, ページ番号か {page}）。すべてのページを作ってから付ける */
+  links: [Dict, number | { page: string }][] = [];
+  nofoot = new Set<string>();
+  /** 角丸・正円の背景と文字の枠を、文字を書き終わってから 1 つにまとめる */
+  roundGroups: [string, string, string][] = [];
+  warnings: string[] = [];
+  run: string;
+  /** JSON のページのファイル名（拡張子なし）→ ページの ID */
+  pageNames: Record<string, string> = {};
+  pageFiles: Record<string, string> = {};
+  readFiles: string[] = [];
+  resolved: Dict[] = [];
+  specIndex: Record<string, [string, string][]> = {};
+  specEsc: [string, string, string][] = [];
+  /** 直前の card・code の箱の文字の枠（矢印をつなぐ先） */
+  anchor: string | null = null;
+
+  name: string;
+
+  constructor(name: string, o: { run?: string } = {}) {
+    this.name = name;
+    this.run = o.run ?? newRun();
+  }
+
+  oid(): string {
+    this.n += 1;
+    return `${this.run}_${String(this.n).padStart(4, "0")}`;
+  }
+
+  warn(msg: string): void {
+    msg = `[p${this.slides.length}] ${msg}`;
+    this.warnings.push(msg);
+    console.error("警告:", msg);
+  }
+
+  // ---- ページ ----
+  slide({ bg = BG as Color | null, foot = true, layout = "@LAYOUT" }: { bg?: Color | null; foot?: boolean; layout?: string } = {}): string {
+    const sid = this.oid();
+    this.slides.push(sid);
+    if (bg === NAVY) this.dark.add(sid);
+    if (!foot) this.nofoot.add(sid);
+    this.reqs.push({ createSlide: { objectId: sid, slideLayoutReference: { layoutId: layout }, placeholderIdMappings: [{ layoutPlaceholder: { type: "SLIDE_NUMBER" }, objectId: sid + "_n" }] } });
+    if (bg) this.reqs.push({ updatePageProperties: { objectId: sid, pageProperties: { pageBackgroundFill: { solidFill: { color: paint(bg) } } }, fields: "pageBackgroundFill" } });
+    return sid;
+  }
+
+  /** 表紙・扉のパターン n のページを作る。戻り: [ページ, 文字の幅, 文字の色 TONES]。 */
+  variant(kind: string, n: number): [string, number, [string, string, string, string]] {
+    const vs = state.variants[kind] ?? new Map<number, [number | null, string]>();
+    if (!(vs.size ? vs.has(n) : n === 1)) {
+      const have = [...vs.keys()].sort((a, b) => a - b).map((i) => `${i}（地: ${vs.get(i)![1]}）`).join(", ") || "1";
+      throw new OdError(`${kind === "cover" ? "表紙" : "扉"}のパターン ${n} がない（テンプレートにあるのは ${have}。見本のページで番号を見る）`);
+    }
+    if (!vs.size) return [this.slide({ bg: NAVY }), W + 2 * INSET, TONES.dark!];
+    const [w, tone] = vs.get(n)!;
+    const s = this.slide({ bg: null, layout: `@${kind.toUpperCase()}${n}` });
+    this.footc[s] = TONES[tone]![3];
+    if (tone === "dark") this.dark.add(s);
+    return [s, w || W + 2 * INSET, TONES[tone]!];
+  }
+
+  note(sid: string, text: string): void {
+    this.notes[sid] = text;
+  }
+
+  // ---- 図形と文字 ----
+  /** Google の 1 図形。 */
+  _shape(sid: string, x: Num, y: Num, w: Num, h: Num, fill: Color | null = null, line: Color | null = null, kind = "RECTANGLE", sx = 1, sy = 1, dash = false, weight = 0.75): string {
+    const e = this.oid();
+    const outline = line ? { outlineFill: { solidFill: { color: paint(line) } }, weight: pt(weight), ...(dash ? { dashStyle: "DASH" } : {}) } : null;
+    const props = { shapeBackgroundFill: fill ? { solidFill: { color: paint(fill) } } : { propertyState: "NOT_RENDERED" }, outline: outline || { propertyState: "NOT_RENDERED" } };
+    this.reqs.push(
+      { createShape: { objectId: e, shapeType: kind, elementProperties: place(sid, x, y, w, h, sx, sy) } },
+      { updateShapeProperties: { objectId: e, shapeProperties: props, fields: "shapeBackgroundFill,outline" } },
+    );
+    return e;
+  }
+
+  /** 塗りの箱は半径 0.1 in の角丸が既定（四角と円の合成で半径を固定する）。戻りは文字を入れる透明の枠の ID。 */
+  box(sid: string, o: BoxOpts): string {
+    const { x, y, w, h, fill = null, line = null, radius = CORNER_RADIUS, inner = 0, dash = false, alt = null, title = null } = o;
+    const weight = o.weight || (line === RED ? EMPH_PT : 0.75);
+    const kind = o.kind || (fill ? "ROUND_RECTANGLE" : "RECTANGLE");
+    const one = "alt・title は 1 つの図形で描く箱（四角か Google 規定の角丸）だけに付けられる";
+    if (inner > 0 && (kind !== "ROUND_RECTANGLE" || radius === null)) {
+      if (alt || title) throw new OdError(one);
+      const bg = this._shape(sid, x, y, w, h, fill, line, kind, 1, 1, dash, weight);
+      const e = this._shape(sid, x + inner, y, w - 2 * inner, h);
+      this.roundGroups.push([bg, e, this.oid()]);
+      return e;
+    }
+    if (kind !== "ROUND_RECTANGLE" || radius === null) {
+      const e = this._shape(sid, x, y, w, h, fill, line, kind, 1, 1, dash, weight);
+      if (alt || title) this.reqs.push({ updatePageElementAltText: { objectId: e, title: title || "", description: alt || "" } });
+      return e;
+    }
+    if (alt || title) throw new OdError(one);
+    if (!Number.isFinite(radius) || radius < 0 || w <= 0 || h <= 0) throw new OdError("角丸の半径は有限の非負値、幅と高さは正の値にする");
+    const r = Math.min(radius, w / 2, h / 2);
+    if (r === 0 || !(fill || line)) return this._shape(sid, x, y, w, h, fill, line, "RECTANGLE", 1, 1, dash, weight);
+
+    const parts: string[] = [];
+    /** 塗りだけの角丸。円を先に置き、十字の 2 つの四角で内側の円弧を覆う。 */
+    const solid = (x0: Num, y0: Num, w0: Num, h0: Num, r0: Num, color: Color): string[] => {
+      if (r0 <= 1e-8) return [this._shape(sid, x0, y0, w0, h0, color)];
+      const cs = uniq<[Num, Num]>([[x0 + r0, y0 + r0], [x0 + w0 - r0, y0 + r0], [x0 + r0, y0 + h0 - r0], [x0 + w0 - r0, y0 + h0 - r0]], (c) => c.join(","));
+      const out = cs.map(([cx, cy]) => this._shape(sid, cx - r0, cy - r0, 2 * r0, 2 * r0, color, null, "ELLIPSE"));
+      const rects: Tuple4[] = [[x0 + r0, y0, w0 - 2 * r0, h0], [x0, y0 + r0, w0, h0 - 2 * r0]];
+      return [...out, ...rects.filter(([, , bw, bh]) => bw > 1e-8 && bh > 1e-8).map(([bx, by, bw, bh]) => this._shape(sid, bx, by, bw, bh, color))];
+    };
+    const edge = (x1: Num, y1: Num, x2: Num, y2: Num) => {
+      if (Math.hypot(x2 - x1, y2 - y1) < 1e-8) return;
+      parts.push(this.arrow(sid, { x1, y1, x2, y2, color: line!, head: false, dash, weight }));
+    };
+    // 塗りのない角丸の輪郭: 辺は線、角は Google の円弧（ARC。既定で右上の 1/4 円）を反転して 4 隅に置く
+    const ring = () => {
+      for (const p of [[x + r, y, x + w - r, y], [x + r, y + h, x + w - r, y + h], [x, y + r, x, y + h - r], [x + w, y + r, x + w, y + h - r]] as Tuple4[]) edge(...p);
+      for (const [cx, cy, sx, sy] of [[x + w - r, y + r, 1, 1], [x + r, y + r, -1, 1], [x + w - r, y + h - r, 1, -1], [x + r, y + h - r, -1, -1]] as Tuple4[])
+        parts.push(this._shape(sid, cx - r * sx, cy - r * sy, 2 * r, 2 * r, null, line, "ARC", sx, sy, dash, weight));
+    };
+    if (fill && line && dash) {
+      parts.push(...solid(x, y, w, h, r, fill));
+      ring();
+    } else if (fill) {
+      // 枠線は線で引かず、線の色の角丸に、線の太さだけ内側へ縮めた塗りの角丸を重ねる
+      const lw = line ? weight / 72 : 0;
+      if (line) parts.push(...solid(x, y, w, h, r, line));
+      parts.push(...solid(x + lw, y + lw, w - 2 * lw, h - 2 * lw, Math.max(r - lw, 0), fill));
+    } else ring();
+    const bg = parts.length === 1 ? parts[0]! : this.oid();
+    if (parts.length > 1) this.reqs.push({ groupObjects: { groupObjectId: bg, childrenObjectIds: parts } });
+    const e = this._shape(sid, x + inner, y, w - 2 * inner, h);
+    this.roundGroups.push([bg, e, this.oid()]);
+    return e;
+  }
+
+  /** parts は文字列か、[文字列, {bold, color, size, link}] の並び。\n は段落、\v は段落の中の改行。 */
+  text(sid: string, o: TextOpts): string | null {
+    let { x, y, w, h, spacing = null } = o;
+    const { size = 11, color = TEXT, bold = false, align = "START", valign = "TOP", fill = null, line = null, bullets = false, kind = null, fit = true, radius = CORNER_RADIUS,
+      edge = false, pad = null, gap = 0, dash = false, mono = false, wide = false } = o;
+    let parts: Part[] = typeof o.parts === "string" ? [o.parts] : o.parts;
+    let full = parts.map(runText).join("");
+    const weight = o.weight || (line === RED ? EMPH_PT : 0.75);
+    if (edge) [x, y, w, h] = [x - INSET, y - INSET, w + 2 * INSET, h + 2 * INSET];
+    if (!full) return fill || line ? this.box(sid, { x, y, w, h, fill, line, kind, radius, dash, weight }) : null; // 空の文字は API が受け付けない
+    const vis = parts.filter((p) => strip(runText(p)));
+    const smallest = vis.length ? Math.min(...vis.map((p) => (typeof p === "string" ? size : (runSt(p).size ?? size)))) : size;
+    const inner = (fill || line) && align !== "CENTER" && kind !== "ELLIPSE" ? Math.max((pad === null ? smallest / 72 : pad) - INSET, 0) : 0;
+    // 正円（と角丸の番号）は塗りだけにし、円と同じ大きさの透明の枠を重ねる。横を円か数字の幅の広いほうに 0.1 in 足した幅まで広げる
+    const ring: Tuple4 | null = kind === "ELLIPSE" || wide ? [x, y, w, h] : null;
+    if (ring) {
+      const fw = Math.max(w, (emWidth(full) * size) / 72 + 2 * INSET) + 0.1;
+      [x, w, spacing] = [x - (fw - w) / 2, fw, spacing || 100];
+    }
+    const avail = w - 2 * INSET - 2 * inner - (bullets ? (size * 1.3) / 72 : 0);
+    if (fit) {
+      const over = new Set<string>();
+      for (const p of parts) {
+        const [t, sz, b] = typeof p === "string" ? [p, size, bold] : [p[0], runSt(p).size ?? size, runSt(p).bold ?? bold];
+        for (const ln of /[\n\v]/.test(t) ? t.split(/[\n\v]/) : [])
+          if (ln && estLines(ln, avail, sz, mono, b) > 1) {
+            over.add(ln);
+            this.warn(`手で改行した行が枠に収まらない見込み「${ln}」（${((emWidth(ln, mono, b) * sz) / 72).toFixed(2)} in > ${avail.toFixed(2)} in）`);
+          }
+      }
+      for (const ln of full.split(/[\n\v]/)) {
+        const [n, last] = wrapLines(ln, avail, size, mono, allBold(parts, bold));
+        if (n > 1 && last <= 2 && !over.has(ln)) this.warn(`折り返した最終行が 2 字以下の見込み「${ln}」（${n} 行。言い換えか \\v で行を決める）`);
+      }
+    }
+    if (spacing === null) spacing = estLines(full.replace(/^\n+|\n+$/g, ""), avail, size, mono, allBold(parts, bold)) > 1 ? 125 : 100;
+    parts = phraseParts(parts, avail, size, bold, mono) as Part[]; // 文節の切れ目の改行（見込みの行数と同じ位置）
+    full = specPlain(parts);
+    let e: string;
+    if (ring && kind !== "ELLIPSE") e = this.box(sid, { x: ring[0], y: ring[1], w: ring[2], h: ring[3], fill, line, kind, radius, inner: -(w - ring[2]) / 2, dash, weight });
+    else if (ring) {
+      const bg = this._shape(sid, ...ring, fill, line, kind!, 1, 1, dash, weight);
+      e = this._shape(sid, x, y, w, h);
+      this.roundGroups.push([bg, e, this.oid()]);
+    } else e = this.box(sid, { x, y, w, h, fill, line, kind, radius, inner, dash, weight });
+    this.reqs.push(
+      { updateShapeProperties: { objectId: e, shapeProperties: { contentAlignment: valign }, fields: "contentAlignment" } },
+      { insertText: { objectId: e, insertionIndex: 0, text: full } },
+      { updateTextStyle: { objectId: e, textRange: { type: "ALL" }, style: { fontFamily: FONT, fontSize: pt(size), bold, foregroundColor: { opaqueColor: paint(color) } }, fields: "fontFamily,fontSize,bold,foregroundColor" } },
+      { updateParagraphStyle: { objectId: e, textRange: { type: "ALL" }, style: { alignment: align, lineSpacing: spacing, spaceAbove: pt(0), spaceBelow: pt(0) }, fields: "alignment,lineSpacing,spaceAbove,spaceBelow" } },
+    );
+    this.runs(e, parts, color);
+    if (mono) this.reqs.push(...monoReqs(e, full));
+    if (spacing > 100) this.bigParas(e, parts, size);
+    if (gap && full.includes("\n"))
+      this.reqs.push({ updateParagraphStyle: { objectId: e, textRange: { type: "FIXED_RANGE", startIndex: 0, endIndex: full.lastIndexOf("\n") + 1 }, style: { spaceBelow: pt(gap) }, fields: "spaceBelow" } });
+    if (bullets) // 黒丸の左端を本文の左端にそろえる（文字の大きさの半分だけ字下げする）
+      this.reqs.push(
+        { createParagraphBullets: { objectId: e, textRange: { type: "ALL" }, bulletPreset: "BULLET_DISC_CIRCLE_SQUARE" } },
+        { updateParagraphStyle: { objectId: e, textRange: { type: "ALL" }, style: { indentStart: pt(size * 1.3), indentFirstLine: pt(size / 2) }, fields: "indentStart,indentFirstLine" } },
+      );
+    return e;
+  }
+
+  /** 基準（size）の 2 倍以上の文字の段落（大きな数字）の行間を 100 にする。 */
+  bigParas(oid: string, parts: Part[], size: Num, cell: Dict | null = null): void {
+    const loc = cell ? { cellLocation: cell } : {}, n = specPlain(parts).length;
+    let start = 0, big = 0, i = 0;
+    const seq: [string, Num][] = [...parts.map((p): [string, Num] => (typeof p === "string" ? [p, size] : [p[0], runSt(p).size ?? size])), ["\n", 0]];
+    for (const [s, sz] of seq)
+      s.split("\n").forEach((piece, k) => {
+        if (k) {
+          if (big >= 2 * size)
+            this.reqs.push({ updateParagraphStyle: { objectId: oid, ...loc, textRange: { type: "FIXED_RANGE", startIndex: start, endIndex: Math.min(i + 1, n) }, style: { lineSpacing: 100 }, fields: "lineSpacing" } });
+          i += 1;
+          [start, big] = [i, 0];
+        }
+        i += piece.length;
+        big = piece ? Math.max(big, sz) : big;
+      });
+  }
+
+  /** parts の run の書式を、文字の枠か表のセルに付ける。ページへのリンクは finish で付ける。 */
+  runs(oid: string, parts: Part[], color: Color, cell: Dict | null = null): void {
+    const loc = cell ? { cellLocation: cell } : {};
+    let i = 0;
+    for (const p of parts) {
+      const s = runText(p), st = runSt(p);
+      if (Object.keys(st).length) {
+        const [style, fields] = runStyle(st, color);
+        const req = { updateTextStyle: { objectId: oid, ...loc, textRange: { type: "FIXED_RANGE", startIndex: i, endIndex: i + s.length }, style, fields } };
+        if (typeof st.link === "number" || (st.link && typeof st.link === "object")) this.links.push([req, st.link]);
+        else this.reqs.push(req);
+      }
+      i += s.length;
+    }
+  }
+
+  /** 番号。(cx, cy) は図形の中心。数字は、RED の塗りなら ON_RED、ほかの塗りなら num_ink。 */
+  num(sid: string, { n, cx, cy, size = "medium", fill = RED, shape = "ellipse" }: { n: string | Num; cx: Num; cy: Num; size?: string; fill?: Color; shape?: string }): string | null {
+    if (!(size in NUM)) throw new OdError(`番号の大きさ '${size}' は書けない（${Object.keys(NUM).join("・")}）`);
+    if (!(NUM_SHAPES as readonly string[]).includes(shape)) throw new OdError(`番号の形 '${shape}' は書けない（${NUM_SHAPES.join("・")}）`);
+    const [dia, p] = NUM[size]!;
+    const w = numW(n, size, shape);
+    const on = fill === RED ? ON_RED : numInk(fill, p >= 11 ? 3 : 4.5);
+    return this.text(sid, { x: cx - w / 2, y: cy - dia / 2, w, h: dia, parts: String(n), size: p, color: on, bold: true, align: "CENTER", valign: "MIDDLE", fill, kind: SHAPES[shape]!, wide: true });
+  }
+
+  /** 塗りの箱と、その中の短い言葉（札・日付・工程の名前）。 */
+  label(sid: string, o: { v: Parts; x: Num; y: Num; w: Num; h: Num; fill?: Color | null; color?: Color; size?: Num; bold?: boolean; align?: string; radius?: Num | null; pad?: Num | null; mono?: boolean }): string | null {
+    const { v, x, y, w, h, fill = PANEL, color = HEAD, size = 11, bold = true, align = "CENTER", radius = CORNER_RADIUS, pad = null, mono = false } = o;
+    return this.text(sid, { x, y, w, h, parts: v, size, color, bold, align, valign: "MIDDLE", fill, radius, pad, mono });
+  }
+
+  /** 濃紺のコードの箱。hot の行（0 始まり）は濃紺の上の赤の太字。title を渡すとターミナルの窓にする。 */
+  code(sid: string, o: { x: Num; y: Num; w: Num; h: Num; lines: string[]; hot?: Num[]; size?: Num; title?: string | null }): string | null {
+    const { x, y, w, h, lines, hot = [], size = 11, title = null } = o;
+    const top = title === null ? 0 : TERM_BAR;
+    if (title === null) this.anchor = this.box(sid, { x, y, w, h, fill: NAVY });
+    else {
+      this.anchor = this.box(sid, { x, y, w, h, fill: PANEL });
+      this.box(sid, { x, y: y + top, w, h: h - top, fill: NAVY });
+      this._shape(sid, x, y + top, w, CORNER_RADIUS, NAVY); // 地の上の角を四角にして帯につなぐ
+      this.text(sid, { x, y, w, h: top, parts: title, size: 9, color: HEAD, bold: true, align: "CENTER", valign: "MIDDLE", fill: PANEL });
+      const m = (top - 0.11) / 2;
+      TERM_LIGHTS.forEach((c, i) => this._shape(sid, x + m + i * 0.17, y + m, 0.11, 0.11, c, null, "ELLIPSE"));
+    }
+    const cmd = lines.map((ln) => title !== null && ln.startsWith("$ "));
+    const parts: Part[] = lines.map((ln, i) => [ln + (i < lines.length - 1 ? "\n" : ""), hot.includes(i) ? { color: RED_ON_NAVY, bold: true } : cmd[i] ? { color: WHITE, bold: true } : {}]);
+    const e = this.text(sid, { x: x + 0.22, y: y + top + 0.14, w: w - 0.4, h: h - top - 0.24, parts, size, color: title === null ? WHITE : SUB_ON_NAVY, spacing: 110, edge: true, mono: true })!;
+    let at = 0;
+    lines.forEach((ln, i) => {
+      if (i && cmd[i])
+        this.reqs.push({ updateParagraphStyle: { objectId: e, textRange: { type: "FIXED_RANGE", startIndex: at, endIndex: at + ln.length }, style: { spaceAbove: pt(TERM_GAP) }, fields: "spaceAbove" } });
+      at += ln.length + 1;
+    });
+    return e;
+  }
+
+  /** 見出しと本文の箱。h を省くと中身から決める（card_h）。戻りは箱の下端（in）。 */
+  card(sid: string, o: CardOpts): number {
+    const { x, y, w, head = null, body = null, items = null, fill = CARD, line = RULE, step = null, bullets = false, corner = "round", size = 11, head_size = null } = o;
+    let h = o.h ?? null;
+    if (!(CORNERS as readonly string[]).includes(corner)) throw new OdError(`カードの角 '${corner}' は書けない（${CORNERS.join("・")}）`);
+    if (h === null) {
+      if (!(truthy(head) || truthy(body) || truthy(items))) throw new OdError("中身を自分で組むカードは h を渡す");
+      h = cardH(w, { head, body, items, step, bullets, size, hs: head_size });
+    }
+    this.anchor = this.box(sid, { x, y, w, h, fill, line, kind: ({ square: "RECTANGLE", pill: "ROUND_RECTANGLE" } as Record<string, string>)[corner] ?? null, radius: corner === "pill" ? Math.min(w, h) / 2 : CORNER_RADIUS });
+    const hs = head_size || size;
+    const big = head ? Math.max(hs, size) : size;
+    const g = cardGrow(big), px = cardPx(big), top = y + cardTop(w, head, hs, big);
+    if (head) this.text(sid, { x: x + px, y: y + 0.1 + CARD_DOWN + g, w: w - 2 * px, h: top - y - 0.16 - CARD_DOWN - g, parts: head, size: hs, color: HEAD, bold: true, spacing: 100 });
+    const bh = Math.max(h - (top - y) - 0.1 - g, 0.2);
+    if (truthy(items) && step === null) this.text(sid, { x: x + px, y: top, w: w - 2 * px, h: bh, parts: cardItems(items!), size, spacing: 125 });
+    (step !== null ? items ?? [] : []).forEach((item, i) => this.text(sid, { x: x + px, y: top + i * step!, w: w - 2 * px, h: step! - 0.08, parts: cardItems([item]), size, spacing: 125 }));
+    if (truthy(body)) this.text(sid, { x: x + px, y: top, w: w - 2 * px, h: bh, parts: body!, size, spacing: 125, bullets });
+    return y + h;
+  }
+
+  /** 表。戻りは表の下端の見込み（in）。 */
+  table(sid: string, o: TableOpts): number {
+    const { x, y, widths, rows, size = 11, row_h = 0.36, header = true, first_col = true, zebra = true, align = null, mono_cols = [], fills = [], vlines = null, valign = "middle", borders = "rows" } = o;
+    const t = this.oid(), nr = rows.length, nc = widths.length, nh = Number(header);
+    const grid = tableGrid(rows, nc, true);
+    const hs = Array.isArray(row_h) ? [...row_h] : rows.map(() => row_h);
+    if (hs.length !== nr) throw new OdError(`row_h の数（${hs.length}）が行の数（${nr}）と違う`);
+    const whole = { location: { rowIndex: 0, columnIndex: 0 }, rowSpan: nr, columnSpan: nc };
+    const rng = (r: Num, c: Num, rs = 1, cs = 1) => ({ location: { rowIndex: r, columnIndex: c }, rowSpan: rs, columnSpan: cs });
+    const border = (pos: string, alpha: Num, at: Dict = whole) => ({
+      updateTableBorderProperties: { objectId: t, tableRange: at, borderPosition: pos, tableBorderProperties: { tableBorderFill: { solidFill: { color: paint(RULE), alpha } }, weight: pt(0.75) }, fields: "tableBorderFill,weight" },
+    });
+    const cellProps = (at: Dict, props: Dict, fields: string) => ({ updateTableCellProperties: { objectId: t, tableRange: at, tableCellProperties: props, fields } });
+    const fillReq = (at: Dict, color: Color) => cellProps(at, { tableCellBackgroundFill: { solidFill: { color: paint(color) } } }, "tableCellBackgroundFill");
+    const lines = borders === "rows" ? [border("ALL", 0), border("INNER_HORIZONTAL", 1), border("BOTTOM", 1)] : borders === "grid" ? [border("ALL", 1)] : borders === "none" ? [border("ALL", 0)] : null;
+    if (!lines) throw new OdError(`表の罫線 '${borders}' は書けない（rows・grid・none）`);
+    this.reqs.push(
+      { createTable: { objectId: t, rows: nr, columns: nc, elementProperties: place(sid, x, y, sum(widths), sum(hs)) } },
+      ...lines,
+      ...(truthy(vlines) ? ["LEFT", "INNER_VERTICAL", "RIGHT"].map((pos) => border(pos, 1, rng(nh, vlines![0], nr - nh, vlines![1]))) : []),
+      cellProps(whole, { contentAlignment: VALIGN[valign] }, "contentAlignment"),
+      ...uniq(hs).map((h) => ({ updateTableRowProperties: { objectId: t, rowIndices: hs.flatMap((v, r) => (v === h ? [r] : [])), tableRowProperties: { minRowHeight: emu(h) }, fields: "minRowHeight" } })),
+    );
+    this.reqs.push(...widths.map((w, j) => ({ updateTableColumnProperties: { objectId: t, columnIndices: [j], tableColumnProperties: { columnWidth: emu(w) }, fields: "columnWidth" } })));
+    for (let r = 0; r < nr; r++) this.reqs.push(fillReq(rng(r, 0, 1, nc), r < nh ? NAVY : zebra && (r - nh) % 2 ? PANEL : CARD));
+    for (const [r, c, color] of fills) this.reqs.push(fillReq(rng(r ?? 0, c ?? 0, r === null ? nr : 1, c === null ? nc : 1), color));
+    // セルの塗りと寄せは、結合する前に覆う範囲の全部に付ける
+    const span = new Map<string, Dict>(grid.map(([r, c, d]) => [`${r},${c}`, rng(r, c, d.rowspan ?? 1, d.colspan ?? 1)]));
+    const at = (r: Num, c: Num) => span.get(`${r},${c}`)!;
+    for (const [r, c, d] of grid) if (d.fill) this.reqs.push(fillReq(at(r, c), d.fill));
+    for (const [r, c, d] of grid) if (d.valign) this.reqs.push(cellProps(at(r, c), { contentAlignment: VALIGN[d.valign] }, "contentAlignment"));
+    for (const [r, c, d] of grid) if ((d.rowspan ?? 1) > 1 || (d.colspan ?? 1) > 1) this.reqs.push({ mergeTableCells: { objectId: t, tableRange: at(r, c) } });
+    for (const [r, c, d] of grid as [Num, Num, Cell][]) {
+      const head = r < nh, bul = d.bullets ?? false;
+      let parts = cellParts(d);
+      const first = first_col && c === 0 && !head, mono = mono_cols.includes(c) && !head;
+      let s = specPlain(parts);
+      const avail = sum(widths.slice(c, c + (d.colspan ?? 1))) - 2 * INSET - (bul ? (size * 1.3) / 72 : 0);
+      for (const ln of s.split(/[\n\v]/))
+        if (ln && estLines(ln, avail, size, mono, head || first) > 1) this.warn(`表のセルが折り返す見込み「${ln}」（列の幅 ${(avail + 2 * INSET).toFixed(2)} in）`);
+      if (!s) continue;
+      const loc = { rowIndex: r, columnIndex: c }, color = d.color || (head ? WHITE : first ? HEAD : TEXT);
+      const spacing = estLines(s, avail, size, mono, head || first) > 1 ? 120 : 100;
+      parts = phraseParts(parts, avail, size, head || first, mono) as Part[]; // 文節の切れ目の改行（table_h の見込みと同じ位置）
+      s = specPlain(parts);
+      this.reqs.push(
+        { insertText: { objectId: t, cellLocation: loc, insertionIndex: 0, text: s } },
+        { updateTextStyle: { objectId: t, cellLocation: loc, textRange: { type: "ALL" }, style: { fontFamily: FONT, fontSize: pt(size), bold: head || first, foregroundColor: { opaqueColor: paint(color) } }, fields: "fontFamily,fontSize,bold,foregroundColor" } },
+        { updateParagraphStyle: { objectId: t, cellLocation: loc, textRange: { type: "ALL" }, style: { lineSpacing: spacing, spaceAbove: pt(0), spaceBelow: pt(0), alignment: ALIGN[d.align || (align || Array(nc).fill("left"))[c]] }, fields: "lineSpacing,spaceAbove,spaceBelow,alignment" } },
+      );
+      this.runs(t, parts, color, loc);
+      if (spacing > 100) this.bigParas(t, parts, size, loc);
+      if (mono) this.reqs.push(...monoReqs(t, s, loc));
+      if (bul)
+        this.reqs.push(
+          { createParagraphBullets: { objectId: t, cellLocation: loc, textRange: { type: "ALL" }, bulletPreset: "BULLET_DISC_CIRCLE_SQUARE" } },
+          { updateParagraphStyle: { objectId: t, cellLocation: loc, textRange: { type: "ALL" }, style: { indentStart: pt(size * 1.3), indentFirstLine: pt(size / 2) }, fields: "indentStart,indentFirstLine" } },
+        );
+    }
+    return y + tableH(widths, rows, size, hs, header, mono_cols, first_col);
+  }
+
+  /** 細い線。link は [始めの図形の ID, 辺, 終わりの図形の ID, 辺] で、線を図形の辺の中央につなぐ。bent は折れ線（両端をつないだときだけ）。 */
+  arrow(sid: string, o: ArrowOpts): string {
+    const { x1, y1, x2, y2, color = SUB, head = true, dash = false, weight = 1.25, link = null, bent = false } = o;
+    if (bent && !link) throw new OdError("折れ線（bent）は、両端を図形につないだときだけ引ける");
+    const e = this.oid();
+    const props: Dict = { lineFill: { solidFill: { color: paint(color) } }, weight: pt(weight), endArrow: head ? "FILL_ARROW" : "NONE" };
+    if (dash) props.dashStyle = "DASH";
+    if (link) {
+      const [a, sa, b, sb] = link;
+      Object.assign(props, { startConnection: { connectedObjectId: a, connectionSiteIndex: SITE[sa] }, endConnection: { connectedObjectId: b, connectionSiteIndex: SITE[sb] } });
+    }
+    this.reqs.push(
+      { createLine: { objectId: e, category: bent ? "BENT" : "STRAIGHT", elementProperties: place(sid, x1, y1, Math.abs(x2 - x1), Math.abs(y2 - y1), x2 >= x1 ? 1 : -1, y2 >= y1 ? 1 : -1) } },
+      { updateLineProperties: { objectId: e, lineProperties: props, fields: Object.keys(props).join(",") } },
+    );
+    return e;
+  }
+
+  /** src は PNG・JPG・GIF の URL か、手元の画像のパス（build のときに Slides API が読める URL にする）。 */
+  image(sid: string, o: { src: string; x: Num; y: Num; w: Num; h: Num; alt?: string | null }): string {
+    const { x, y, w, h, alt = null } = o;
+    let src = o.src;
+    const e = this.oid();
+    if (src.startsWith("http") && /\.svg($|[?#])/i.test(src)) throw new OdError(`Slides API は SVG の URL を読めない: ${src}。png(<URL>) で PNG の URL にする（../images.md）`);
+    if (!src.startsWith("http")) {
+      this.images.push(resolve(src));
+      src = `@IMG${this.images.length - 1}`;
+    }
+    this.reqs.push({ createImage: { objectId: e, url: src, elementProperties: place(sid, x, y, w, h) } });
+    if (alt) this.reqs.push({ updatePageElementAltText: { objectId: e, title: alt, description: alt } });
+    return e;
+  }
+
+  /** アイコンを size（in）の正方形に置く。name は Iconify の名前（"tabler:database"）。color は役割の名前か 6 桁。 */
+  icon(sid: string, o: { name: string; x: Num; y: Num; size: Num; color?: Color }): string {
+    const { name, x, y, size } = o;
+    const color = hexOf(o.color ?? TEXT); // 画像の色はテーマの色を指せないので、デッキの配色の 6 桁にする
+    if (!/^[0-9A-Fa-f]{6}$/.test(String(color))) throw new OdError(`アイコンの色は役割の名前か 6 桁で渡す: ${name} に '${color}'`);
+    return this.image(sid, { src: name.includes(":") ? iconify(name, color) : renderIcon(name, color), x, y, w: size, h: size, alt: name });
+  }
+
+  // ---- 1 枚の型 ----
+  page({ title, lead = null, kicker = null }: { title: string; lead?: string | null; kicker?: string | null }): string {
+    const sid = this.slide();
+    if (kicker) this.text(sid, { x: X - INSET, y: Y_KICK, w: W + 2 * INSET, h: 0.26, parts: kicker, size: 11, color: RED_TEXT, bold: true });
+    let sz = 24; // 1 行に収まらなければ 18pt まで縮め、警告する
+    while ((emWidth(title, false, true) * sz) / 72 > W && sz > 18) sz -= 0.5;
+    if (sz < 24) this.warn(`見出しを ${sz}pt に縮めた「${title}」`);
+    this.text(sid, { x: X - INSET, y: Y_TITLE, w: W + 2 * INSET, h: 0.5, parts: title, size: sz, color: HEAD, bold: true });
+    if (lead) {
+      if (estLines(lead, W, 12) > 1) this.warn(`リードが 2 行の見込み「${lead}」`);
+      this.text(sid, { x: X - INSET, y: Y_LEAD, w: W + 2 * INSET, h: 0.34, parts: lead, size: 12 });
+    }
+    return sid;
+  }
+
+  /** 表紙: 小見出し → タイトル（2 行まで）→ 副題、左下に社名。 */
+  cover({ title, kicker, sub = null, variant = 1 }: { title: string; kicker: string; sub?: string | null; variant?: number }): string {
+    const [s, tw, [head, accent, , foot]] = this.variant("cover", variant);
+    this.text(s, { x: X - INSET, y: 2.3, w: tw, h: 0.3, parts: kicker, size: 11, color: accent, bold: true });
+    const lines = title.split("\n").length;
+    this.text(s, { x: X - INSET, y: 2.7, w: tw, h: 0.62 * lines, parts: title, size: 34, color: head, bold: true, spacing: 110 });
+    if (sub) this.text(s, { x: X - INSET, y: 2.7 + 0.62 * lines + 0.23, w: tw, h: 0.4, parts: sub, size: 13, color: accent, bold: true });
+    if (state.company) this.text(s, { x: X - INSET, y: 6.7, w: tw, h: 0.3, parts: state.company, size: 11, color: foot });
+    return s;
+  }
+
+  /** 章の扉: 章番号（飾り）→ 章タイトル → 副題。 */
+  divider({ num, title, sub = null, variant = 1 }: { num: string; title: string; sub?: string | null; variant?: number }): string {
+    const [s, tw, [head, accent, decor]] = this.variant("section", variant);
+    this.text(s, { x: X - INSET, y: 1.9, w: tw, h: 1.4, parts: num, size: 88, color: decor, bold: true });
+    this.text(s, { x: X - INSET, y: 3.45, w: tw, h: 0.6, parts: title, size: 30, color: head, bold: true });
+    if (sub) this.text(s, { x: X - INSET, y: 4.2, w: tw, h: 0.4, parts: sub, size: 12.5, color: accent, bold: true });
+    return s;
+  }
+
+  /** 結論バンド。下端を BAND_BOTTOM に固め、中身に合わせて上へ伸ばす。戻りはバンドの上端（in）。 */
+  band(sid: string, head: string, sub: string | null = null, h: Num | null = null): Num {
+    h = h || bandH(head, sub);
+    const parts: Part[] = [[head, { bold: true, size: 13 }], ...(sub ? [["\n" + sub, { size: 11, color: SUB_ON_NAVY }] as Part] : [])];
+    this.box(sid, { x: X, y: BAND_BOTTOM - h, w: W, h, fill: NAVY });
+    this.text(sid, { x: X + BAND_PAD_X - INSET, y: BAND_BOTTOM - h, w: W - 2 * (BAND_PAD_X - INSET), h, parts, color: WHITE, valign: "MIDDLE", spacing: 115, fit: false });
+    return BAND_BOTTOM - h;
+  }
+
+  /** 出典の行。頭に「出典:」「Source:」がなければ、資料の言語のもの（state.sourceHead）を足す。 */
+  source(sid: string, parts: Parts): Part[] {
+    const ps: Part[] = typeof parts === "string" ? [parts] : [...parts];
+    if (!/^(出典|Sources?)[：:]/.test(runText(ps[0]!))) ps.unshift(state.sourceHead);
+    this.text(sid, { x: X - INSET, y: Y_SRC, w: W + 2 * INSET, h: 0.3, parts: ps, size: 11, color: SUB, fit: false });
+    return ps;
+  }
+
+  /** 全ページの左下に著作権表示。表紙のページ番号の枠は消す。ページへのリンクを、ページの ID で付ける。 */
+  finish(): void {
+    const cls = this.name.match(/(?:^|[｜|])\s*(Internal Only|Confidential)\s*$/i);
+    const footer = state.copyright + (cls ? `｜${cls[1]}` : "");
+    for (const sid of this.slides) {
+      if (this.nofoot.has(sid)) {
+        if (sid !== this.slides[0]) this.reqs.push({ deleteObject: { objectId: sid + "_n" } });
+        continue;
+      }
+      const c = this.footc[sid] || (this.dark.has(sid) ? SUB_ON_NAVY : SUB);
+      this.text(sid, { x: X - INSET, y: Y_FOOT, w: W - 1.2, h: 0.28, parts: footer, size: COPYRIGHT_PT, color: c });
+      if (sid !== this.slides[0]) this.reqs.push(...numberStyle(sid + "_n", c));
+    }
+    for (const [req, n] of this.links) {
+      let target: string;
+      if (typeof n === "object") {
+        if (!Object.hasOwn(this.pageNames, n.page)) throw new OdError(`リンク先のページ「${n.page}」がない（このデッキの JSON のページ: ${Object.keys(this.pageNames).join("・") || "なし"}）`);
+        target = this.pageNames[n.page]!;
+      } else if (!(1 <= n && n <= this.slides.length)) throw new OdError(`リンク先の p.${n} がない（${this.slides.length} 枚）`);
+      else target = this.slides[n - 1]!;
+      req.updateTextStyle.style.link = { pageObjectId: target };
+      this.reqs.push(req);
+    }
+    for (const [bg, e, gid] of this.roundGroups) this.reqs.push({ groupObjects: { groupObjectId: gid, childrenObjectIds: [bg, e] } });
+    if (this.slides.length) this.reqs.push({ deleteObject: { objectId: this.slides[0] + "_n" } });
+  }
+}
+
+/** make でデッキを組み、finish まで済ませる。文節の切れ目は @od/core/text の state.phrases にあるものを使う（phrasePrefetch は呼ぶ側が先に回す）。 */
+export function makeDeck(make: (d: Deck) => void, name: string, o: { run?: string } = {}): Deck {
+  const d = new Deck(name, o);
+  make(d);
+  d.finish();
+  return d;
+}

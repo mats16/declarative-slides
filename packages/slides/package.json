@@ -1,0 +1,19 @@
+{
+  "name": "od-slides",
+  "version": "0.0.0",
+  "type": "module",
+  "bin": {
+    "od-slides": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser.ts",
+    "./viewer": "./src/viewer.ts"
+  },
+  "dependencies": {
+    "@jsquash/webp": "^1.5.0",
+    "@od/core": "workspace:*",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "pptxgenjs": "4.0.1"
+  }
+}
