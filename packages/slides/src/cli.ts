@@ -13,6 +13,7 @@ import { fileId, folderId, trash } from "./google/drive.ts";
 import { DECK_FIELDS } from "./google/notes.ts";
 import { CLOCK, DRIVE, request, SLIDES } from "./google/request.ts";
 import { thumbnails } from "./google/thumbs.ts";
+import { compare, googleReference, readReference } from "./compare.ts";
 import { deckThemeTools } from "./google/tools.ts";
 import { toHtml } from "./html.ts";
 import { audit, template } from "./template.ts";
@@ -39,6 +40,10 @@ const USAGE = `usage: od-slides <コマンド> [引数]
     plan <デッキ> <deck.json> [<ページのファイル>…]                      build が書くもの（書かない）
     build <デッキ> <deck.json> [<ページのファイル>…] [--force]           変わったページだけを組む
     thumbnails <デッキ> [--size …] [--pages 3,5] [--lossless] (--out <フォルダ> | --base64)
+    compare <deck.json> (--presentation <デッキ> | --google <フォルダ>) [--size …] [--pages 3,5] [--tolerance 0.0025] [--browser <Chrome>] [--out <フォルダ>]
+                                                 Google の画像の幅・高さで手元を描いて比べる。--presentation は Google の画像と形を <out>/google/<size> に保存し、
+                                                 デッキのリビジョンが同じなら次から取り直さない。--google は保存したもの（thumbnails --out の
+                                                 p-NN.png・webp と presentation.json）を読む（Google を呼ばない）
     template audit <テンプレート>                                       元にするテンプレートを読んで確かめる
     template <テーマ> --presentation <テンプレート>                     テーマに合わせ直す（ID は変わらない）
     template <テーマ> --from-base [<元のテンプレート>] --folder <Drive のフォルダ（その下の Themes に作る）> [--write-theme <フォルダ>]
@@ -95,7 +100,7 @@ const need = (a: Args, n: number): void => {
 const MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml" };
 
 /** 描くページの画像（手元の画像の @IMG<番号> と、URL）を data: の URL にする。URL は取ってくる（取れなければ描かない）。 */
-async function imageResolver(p: Presentation, images: string[]): Promise<ResolveImage> {
+export async function imageResolver(p: Presentation, images: string[]): Promise<ResolveImage> {
   const refs = new Set<string>();
   const walk = (o: unknown) => {
     if (Array.isArray(o)) o.forEach(walk);
@@ -130,14 +135,18 @@ async function local(a: Args): Promise<[Loaded, Presentation]> {
   return [l, presentationOf(l) as Presentation];
 }
 
-/** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
-async function remote(a: Args, pid: string, file: string, fields: string) {
-  const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
+function targetOpts(a: Args, p: Dict, file: string) {
   const mark = deckTheme(p);
   const want = JSON.parse(readFileSync(file, "utf8")).theme as string | undefined;
   if (want && mark && want !== mark)
     throw new OdError(`deck.json の theme は ${want} だが、デッキのテーマは ${mark}。2 つをそろえる。テーマを替えるなら、deck.json を新しいテーマにして new で作り直す`);
-  const o = loadOpts(a, mark ?? want);
+  return { mark, o: loadOpts(a, mark ?? want) };
+}
+
+/** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
+async function remote(a: Args, pid: string, file: string, fields: string) {
+  const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
+  const { mark, o } = targetOpts(a, p, file);
   const t = loadTheme(mark, o.themeFiles);
   // shortcut: テーマのファイルがないデッキ（ほかの人のテーマ）は、Python はデッキが持つ値で組む。ここではまだ止める
   if (t === null) throw new OdError(`デッキのテーマ ${mark ?? "（目印なし）"} のファイルがない。--theme-file で渡す`);
@@ -227,6 +236,18 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     case "thumbnails": {
       need(a, 2);
       return out(await thumbnails(fileId(a.pos[1]!), { size: size(a), pages: pages(a), lossless: a.bools.has("--lossless"), out: a.bools.has("--base64") ? undefined : (one(a, "--out") ?? "thumbnails") }));
+    }
+    case "compare": {
+      need(a, 2);
+      const dir = one(a, "--out") ?? "compare", saved = one(a, "--google"), pid = one(a, "--presentation");
+      if (!saved === !pid) throw new OdError("compare には --presentation か --google のどちらか 1 つを渡す");
+      const opts = saved ? loadOpts(a) : targetOpts(a, await request("GET", `${SLIDES}/${fileId(pid!)}?fields=${DECK_FIELDS}`), a.pos[1]!).o;
+      const l = await loadDeck(a.pos[1]!, opts);
+      const p = presentationOf(l) as Presentation;
+      const ref = saved ? readReference(saved, pages(a)) : await googleReference(fileId(pid!), { size: size(a), pages: pages(a), out: join(dir, "google", size(a)) });
+      const tol = one(a, "--tolerance");
+      if (tol !== undefined && !(Number(tol) >= 0 && Number(tol) < 1)) throw new OdError(`--tolerance はページの幅・高さに対する割合（0 以上 1 未満）: ${tol}`);
+      return out(await compare(p, ref, { fonts: await deckFonts(a, l), resolveImage: await imageResolver(p, l.deck.images), tolerance: tol === undefined ? undefined : Number(tol), browser: one(a, "--browser"), out: dir }));
     }
     case "template": {
       need(a, 2);

@@ -1,0 +1,330 @@
+{
+ "tolerance": 0.0025,
+ "notes": [
+  {
+   "cause": "svg",
+   "note": "字の形・太さ・ベースラインが Google と 1 画素ほどずれる。全ページの差の大半で、small は字が数画素なので割合が大きい"
+  },
+  {
+   "cause": "svg",
+   "note": "ページ番号を描かない（svg.ts の shortcut: レイアウトから受け継ぐ枠を描かない）"
+  },
+  {
+   "cause": "google",
+   "note": "ページ番号の枠は Google がレイアウトから作り、local.ts は作らない（形の差の google-only SLIDE_NUMBER）"
+  }
+ ],
+ "parity": {
+  "1": {
+   "small": 0.0291,
+   "medium": 0.0156,
+   "structure": []
+  },
+  "2": {
+   "small": 0.0136,
+   "medium": 0.0061,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "3": {
+   "small": 0.0106,
+   "medium": 0.0181,
+   "structure": []
+  },
+  "4": {
+   "small": 0.0625,
+   "medium": 0.0275,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "svg",
+     "note": "円柱の上面の塗り（Google は明るく、手元は灰）と、円柱・折れた角の中の字の縦位置"
+    }
+   ]
+  },
+  "5": {
+   "small": 0.0233,
+   "medium": 0.0199,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "6": {
+   "small": 0.0359,
+   "medium": 0.0195,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "7": {
+   "small": 0.0317,
+   "medium": 0.0173,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "8": {
+   "small": 0.103,
+   "medium": 0.0338,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "9": {
+   "small": 0.0376,
+   "medium": 0.0251,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "10": {
+   "small": 0.0479,
+   "medium": 0.0327,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "svg",
+     "note": "表の行を字に合わせて伸ばさない（Google は箇条書きの行が伸び、下の行ほどずれる）。箇条書きの記号と字下げ、リンクの下線"
+    },
+    {
+     "cause": "engine",
+     "note": "箇条書きのセルの行の最小の高さが、Google が描く字の高さより低い"
+    }
+   ]
+  },
+  "11": {
+   "small": 0.017,
+   "medium": 0.0141,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "12": {
+   "small": 0.048,
+   "medium": 0.0203,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "13": {
+   "small": 0.0521,
+   "medium": 0.0252,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "14": {
+   "small": 0.0467,
+   "medium": 0.0305,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "15": {
+   "small": 0.065,
+   "medium": 0.0336,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "svg",
+     "note": "S3 の円柱の上面"
+    }
+   ]
+  },
+  "16": {
+   "small": 0.0672,
+   "medium": 0.0314,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "17": {
+   "small": 0.0763,
+   "medium": 0.0313,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "svg",
+     "note": "コネクターの矢印の線と、アイコンの色"
+    }
+   ]
+  }
+ },
+ "samples": {
+  "1": {
+   "small": 0.0242,
+   "medium": 0.0098,
+   "structure": []
+  },
+  "2": {
+   "small": 0.0138,
+   "medium": 0.0055,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "3": {
+   "small": 0.0162,
+   "medium": 0.0142,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "4": {
+   "small": 0.0535,
+   "medium": 0.023,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "5": {
+   "small": 0.0077,
+   "medium": 0.0118,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "6": {
+   "small": 0.0204,
+   "medium": 0.0129,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "7": {
+   "small": 0.0152,
+   "medium": 0.0135,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "8": {
+   "small": 0.0208,
+   "medium": 0.0116,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "9": {
+   "small": 0.0608,
+   "medium": 0.0272,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "10": {
+   "small": 0.0467,
+   "medium": 0.0339,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "svg",
+     "note": "表の行を字に合わせて伸ばさない、箇条書きの記号と字下げ、リンクの下線"
+    },
+    {
+     "cause": "engine",
+     "note": "箇条書きのセルの行の最小の高さが、Google が描く字の高さより低い"
+    }
+   ]
+  },
+  "11": {
+   "small": 0.0154,
+   "medium": 0.0139,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "12": {
+   "small": 0.0229,
+   "medium": 0.0166,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "13": {
+   "small": 0.0131,
+   "medium": 0.0161,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "14": {
+   "small": 0.0133,
+   "medium": 0.0192,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "15": {
+   "small": 0.0583,
+   "medium": 0.031,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "16": {
+   "small": 0.0647,
+   "medium": 0.0228,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "17": {
+   "small": 0.0621,
+   "medium": 0.022,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "18": {
+   "small": 0.0629,
+   "medium": 0.0276,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "19": {
+   "small": 0.1066,
+   "medium": 0.0396,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "svg",
+     "note": "予定表の行の名前の縦位置（中央寄せ）"
+    }
+   ]
+  },
+  "20": {
+   "small": 0.0703,
+   "medium": 0.0298,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "21": {
+   "small": 0.0026,
+   "medium": 0.0033,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "22": {
+   "small": 0.0717,
+   "medium": 0.0236,
+   "structure": []
+  }
+ }
+}
