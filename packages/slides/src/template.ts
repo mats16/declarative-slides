@@ -298,107 +298,110 @@ const localDate = () => {
 
 /** テンプレートの見本のページ。テーマの色と部品を一通り、決まり（deck-design → slides）どおりの使い方で置く。
  * origin は、色の早見表の出典の行に足す元のテンプレートの部品（template が作る）。表紙・扉のパターンは state.variants（useLayouts）から。 */
-export async function specimen(name: string, t: Theme, origin: Part[] = [], o: SpecimenOpts = {}): Promise<Deck> {
-  return compile(async () => {
-    const T = palette(t);
-    useTheme(t); // 固定の色と著作権表示はテーマの値
-    useFont(themeFont(t)); // 字幅は、styles がマスターに書く書体のもの
-    const today = o.today ?? localDate();
-    const docs = "https://developers.google.com/workspace/slides"; // 出典の行の見本のリンク。会社に結びつかない公開のページ
-    const on = (fill: string, want?: string | null): string => { // 色の箱に載せる文字の色。want が届かなければ、札の文字か白の届くほう
-      const ratio = (c: string) => contrast(tone(T, c), tone(T, fill));
-      return want && ratio(want) >= 4.5 ? want : ratio(WHITE) > ratio(STAGE_TEXT) ? WHITE : STAGE_TEXT;
-    };
-    const B = { bold: true };
+export function specimen(name: string, t: Theme, origin: Part[] = [], o: SpecimenOpts = {}): Promise<Deck> {
+  return compile(() => specimenIn(name, t, origin, o));
+}
 
-    const make = (d: Deck) => {
-      let s = d.cover({ title: `テーマ「${name}」の見本`, kicker: `社内｜${today}`, sub: "AI Desk Tools のテンプレート" });
-      d.note(s, "表紙です。小見出しは相手と日付、タイトルは白、副題と小見出しは濃紺の上の赤、社名は濃紺の上の補足の色（SUB_ON_NAVY）です。表紙にはページ番号を置きません。");
+// template の内側から、すでに占有している設定のまま組む。
+async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: SpecimenOpts = {}): Promise<Deck> {
+  const T = palette(t);
+  useTheme(t); // 固定の色と著作権表示はテーマの値
+  useFont(themeFont(t)); // 字幅は、styles がマスターに書く書体のもの
+  const today = o.today ?? localDate();
+  const docs = "https://developers.google.com/workspace/slides"; // 出典の行の見本のリンク。会社に結びつかない公開のページ
+  const on = (fill: string, want?: string | null): string => { // 色の箱に載せる文字の色。want が届かなければ、札の文字か白の届くほう
+    const ratio = (c: string) => contrast(tone(T, c), tone(T, fill));
+    return want && ratio(want) >= 4.5 ? want : ratio(WHITE) > ratio(STAGE_TEXT) ? WHITE : STAGE_TEXT;
+  };
+  const B = { bold: true };
 
-      s = d.divider({ num: "01", title: "色と部品", sub: "テーマの色の役割と、本文ページの部品" });
-      d.card(s, { x: X, y: 5.0, w: 2.4, h: 0.85 + CARD_DOWN, head: null, body: [["扉の中のブロック\n", { bold: true, color: WHITE }], ["白と SUB_ON_NAVY だけを載せる", { color: SUB_ON_NAVY }]], fill: NAVY_BLOCK, line: null });
-      d.note(s, "章の扉です。章番号は飾りの色ですが、濃紺の上で大きな文字の基準（3:1）に届く色にします。扉の中のブロックには、白と濃紺の上の補足の色（SUB_ON_NAVY）だけを載せます。濃紺の上の赤は、ブロックの上ではコントラストが届きません。");
+  const make = (d: Deck) => {
+    let s = d.cover({ title: `テーマ「${name}」の見本`, kicker: `社内｜${today}`, sub: "AI Desk Tools のテンプレート" });
+    d.note(s, "表紙です。小見出しは相手と日付、タイトルは白、副題と小見出しは濃紺の上の赤、社名は濃紺の上の補足の色（SUB_ON_NAVY）です。表紙にはページ番号を置きません。");
 
-      s = d.page({ title: "色は役割の名前で選び、値はテーマが決める", lead: "濃い色の枠には白か札の文字、淡い色の枠には本文の色を載せる。", kicker: "早見表" });
-      let cw = (W - 3 * 0.2) / 4, ch = 1.0;
-      const gap = 0.2;
-      ROLES.forEach(([slot, nm, use], i) => {
-        const x = X + (i % 4) * (cw + gap), y = Y_BODY + Math.floor(i / 4) * (ch + 0.15);
-        d.box(s, { x, y, w: cw, h: ch, fill: slot, line: slot === BG ? RULE : null }); // BG は地と同じ色なので、見本だけ罫線を付ける
-        d.text(s, { x: x + PAD, y: y + PAD, w: cw - 2 * PAD, h: ch - 2 * PAD, parts: [[`${nm}（${slot}）\n`, B], `${T[slot]}\n`, use], color: on(slot, ON[slot]), spacing: 115 });
-      });
-      d.text(s, { x: X + 3 * (cw + gap) + PAD, y: Y_BODY + 2 * (ch + 0.15) + PAD, w: cw - 2 * PAD, h: ch - 2 * PAD,
-        parts: [["テーマに入れない色（次のページ）\n", B], "ページに名前で書く\n値はテーマのファイルで変えられる"], spacing: 115 });
-      d.source(s, ["出典: deck-design → slides §1（色の決まり）。", ...origin]);
-      d.note(s, `テーマ「${name}」の 11 の枠です。キッカーは、このページのように役割を示すときだけ置きます。`
-        + "BG は地と同じ色なので、見本だけ罫線を付けています。値はテーマのファイルの colors に書く形（# を付けない 6 桁）です。");
+    s = d.divider({ num: "01", title: "色と部品", sub: "テーマの色の役割と、本文ページの部品" });
+    d.card(s, { x: X, y: 5.0, w: 2.4, h: 0.85 + CARD_DOWN, head: null, body: [["扉の中のブロック\n", { bold: true, color: WHITE }], ["白と SUB_ON_NAVY だけを載せる", { color: SUB_ON_NAVY }]], fill: NAVY_BLOCK, line: null });
+    d.note(s, "章の扉です。章番号は飾りの色ですが、濃紺の上で大きな文字の基準（3:1）に届く色にします。扉の中のブロックには、白と濃紺の上の補足の色（SUB_ON_NAVY）だけを載せます。濃紺の上の赤は、ブロックの上ではコントラストが届きません。");
 
-      s = d.page({ title: "テーマに入れない色は名前で書き、値はテーマのファイルで替える", lead: "書かなければ既定の値。本文の地が暗いテーマは、HEAD・CARD・SUB_ON_NAVY・ON_RED も書く。", kicker: "早見表" });
-      cw = (W - 4 * 0.2) / 5, ch = 1.1; // 3 行の下を、カードの決まり（box_pad の 0.28 in）より空ける
-      FIXED.forEach(([c, nm, use, fg, line], i) => {
-        const x = X + (i % 5) * (cw + 0.2), y = Y_BODY + Math.floor(i / 5) * (ch + 0.15);
-        d.box(s, { x, y, w: cw, h: ch, fill: c, line });
-        d.text(s, { x: x + PAD, y: y + PAD, w: cw - 2 * PAD, h: ch - 2 * PAD, parts: [[`${nm}\n`, B], `${tone(T, c)}\n`, use], color: on(c, fg), spacing: 115 });
-      });
-      d.source(s, ["出典: deck-design → slides §1（色の決まり）、build-slides の template_dark.md（暗い本文のテーマ）。", ...origin]);
-      d.note(s, `テーマ「${name}」の、テーマに入れない ${FIXED.length} の色です。HEAD・CARD・SUB_ON_NAVY・ON_RED は、書かなければ NAVY・白・RULE・白と同じ色です。`
-        + "DECOR は build_slides.py の章の扉が使い、ページには書きません。");
+    s = d.page({ title: "色は役割の名前で選び、値はテーマが決める", lead: "濃い色の枠には白か札の文字、淡い色の枠には本文の色を載せる。", kicker: "早見表" });
+    let cw = (W - 3 * 0.2) / 4, ch = 1.0;
+    const gap = 0.2;
+    ROLES.forEach(([slot, nm, use], i) => {
+      const x = X + (i % 4) * (cw + gap), y = Y_BODY + Math.floor(i / 4) * (ch + 0.15);
+      d.box(s, { x, y, w: cw, h: ch, fill: slot, line: slot === BG ? RULE : null }); // BG は地と同じ色なので、見本だけ罫線を付ける
+      d.text(s, { x: x + PAD, y: y + PAD, w: cw - 2 * PAD, h: ch - 2 * PAD, parts: [[`${nm}（${slot}）\n`, B], `${T[slot]}\n`, use], color: on(slot, ON[slot]), spacing: 115 });
+    });
+    d.text(s, { x: X + 3 * (cw + gap) + PAD, y: Y_BODY + 2 * (ch + 0.15) + PAD, w: cw - 2 * PAD, h: ch - 2 * PAD,
+      parts: [["テーマに入れない色（次のページ）\n", B], "ページに名前で書く\n値はテーマのファイルで変えられる"], spacing: 115 });
+    d.source(s, ["出典: deck-design → slides §1（色の決まり）。", ...origin]);
+    d.note(s, `テーマ「${name}」の 11 の枠です。キッカーは、このページのように役割を示すときだけ置きます。`
+      + "BG は地と同じ色なので、見本だけ罫線を付けています。値はテーマのファイルの colors に書く形（# を付けない 6 桁）です。");
 
-      s = d.page({ title: "部品は役割の色で塗り、大きさと間隔は既定に従う", lead: "カード、パネル、数字、札、正円の番号、表、矢印、結論バンド、出典の行の見本。" });
-      const hw = (W - 0.3) / 2; // d.card の h は、中身を下げる CARD_DOWN の分を足す
-      d.card(s, { x: X, y: Y_BODY, w: hw, h: 1.5 + CARD_DOWN, head: "カードの見出し（本文と同じ大きさの太字）", body: ["本文は 11pt。", ["強調は太字", B], "。\n",
-        ["赤の文字", { color: RED_TEXT, bold: true }], "は 18pt 未満でも読める色。\n", ["リンク", { link: docs }], "は周りの色のまま下線を付ける。"] });
-      d.text(s, { x: X - INSET, y: 3.4, w: hw + 2 * INSET, h: 0.65, parts: [["32", { size: 32, bold: true, color: HEAD }], ["%", { size: 16, bold: true, color: HEAD }],
-        ["  数字 32pt・単位 16pt。赤にするなら RED", { color: SUB }]] });
-      d.card(s, { x: X, y: 4.18, w: hw, h: 0.8 + CARD_DOWN, head: null, body: [["パネル\n", B], "塗りだけで囲み、枠線は付けない。"], fill: PANEL, line: null });
-      ([["GA", GA, STAGE_TEXT], ["Beta", PREVIEW, STAGE_TEXT], ["OSS", OSS, WHITE]] as const).forEach(([label, fill, fg], i) =>
-        d.text(s, { x: X + i * 0.95, y: 5.13, w: 0.8, h: 0.4, parts: label, color: fg, bold: true, align: "CENTER", valign: "MIDDLE", fill }));
-      d.text(s, { x: X + 3.2, y: 5.13, w: 0.8, h: 0.4, parts: "推奨", color: RED_TEXT, bold: true, align: "CENTER", valign: "MIDDLE", fill: RED_SOFT }); // 提供ステージの札と離す
-      ([["small", 4.35], ["medium", 4.85], ["large", 5.45]] as const).forEach(([size, cx], i) => d.num(s, { n: i + 1, cx: X + cx, cy: 5.33, size })); // 正円の番号の 3 つの大きさ
-      const rx = X + hw + 0.3;
-      const tb = d.table(s, { x: rx, y: Y_BODY, widths: [1.6, hw - 1.6], rows: [["役割", "使うところ"], ["NAVY", "扉、結論バンド、表の見出しの行"], ["HEAD", "見出し、表の 1 列目"], ["SUB", "出典、フッター、補足"],
-        ["RED_TEXT", "キッカー、18pt 未満の強調"], ["RED", "番号の丸、図形の塗り、太い線"]], row_h: 0.36 }); // 6 行で、下の箱（4.18 in）の上に収める
-      d.box(s, { x: rx, y: Y_BODY, w: 1.6, h: tb - Y_BODY, line: RED, kind: "ROUND_RECTANGLE" }); // 表の 1 列の強調。赤の線は既定で 2pt
-      for (const [bx, label] of [[rx, "箱 A"], [rx + hw - 2.4, "箱 B"]] as const)
-        d.text(s, { x: bx, y: 4.18, w: 2.4, h: 0.8, parts: label, align: "CENTER", valign: "MIDDLE", fill: CARD, line: RULE });
-      d.arrow(s, { x1: rx + 2.48, y1: 4.58, x2: rx + hw - 2.48, y2: 4.58 });
-      d.band(s, "結論バンド: 言いたいことを 1 文（13pt 太字）", "補足は 11pt の SUB_ON_NAVY。下端は 6.60 in に固定。");
-      d.source(s, ["出典: ", ["Google Slides API のドキュメント", { link: docs }], "（URL へのリンクの例）、", ["p.3 の早見表", { link: 3 }], "（ページへのリンクの例）"]);
-      d.note(s, "部品の見本です。カード、パネル、大きな数字、札、正円の番号（小・中・大の 3 つ）、表と 1 列の強調の囲み（赤の 2pt）、矢印、結論バンド、出典の行を置いています。"
-        + "結論バンドは、だから何をするかを言うページにだけ置きます。");
+    s = d.page({ title: "テーマに入れない色は名前で書き、値はテーマのファイルで替える", lead: "書かなければ既定の値。本文の地が暗いテーマは、HEAD・CARD・SUB_ON_NAVY・ON_RED も書く。", kicker: "早見表" });
+    cw = (W - 4 * 0.2) / 5, ch = 1.1; // 3 行の下を、カードの決まり（box_pad の 0.28 in）より空ける
+    FIXED.forEach(([c, nm, use, fg, line], i) => {
+      const x = X + (i % 5) * (cw + 0.2), y = Y_BODY + Math.floor(i / 5) * (ch + 0.15);
+      d.box(s, { x, y, w: cw, h: ch, fill: c, line });
+      d.text(s, { x: x + PAD, y: y + PAD, w: cw - 2 * PAD, h: ch - 2 * PAD, parts: [[`${nm}\n`, B], `${tone(T, c)}\n`, use], color: on(c, fg), spacing: 115 });
+    });
+    d.source(s, ["出典: deck-design → slides §1（色の決まり）、build-slides の template_dark.md（暗い本文のテーマ）。", ...origin]);
+    d.note(s, `テーマ「${name}」の、テーマに入れない ${FIXED.length} の色です。HEAD・CARD・SUB_ON_NAVY・ON_RED は、書かなければ NAVY・白・RULE・白と同じ色です。`
+      + "DECOR は build_slides.py の章の扉が使い、ページには書きません。");
 
-      s = d.page({ title: "並べ方は中身で選び、まとまりは塗りのない囲みで示す", lead: "見出しと説明の組は items、短い並びは bullets にし、白いカードだけ薄い罫線を付ける。" });
-      d.card(s, { x: X, y: Y_BODY, w: hw, h: 4.2, head: "項目のカード（items）", items: [
-        ["items", "見出しと説明の組を、step の間隔で並べる"], ["step", "既定は 0.95 in。説明が 2 行になるなら広げる"],
-        ["縦の並び", "見出しと説明は 1 つの枠に入れ、改行で分ける"], ["横の並び", "横に並ぶカードは y・h・valign をそろえる"]] });
-      d.card(s, { x: rx, y: Y_BODY, w: hw, h: 1.5 + CARD_DOWN, head: "箇条書き（bullets）", body: "短い項目を並べるときに使う\n1 つの枠の本文は 8 行まで\n字下げは文字の大きさの 1.3 倍", bullets: true });
-      const y0 = 3.48;
-      d.box(s, { x: rx, y: y0, w: hw, h: 1.55, line: SUB, kind: "ROUND_RECTANGLE" }); // 塗りのない角丸は辺と弧を線でつなぐ。継ぎ目の段をここで見る
-      d.text(s, { x: rx + PAD, y: y0 + 0.1, w: hw - 2 * PAD, h: 0.34, parts: "塗りのない角丸の囲み（まとまりを示す）", size: HEAD_PT, color: HEAD, bold: true });
-      cols(2, 0.24, rx + 0.2, hw - 0.4).forEach(([x, w], i) =>
-        d.text(s, { x, y: y0 + 0.55, w, h: 0.8, parts: ["部品 A", "部品 B"][i]!, align: "CENTER", valign: "MIDDLE", fill: PANEL }));
-      const y1 = 5.2; // 強調の赤い点線の囲み。中のカードと同じ半径で、線は赤の既定の 2pt
-      d.box(s, { x: rx, y: y1, w: hw, h: 1.3 + CARD_DOWN, line: RED, kind: "ROUND_RECTANGLE", dash: true });
-      d.card(s, { x: rx + 0.12, y: y1 + 0.12, w: hw - 0.24, h: 1.06 + CARD_DOWN, head: "強調の点線の囲み（dash=True。赤の線は 2pt）", body: "重なる範囲や、見てほしいところを囲む。角は中のカードと同じ丸み" });
-      d.note(s, "項目のカード、箇条書き、塗りのない角丸の囲み、強調の点線の囲みの見本です。塗りのない角丸の囲みは辺と弧を線でつないで描くので、"
-        + "部品を直したら、継ぎ目に段が出ていないかと、点線の囲みの角が中のカードと同じ丸みになっているかを、ここで見ます。");
-    };
+    s = d.page({ title: "部品は役割の色で塗り、大きさと間隔は既定に従う", lead: "カード、パネル、数字、札、正円の番号、表、矢印、結論バンド、出典の行の見本。" });
+    const hw = (W - 0.3) / 2; // d.card の h は、中身を下げる CARD_DOWN の分を足す
+    d.card(s, { x: X, y: Y_BODY, w: hw, h: 1.5 + CARD_DOWN, head: "カードの見出し（本文と同じ大きさの太字）", body: ["本文は 11pt。", ["強調は太字", B], "。\n",
+      ["赤の文字", { color: RED_TEXT, bold: true }], "は 18pt 未満でも読める色。\n", ["リンク", { link: docs }], "は周りの色のまま下線を付ける。"] });
+    d.text(s, { x: X - INSET, y: 3.4, w: hw + 2 * INSET, h: 0.65, parts: [["32", { size: 32, bold: true, color: HEAD }], ["%", { size: 16, bold: true, color: HEAD }],
+      ["  数字 32pt・単位 16pt。赤にするなら RED", { color: SUB }]] });
+    d.card(s, { x: X, y: 4.18, w: hw, h: 0.8 + CARD_DOWN, head: null, body: [["パネル\n", B], "塗りだけで囲み、枠線は付けない。"], fill: PANEL, line: null });
+    ([["GA", GA, STAGE_TEXT], ["Beta", PREVIEW, STAGE_TEXT], ["OSS", OSS, WHITE]] as const).forEach(([label, fill, fg], i) =>
+      d.text(s, { x: X + i * 0.95, y: 5.13, w: 0.8, h: 0.4, parts: label, color: fg, bold: true, align: "CENTER", valign: "MIDDLE", fill }));
+    d.text(s, { x: X + 3.2, y: 5.13, w: 0.8, h: 0.4, parts: "推奨", color: RED_TEXT, bold: true, align: "CENTER", valign: "MIDDLE", fill: RED_SOFT }); // 提供ステージの札と離す
+    ([["small", 4.35], ["medium", 4.85], ["large", 5.45]] as const).forEach(([size, cx], i) => d.num(s, { n: i + 1, cx: X + cx, cy: 5.33, size })); // 正円の番号の 3 つの大きさ
+    const rx = X + hw + 0.3;
+    const tb = d.table(s, { x: rx, y: Y_BODY, widths: [1.6, hw - 1.6], rows: [["役割", "使うところ"], ["NAVY", "扉、結論バンド、表の見出しの行"], ["HEAD", "見出し、表の 1 列目"], ["SUB", "出典、フッター、補足"],
+      ["RED_TEXT", "キッカー、18pt 未満の強調"], ["RED", "番号の丸、図形の塗り、太い線"]], row_h: 0.36 }); // 6 行で、下の箱（4.18 in）の上に収める
+    d.box(s, { x: rx, y: Y_BODY, w: 1.6, h: tb - Y_BODY, line: RED, kind: "ROUND_RECTANGLE" }); // 表の 1 列の強調。赤の線は既定で 2pt
+    for (const [bx, label] of [[rx, "箱 A"], [rx + hw - 2.4, "箱 B"]] as const)
+      d.text(s, { x: bx, y: 4.18, w: 2.4, h: 0.8, parts: label, align: "CENTER", valign: "MIDDLE", fill: CARD, line: RULE });
+    d.arrow(s, { x1: rx + 2.48, y1: 4.58, x2: rx + hw - 2.48, y2: 4.58 });
+    d.band(s, "結論バンド: 言いたいことを 1 文（13pt 太字）", "補足は 11pt の SUB_ON_NAVY。下端は 6.60 in に固定。");
+    d.source(s, ["出典: ", ["Google Slides API のドキュメント", { link: docs }], "（URL へのリンクの例）、", ["p.3 の早見表", { link: 3 }], "（ページへのリンクの例）"]);
+    d.note(s, "部品の見本です。カード、パネル、大きな数字、札、正円の番号（小・中・大の 3 つ）、表と 1 列の強調の囲み（赤の 2pt）、矢印、結論バンド、出典の行を置いています。"
+      + "結論バンドは、だから何をするかを言うページにだけ置きます。");
 
-    const makeAll = (d: Deck) => {
-      make(d);
-      for (const [kind, vs] of Object.entries(state.variants)) { // 表紙・扉のパターンを 1 枚ずつ。1 は make の表紙・扉
-        for (const [i, [, tn]] of [...vs.entries()].sort((a, b) => a[0] - b[0]).slice(1)) {
-          const s = kind === "cover" ? d.cover({ title: `表紙のパターン ${i}`, kicker: `d.cover(…, variant=${i})`, sub: `地: ${tn}`, variant: i })
-            : d.divider({ num: String(i).padStart(2, "0"), title: `扉のパターン ${i}`, sub: `d.divider(…, variant=${i})。地: ${tn}`, variant: i });
-          d.note(s, `${kind === "cover" ? "表紙" : "章の扉"}のパターン ${i} です（地の明るさ ${tn}）。会社のテンプレートの図形と写真を残し、文字の色は地に合わせます。`);
-        }
+    s = d.page({ title: "並べ方は中身で選び、まとまりは塗りのない囲みで示す", lead: "見出しと説明の組は items、短い並びは bullets にし、白いカードだけ薄い罫線を付ける。" });
+    d.card(s, { x: X, y: Y_BODY, w: hw, h: 4.2, head: "項目のカード（items）", items: [
+      ["items", "見出しと説明の組を、step の間隔で並べる"], ["step", "既定は 0.95 in。説明が 2 行になるなら広げる"],
+      ["縦の並び", "見出しと説明は 1 つの枠に入れ、改行で分ける"], ["横の並び", "横に並ぶカードは y・h・valign をそろえる"]] });
+    d.card(s, { x: rx, y: Y_BODY, w: hw, h: 1.5 + CARD_DOWN, head: "箇条書き（bullets）", body: "短い項目を並べるときに使う\n1 つの枠の本文は 8 行まで\n字下げは文字の大きさの 1.3 倍", bullets: true });
+    const y0 = 3.48;
+    d.box(s, { x: rx, y: y0, w: hw, h: 1.55, line: SUB, kind: "ROUND_RECTANGLE" }); // 塗りのない角丸は辺と弧を線でつなぐ。継ぎ目の段をここで見る
+    d.text(s, { x: rx + PAD, y: y0 + 0.1, w: hw - 2 * PAD, h: 0.34, parts: "塗りのない角丸の囲み（まとまりを示す）", size: HEAD_PT, color: HEAD, bold: true });
+    cols(2, 0.24, rx + 0.2, hw - 0.4).forEach(([x, w], i) =>
+      d.text(s, { x, y: y0 + 0.55, w, h: 0.8, parts: ["部品 A", "部品 B"][i]!, align: "CENTER", valign: "MIDDLE", fill: PANEL }));
+    const y1 = 5.2; // 強調の赤い点線の囲み。中のカードと同じ半径で、線は赤の既定の 2pt
+    d.box(s, { x: rx, y: y1, w: hw, h: 1.3 + CARD_DOWN, line: RED, kind: "ROUND_RECTANGLE", dash: true });
+    d.card(s, { x: rx + 0.12, y: y1 + 0.12, w: hw - 0.24, h: 1.06 + CARD_DOWN, head: "強調の点線の囲み（dash=True。赤の線は 2pt）", body: "重なる範囲や、見てほしいところを囲む。角は中のカードと同じ丸み" });
+    d.note(s, "項目のカード、箇条書き、塗りのない角丸の囲み、強調の点線の囲みの見本です。塗りのない角丸の囲みは辺と弧を線でつないで描くので、"
+      + "部品を直したら、継ぎ目に段が出ていないかと、点線の囲みの角が中のカードと同じ丸みになっているかを、ここで見ます。");
+  };
+
+  const makeAll = (d: Deck) => {
+    make(d);
+    for (const [kind, vs] of Object.entries(state.variants)) { // 表紙・扉のパターンを 1 枚ずつ。1 は make の表紙・扉
+      for (const [i, [, tn]] of [...vs.entries()].sort((a, b) => a[0] - b[0]).slice(1)) {
+        const s = kind === "cover" ? d.cover({ title: `表紙のパターン ${i}`, kicker: `d.cover(…, variant=${i})`, sub: `地: ${tn}`, variant: i })
+          : d.divider({ num: String(i).padStart(2, "0"), title: `扉のパターン ${i}`, sub: `d.divider(…, variant=${i})。地: ${tn}`, variant: i });
+        d.note(s, `${kind === "cover" ? "表紙" : "章の扉"}のパターン ${i} です（地の明るさ ${tn}）。会社のテンプレートの図形と写真を残し、文字の色は地に合わせます。`);
       }
-    };
+    }
+  };
 
-    const title = `AI Desk Tools｜テーマ「${name}」の見本`;
-    await phrasePrefetch(() => makeAll(new Deck(title, { run: o.run })), o.segment ?? budoux); // Python の make_deck が先に回す
-    return makeDeck(makeAll, title, { run: o.run });
-  });
+  const title = `AI Desk Tools｜テーマ「${name}」の見本`;
+  await phrasePrefetch(() => makeAll(new Deck(title, { run: o.run })), o.segment ?? budoux); // Python の make_deck が先に回す
+  return makeDeck(makeAll, title, { run: o.run });
 }
 
 const ln = (l: Dict): string => l.layoutProperties.displayName;
@@ -612,7 +615,7 @@ export async function template(name: string, o: TemplateOpts = {}): Promise<Temp
       const m = measured(t, master, extras);
       await batch(pid, styles(name, m, master, blank, extras));
       useLayouts(await request("GET", `${SLIDES}/${pid}?fields=layouts(objectId,pageElements(description))`)); // 見本の表紙・扉を、置き物に重ならない幅で組む
-      await build(pid, await specimen(name, m, origin, o), deckThemeTools, { force: true }); // 直前に配色を変えているので、リビジョンの確認はしない
+      await build(pid, await specimenIn(name, m, origin, o), deckThemeTools, { force: true }); // 直前に配色を変えているので、リビジョンの確認はしない
       await publish(pid, name, m);
       const changed = !isDeepStrictEqual(m, t);
       if (changed && o.wsThemes) { // 測った文字の幅と地の明るさ。組み込みのファイルは書き換えず、いつもワークスペースのファイルに書く

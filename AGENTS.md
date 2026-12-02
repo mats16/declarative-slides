@@ -1,0 +1,41 @@
+# AGENTS.md
+
+A library that compiles declarative slide JSON into both local SVG and Google Slides. See [README.md](README.md) for the CLI and [PORTING.md](PORTING.md) for the rules of the port from Python.
+
+## Layout
+
+- `packages/core` (`@od/core`, private): glyph width tables, Japanese line breaking, BudouX, color contrast, Python-compatible rounding.
+- `packages/slides` (`od-slides`): `spec/` (JSON validation and resolution), `deck.ts` and `theme.ts` (Slides requests), `engine.ts` (`loadDeck`), `compile.ts` (exclusive use of shared settings), `svg.ts`, `raster.ts`, `html.ts` (local rendering), `google/` (Slides API), `template.ts`, `cli.ts`.
+- `fixtures/python/`: golden output from the Python implementation. Tests compare against it by value.
+- Remaining work and its order is tracked in issue #12. One issue per PR.
+
+## Commands
+
+Use Bun 1.2.20 (`.bun-version`). Other versions change the generated viewer.
+
+```sh
+bun install
+bun test                      # every *.test.ts
+bunx tsc --noEmit -p .        # must pass
+bun run test:node             # build for Node and load the public entry from Node
+bun packages/slides/tools/gen_viewer.ts   # rerun after editing browser.ts, viewer.ts, svg.ts, html-entry.ts
+```
+
+Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. Also run `bun run test:node` when touching the public entry or packaging.
+
+## Rules
+
+- Write against Node APIs (`node:fs`, `node:path`, `node:crypto`, `fetch`); the npm package runs on Node. Bun-only APIs are for `tools/` and tests.
+- Keep output identical to the Python implementation (ai-desktools `skills/build-slides/scripts/`; read only, never edit). Compare JSON by value (Python `2.0` equals JS `2`). If a change alters fixtures, explain why in the PR.
+- Count and index strings with `chars()` from `@od/core/py` (Python indexes code points, JS UTF-16). Slides API indexes stay UTF-16. Use `pyRound` for rounding and `fsum`/`sum` for sums; keep the float operation order.
+- User-facing errors are `OdError` (`@od/core/errors`) with Japanese messages.
+- Theme, glyph widths, assets, etc. live in module state and are guarded by `compile()` (`packages/slides/src/compile.ts`), one compilation at a time. New shared state must be set inside that guard.
+- Copyright notice and company name come in as arguments. The library never reads `desk.toml` or host-specific settings.
+- `src/viewer.gen.ts` is generated: rerun `gen_viewer.ts` instead of editing it.
+- Code comments, test names and user-facing text are in Japanese. Comments state only the why the code cannot show.
+- A shortcut with a known limit gets `// shortcut: <limit>. <when to fix>`.
+
+## Git
+
+- Branch from `main`. Commit with `git commit -s` (Signed-off-by).
+- Commit titles and PRs are in English.
