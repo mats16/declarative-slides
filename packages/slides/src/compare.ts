@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { OdError } from "@od/core/errors";
 import { checkFonts, imagePixels, pixelsToWebp, rasterPixels, sizeSvg, type FontFile, type Pixels, type Size } from "./raster.ts";
 import { ap, mat, mul, pt, toSvg, type M, type Presentation, type ResolveImage } from "./svg.ts";
-import { request, SLIDES } from "./google/request.ts";
+import { DRIVE, request, SLIDES } from "./google/request.ts";
 import { thumbnails, type Thumb } from "./google/thumbs.ts";
 
 // biome-ignore lint: presentations.get の JSON は形がゆるい
@@ -47,7 +47,16 @@ const pad = (n: number, total: number) => String(n).padStart(String(Math.max(tot
 // shortcut: 同じ保存先への同時取得は扱わない。並行して取得する用途ができたら保存先単位で排他する
 export async function googleReference(pid: string, o: { size?: Size; pages?: number[]; out?: string } = {}): Promise<Reference> {
   const size = o.size ?? "medium";
-  const p = await request("GET", `${SLIDES}/${pid}?fields=presentationId,revisionId,${REF_FIELDS}`);
+  const url = `${SLIDES}/${pid}?fields=presentationId,revisionId,${REF_FIELDS}`;
+  let p = await request("GET", url);
+  const version = async (): Promise<string> => {
+    const v = (await request("GET", `${DRIVE}/files/${pid}?fields=version&supportsAllDrives=true`)).version;
+    if (!v) throw new OdError("Google のデッキの版を確認できないため、画像を保存せずに止めた");
+    return v;
+  };
+  // 閲覧者には Slides の revisionId が返らないので、Drive の版で形と画像を挟む
+  const driveVersion = p.revisionId ? undefined : await version();
+  if (driveVersion) p = await request("GET", url);
   const walk = (v: unknown): void => { // 画像の一時 URL は 30 分で切れ、知っていれば誰でも開ける（残さない）
     if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) (k === "contentUrl" ? delete (v as Obj)[k] : walk(x));
@@ -55,18 +64,24 @@ export async function googleReference(pid: string, o: { size?: Size; pages?: num
   walk(p);
   p.presentationId = pid;
   p.thumbnailSize = size;
+  p.referenceVersion = driveVersion;
   const n = p.slides?.length ?? 0, file = (page: number) => join(o.out!, `p-${pad(page, n)}.png`);
+  const pages = o.pages ?? Array.from({ length: n }, (_, i) => i + 1);
+  const bad = pages.filter((page) => !Number.isInteger(page) || page < 1 || page > n);
+  if (bad.length) throw new OdError(`ページ ${bad.join(", ")} はない（${n} ページ）`);
   let same = false;
   if (o.out !== undefined && existsSync(join(o.out, "presentation.json"))) {
     const old = JSON.parse(readFileSync(join(o.out, "presentation.json"), "utf8"));
-    const pages = o.pages ?? Array.from({ length: n }, (_, i) => i + 1);
-    same = !!p.revisionId && old.presentationId === pid && old.revisionId === p.revisionId && old.thumbnailSize === size;
+    const unchanged = driveVersion ? old.referenceVersion === driveVersion : !!p.revisionId && old.revisionId === p.revisionId;
+    same = unchanged && old.presentationId === pid && old.thumbnailSize === size;
     if (same && pages.every((g) => existsSync(file(g)))) return readReference(o.out, pages);
   }
-  const got = (await thumbnails(pid, { size, pages: o.pages, lossless: true })) as Thumb[];
-  const images = got.map((t) => ({ page: t.page, data: new Uint8Array(Buffer.from(t.data, "base64")) }));
-  const after = await request("GET", `${SLIDES}/${pid}?fields=revisionId`);
-  if (p.revisionId !== after.revisionId) throw new OdError("画像を取る間に Google のデッキが変わったため、保存せずに止めた。もう一度比べる");
+  const missing = same ? pages.filter((page) => !existsSync(file(page))) : pages;
+  const got = (await thumbnails(pid, { size, pages: missing, lossless: true })) as Thumb[];
+  const downloaded = new Map(got.map((t) => [t.page, new Uint8Array(Buffer.from(t.data, "base64"))]));
+  const images = pages.map((page) => ({ page, data: downloaded.get(page) ?? new Uint8Array(readFileSync(file(page))) }));
+  const after = driveVersion ? await version() : (await request("GET", `${SLIDES}/${pid}?fields=revisionId`)).revisionId;
+  if ((driveVersion ?? p.revisionId) !== after) throw new OdError("画像を取る間に Google のデッキが変わったため、保存せずに止めた。もう一度比べる");
   if (o.out !== undefined) {
     mkdirSync(o.out, { recursive: true });
     // 書きかけを有効なキャッシュにせず、別のリビジョンの未取得ページを残さない
@@ -99,10 +114,9 @@ export function readReference(dir: string, pages?: number[]): Reference {
 // ---- 形 ----
 type Box = { x: number; y: number; w: number; h: number; kind: string; e: Obj };
 
-/** ページの要素の外接矩形（pt）。キーは ID から、組んだ回の印（先頭）と build が足す印（ページの k…h…、画像の i…）を除いたもの */
+/** ページの要素の外接矩形（pt）。生成した ID はページ内の採番順で対応づける */
 function boxes(slide: Obj): Map<string, Box> {
-  const sid: string = slide.objectId ?? "", run = /^(.*?)_\d+/.exec(sid)?.[1] ?? "";
-  const key = (id: string) => (run && id.startsWith(run) ? id.slice(run.length) : id).replace(/^(_\d+)(?:k[0-9a-z]*)?(?:h[0-9a-f]+|i[0-9a-f]+)/, "$1");
+  const sid: string = slide.objectId ?? "", run = /^(.*)_\d+(?:k[0-9a-z]*)?(?:h[0-9a-f]+)?$/.exec(sid)?.[1];
   const out = new Map<string, Box>();
   const walk = (e: Obj, parent: M) => {
     const m = mul(parent, mat(e.transform ?? (e.elementGroup ? undefined : { scaleX: 1, scaleY: 1 })));
@@ -120,10 +134,19 @@ function boxes(slide: Obj): Map<string, Box> {
     }
     const x = Math.min(...xs), y = Math.min(...ys);
     const kind = e.table ? "table" : e.line ? "line" : e.image ? "image" : e.shape?.placeholder ? `placeholder ${e.shape.placeholder.type}` : e.shape ? e.shape.shapeType : "element";
-    out.set(key(e.objectId ?? ""), { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y, kind, e });
+    out.set(e.objectId ?? "", { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y, kind, e });
   };
   for (const e of slide.pageElements ?? []) walk(e, [1, 0, 0, 1, 0, 0]);
-  return out;
+  if (!run) return out;
+  const sequence = (id: string) => {
+    if (!id.startsWith(`${run}_`)) return null;
+    const m = /^(\d+)(?:i[0-9a-f]+)?$/.exec(id.slice(run.length + 1));
+    return m ? Number(m[1]) : null;
+  };
+  // フッターは全ページを作った後に採番されるので、ページの ID との差では対応づかない
+  const ids = [...out.keys()].flatMap((id) => sequence(id) === null ? [] : [sequence(id)!]).sort((a, b) => a - b);
+  const keys = new Map(ids.map((id, i) => [id, `#${i + 1}`]));
+  return new Map([...out].map(([id, box]) => [id === `${sid}_n` ? "#slide_n" : keys.get(sequence(id)!) ?? id, box]));
 }
 
 const f1 = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
@@ -206,7 +229,7 @@ async function browserPixels(chrome: string, dir: string, svg: string, [w, h]: [
 }
 
 /** deck（presentationOf の手元の JSON）を ref の Google の画像と比べる。画像ごとにその幅・高さで手元を描く。
- * browser に Chrome のパスを渡すと、同じ SVG をブラウザーでも描いて比べる。out を渡すと、並べた画像（p-NN.webp）を書く */
+ * browser に Chrome のパスを渡すと、同じ SVG をブラウザーでも描いて比べる。out を渡すと、並べた画像（compare-p-NN.webp）を書く */
 export async function compare(deck: Presentation, ref: Reference, o: { fonts: FontFile[]; resolveImage?: ResolveImage; tolerance?: number; browser?: string; out?: string; warnings?: string[] }): Promise<PageReport[]> {
   const n = deck.slides?.length ?? 0, tol = o.tolerance ?? TOLERANCE;
   const bad = ref.images.filter((r) => !Number.isInteger(r.page) || r.page < 1 || r.page > n);
@@ -239,7 +262,7 @@ export async function compare(deck: Presentation, ref: Reference, o: { fonts: Fo
         shots.push(b);
       }
       if (o.out !== undefined) {
-        rep.image = join(o.out, `p-${pad(r.page, n)}.webp`);
+        rep.image = join(o.out, `compare-p-${pad(r.page, n)}.webp`);
         writeFileSync(rep.image, await pixelsToWebp(sideBySide(g, shots, mask)));
       }
       out.push(rep);

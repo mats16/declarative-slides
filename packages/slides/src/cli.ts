@@ -234,9 +234,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       return out(await thumbnails(fileId(a.pos[1]!), { size: size(a), pages: pages(a), lossless: a.bools.has("--lossless"), out: a.bools.has("--base64") ? undefined : (one(a, "--out") ?? "thumbnails") }));
     }
     case "compare": {
-      const [l, p] = await local(a);
+      need(a, 2);
       const dir = one(a, "--out") ?? "compare", saved = one(a, "--google"), pid = one(a, "--presentation");
       if (!saved === !pid) throw new OdError("compare には --presentation か --google のどちらか 1 つを渡す");
+      const l = saved ? await loadDeck(a.pos[1]!, loadOpts(a)) : (await remote(a, fileId(pid!), a.pos[1]!, DECK_FIELDS)).l;
+      const p = presentationOf(l) as Presentation;
       const ref = saved ? readReference(saved, pages(a)) : await googleReference(fileId(pid!), { size: size(a), pages: pages(a), out: join(dir, "google", size(a)) });
       const tol = one(a, "--tolerance");
       if (tol !== undefined && !(Number(tol) >= 0 && Number(tol) < 1)) throw new OdError(`--tolerance はページの幅・高さに対する割合（0 以上 1 未満）: ${tol}`);

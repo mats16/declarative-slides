@@ -14,16 +14,18 @@ od-slides compare fixtures/parity/deck.json --google fixtures/compare/parity/med
 od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ```
 
-標準出力はページごとの `pixels`（違う画素の割合。`local` は resvg、`browser` は Chrome）と `structure`（形の差）。`--out` には、Google・手元・（ブラウザー）・差（Google を薄くして、違う画素を赤）を横に並べた `p-NN.webp` を書く。
+標準出力はページごとの `pixels`（違う画素の割合。`local` は resvg、`browser` は Chrome）と `structure`（形の差）。`--out` には、Google・手元・（ブラウザー）・差（Google を薄くして、違う画素を赤）を横に並べた `compare-p-NN.webp` を書く。参照画像の `p-NN.webp` と名前を分けるので、同じフォルダを渡しても参照を上書きしない。
 
 ライブラリからは `googleReference(pid, { size, out })` か `readReference(dir)` で比べる相手を作り、`compare(presentationOf(loaded), ref, { fonts, resolveImage })` に渡す。`build` → `googleReference` → `compare` が Google を呼ぶ流れ、`readReference` → `compare` が Google を呼ばない流れ。
 
-キャッシュはデッキ・リビジョン・大きさが同じときだけ使う。一部のページだけを取り直す場合も、以前のリビジョンの画像は残さない。取得中にリビジョンが変わったら保存せずに止める。同じ保存先への取得は順番に実行する。保存済み画像は、同じページの PNG と WebP があれば lossless の PNG を優先し、指定したページが欠けていれば止める。
+キャッシュはデッキ・リビジョン・大きさが同じときだけ使い、不足したページだけを取得する。閲覧権限で Slides の `revisionId` が返らない場合は、Drive の `version` を使う。一部のページだけを取り直す場合も、以前の版の画像は残さない。取得中に版が変わったときや版を確認できないときは、保存せずに止める。同じ保存先への取得は順番に実行する。保存済み画像は、同じページの PNG と WebP があれば lossless の PNG を優先し、指定したページが欠けていれば止める。
+
+`--presentation` は `build` と同じ規則で対象デッキのテーマを継承し、原稿に書いたテーマと違えば止める。`--google` は原稿のテーマ（省略時は navy）で組むので、白や青の参照画像を使うときは原稿にも同じテーマを書く。
 
 ## 何を見るか
 
 - 画素: 手元の画素が Google の画像の許容値の距離の中に同じ色（各色の差が 24 以下）を持たない、またはその逆の画素を数える。縁の 1 画素のずれは数えない。`small` は大きな配置の差、改行は `medium` 以上で見る。
-- 形: 組んだ回の印と build が足す印（ページの `k…h…`、画像の `i…`）を除いた ID で要素を対応づけ、外接矩形の差を出す。表は列の幅と行の高さの和で比べる。`cause` は直す場所で、`google` は Google の挙動への合わせ込み（受け継いだ placeholder・ページ番号、Google だけにある要素）、`engine` は共通の engine（表の行の高さ）。
+- 形: 生成された要素はページ内の採番順で対応づけ、外接矩形の差を出す。別のページの変更でデッキ全体の連番がずれても対応は変わらない。独自の ID はそのまま照合し、ページ番号の placeholder は別に扱う。表は列の幅と行の高さの和で比べる。`cause` は直す場所で、`google` は Google の挙動への合わせ込み（受け継いだ placeholder・ページ番号、Google だけにある要素）、`engine` は共通の engine（表の行の高さ）。
 - はみ出し: 両方の出力が同じように崩れても差には出ないので、ページからはみ出す要素は出力ごとに出す（`off-page`）。重なり・切れは #7 の lint で見る。
 
 ## 全見本の期待値

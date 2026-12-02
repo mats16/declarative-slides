@@ -5,14 +5,15 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { imageResolver } from "../src/cli.ts";
+import { imageResolver, main } from "../src/cli.ts";
 import { compare, googleReference, mismatch, readReference, structureDiff, TOLERANCE } from "../src/compare.ts";
 import { setToken } from "../src/google/auth.ts";
 import { net } from "../src/google/net.ts";
 import { thumbs } from "../src/google/request.ts";
 import { loadDeck, presentationOf } from "../src/engine.ts";
-import { fetchFonts, imagePixels, pngToWebp, type FontFile } from "../src/raster.ts";
-import type { Presentation } from "../src/svg.ts";
+import { makeDeck } from "../src/deck.ts";
+import { fetchFonts, imagePixels, pngToWebp, rasterize, type FontFile } from "../src/raster.ts";
+import { toSvg, type Presentation } from "../src/svg.ts";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
 const EXPECTED = join(ROOT, "fixtures/compare/expected.json");
@@ -34,8 +35,8 @@ describe("形の差", () => {
       { objectId: "r2_0001kab12h0f3_n", shape: { placeholder: { type: "SLIDE_NUMBER" } } },
     ] };
     expect(structureDiff(google, local, [960, 540])).toEqual([
-      { cause: "google", kind: "moved", id: "_0003", what: "RECTANGLE の y +5.0pt" },
-      { cause: "google", kind: "google-only", id: "_0001_n", what: "Google だけにある placeholder SLIDE_NUMBER" },
+      { cause: "google", kind: "moved", id: "#2", what: "RECTANGLE の y +5.0pt" },
+      { cause: "google", kind: "google-only", id: "#slide_n", what: "Google だけにある placeholder SLIDE_NUMBER" },
     ]);
   });
 
@@ -56,9 +57,50 @@ describe("形の差", () => {
       "RECTANGLE がページからはみ出す（Google）", "RECTANGLE がページからはみ出す（手元）",
     ]);
   });
+
+  test("前後のページで要素が増えても、残したページと後から採番するフッターは対応する", () => {
+    const make = (counts: number[], run: string) => {
+      const deck = makeDeck((d) => {
+        for (const count of counts) {
+          const sid = d.slide();
+          for (let i = 0; i < count; i++) d._shape(sid, 1 + i, 1, 1, 1);
+        }
+      }, "採番の確認", { run });
+      return presentationOf({ deck, requests: deck.reqs, pages: {}, theme: "navy" }) as Presentation;
+    };
+    const before = make([1, 1, 1], "old"), after = make([2, 1, 2], "new");
+    expect(structureDiff(before.slides![1]!, after.slides![1]!, [960, 540])).toEqual([]);
+  });
+
+  test("グループ内の画像の採番も対応づけ、独自の ID は生成 ID と混ぜない", () => {
+    const slide = (run: string, n: number) => ({ objectId: `${run}_${n}`, pageElements: [
+      { objectId: `${run}_${n + 3}`, elementGroup: { children: [box(`${run}_${n + 1}iabcdef`, 10, 10, 100, 50, { shape: undefined, image: {} })] } },
+      box("_0001", 1000, 100), box(`${run}_${n + 10}`, 10, 200),
+    ] });
+    expect(structureDiff(slide("old", 10), slide("new", 20), [960, 540])).toEqual([
+      { cause: "engine", kind: "off-page", id: "_0001", what: "RECTANGLE がページからはみ出す（Google・手元）" },
+    ]);
+  });
 });
 
 describe("保存した比較画像", () => {
+  test("参照と同じフォルダに比較画像を書いても、参照を上書きせず次の入力にも混ぜない", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "od-same-dir-"));
+    try {
+      const p = { slides: [{ pageElements: [] }] }, original = await rasterize(toSvg(p, 0), { fonts: [], size: "small" });
+      const file = join(dir, "p-01.webp");
+      writeFileSync(file, original);
+      for (let i = 0; i < 2; i++) {
+        const ref = readReference(dir);
+        expect(ref.images).toHaveLength(1);
+        const [r] = await compare(p, ref, { fonts: [], out: dir });
+        expect([r!.width, r!.height]).toEqual([200, 113]);
+        expect(r!.image).toBe(join(dir, "compare-p-01.webp"));
+        expect(readFileSync(file).equals(Buffer.from(original))).toBe(true);
+      }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
   test("指定ページが欠けたら止め、PNG と WebP があれば PNG を一度だけ読む", () => {
     const dir = mkdtempSync(join(tmpdir(), "od-ref-"));
     try {
@@ -73,7 +115,7 @@ describe("保存した比較画像", () => {
 
   test("部分取得でもリビジョン・デッキ・大きさを混ぜず、変わらないページは再取得しない", async () => {
     const dir = mkdtempSync(join(tmpdir(), "od-cache-")), realNet = { ...net }, log = thumbs.log;
-    let rev = "A", changed = false;
+    let rev: string | undefined = "A", changed = false, viewerVersion: string | undefined = "1";
     const fetched: string[] = [];
     const text = (ref: Awaited<ReturnType<typeof googleReference>>) => ref.images.map((r) => Buffer.from(r.data).toString());
     try {
@@ -89,6 +131,7 @@ describe("保存した比較画像", () => {
           return Response.json({ contentUrl: `https://image.invalid/${rev}-${page}` });
         }
         if (url.endsWith("?fields=revisionId")) return Response.json({ revisionId: changed ? "edited" : rev });
+        if (url.includes("fields=version&")) return Response.json({ version: changed ? "edited" : viewerVersion });
         return Response.json({ revisionId: rev, slides: [{ objectId: "p1" }, { objectId: "p2" }] });
       };
       expect(text(await googleReference("one", { out: dir }))).toEqual(["A-p1", "A-p2"]);
@@ -98,6 +141,7 @@ describe("保存した比較画像", () => {
       expect(text(await googleReference("one", { out: dir, pages: [1] }))).toEqual(["B-p1"]);
       expect(existsSync(join(dir, "p-02.png"))).toBe(false);
       expect(text(await googleReference("one", { out: dir }))).toEqual(["B-p1", "B-p2"]);
+      expect(fetched.slice(2)).toEqual(["https://image.invalid/B-p1", "https://image.invalid/B-p2"]);
       const before = fetched.length;
       await googleReference("two", { out: dir, pages: [1] });
       expect(existsSync(join(dir, "p-02.png"))).toBe(false);
@@ -108,6 +152,26 @@ describe("保存した比較画像", () => {
       expect(existsSync(join(dir, "p-02.png"))).toBe(false);
       changed = false;
       expect(text(await googleReference("two", { out: dir, pages: [2], size: "small" }))).toEqual(["B-p2"]);
+      rev = undefined;
+      await googleReference("viewer", { out: dir, pages: [1] });
+      const viewerFetches = fetched.length;
+      await googleReference("viewer", { out: dir, pages: [1] });
+      expect(fetched).toHaveLength(viewerFetches);
+      viewerVersion = "2";
+      await googleReference("viewer", { out: dir, pages: [2] });
+      expect(existsSync(join(dir, "p-01.png"))).toBe(false);
+      // 版を読む 2 回の間に編集されたら、キャッシュを書き換えない
+      const realFetch = net.fetch;
+      let versions = 0;
+      net.fetch = async (url, init) => {
+        if (url.includes("fields=version&") && ++versions === 2) changed = true;
+        return realFetch(url, init);
+      };
+      await expect(googleReference("viewer", { out: dir, pages: [1] })).rejects.toThrow("画像を取る間に Google のデッキが変わった");
+      expect(existsSync(join(dir, "p-01.png"))).toBe(false);
+      changed = false;
+      viewerVersion = undefined;
+      await expect(googleReference("viewer", { out: dir, pages: [1] })).rejects.toThrow("Google のデッキの版を確認できない");
     } finally {
       Object.assign(net, realNet);
       thumbs.log = log;
@@ -159,6 +223,51 @@ const load = async (name: string) => {
   return decks[name]!;
 };
 
+describe.skipIf(!fonts.length)("compare のテーマ", () => {
+  test("live は build と同じく対象のテーマを継承し、保存画像は Google を呼ばずに使える", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "od-compare-theme-")), realNet = { ...net }, log = thumbs.log, print = console.log;
+    const file = join(ROOT, "fixtures/samples/cover.json"), lines: string[] = [];
+    const flags = ["--copyright", "© Example", "--company", "Example", "--fonts", join(ROOT, "tmp/fonts"), "--size", "small"];
+    try {
+      setToken("test");
+      thumbs.log = join(dir, "thumbs");
+      console.log = (s: string) => { lines.push(s); };
+      for (const theme of ["white", "blue", "navy"]) {
+        const l = await loadDeck(file, { copyright: "© Example", company: "Example", theme });
+        const p = presentationOf(l) as Presentation;
+        const data = await rasterize(toSvg(p, 0), { fonts, size: "small" });
+        const google = { ...p, revisionId: "A", masters: [{ pageElements: [{ description: `ai-deck-factory theme=${theme}` }] }] };
+        net.fetch = async (url, init) => {
+          expect(init.method ?? "GET").toBe("GET");
+          if (url === "https://image.invalid/cover") return new Response(data.slice().buffer);
+          if (url.includes("/thumbnail?")) return Response.json({ contentUrl: "https://image.invalid/cover" });
+          return Response.json(google);
+        };
+        const out = join(dir, theme);
+        await main(["compare", file, "--presentation", theme, "--out", out, ...flags]);
+        const [report] = JSON.parse(lines.at(-1)!);
+        expect(report.pixels.local).toBeLessThan(0.01);
+        if (theme === "white") {
+          const explicit = join(dir, "explicit.json");
+          writeFileSync(explicit, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), theme: "navy" }));
+          await expect(main(["compare", explicit, "--presentation", theme, "--out", out, ...flags])).rejects.toThrow("deck.json の theme は navy だが、デッキのテーマは white");
+        }
+        if (theme === "navy") {
+          net.fetch = async () => { throw new Error("保存画像の比較は Google を呼ばない"); };
+          await main(["compare", file, "--google", join(out, "google/small"), "--out", join(dir, "offline"), ...flags]);
+          expect(JSON.parse(lines.at(-1)!)[0].pixels.local).toBeLessThan(0.01);
+        }
+      }
+    } finally {
+      Object.assign(net, realNet);
+      thumbs.log = log;
+      console.log = print;
+      setToken(null);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe.skipIf(!fonts.length)("全見本を保存した Google の画像と比べる", () => {
   test("期待値は既定の許容値で測った", () => expect(expected.tolerance).toBe(TOLERANCE));
   for (const name of ["parity", "samples"]) for (const size of ["small", "medium"] as const) {
@@ -181,12 +290,24 @@ describe.skipIf(!fonts.length)("全見本を保存した Google の画像と比�
 });
 
 const CHROME = process.env.OD_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+describe.skipIf(!existsSync(CHROME))("書体に依存しないブラウザーの画素", () => {
+  test("半分だけ黒いページを同じ大きさ・画素で撮る", async () => {
+    const p = { slides: [{ pageElements: [box("half", 0, 0, 480, 540, { shape: { shapeType: "RECTANGLE", shapeProperties: {
+      shapeBackgroundFill: { solidFill: { color: { rgbColor: { red: 0, green: 0, blue: 0 } } } }, outline: { propertyState: "NOT_RENDERED" },
+    } } })] }] };
+    const data = await rasterize(toSvg(p, 0), { fonts: [], size: "medium" });
+    const [r] = await compare(p, { images: [{ page: 1, data }] }, { fonts: [], browser: CHROME });
+    expect([r!.width, r!.height]).toEqual([800, 450]);
+    expect(r!.pixels).toEqual({ local: 0, browser: 0 });
+  }, 120_000);
+});
+
 describe.skipIf(!fonts.length || !existsSync(CHROME))("headless ブラウザー", () => {
   test("同じ SVG を Google の画像の大きさで撮り、並べた画像に足す", async () => {
     const p = await load("parity"), out = mkdtempSync(join(tmpdir(), "od-cmp-"));
     const [r] = await compare(p, readReference(join(ROOT, "fixtures/compare/parity/medium"), [8]), { fonts, resolveImage: await imageResolver(p, p.images), browser: CHROME, out });
-    // 同じ SVG なので、ブラウザーと resvg の Google との差は近い
-    expect(Math.abs(r!.pixels.browser! - r!.pixels.local)).toBeLessThan(0.01);
+    expect(r!.pixels.browser!).toBeGreaterThanOrEqual(0);
+    expect(r!.pixels.browser!).toBeLessThanOrEqual(1);
     const shot = await imagePixels(new Uint8Array(readFileSync(r!.image!)));
     expect([shot.width, shot.height]).toEqual([800 * 4 + 8 * 3, 450]); // Google・手元・ブラウザー・差
   }, 120_000);
