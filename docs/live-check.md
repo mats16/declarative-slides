@@ -64,7 +64,7 @@ bun packages/slides/src/cli.ts plan <Python のデッキ> fixtures/parity/deck.j
 (cd <作業場所>/build && DESK_CONFIG= python3 -I $S/build_slides.py plan <TS のデッキ>)
 ```
 
-`tools/live_compare.ts` は、組むたびに変わる値（ID の先頭の run、Google が付ける ID、リビジョン、画像の URL、タイトル）をそろえてから値で比べ、画像は画素で比べる。`packages/slides/test/google.test.ts` の見本のハッシュは、Python の `pages_of` を同じ作業場所で呼んで出した（`B.new_run = lambda: "r0"` のあと `B.deck_context`・`B.load_make`・`B.phrase_prefetch`・`B.Deck`・`B.resolved`・`B.pages_of`。`tools/export_google.py` と同じ流れ）。
+`tools/live_compare.ts` は、ID の定義と参照（リストのキーも含む）、最上位の presentationId・revisionId・title、画像の一時 URL をそろえてから値で比べ、画像は画素で比べる。要素のアクセシビリティ用タイトル・本文・ノート・外部リンクはそのまま比べる。`packages/slides/test/google.test.ts` の見本のハッシュは、Python の `pages_of` を同じ作業場所で呼んで出した（`B.new_run = lambda: "r0"` のあと `B.deck_context`・`B.load_make`・`B.phrase_prefetch`・`B.Deck`・`B.resolved`・`B.pages_of`。`tools/export_google.py` と同じ流れ）。
 
 ### ブラウザー（手で）
 
@@ -117,6 +117,7 @@ bun packages/slides/src/cli.ts serve /tmp/parity/deck.json --port 8765 "${B[@]}"
 
 ## 残る差と、確かめていないこと
 
+- 上記の実環境の記録のあと、構造比較が本文中の ID らしい文字列や要素のタイトルまで消していた問題を修正した。修正はオフラインの回帰テストで確認し、Google 上のデッキの比較は再実行していない。画像の比較方法は変えていない。
 - 比べたテーマは navy だけ。white・blue は `fixtures/python/` の値での一致だけ。
 - 手元の SVG と Google の画像の差は、この確認では測っていない（#5 の compare と #6）。
 - `build` は deck.json のテーマの名前の切り替えを受け付けず、`new` で作り直すよう案内する（Python と同じ）。

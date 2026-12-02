@@ -1,6 +1,6 @@
 // 実環境の確認（docs/live-check.md）: Google 上の 2 つのデッキを、presentations.get の形と Google が描いた画像で比べる。Google を読むだけで書かない。
 // usage: bun tools/live_compare.ts <デッキ A> <デッキ B> [--out <フォルダ>]
-//   形は、組むたびに変わる値（ID の先頭の run・Google が付ける ID・リビジョン・画像の URL・タイトル）をそろえてから値で比べ、違う場所を最大 20 個出す。
+//   形は、ID と参照・リビジョン・画像の一時 URL・デッキのタイトルをそろえてから値で比べ、違う場所を最大 20 個出す。
 //   画像は large の PNG を画素で比べ、どれかの色が 24 より違う画素の割合（‰）をページごとに出す。--out には両方の PNG を書く。
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,8 +9,32 @@ import { fileId, slideIds } from "../packages/slides/src/google/drive.ts";
 import { request, SLIDES } from "../packages/slides/src/google/request.ts";
 import { thumbnails } from "../packages/slides/src/google/thumbs.ts";
 
-const DROP = new Set(["presentationId", "revisionId", "title", "contentUrl", "sourceUrl", "notesMaster"]);
-const norm = (p: unknown): unknown => JSON.parse(JSON.stringify(p, (k, v) => (DROP.has(k) ? undefined : v)).replace(/\br\d+_/g, "r_").replace(/SLIDES_API\d+_\d+/g, "SLIDES_API").replace(/kix\.\w+/g, "kix"));
+/** 本文を変えず、定義された ID とその参照だけを出現順の番号にそろえる。 */
+export function normalizePresentation(p: unknown): unknown {
+  const ids = new Map<string, string>();
+  const collect = (v: any): void => {
+    if (Array.isArray(v)) v.forEach(collect);
+    else if (v && typeof v === "object") {
+      for (const k of ["objectId", "listId"]) {
+        if (typeof v[k] === "string" && !ids.has(v[k])) ids.set(v[k], `@id${ids.size}`);
+      }
+      Object.keys(v).sort().forEach((k) => collect(v[k]));
+    }
+  };
+  collect(p);
+  const walk = (v: any, parent = "", root = false): any => {
+    if (Array.isArray(v)) return v.map((x) => walk(x, parent));
+    if (!v || typeof v !== "object") return v;
+    return Object.fromEntries(Object.entries(v).flatMap(([k, x]) => {
+      if (root && ["presentationId", "revisionId", "title"].includes(k)) return [];
+      if (parent === "image" && ["contentUrl", "sourceUrl"].includes(k)) return [];
+      const key = parent === "lists" ? ids.get(k) ?? k : k;
+      const ref = /^(objectId|listId|notesMasterId)$|ObjectId$/.test(k);
+      return [[key, ref && typeof x === "string" ? ids.get(x) ?? x : walk(x, k)]];
+    }));
+  };
+  return walk(p, "", true);
+}
 
 function diffs(a: any, b: any, path = "$", out: string[] = []): string[] {
   if (out.length >= 20) return out;
@@ -68,7 +92,7 @@ if (import.meta.main) {
   const [a, b] = args.map(fileId) as [string, string];
   if (!a || !b) throw new Error("usage: bun tools/live_compare.ts <デッキ A> <デッキ B> [--out <フォルダ>]");
   const [pa, pb] = await Promise.all([a, b].map((pid) => request("GET", `${SLIDES}/${pid}`)));
-  const d = diffs(norm(pa), norm(pb));
+  const d = diffs(normalizePresentation(pa), normalizePresentation(pb));
   console.log(`形: ${d.length ? `${d.length} 個以上の違い` : "同じ"}`);
   for (const s of d) console.log(`  ${s}`);
   const [na, nb] = await Promise.all([a, b].map(async (pid) => (await slideIds(pid)).length));

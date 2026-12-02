@@ -79,9 +79,32 @@ async function watching<T>(f: () => Promise<T>, before?: (n: number, init: Fetch
   }
 }
 
+async function cleanupFiles(ids: string[], remove: (id: string) => Promise<void>): Promise<void> {
+  const errors: unknown[] = [], failed: string[] = [];
+  for (const id of ids) {
+    try { await remove(id); }
+    catch (e) { errors.push(e); failed.push(id); }
+  }
+  if (errors.length) throw new AggregateError(errors, `Drive のテストファイルを片付けられない: ${failed.join(", ")}`);
+}
+
 afterAll(async () => {
-  for (const id of made) await trash(id).catch(() => {});
-  rmSync(work, { recursive: true, force: true });
+  try { await cleanupFiles(made, trash); }
+  finally { rmSync(work, { recursive: true, force: true }); }
+}, LONG);
+
+test("後片付けは失敗しても全ファイルを試し、失敗した ID と理由を返す", async () => {
+  const attempted: string[] = [], reasons = [new Error("権限がない"), new Error("通信が切れた")];
+  const error = await cleanupFiles(["a", "b", "c"], async (id) => {
+    attempted.push(id);
+    if (id !== "c") throw reasons[id === "a" ? 0 : 1];
+  }).catch((e) => e);
+  expect(attempted).toEqual(["a", "b", "c"]);
+  expect(error).toBeInstanceOf(AggregateError);
+  expect(error.message).toBe("Drive のテストファイルを片付けられない: a, b");
+  expect(error.errors).toEqual(reasons);
+  await cleanupFiles(["d"], async (id) => { attempted.push(id); });
+  expect(attempted).toEqual(["a", "b", "c", "d"]);
 });
 
 describe.skipIf(!FOLDER)("Google の実環境", () => {
