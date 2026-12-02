@@ -60,3 +60,47 @@ test("ID の文字列をそろえてもリンクや接続の対象の違いを�
   c.slides[0]!.pageElements[0]!.shape!.text.textElements[0]!.textRun!.style.link.pageObjectId = "missing_slide";
   expect(normalizePresentation(a)).not.toEqual(normalizePresentation(c));
 });
+
+test("同じ本文のリストは生成 ID の辞書順によらず一致し、所属や書式の差は残る", () => {
+  const text = (first: string, second: string) => ({
+    textElements: [first, second, first].map((listId) => ({ paragraphMarker: { bullet: { listId } } })),
+    lists: {
+      [first]: { listId: first, nestingLevel: { 0: { glyph: "●" } } },
+      [second]: { listId: second, nestingLevel: { 0: { glyph: "○" } } },
+    },
+  });
+  const a = text("kix.aaa", "kix.zzz"), b = text("kix.zzz", "kix.aaa");
+  expect(normalizePresentation(a)).toEqual(normalizePresentation(b));
+  const membership = structuredClone(b);
+  membership.textElements[2]!.paragraphMarker.bullet.listId = "kix.aaa";
+  expect(normalizePresentation(a)).not.toEqual(normalizePresentation(membership));
+  const style = structuredClone(b);
+  style.lists["kix.zzz"]!.nestingLevel[0].glyph = "■";
+  expect(normalizePresentation(a)).not.toEqual(normalizePresentation(style));
+});
+
+test("空のノートの予約 ID はそろえ、存在するノート図形への参照の違いは残す", () => {
+  const a = presentation("r123"), b = presentation("r456");
+  a.slides[0]!.slideProperties.notesPage.pageElements = [];
+  b.slides[0]!.slideProperties.notesPage.pageElements = [];
+  expect(normalizePresentation(a)).toEqual(normalizePresentation(b));
+  const c = presentation("r123"), d = presentation("r456");
+  d.slides[0]!.slideProperties.notesPage.notesProperties.speakerNotesObjectId = "r456_shape";
+  expect(normalizePresentation(c)).not.toEqual(normalizePresentation(d));
+  expect(normalizePresentation(a)).not.toEqual(normalizePresentation(c));
+});
+
+test("背景と連携グラフの一時 URL だけを除き、グラフの参照元と位置は比べる", () => {
+  const page = (url: string) => ({
+    pageProperties: { pageBackgroundFill: { stretchedPictureFill: { contentUrl: url, size: { width: 20 } } } },
+    pageElements: [{ objectId: "chart", sheetsChart: { contentUrl: url, chartId: 42, spreadsheetId: "sheet" } }],
+  });
+  const a = page("https://example.com/old"), b = page("https://example.com/new");
+  expect(normalizePresentation(a)).toEqual(normalizePresentation(b));
+  const chart = structuredClone(b);
+  chart.pageElements[0]!.sheetsChart.chartId = 43;
+  expect(normalizePresentation(a)).not.toEqual(normalizePresentation(chart));
+  const size = structuredClone(b);
+  size.pageProperties.pageBackgroundFill.stretchedPictureFill.size.width = 30;
+  expect(normalizePresentation(a)).not.toEqual(normalizePresentation(size));
+});

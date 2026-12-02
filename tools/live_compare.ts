@@ -12,22 +12,32 @@ import { thumbnails } from "../packages/slides/src/google/thumbs.ts";
 /** 本文を変えず、定義された ID とその参照だけを出現順の番号にそろえる。 */
 export function normalizePresentation(p: unknown): unknown {
   const ids = new Map<string, string>();
+  const notesPages: any[] = [];
   const collect = (v: any): void => {
     if (Array.isArray(v)) v.forEach(collect);
     else if (v && typeof v === "object") {
       for (const k of ["objectId", "listId"]) {
         if (typeof v[k] === "string" && !ids.has(v[k])) ids.set(v[k], `@id${ids.size}`);
       }
-      Object.keys(v).sort().forEach((k) => collect(v[k]));
+      if (v.notesProperties) notesPages.push(v);
+      // List.listId を持つ辞書より先に、本文で使う順に ID を決める。
+      if (Array.isArray(v.textElements)) collect(v.textElements);
+      Object.keys(v).sort().filter((k) => k !== "textElements").forEach((k) => collect(v[k]));
     }
   };
   collect(p);
+  for (const page of notesPages) {
+    const id = page.notesProperties.speakerNotesObjectId;
+    // 空のノートでは、Google が予約した ID だけを返し、図形はまだない。
+    if (typeof id === "string" && !ids.has(id)) ids.set(id, `@id${ids.size}`);
+  }
   const walk = (v: any, parent = "", root = false): any => {
     if (Array.isArray(v)) return v.map((x) => walk(x, parent));
     if (!v || typeof v !== "object") return v;
     return Object.fromEntries(Object.entries(v).flatMap(([k, x]) => {
       if (root && ["presentationId", "revisionId", "title"].includes(k)) return [];
       if (parent === "image" && ["contentUrl", "sourceUrl"].includes(k)) return [];
+      if (["stretchedPictureFill", "sheetsChart"].includes(parent) && k === "contentUrl") return [];
       const key = parent === "lists" ? ids.get(k) ?? k : k;
       const ref = /^(objectId|listId|notesMasterId)$|ObjectId$/.test(k);
       return [[key, ref && typeof x === "string" ? ids.get(x) ?? x : walk(x, k)]];

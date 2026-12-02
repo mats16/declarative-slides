@@ -59,12 +59,75 @@ bun packages/slides/src/cli.ts new <TS のテンプレート> <フォルダ> 202
 (cd <作業場所>/build && DESK_CONFIG= python3 -I $S/build_slides.py new <フォルダ> 20261203_parity-py --theme navy)
 # 形（presentations.get）と Google の画像を比べる
 bun tools/live_compare.ts <Python のデッキ> <TS のデッキ> --out /tmp/compare
-# 片方で組んだデッキを、もう片方で plan・build する
+# 片方で組んだデッキを、もう片方で plan する（更新は次の手順）
 bun packages/slides/src/cli.ts plan <Python のデッキ> fixtures/parity/deck.json "${B[@]}"
 (cd <作業場所>/build && DESK_CONFIG= python3 -I $S/build_slides.py plan <TS のデッキ>)
 ```
 
 `tools/live_compare.ts` は、ID の定義と参照（リストのキーも含む）、最上位の presentationId・revisionId・title、画像の一時 URL をそろえてから値で比べ、画像は画素で比べる。要素のアクセシビリティ用タイトル・本文・ノート・外部リンクはそのまま比べる。`packages/slides/test/google.test.ts` の見本のハッシュは、Python の `pages_of` を同じ作業場所で呼んで出した（`B.new_run = lambda: "r0"` のあと `B.deck_context`・`B.load_make`・`B.phrase_prefetch`・`B.Deck`・`B.resolved`・`B.pages_of`。`tools/export_google.py` と同じ流れ）。
+
+#### Python で組んだデッキを TS で更新する
+
+直前に作った Python のテスト用デッキを使う。他の編集者が触っていない状態で、リポジトリのルートから実行する。`B` と絶対パスの `S` は上の値を使う。共有の `fixtures/parity/` は変えず、一時フォルダの p6 の見出しと p5 のノートだけを編集する。
+
+```sh
+PY_DECK="<Python のテスト用デッキの ID>"
+PY_BUILD="<Python のテスト用 build フォルダの絶対パス>"
+CHECK=$(mktemp -d /tmp/od-parity-update.XXXXXX)
+cp -R fixtures/parity/. "$CHECK/"
+
+snapshot() {
+  bun --eval '
+    import { request, SLIDES, DRIVE } from "./packages/slides/src/google/request.ts";
+    import { noteText, revision, STAMP } from "./packages/slides/src/google/notes.ts";
+    const pid = process.argv[1];
+    const p = await request("GET", `${SLIDES}/${pid}?fields=slides(objectId,slideProperties(notesPage))`);
+    const f = await request("GET", `${DRIVE}/files/${pid}?fields=appProperties&supportsAllDrives=true`);
+    console.log(JSON.stringify({ stamp: f.appProperties?.[STAMP], revision: await revision(pid),
+      slides: p.slides.map(s => ({ id: s.objectId, notes: noteText(s) })) }));
+  ' "$PY_DECK"
+}
+snapshot > "$CHECK/before.json"
+
+bun --eval '
+  import { readFileSync, writeFileSync } from "node:fs";
+  import { join } from "node:path";
+  for (const [file, edit] of [
+    ["cards.json", p => { p.title += "（更新）"; }],
+    ["markup.json", p => { p.speakerNotes = "ノートだけを書き換えた。"; }],
+  ]) {
+    const path = join(process.argv[1], file), p = JSON.parse(readFileSync(path, "utf8"));
+    edit(p); writeFileSync(path, JSON.stringify(p));
+  }
+' "$CHECK"
+bun packages/slides/src/cli.ts build "$PY_DECK" "$CHECK/deck.json" "${B[@]}" > "$CHECK/result.json"
+snapshot > "$CHECK/after.json"
+
+bun --eval '
+  import assert from "node:assert/strict";
+  import { readFileSync } from "node:fs";
+  import { join } from "node:path";
+  const read = name => JSON.parse(readFileSync(join(process.argv[1], name), "utf8"));
+  const a = read("before.json"), b = read("after.json"), r = read("result.json");
+  assert.deepEqual(r.rebuilt, [6]); assert.deepEqual(r.notes_rewritten, [5]);
+  assert.equal(a.slides.length, 17); assert.equal(b.slides.length, 17);
+  for (let i = 0; i < 17; i++) {
+    if (i === 5) assert.notEqual(a.slides[i].id, b.slides[i].id);
+    else assert.equal(a.slides[i].id, b.slides[i].id);
+    if (i === 4) assert.equal(b.slides[i].notes, "ノートだけを書き換えた。");
+    else assert.equal(a.slides[i].notes, b.slides[i].notes);
+  }
+  assert.ok(a.stamp); assert.equal(a.stamp, a.revision);
+  assert.ok(b.stamp); assert.equal(b.stamp, b.revision); assert.notEqual(a.stamp, b.stamp);
+  console.log("p6 だけ再作成、p5 だけノート更新、残りの ID・ノート保持、目印更新: OK");
+' "$CHECK"
+
+# Python のテスト用ソースにも同じ編集を反映し、更新済みデッキを Python から見る。
+cp "$CHECK/cards.json" "$CHECK/markup.json" "$PY_BUILD/"
+(cd "$PY_BUILD" && DESK_CONFIG= python3 -I "$S/build_slides.py" plan "$PY_DECK")
+```
+
+最後の Python の `plan` は作り直すページなしになる。TS の更新結果は `rebuilt: [6]`・`notes_rewritten: [5]`。更新後の目印は保持する値ではなく、その時点の Drive リビジョンと一致する新しい値になる。前後の記録と編集したソースは `$CHECK` に残る。確認後、デッキとテンプレートはテスト用フォルダからゴミ箱に移す。
 
 ### ブラウザー（手で）
 
