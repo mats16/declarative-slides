@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRenderer } from "../src/browser.ts";
 import { toHtml } from "../src/html.ts";
-import { fetchFonts, renderImages, SIZES, type FontFile } from "../src/raster.ts";
+import { fetchFonts, rasterize, renderImages, SIZES, type FontFile } from "../src/raster.ts";
 import { toSvg, type Presentation } from "../src/svg.ts";
 import { VIEWER_JS } from "../src/viewer.gen.ts";
 import { bundleViewer } from "../tools/gen_viewer.ts";
@@ -104,6 +104,12 @@ try {
   why = (e as Error).message;
   console.warn(`画像のテストを飛ばす: ${why}`);
 }
+
+test("wasm の失敗は段の名前と実行環境を付け、元の例外を cause に残す（#3）", async () => {
+  const e = await rasterize("<svg", { fonts: [] }).then(() => null, (x: Error) => x);
+  expect(e?.message).toMatch(/^wasm の resvg の読み込み で失敗した（(Bun|Node) .+、\w+-\w+）: /);
+  expect(e?.cause).toBeDefined();
+});
 
 describe.skipIf(!fonts.length)("raster", () => {
   /** WebP の幅と高さ（VP8・VP8L・VP8X の頭を読む） */
