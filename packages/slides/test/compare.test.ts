@@ -81,6 +81,35 @@ describe("形の差", () => {
       { cause: "engine", kind: "off-page", id: "_0001", what: "RECTANGLE がページからはみ出す（Google・手元）" },
     ]);
   });
+
+  test("生成要素が欠けても採番の穴を残し、残った要素を別のものに対応づけない", () => {
+    const slide = (run: string, base: number) => ({ objectId: `${run}_${base}`, pageElements: [
+      box(`${run}_${base + 1}`, 10, 10), box(`${run}_${base + 2}`, 10, 100), box(`${run}_${base + 3}`, 10, 200),
+    ] });
+    for (const missing of [0, 1, 2]) {
+      const local = slide("new", 20), google = slide("old", 10);
+      google.pageElements.splice(missing, 1);
+      expect(structureDiff(google, local, [960, 540])).toEqual([
+        { cause: "google", kind: "local-only", id: `#${missing + 1}`, what: "手元だけにある RECTANGLE" },
+      ]);
+      expect(structureDiff(local, google, [960, 540])).toEqual([
+        { cause: "google", kind: "google-only", id: `#${missing + 1}`, what: "Google だけにある RECTANGLE" },
+      ]);
+    }
+    const local = slide("new", 20), google = slide("old", 10);
+    google.pageElements.splice(1, 1);
+    google.pageElements[1]!.transform.translateY += 10 * 12700;
+    expect(structureDiff(google, local, [960, 540])).toEqual([
+      { cause: "google", kind: "moved", id: "#3", what: "RECTANGLE の y +10.0pt" },
+      { cause: "google", kind: "local-only", id: "#2", what: "手元だけにある RECTANGLE" },
+    ]);
+  });
+
+  test("採番差が違う要素の形が重複していたら、対応を推測しない", () => {
+    const google = { objectId: "old_0010", pageElements: [box("old_0100", 10, 10)] };
+    const local = { objectId: "new_0020", pageElements: [box("new_0200", 10, 10), box("new_0201", 10, 10)] };
+    expect(structureDiff(google, local, [960, 540]).map((f) => f.kind)).toEqual(["google-only", "local-only", "local-only"]);
+  });
 });
 
 describe("保存した比較画像", () => {
@@ -226,31 +255,33 @@ const load = async (name: string) => {
 describe.skipIf(!fonts.length)("compare のテーマ", () => {
   test("live は build と同じく対象のテーマを継承し、保存画像は Google を呼ばずに使える", async () => {
     const dir = mkdtempSync(join(tmpdir(), "od-compare-theme-")), realNet = { ...net }, log = thumbs.log, print = console.log;
-    const file = join(ROOT, "fixtures/samples/cover.json"), lines: string[] = [];
+    const file = join(dir, "deck.json"), lines: string[] = [];
     const flags = ["--copyright", "© Example", "--company", "Example", "--fonts", join(ROOT, "tmp/fonts"), "--size", "small"];
     try {
       setToken("test");
       thumbs.log = join(dir, "thumbs");
       console.log = (s: string) => { lines.push(s); };
-      for (const theme of ["white", "blue", "navy"]) {
+      writeFileSync(join(dir, "cover.json"), readFileSync(join(ROOT, "fixtures/samples/cover.json")));
+      for (const [theme, marker, source] of [["white", "white"], ["blue", "blue"], ["navy", "navy"], ["white", undefined, "white"], ["navy"]]) {
+        writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "テーマの確認", theme: source, pages: ["cover.json"] }));
         const l = await loadDeck(file, { copyright: "© Example", company: "Example", theme });
         const p = presentationOf(l) as Presentation;
         const data = await rasterize(toSvg(p, 0), { fonts, size: "small" });
-        const google = { ...p, revisionId: "A", masters: [{ pageElements: [{ description: `ai-deck-factory theme=${theme}` }] }] };
+        const google = { ...p, revisionId: "A", masters: marker ? [{ pageElements: [{ description: `ai-deck-factory theme=${marker}` }] }] : [] };
         net.fetch = async (url, init) => {
           expect(init.method ?? "GET").toBe("GET");
           if (url === "https://image.invalid/cover") return new Response(data.slice().buffer);
           if (url.includes("/thumbnail?")) return Response.json({ contentUrl: "https://image.invalid/cover" });
           return Response.json(google);
         };
-        const out = join(dir, theme);
-        await main(["compare", file, "--presentation", theme, "--out", out, ...flags]);
+        const out = join(dir, `${theme}-${marker ?? "unmarked"}`);
+        await main(["compare", file, "--presentation", theme!, "--out", out, ...flags]);
         const [report] = JSON.parse(lines.at(-1)!);
         expect(report.pixels.local).toBeLessThan(0.01);
-        if (theme === "white") {
+        if (marker === "white") {
           const explicit = join(dir, "explicit.json");
           writeFileSync(explicit, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), theme: "navy" }));
-          await expect(main(["compare", explicit, "--presentation", theme, "--out", out, ...flags])).rejects.toThrow("deck.json の theme は navy だが、デッキのテーマは white");
+          await expect(main(["compare", explicit, "--presentation", theme!, "--out", out, ...flags])).rejects.toThrow("deck.json の theme は navy だが、デッキのテーマは white");
         }
         if (theme === "navy") {
           net.fetch = async () => { throw new Error("保存画像の比較は Google を呼ばない"); };

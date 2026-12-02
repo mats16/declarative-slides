@@ -135,14 +135,18 @@ async function local(a: Args): Promise<[Loaded, Presentation]> {
   return [l, presentationOf(l) as Presentation];
 }
 
-/** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
-async function remote(a: Args, pid: string, file: string, fields: string) {
-  const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
+function targetOpts(a: Args, p: Dict, file: string) {
   const mark = deckTheme(p);
   const want = JSON.parse(readFileSync(file, "utf8")).theme as string | undefined;
   if (want && mark && want !== mark)
     throw new OdError(`deck.json の theme は ${want} だが、デッキのテーマは ${mark}。2 つをそろえる。テーマを替えるなら、deck.json を新しいテーマにして new で作り直す`);
-  const o = loadOpts(a, mark ?? want);
+  return { mark, o: loadOpts(a, mark ?? want) };
+}
+
+/** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
+async function remote(a: Args, pid: string, file: string, fields: string) {
+  const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
+  const { mark, o } = targetOpts(a, p, file);
   const t = loadTheme(mark, o.themeFiles);
   // shortcut: テーマのファイルがないデッキ（ほかの人のテーマ）は、Python はデッキが持つ値で組む。ここではまだ止める
   if (t === null) throw new OdError(`デッキのテーマ ${mark ?? "（目印なし）"} のファイルがない。--theme-file で渡す`);
@@ -237,7 +241,8 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       need(a, 2);
       const dir = one(a, "--out") ?? "compare", saved = one(a, "--google"), pid = one(a, "--presentation");
       if (!saved === !pid) throw new OdError("compare には --presentation か --google のどちらか 1 つを渡す");
-      const l = saved ? await loadDeck(a.pos[1]!, loadOpts(a)) : (await remote(a, fileId(pid!), a.pos[1]!, DECK_FIELDS)).l;
+      const opts = saved ? loadOpts(a) : targetOpts(a, await request("GET", `${SLIDES}/${fileId(pid!)}?fields=${DECK_FIELDS}`), a.pos[1]!).o;
+      const l = await loadDeck(a.pos[1]!, opts);
       const p = presentationOf(l) as Presentation;
       const ref = saved ? readReference(saved, pages(a)) : await googleReference(fileId(pid!), { size: size(a), pages: pages(a), out: join(dir, "google", size(a)) });
       const tol = one(a, "--tolerance");

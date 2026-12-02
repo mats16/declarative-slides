@@ -114,9 +114,9 @@ export function readReference(dir: string, pages?: number[]): Reference {
 // ---- 形 ----
 type Box = { x: number; y: number; w: number; h: number; kind: string; e: Obj };
 
-/** ページの要素の外接矩形（pt）。生成した ID はページ内の採番順で対応づける */
+/** ページの要素の外接矩形（pt）。生成した ID はページの ID からの採番差を残す */
 function boxes(slide: Obj): Map<string, Box> {
-  const sid: string = slide.objectId ?? "", run = /^(.*)_\d+(?:k[0-9a-z]*)?(?:h[0-9a-f]+)?$/.exec(sid)?.[1];
+  const sid: string = slide.objectId ?? "", pageId = /^(.*)_(\d+)(?:k[0-9a-z]*)?(?:h[0-9a-f]+)?$/.exec(sid), run = pageId?.[1];
   const out = new Map<string, Box>();
   const walk = (e: Obj, parent: M) => {
     const m = mul(parent, mat(e.transform ?? (e.elementGroup ? undefined : { scaleX: 1, scaleY: 1 })));
@@ -143,10 +143,10 @@ function boxes(slide: Obj): Map<string, Box> {
     const m = /^(\d+)(?:i[0-9a-f]+)?$/.exec(id.slice(run.length + 1));
     return m ? Number(m[1]) : null;
   };
-  // フッターは全ページを作った後に採番されるので、ページの ID との差では対応づかない
-  const ids = [...out.keys()].flatMap((id) => sequence(id) === null ? [] : [sequence(id)!]).sort((a, b) => a - b);
-  const keys = new Map(ids.map((id, i) => [id, `#${i + 1}`]));
-  return new Map([...out].map(([id, box]) => [id === `${sid}_n` ? "#slide_n" : keys.get(sequence(id)!) ?? id, box]));
+  return new Map([...out].map(([id, box]) => {
+    const n = sequence(id);
+    return [id === `${sid}_n` ? "#slide_n" : n === null ? id : `#${n - Number(pageId![2])}`, box];
+  }));
 }
 
 const f1 = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
@@ -155,6 +155,17 @@ const f1 = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
 export function structureDiff(google: Obj, local: Obj, page: [number, number], tol = TOLERANCE): Finding[] {
   const [W, H] = page, tx = W * tol, ty = H * tol;
   const g = boxes(google), l = boxes(local), out: Finding[] = [];
+  // フッターなど後から採番する要素は、一意に同じ形だと分かるものだけ対応づける
+  const unmatched = (a: Map<string, Box>, b: Map<string, Box>) => [...a].filter(([id]) => /^#\d+$/.test(id) && !b.has(id));
+  const gu = unmatched(g, l), lu = unmatched(l, g);
+  const same = (a: Box, b: Box) => a.kind === b.kind && Math.abs(a.x - b.x) <= tx && Math.abs(a.y - b.y) <= ty && Math.abs(a.w - b.w) <= tx && Math.abs(a.h - b.h) <= ty;
+  for (const [id, b] of gu) {
+    const matches = lu.filter(([, a]) => same(a, b));
+    if (matches.length !== 1 || gu.filter(([, c]) => same(c, matches[0]![1])).length !== 1) continue;
+    const [localId, a] = matches[0]!;
+    l.delete(localId);
+    l.set(id, a);
+  }
   const off = (b: Box) => b.x < -tx || b.y < -ty || b.x + b.w > W + tx || b.y + b.h > H + ty;
   for (const [id, b] of g) {
     const a = l.get(id);
