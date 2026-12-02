@@ -287,7 +287,9 @@ export type SpecimenOpts = {
   today?: string;
   /** Deck の ID の先頭（テストが r0 に固める） */
   run?: string;
-  /** 文節の切れ目（既定は @od/core/budoux） */
+  /** 文節の切れ目（既定は @od/core/budoux）。
+   * 外側のコンパイルが完了する前に、このコールバックから loadDeck()・template()・specimen() を呼ぶと OdError で拒否する。
+   * 必要なデッキは先に組むか、外側の Promise が完了してから組む。 */
   segment?: (texts: string[]) => Promise<Map<string, Set<number>> | null>;
 };
 
@@ -575,7 +577,9 @@ export type TemplateOpts = SpecimenOpts & {
   /** 測った値が変わったときに、テーマのファイルを書くフォルダ（ワークスペースの themes/slides）。なければ書かない（戻りの theme を呼ぶ側が書く） */
   wsThemes?: string | null;
   /** 作るとき、URL を desk.toml の [slides.templates] に書く（Python の record_template）。先頭で null（書けるかだけ確かめる）、組んだあとで ID を渡して呼ぶ。
-   * 投げると複製をゴミ箱に移す */
+   * 投げると複製をゴミ箱に移す。
+   * 外側のコンパイルが完了する前に、このコールバックから loadDeck()・template()・specimen() を呼ぶと OdError で拒否する。
+   * 必要なデッキは先に組むか、外側の Promise が完了してから組む。 */
   record?: (pid: string | null) => unknown;
 };
 
