@@ -1,0 +1,304 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "利用者の通信は社内の道だけを通り、データは自社の口座に残る",
+ "lead": "コントロールプレーンへは PrivateLink（2 の線）でつなぎ、計算は自社の VPC の中で動く",
+ "kicker": "構成図（ネットワーク）",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "card",
+     "id": "user",
+     "icon": "tabler:users",
+     "head": "利用者",
+     "text": "社内の端末",
+     "x": 0.0,
+     "y": 0.2,
+     "w": 1.869,
+     "h": 1.0
+    },
+    {
+     "type": "label",
+     "id": "vpn",
+     "text": "社内の VPN",
+     "x": 0.0,
+     "y": 2.0,
+     "w": 1.869,
+     "h": 0.55,
+     "fill": "PANEL"
+    },
+    {
+     "type": "arrow",
+     "from": "user",
+     "to": "vpn"
+    },
+    {
+     "type": "box",
+     "id": "acct",
+     "x": 2.361,
+     "y": 0,
+     "w": 6.493,
+     "h": 4.75,
+     "line": "SUB",
+     "weight": 1,
+     "dash": true
+    },
+    {
+     "type": "text",
+     "text": "**自社の AWS の口座**",
+     "size": 11,
+     "color": "SUB",
+     "x": 2.509,
+     "y": 0.05,
+     "w": 2.951
+    },
+    {
+     "type": "box",
+     "id": "vpc",
+     "x": 2.607,
+     "y": 0.45,
+     "w": 6.001,
+     "h": 2.85,
+     "fill": "PANEL",
+     "shape": "round_rectangle",
+     "radius": 0.1
+    },
+    {
+     "type": "text",
+     "text": "**VPC**（10.0.0.0/16）",
+     "size": 11,
+     "x": 2.755,
+     "y": 0.5,
+     "w": 2.951
+    },
+    {
+     "type": "box",
+     "x": 2.804,
+     "y": 0.95,
+     "w": 2.656,
+     "h": 2.15,
+     "fill": "CARD",
+     "line": "RULE"
+    },
+    {
+     "type": "text",
+     "text": "プライベート A",
+     "size": 10,
+     "color": "SUB",
+     "x": 2.902,
+     "y": 1.0,
+     "w": 2.459
+    },
+    {
+     "type": "label",
+     "id": "ep",
+     "text": "PrivateLink の口",
+     "x": 3.001,
+     "y": 1.45,
+     "w": 2.263,
+     "h": 0.55,
+     "fill": "NAVY"
+    },
+    {
+     "type": "label",
+     "id": "nat",
+     "text": "出口（NAT）",
+     "x": 3.001,
+     "y": 2.3,
+     "w": 2.263,
+     "h": 0.55
+    },
+    {
+     "type": "box",
+     "x": 5.755,
+     "y": 0.95,
+     "w": 2.656,
+     "h": 2.15,
+     "fill": "CARD",
+     "line": "RULE"
+    },
+    {
+     "type": "text",
+     "text": "プライベート B",
+     "size": 10,
+     "color": "SUB",
+     "x": 5.853,
+     "y": 1.0,
+     "w": 2.459
+    },
+    {
+     "type": "card",
+     "id": "cl",
+     "icon": "tabler:server-2",
+     "head": "計算",
+     "text": "クラスター",
+     "x": 5.952,
+     "y": 1.45,
+     "w": 2.263,
+     "h": 1.4,
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "id": "s3",
+     "text": "**S3**<br>データの保管",
+     "shape": "can",
+     "fill": "CARD",
+     "line": "SUB",
+     "align": "center",
+     "valign": "middle",
+     "x": 5.952,
+     "y": 3.6,
+     "w": 2.263,
+     "h": 0.95
+    },
+    {
+     "type": "label",
+     "id": "kms",
+     "text": "鍵（KMS）",
+     "x": 2.804,
+     "y": 3.75,
+     "w": 2.263,
+     "h": 0.55,
+     "fill": "RED_SOFT"
+    },
+    {
+     "type": "box",
+     "id": "cp",
+     "x": 9.346,
+     "y": 0,
+     "w": 2.784,
+     "h": 4.75,
+     "fill": "NAVY",
+     "shape": "round_rectangle",
+     "radius": 0.12
+    },
+    {
+     "type": "text",
+     "text": "**コントロールプレーン**",
+     "size": 11,
+     "color": "WHITE",
+     "x": 9.493,
+     "y": 0.1,
+     "w": 2.558
+    },
+    {
+     "type": "label",
+     "id": "web",
+     "text": "画面",
+     "x": 9.592,
+     "y": 0.6,
+     "w": 2.292,
+     "h": 0.55,
+     "fill": "CARD"
+    },
+    {
+     "type": "label",
+     "id": "api",
+     "text": "REST API",
+     "x": 9.592,
+     "y": 1.45,
+     "w": 2.292,
+     "h": 0.55,
+     "fill": "CARD"
+    },
+    {
+     "type": "label",
+     "id": "job",
+     "text": "ジョブの管理",
+     "x": 9.592,
+     "y": 2.3,
+     "w": 2.292,
+     "h": 0.55,
+     "fill": "CARD"
+    },
+    {
+     "type": "label",
+     "id": "meta",
+     "text": "表の目録",
+     "x": 9.592,
+     "y": 3.15,
+     "w": 2.292,
+     "h": 0.55,
+     "fill": "CARD"
+    },
+    {
+     "type": "arrow",
+     "from": "vpn.right",
+     "to": "ep.left",
+     "num": 1
+    },
+    {
+     "type": "arrow",
+     "from": [
+      5.263,
+      1.725
+     ],
+     "to": [
+      5.952,
+      1.725
+     ]
+    },
+    {
+     "type": "arrow",
+     "from": [
+      8.215,
+      1.725
+     ],
+     "to": [
+      9.592,
+      1.725
+     ],
+     "color": "RED",
+     "num": 2
+    },
+    {
+     "type": "arrow",
+     "from": [
+      7.083,
+      2.85
+     ],
+     "to": [
+      7.083,
+      3.6
+     ],
+     "dash": true
+    },
+    {
+     "type": "arrow",
+     "from": [
+      5.066,
+      4.025
+     ],
+     "to": [
+      5.952,
+      4.025
+     ],
+     "color": "SUB",
+     "label": "暗号化",
+     "label_side": "bottom"
+    },
+    {
+     "type": "arrow",
+     "from": "job",
+     "to": "api",
+     "color": "SUB"
+    },
+    {
+     "type": "arrow",
+     "from": "nat.bottom",
+     "to": "kms.top",
+     "head": false,
+     "dash": true,
+     "color": "RULE"
+    }
+   ]
+  }
+ ],
+ "authorNotes": [
+  "入れ子の囲み（口座 > VPC > サブネット）、紺の囲みの中の明るい札（slides-visual-004: 紺の箱の中は PANEL・CARD。NAVY_BLOCK は地との差が小さく境界が見えない）、円柱、折れ線、点線、番号を組み合わせる。"
+ ]
+}

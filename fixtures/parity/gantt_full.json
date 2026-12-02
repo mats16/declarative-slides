@@ -1,0 +1,10 @@
+{"apiVersion": "slides/v1", "kind": "page",
+ "title": "予定の状態と節目", "lead": "4 つの状態の棒、同じ行で重なる棒、節目、今日の線、補足の列", "kicker": "gantt",
+ "body": [
+  {"type": "gantt", "cols": ["4 月", "5 月", "6 月", "7 月", "8 月"], "today": 2.3,
+   "rows": [
+    {"head": "要件", "bars": [{"from": 1, "to": 1, "text": "聞き取り", "status": "done"}, {"from": 2, "to": 2, "text": "決める", "status": "hot"}], "note": "5 月の定例で決める"},
+    {"head": "作る", "bars": [{"from": 2, "to": 4, "text": "取り込みと変換"}, {"from": 3, "to": 5, "text": "画面"}]},
+    {"head": "試す", "bars": [{"from": 4, "to": 5, "text": "利用者の試し（未定）", "status": "tbd"}]},
+    {"head": "節目", "marks": [{"at": 3, "text": "設計の確定"}, {"at": 5.5, "text": "本番"}], "note": "本番は 8 月の中ほど"}]}],
+ "authorNotes": ["done・plan・hot・tbd の棒、重なって下の段に回る棒、節目、today、note。"]}

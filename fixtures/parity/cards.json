@@ -1,0 +1,101 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "カードの印・角・寄せ",
+ "lead": "印（アイコン・番号・ロゴ）と角（角丸・ピル・四角）と寄せを組み合わせる",
+ "kicker": "card",
+ "body": [
+  {
+   "type": "row",
+   "arrows": true,
+   "items": [
+    {
+     "type": "card",
+     "num": 1,
+     "head": "番号の円",
+     "text": "番号は赤の円"
+    },
+    {
+     "type": "card",
+     "num": "02",
+     "shape": "round_rectangle",
+     "head": "角丸の番号",
+     "text": "0 で埋めた 2 桁"
+    },
+    {
+     "type": "card",
+     "icon": "tabler:shield-lock",
+     "head": "アイコン",
+     "text": "左に印、右に文字",
+     "fill": "PANEL"
+    },
+    {
+     "type": "card",
+     "image": "asset:gcp/bigquery.png",
+     "head": "ロゴ",
+     "text": "上に印を置いて中央にそろえる",
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "items": [
+    {
+     "type": "card",
+     "head": "大きな見出し",
+     "head_size": 16,
+     "text": "枠線を赤に",
+     "corner": "square",
+     "line": "RED"
+    },
+    {
+     "type": "card",
+     "head": "項目の並び",
+     "items": [
+      [
+       "取り込み",
+       "毎晩"
+      ],
+      [
+       "変換",
+       "段ごとに"
+      ],
+      [
+       "配る",
+       "画面と API"
+      ]
+     ],
+     "step": 0.42,
+     "line": "RULE",
+     "size": 10
+    },
+    {
+     "type": "card",
+     "icon": "tabler:bolt",
+     "head": "上下の中央",
+     "valign": "middle",
+     "fill": "NAVY"
+    },
+    {
+     "type": "card",
+     "shape": "ellipse",
+     "num": 3,
+     "head": "楕円の印",
+     "text": "本文 13pt",
+     "size": 13,
+     "align": "center"
+    },
+    {
+     "type": "card",
+     "head": "濃い地",
+     "text": "- 文字は白\n- 箇条書きも白",
+     "fill": "NAVY_BLOCK"
+    }
+   ]
+  }
+ ],
+ "authorNotes": [
+  "card の num・icon・image・shape・corner・align・valign・head_size・size・items・step・line・fill を変える。角のピルは samples/corners.json にある。"
+ ]
+}
