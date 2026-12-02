@@ -11,6 +11,7 @@ import { fileId, folderId } from "../src/google/drive.ts";
 import { type FetchInit, net, SLOW, TIMEOUT } from "../src/google/net.ts";
 import { PAGE_KEY, STAMP, noteReqs, noteText, notesOf, pageKey, ptext, revision } from "../src/google/notes.ts";
 import { pyFloat, pyJsonDumps } from "../src/google/pyjson.ts";
+import { loadDeck } from "../src/engine.ts";
 import { DRIVE, HOLD, PACED, SAFE, SLIDES, UPLOAD, WAITED, config, pace, request, thumbs, user, windowEnd } from "../src/google/request.ts";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
@@ -461,6 +462,19 @@ describe("pages_of", () => {
       expect({ ids: x.ids, keep: x.keep, frozen: [...x.frozen].sort(), old: x.old, moves: x.moves, rebuilt: x.rebuilt, font: x.font }).toEqual({ ...want.plan, body: undefined });
     });
   }
+
+  test("記法を網羅した見本（fixtures/parity）: TS で組んでも Python の pages_of と同じハッシュ（14pt の箇条書きの字下げ 7.0 を含む）", async () => {
+    // Python（ai-desktools 8e99259）の pages_of の答え。出し方は docs/live-check.md
+    const want = {
+      cover: "77dfe71d9367b9a7", divider: "7b54807e621e5529", metrics: "11302abc88035718", shapes: "c40f4d30256fcd1d", markup: "0c457a057917d7dd",
+      cards: "bfaa96c7e14b2b4d", marks: "b2fd6a16b3976e3c", code: "5250f85d31884fd9", table_full: "cb792d56659ef6fa", table_grid: "32611c54c1e96d34",
+      arrows_full: "2c4e38cfb5431413", charts_full: "2fe1966fb94f719a", gantt_full: "15908cb26ded7e04", arch_lakehouse: "af565d38cad0170c",
+      arch_cloud: "fd86a4ff81b45ea9", arch_layers: "e8b26f97d897c0b9", arch_dark: "85204a0e74b7a6dd",
+    };
+    const l = await loadDeck(join(ROOT, "fixtures", "parity", "deck.json"), { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures", "assets")] });
+    const [, digest] = pagesOf(l.deck, l.requests);
+    expect(Object.fromEntries(Object.entries(l.deck.pageNames).map(([n, s]) => [n, digest[s]]))).toEqual(want);
+  });
 });
 
 describe("build", () => {

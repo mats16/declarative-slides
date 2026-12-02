@@ -1,10 +1,13 @@
 // Python の json.dumps の既定の出力（", " と ": "、ensure_ascii=True、float は repr）。build がページの中身のハッシュを取る文字列（pages_of）と、送る要求の本文。
-// JS の数は 2.0 と 2 を分けられないので、Python で必ず float になる値（RgbColor の成分。int / 255）だけを、キーで見分けて "1.0" と書く。
+// JS の数は 2.0 と 2 を分けられないので、Python で必ず float になる値（RgbColor の成分と箇条書きの字下げ）だけを、キーで見分けて "1.0" と書く。
 
-/** 必ず float の値: 親のキー → 成分のキー。rgb() の int / 255（"rgbColor" の下と、colorScheme の "color" の下）。 */
+/** 必ず float の値: 親のキー → 成分のキー。rgb() の int / 255（"rgbColor" の下と、colorScheme の "color" の下）と、箇条書きの字下げの pt(size * 1.3)・pt(size / 2)。
+ * 字下げを int で書くと、14pt の箇条書きのページ（7.0）が Python の build と違うハッシュになり、Python が組んだデッキを TS で組むと作り直していた（2026-12-03、docs/live-check.md）。 */
 const FLOAT_KEYS: Record<string, Set<string>> = {
   rgbColor: new Set(["red", "green", "blue"]),
   color: new Set(["red", "green", "blue"]),
+  indentStart: new Set(["magnitude"]),
+  indentFirstLine: new Set(["magnitude"]),
 };
 
 /** Python の repr(float)。桁は JS と同じ最短の表し方で、書き方（指数にする範囲・"e-05"・".0"）だけ Python にそろえる。 */

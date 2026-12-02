@@ -7,6 +7,7 @@ import { dirname, extname, join, resolve } from "node:path";
 import { serializedRebuild } from "./rebuild.ts";
 import { OdError } from "@od/core/errors";
 import { loadDeck, presentationOf, type Loaded, type LoadOpts } from "./engine.ts";
+import { ApiError } from "./google/auth.ts";
 import { build, chosen, cmdPlan, PLAN_FIELDS } from "./google/build.ts";
 import { fileId, folderId, trash } from "./google/drive.ts";
 import { DECK_FIELDS } from "./google/notes.ts";
@@ -291,6 +292,6 @@ async function serve(a: Args): Promise<void> {
 
 if (import.meta.main ?? process.argv[1] === new URL(import.meta.url).pathname)
   main().catch((e) => {
-    console.error(e instanceof OdError ? e.message : e);
+    console.error(e instanceof OdError || e instanceof ApiError ? e.message : e); // API のエラーは Python と同じく、状態コード・URL・本文だけ
     process.exit(1);
   });

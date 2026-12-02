@@ -41,4 +41,5 @@ python3 tools/export_python.py <ai-desktools の checkout>   # Python の見本�
 bun run build:bin   # 単体バイナリ dist/od-slides（Node も Bun も要らない）
 bun run build:npm   # Node 向けの CLI とライブラリ
 bun run test:node   # Node から公開入口を読み込んでデッキを組む
+OD_LIVE_FOLDER=<Drive のフォルダの ID> bun test packages/slides/test/live.test.ts   # 本物の Google で組む（渡したときだけ。docs/live-check.md）
 ```

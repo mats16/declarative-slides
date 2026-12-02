@@ -1,0 +1,179 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "type": "slide",
+ "bg": "NAVY",
+ "foot": true,
+ "body": [
+  {
+   "type": "text",
+   "text": "{26:**出来事で動く仕組み（濃い地）**}"
+  },
+  {
+   "type": "text",
+   "text": "注文の出来事を流れで受け、同じ出来事から 3 つの処理が別々に動く（不正は数秒で、売上は毎時）",
+   "color": "SUB_ON_NAVY"
+  },
+  {
+   "type": "frame",
+   "h": 3.6,
+   "items": [
+    {
+     "type": "card",
+     "id": "shop",
+     "icon": "tabler:shopping-cart",
+     "head": "注文の画面",
+     "valign": "middle",
+     "x": 0.0,
+     "y": 1.35,
+     "w": 2.164,
+     "h": 0.9,
+     "fill": "CARD"
+    },
+    {
+     "type": "card",
+     "id": "bus",
+     "icon": "tabler:arrows-shuffle",
+     "head": "出来事の流れ",
+     "text": "Kafka",
+     "valign": "middle",
+     "x": 2.951,
+     "y": 1.2,
+     "w": 2.164,
+     "h": 1.2,
+     "fill": "CARD"
+    },
+    {
+     "type": "label",
+     "id": "a",
+     "text": "在庫を減らす",
+     "x": 6.198,
+     "y": 0.42,
+     "w": 2.361,
+     "h": 0.6,
+     "fill": "CARD"
+    },
+    {
+     "type": "label",
+     "id": "b",
+     "text": "不正を見つける",
+     "x": 6.198,
+     "y": 1.5,
+     "w": 2.361,
+     "h": 0.6,
+     "fill": "RED"
+    },
+    {
+     "type": "label",
+     "id": "c",
+     "text": "売上を集める",
+     "x": 6.198,
+     "y": 2.9,
+     "w": 2.361,
+     "h": 0.6,
+     "fill": "CARD"
+    },
+    {
+     "type": "box",
+     "x": 9.248,
+     "y": 0,
+     "w": 2.853,
+     "h": 3.6,
+     "line": "SUB_ON_NAVY",
+     "dash": true,
+     "shape": "round_rectangle",
+     "radius": 0.12
+    },
+    {
+     "type": "text",
+     "text": "**結果の置き場**",
+     "size": 11,
+     "color": "SUB_ON_NAVY",
+     "x": 9.395,
+     "y": 0.08,
+     "w": 2.558
+    },
+    {
+     "type": "label",
+     "id": "inv",
+     "text": "在庫の表",
+     "x": 9.493,
+     "y": 0.45,
+     "w": 2.361,
+     "h": 0.55,
+     "fill": "PANEL"
+    },
+    {
+     "type": "label",
+     "id": "alert",
+     "text": "知らせ",
+     "x": 9.493,
+     "y": 1.5,
+     "w": 2.361,
+     "h": 0.6,
+     "fill": "PANEL"
+    },
+    {
+     "type": "label",
+     "id": "sales",
+     "text": "売上の表",
+     "x": 9.493,
+     "y": 2.9,
+     "w": 2.361,
+     "h": 0.6,
+     "fill": "PANEL"
+    },
+    {
+     "type": "arrow",
+     "from": "shop",
+     "to": "bus",
+     "color": "WHITE"
+    },
+    {
+     "type": "arrow",
+     "from": "bus",
+     "to": "a",
+     "route": "bent",
+     "color": "SUB_ON_NAVY"
+    },
+    {
+     "type": "arrow",
+     "from": "bus",
+     "to": "b",
+     "color": "RED_ON_NAVY",
+     "weight": 2
+    },
+    {
+     "type": "arrow",
+     "from": "bus",
+     "to": "c",
+     "route": "bent",
+     "color": "SUB_ON_NAVY",
+     "dash": true
+    },
+    {
+     "type": "arrow",
+     "from": "a",
+     "to": "inv",
+     "color": "WHITE"
+    },
+    {
+     "type": "arrow",
+     "from": "b",
+     "to": "alert",
+     "color": "RED_ON_NAVY"
+    },
+    {
+     "type": "arrow",
+     "from": "c",
+     "to": "sales",
+     "color": "WHITE"
+    }
+   ]
+  }
+ ],
+ "source": "見本の構成（実の仕組みではない）",
+ "authorNotes": [
+  "濃い地の型のないページに、frame の構成図を置く。濃い地の上の箱は明るい CARD・PANEL にして境界を見せる（NAVY_BLOCK は地との差が小さい）。白・SUB_ON_NAVY・RED_ON_NAVY の線。"
+ ]
+}
