@@ -14,16 +14,45 @@ export const QUALITY = 80; // AI が目で見る画像は品質 80 に固定す�
 export type FontFile = { family: string; weight: number; data: Uint8Array };
 export type ImageEntry = { page: number; mimeType: "image/webp"; data: string };
 
+/** wasm の段の名前・大きさ・実行環境を例外に付けて投げ直す。元の例外（スタック）は cause に残す。
+ * Bun 1.2.20（Linux x86_64）で 1 度だけ出た WebAssembly の範囲外アクセス（#3）は再現できていないので、次に出たときにどの段かを分かるようにする。 */
+async function stage<T>(name: string, info: string, fn: () => T | Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    const env = `${process.versions.bun ? `Bun ${process.versions.bun}` : `Node ${process.versions.node}`}、${process.platform}-${process.arch}`;
+    throw new Error(`wasm の ${name} で失敗した（${info ? `${info}、` : ""}${env}）: ${(e as Error)?.message ?? e}`, { cause: e });
+  }
+}
+
+/** SVG を resvg で描き、WebP にする */
+async function svgToWebp(svg: string, opts: ConstructorParameters<typeof Resvg>[1]): Promise<{ data: Uint8Array; width: number; height: number }> {
+  const encode = await codecs();
+  const r = await stage("resvg の読み込み", "", () => new Resvg(svg, opts));
+  try {
+    const img = await stage("resvg の描画", "", () => r.render());
+    try {
+      const { width, height } = img, px = img.pixels;
+      const info = `${width}×${height}、RGBA ${px.length} バイト`;
+      if (px.length !== width * height * 4) throw new Error(`resvg の画素の長さが合わない（${info}）`);
+      return { data: await stage("WebP の符号化", info, () => encode(px, width, height)), width, height };
+    } finally {
+      img.free();
+    }
+  } finally {
+    r.free();
+  }
+}
+
 let ready: Promise<(rgba: Uint8Array, w: number, h: number) => Promise<Uint8Array>> | null = null;
 
 /** wasm を 1 度だけ読む */
 function codecs(): Promise<(rgba: Uint8Array, w: number, h: number) => Promise<Uint8Array>> {
   ready ??= (async () => {
-    await initWasm(readFileSync(RESVG_WASM));
+    await stage("resvg の初期化", "", () => initWasm(readFileSync(RESVG_WASM)));
     const webp = await import("@jsquash/webp/encode.js");
     // node では fetch で wasm を読めないので、コンパイルしたモジュールを渡す（jsquash は SIMD のある環境で simd 版を選ぶ。node 16.4 以降と Bun は SIMD がある）
-    const mod = new WebAssembly.Module(readFileSync(WEBP_WASM));
-    await (webp.init as unknown as (m: WebAssembly.Module) => Promise<unknown>)(mod);
+    await stage("WebP の初期化", "", () => (webp.init as unknown as (m: WebAssembly.Module) => Promise<unknown>)(new WebAssembly.Module(readFileSync(WEBP_WASM))));
     return async (rgba, w, h) => new Uint8Array(await webp.default({ data: new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength), width: w, height: h, colorSpace: "srgb" } as ImageData, { quality: QUALITY }));
   })();
   return ready;
@@ -40,28 +69,20 @@ export function checkFonts(need: Iterable<string>, fonts: FontFile[]): void {
 export async function rasterize(svg: string, opts: { size?: Size | [number, number]; fonts: FontFile[]; need?: Iterable<string> }): Promise<Uint8Array> {
   const [w, h] = Array.isArray(opts.size) ? opts.size : SIZES[opts.size ?? "medium"];
   if (opts.need) checkFonts(opts.need, opts.fonts);
-  const encode = await codecs();
   // 外側の svg の width・height を描く大きさにする（200 × 113 のように 16:9 から少し外れる大きさも、そのまま埋める）
   const sized = svg.replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, `<svg$1 width="${w}" height="${h}" preserveAspectRatio="none"`);
-  const r = new Resvg(sized, {
+  return (await svgToWebp(sized, {
     fitTo: { mode: "original" },
     font: { fontBuffers: opts.fonts.map((f) => f.data), defaultFontFamily: opts.fonts[0]?.family ?? FONT, loadSystemFonts: false } as never,
-  });
-  const img = r.render();
-  try {
-    return await encode(img.pixels, img.width, img.height);
-  } finally {
-    img.free();
-    r.free();
-  }
+  })).data;
 }
 
 /** Google に運ぶ SVG を PNG にする。画像用の既存 wasm を使い、外部プログラムを呼ばない。 */
 export async function svgToPng(svg: string): Promise<Uint8Array> {
   await codecs();
-  const r = new Resvg(svg, { fitTo: { mode: "width", value: 1600 }, font: { loadSystemFonts: false } as never });
+  const r = await stage("resvg の読み込み", "", () => new Resvg(svg, { fitTo: { mode: "width", value: 1600 }, font: { loadSystemFonts: false } as never }));
   try {
-    const img = r.render();
+    const img = await stage("resvg の描画", "", () => r.render());
     try { return img.asPng(); } finally { img.free(); }
   } finally { r.free(); }
 }
@@ -130,14 +151,6 @@ export async function pngToWebp(png: Uint8Array): Promise<{ data: Uint8Array; wi
   if (png.length < 24 || new TextDecoder("latin1").decode(png.slice(1, 4)) !== "PNG") throw new OdError("PNG でない画像を受け取った");
   const v = new DataView(png.buffer, png.byteOffset, png.byteLength);
   const w = v.getUint32(16), h = v.getUint32(20);
-  const encode = await codecs();
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><image width="${w}" height="${h}" href="data:image/png;base64,${Buffer.from(png).toString("base64")}"/></svg>`;
-  const r = new Resvg(svg, { fitTo: { mode: "original" }, font: { loadSystemFonts: false } as never });
-  const img = r.render();
-  try {
-    return { data: await encode(img.pixels, img.width, img.height), width: w, height: h };
-  } finally {
-    img.free();
-    r.free();
-  }
+  return svgToWebp(svg, { fitTo: { mode: "original" }, font: { loadSystemFonts: false } as never });
 }
