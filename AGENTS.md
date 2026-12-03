@@ -33,6 +33,7 @@ Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. 
 - Theme, glyph widths, assets, etc. live in module state and are guarded by `compile()` (`packages/slides/src/compile.ts`), one compilation at a time. New shared state must be set inside that guard.
 - Copyright notice and company name come in as arguments. The library never reads `desk.toml` or host-specific settings.
 - `src/viewer.gen.ts` is generated: rerun `gen_viewer.ts` instead of editing it.
+- To add a new element or setting to the JSON, follow [docs/new-element.md](docs/new-element.md).
 - Code comments, test names and user-facing text are in Japanese. Comments state only the why the code cannot show.
 - A shortcut with a known limit gets `// shortcut: <limit>. <when to fix>`.
 

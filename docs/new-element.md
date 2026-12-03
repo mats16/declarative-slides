@@ -1,0 +1,32 @@
+# 新しい記述を足す
+
+JSON に新しい部品や設定を足すときの流れ。Google Slides を正とし、SVG・HTML を Google に合わせる。
+
+## 何を誰が決めるか
+
+`spec/page.ts`（SpecPage）は、JSON に座標が書かれていない部品の外枠（位置と大きさ）を決める。本文を積む、カードを並べる、矢印を引く、といったことで、決めた値は Google と SVG の両方が使う。Slides には自動レイアウトがなく、組んだ後に読み返しても表の伸びた行の高さは返らない（[compare.md](compare.md)）。そのため外枠は Google に送る前に手元で決める。
+
+ネイティブの部品の中身（表の行の伸び、破線の間隔、文字の実際の折り返し、Sheets のグラフ）は Google が決める。座標にせず、種類と内容だけを渡す。SVG は Google の描き方を真似て描く。
+
+足す前に、記述がどれにあたるかを決める。
+
+| 種類 | 例 | Google での確認 |
+|---|---|---|
+| 既存の部品（box・text・arrow・table・image など）の組み合わせ | 新しいカードの並べ方 | 文字の見積もりの余白だけ見る。svg.ts は多くの場合変えない |
+| ネイティブの部品の中身を Google に任せる | 表、グラフ | Google の描き方を見て svg.ts で真似る |
+| 今まで使っていない Slides の属性や要求 | 新しい線の種類 | 最低一度は Google で描かせて見る |
+
+大きさが中身の文字で決まる部品（表、カード）の外枠は、[measure.ts](../packages/slides/src/measure.ts) の見積もりで決めている。その下に部品を置くなら、見積もりがずれても重ならないよう余白を持たせる。
+
+## 手順
+
+1. 書き方: [schema.ts](../packages/slides/src/spec/schema.ts) の、設定の所属に合う定義に足す。部品は `SPEC_EL`、ページは `SPEC_PAGE`、デッキは `SPEC_DECK`、テーマは `SPEC_THEME`、表のセルなどの入れ子は `TABLE_CELL`・`LIST_ITEM` など。`spec.test.ts` は `specSchema()` を Python の `schema.json` と比べているので、Python にない記述を足すとこの比較が落ちる。どう直したかを PR に書く。
+2. 解決: 部品の外枠は `spec/page.ts` で位置と大きさを決め、`emit` で Deck の呼び出しにする。Deck のメソッドに引数を足したら、`DECK_PARAMS`（同じファイル）にも足す。ページ・デッキの設定は [spec/files.ts](../packages/slides/src/spec/files.ts)、テーマは [theme.ts](../packages/slides/src/theme.ts) の読み込み・検証と、それを使う処理まで追う。以降も設定が影響する層を更新する。
+3. Slides の要求: [deck.ts](../packages/slides/src/deck.ts) で要求にする。
+4. 手元の Slides の形: [local.ts](../packages/slides/src/local.ts) は知らない種類の要求を黙って捨てる。新しい要求や属性を出すなら、`localJson()` が必要な値を保持することを確認し、未対応の処理を足す。
+5. 描画: [svg.ts](../packages/slides/src/svg.ts) で描く。Google が決める中身は Google の描き方を真似る。svg.ts を変えたら `bun packages/slides/tools/gen_viewer.ts` を実行し直す。
+6. 見本: `fixtures/parity/` にページを足し、`deck.json` の `pages` の末尾に加える。末尾に足せば、保存済みの Google の画像のページ番号がずれない。[google.test.ts](../packages/slides/test/google.test.ts) の parity のハッシュ比較と、[live.test.ts](../packages/slides/test/live.test.ts) のページ数の期待値も更新する。既存ページの Python 由来のハッシュは維持し、Python にない新しい記述の検証は別に足す。
+7. Google との比較: テスト用の Drive のフォルダに組み、`od-slides compare … --presentation <デッキ>` で比べ、定数を直す（[compare.md](compare.md)、[live-check.md](live-check.md)）。
+8. 参照の保存: `googleReference(pid, { size, out: "fixtures/compare/parity/<size>" })` で、同じデッキの `small`・`medium` 両方の全ページの画像と、`medium/presentation.json` を更新する（[compare.md](compare.md)）。画像だけを足すと、古い構造参照とページ数が合わず比較が止まる。`small/presentation.json` は medium と同じなので保存しない。その後 `OD_UPDATE_COMPARE=1 bun test packages/slides/test/compare.test.ts` で `expected.json` を書き直す。書体を取得できず描画テストがスキップされていないことも確認する。残った差は、直す場所（`svg`・`google`・`engine`）ごとに `notes` に書く。以後の回帰テストは Google を呼ばない。
+
+新しいキーを書かないページの出力は変えない（`fixtures/python/` との比較を保つ）。既定値やレイアウトを変えて fixture が変わるなら、理由を PR に書く。
