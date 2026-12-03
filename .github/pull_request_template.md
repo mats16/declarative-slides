@@ -8,7 +8,7 @@ Delete a section only when it does not apply.
 
 <!-- The problem first (what was wrong or missing, and for whom), then what this PR changes. -->
 
-Closes #
+<!-- Use Closes #<number> when merging should close the issue, or #<number> for related work. Omit when not applicable. -->
 
 ## Review focus
 
