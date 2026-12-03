@@ -1,7 +1,55 @@
-// Node の公開入口と、ファイルの asset を読む経路を通す。
+// 公開する tarball（dist/npm を npm pack したもの）を空のフォルダに入れ、Node のライブラリ・npx・bunx の CLI を通す。
+// node tools/smoke_node.mjs [フォルダ]。フォルダを渡すと、tarball をそこに残す（リリースで上げるもの）。依存を持たないので、レジストリに繋がなくても入る。
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const cover = join(root, "fixtures/samples/cover.json");
+const d = mkdtempSync(join(tmpdir(), "od-npm-smoke-"));
+const run = (cmd, args, o = {}) => execFileSync(cmd, args, { cwd: d, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], ...o });
+try {
+  const dest = process.argv[2] ? resolve(process.argv[2]) : d;
+  mkdirSync(dest, { recursive: true });
+  const [packed] = JSON.parse(run("npm", ["pack", join(root, "dist/npm"), "--json", "--pack-destination", dest]));
+  const files = packed.files.map((f) => f.path);
+  for (const want of ["cli.js", "index.js", "browser.js", "viewer.js", "types/slides/src/index.d.ts", "THIRD_PARTY_LICENSES.md"]) assert.ok(files.includes(want), `${want} が tarball にない`);
+  for (const ext of [/^index_bg-.*\.wasm$/, /^webp_enc_simd-.*\.wasm$/, /^webp_dec-.*\.wasm$/, /^blank-.*\.pptx$/, /^navy-.*\.json$/]) assert.ok(files.some((f) => ext.test(f)), `${ext} が tarball にない`);
+  console.log(`${packed.filename}: ${files.length} ファイル、${(packed.size / 1e6).toFixed(1)} MB（展開 ${(packed.unpackedSize / 1e6).toFixed(1)} MB）`);
+  const tgz = join(dest, packed.filename);
+  writeFileSync(join(d, "package.json"), JSON.stringify({ name: "smoke", private: true, type: "module" }));
+  run("npm", ["install", tgz, "--offline", "--no-audit", "--no-fund", "--ignore-scripts"]);
+  const notices = readFileSync(join(d, "node_modules/od-slides/THIRD_PARTY_LICENSES.md"), "utf8");
+  for (const want of ["Copyright (c) 2010, Google Inc.", "Mozilla Public License Version 2.0", "Copyright 2021 Google LLC", "Copyright (c) 2013 Julian Gruber"]) assert.ok(notices.includes(want), `${want} が許諾の表示にない`);
+
+  // ライブラリ（Node の入口、ブラウザの入口、型）
+  writeFileSync(join(d, "lib.mjs"), `
 import assert from "node:assert/strict";
 import { lint, loadDeck, presentationOf } from "od-slides";
-const deck = await loadDeck(new URL("../fixtures/samples/cover.json", import.meta.url).pathname, { copyright: "Node smoke", run: "node" });
+import { createRenderer } from "od-slides/browser";
+const deck = await loadDeck(${JSON.stringify(cover)}, { copyright: "Node smoke", run: "node" });
 assert.ok(JSON.stringify(deck.requests).includes("Node smoke"));
-assert.ok((await lint(presentationOf(deck), { copyright: "Node smoke" })).every((d) => d.rule && d.layer));
-console.log("Node library smoke ok");
+const p = presentationOf(deck);
+assert.ok((await lint(p, { copyright: "Node smoke" })).every((d) => d.rule && d.layer));
+assert.ok(createRenderer().renderPage(p, 0).svg.startsWith("<svg"));
+`);
+  run("node", ["lib.mjs"]);
+  writeFileSync(join(d, "types.ts"), `import { loadDeck } from "od-slides";\nimport { createRenderer } from "od-slides/browser";\nimport { mountViewer } from "od-slides/viewer";\nexport const f: [typeof loadDeck, typeof createRenderer, typeof mountViewer] = [loadDeck, createRenderer, mountViewer];\n`);
+  run(join(root, "node_modules/.bin/tsc"), ["--noEmit", "--strict", "--module", "nodenext", "--moduleResolution", "nodenext", "--target", "es2022", "--lib", "es2022,dom", "--skipLibCheck", "false", "--types", "node", "--typeRoots", join(root, "node_modules/@types"), "types.ts"]);
+
+  // CLI（npx と bunx。wasm を読む render と、書体を埋め込む html も通す）
+  const version = run("npx", ["--no-install", "od-slides", "--version"]).trim();
+  assert.equal(version, JSON.parse(run("npm", ["pkg", "get", "version"], { cwd: join(d, "node_modules/od-slides") })));
+  run("npx", ["--no-install", "od-slides", "lint", cover, "--copyright", "Node smoke"]);
+  run("npx", ["--no-install", "od-slides", "render", cover, "--copyright", "Node smoke", "--size", "small", "--out", join(d, "render")]);
+  assert.deepEqual(readdirSync(join(d, "render")), ["p-01.webp"]);
+  run("npx", ["--no-install", "od-slides", "html", cover, "--copyright", "Node smoke", "--out", join(d, "html")]);
+  assert.ok(readdirSync(join(d, "html")).includes("index.html"));
+  assert.equal(run("bunx", ["od-slides", "--version"]).trim(), version);
+  console.log(`od-slides@${version}: Node のライブラリ・型、npx・bunx の CLI が動いた`);
+} finally {
+  rmSync(d, { recursive: true, force: true });
+}

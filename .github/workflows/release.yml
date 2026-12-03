@@ -1,0 +1,86 @@
+# テスト・型・npm の tarball・単体バイナリを毎回確かめ、v* のタグでは同じ成果物で下書きのリリースを作る（docs/release.md）。
+name: Release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - name: タグと版が同じか
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "v$(jq -r .version packages/slides/package.json)" = "$GITHUB_REF_NAME"
+      - run: bun test
+      - run: bunx tsc --noEmit -p .
+      - name: npm の tarball を組み、空のフォルダに入れて Node・npx・bunx で動かす
+        run: bun run build:npm && node tools/smoke_node.mjs dist/release
+      - name: JSON Schema
+        run: |
+          bun packages/slides/src/cli.ts schema > dist/release/slides-v1.schema.json
+          bun packages/slides/src/cli.ts schema --v2 > dist/release/slides-v2.schema.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm
+          path: dist/release
+
+  binary:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, target: darwin-arm64 }
+          - { os: macos-15-intel, target: darwin-x64 }
+          - { os: ubuntu-24.04, target: linux-x64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun build --compile --target=bun-${{ matrix.target }} packages/slides/src/cli.ts --outfile dist/release/od-slides-${{ matrix.target }}
+      - name: Node・Bun のない PATH で動かす
+        run: sh tools/smoke_bin.sh dist/release/od-slides-${{ matrix.target }} "$(jq -r .version packages/slides/package.json)"
+      - name: 同梱した依存と Bun の許諾
+        run: bun tools/licenses.ts dist/release/THIRD_PARTY_LICENSES.md --binary
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.target }}
+          path: dist/release
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [check, binary]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist/release
+          merge-multiple: true
+      - name: SHA256SUMS
+        working-directory: dist/release
+        run: |
+          chmod +x od-slides-*-*64
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+      - name: 下書きのリリース（中身を確かめてから公開する。公開すると publish.yml が npm に出す）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes --title "$GITHUB_REF_NAME"

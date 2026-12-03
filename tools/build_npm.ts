@@ -1,0 +1,53 @@
+// 公開する npm パッケージを dist/npm に組む（bun tools/build_npm.ts）。npm publish はこのフォルダか、npm pack の tarball から行う。
+// 依存（非公開の @od/core も）はまとめて JS に入れ、wasm・テーマ・白紙の pptx は隣のファイルにする。入れたものの許諾は THIRD_PARTY_LICENSES.md に書く。
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { writeLicenses } from "./licenses.ts";
+
+const root = join(import.meta.dir, ".."), out = join(root, "dist/npm"), src = join(root, "packages/slides/src");
+const pkg = JSON.parse(readFileSync(join(root, "packages/slides/package.json"), "utf8"));
+rmSync(out, { recursive: true, force: true });
+mkdirSync(join(root, "tmp"), { recursive: true });
+
+async function bundle(entrypoints: string[], target: "node" | "browser"): Promise<void> {
+  const r = await Bun.build({ entrypoints: entrypoints.map((e) => join(src, e)), outdir: out, target, splitting: true });
+  if (!r.success) throw new Error(r.logs.map(String).join("\n"));
+}
+await bundle(["index.ts", "cli.ts"], "node");
+await bundle(["browser.ts", "viewer.ts"], "browser");
+
+// 型は tsc で書き、@od/core と .ts の import を、パッケージの中の .js に向け直す
+const tsconfig = join(root, "tmp/tsconfig.npm.json");
+writeFileSync(tsconfig, JSON.stringify({
+  extends: "../tsconfig.json",
+  compilerOptions: { noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: "../packages", outDir: "../dist/npm/types" },
+  include: ["../packages/core/src"], files: ["index.ts", "browser.ts", "viewer.ts", "files.d.ts"].map((f) => `../packages/slides/src/${f}`),
+}));
+const tsc = Bun.spawnSync([join(root, "node_modules/.bin/tsc"), "-p", tsconfig], { stdout: "inherit", stderr: "inherit" });
+if (tsc.exitCode !== 0) throw new Error("型の宣言を書けない");
+const types = join(out, "types");
+const unresolved: string[] = [];
+for (const f of readdirSync(types, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".d.ts"))) {
+  const p = join(types, f), up = "../".repeat(f.split("/").length - 1);
+  const declaration = readFileSync(p, "utf8")
+    .replace(/(["'])@od\/core\/([\w-]+)\1/g, `$1${up}core/src/$2.js$1`)
+    .replace(/(["'])@od\/core\1/g, `$1${up}core/src/index.js$1`)
+    .replace(/(["'])(\.\.?\/[^"']+)\.ts\1/g, "$1$2.js$1");
+  writeFileSync(p, declaration);
+  if (/(from |import\()["'](@od\/core|[^"']*\.ts["'])/.test(declaration)) unresolved.push(p);
+}
+if (unresolved.length) throw new Error(`向け直していない import がある:\n${unresolved.join("\n")}`);
+
+writeLicenses(join(out, "THIRD_PARTY_LICENSES.md"));
+
+cpSync(join(root, "README.md"), join(out, "README.md"));
+const entry = (n: string) => ({ types: `./types/slides/src/${n}.d.ts`, default: `./${n}.js` });
+const { private: _, dependencies: __, bin: ___, exports: ____, ...meta } = pkg;
+writeFileSync(join(out, "package.json"), JSON.stringify({
+  ...meta,
+  engines: { node: ">=20" },
+  bin: { "od-slides": "./cli.js" },
+  types: "./types/slides/src/index.d.ts",
+  exports: { ".": entry("index"), "./browser": entry("browser"), "./viewer": entry("viewer"), "./package.json": "./package.json" },
+}, null, 2) + "\n");
+console.log(`${out} に od-slides@${pkg.version} を組んだ`);

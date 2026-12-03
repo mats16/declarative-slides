@@ -4,6 +4,7 @@ import { existsSync, readFileSync, watch, writeFileSync, mkdirSync } from "node:
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
+import { version } from "../package.json";
 import { serializedRebuild } from "./rebuild.ts";
 import { OdError } from "@od/core/errors";
 import { loadDeck, presentationOf, type Loaded, type LoadOpts } from "./engine.ts";
@@ -29,6 +30,7 @@ import { toSvg, type Presentation, type ResolveImage } from "./svg.ts";
 import { deckFont, deckTheme, loadTheme, state as themeState, themePath, useBrand, type Dict } from "./theme.ts";
 
 const USAGE = `usage: od-slides <コマンド> [引数]
+  od-slides --version                         版（リリースのタグと npm の版と同じ）
   手元（Google を呼ばない）:
     schema [--brief] [--v2]                   JSON のページの書く形（JSON Schema か早見表。--v2 は色を使い方の名前で書く slides/v2）
     lint <deck.json> [--presentation <デッキ>]   JSON・配置の点検と組むときの警告（docs/lint.md）。--presentation は保存したデッキに
@@ -202,6 +204,7 @@ function only(a: Args, l: Loaded, mark: string | null, o: LoadOpts): Set<string>
 const out = (o: unknown) => console.log(typeof o === "string" ? o : JSON.stringify(o, null, 1));
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {
+  if (argv[0] === "--version") return out(version);
   const a = parse(argv);
   const cmd = a.pos[0];
   switch (cmd) {

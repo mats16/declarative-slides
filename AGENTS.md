@@ -18,12 +18,12 @@ Use Bun 1.2.20 (`.bun-version`). Other versions change the generated viewer.
 bun install
 bun test                      # every *.test.ts
 bunx tsc --noEmit -p .        # must pass
-bun run test:node             # build for Node and load the public entry from Node
+bun run test:node             # build dist/npm, pack it, install the tarball in an empty folder, run Node, types, npx, bunx
 OD_LIVE_FOLDER=<Drive folder ID> bun test packages/slides/test/live.test.ts   # real Google; opt-in only, see docs/live-check.md
 bun packages/slides/tools/gen_viewer.ts   # rerun after editing browser.ts, viewer.ts, svg.ts, html-entry.ts
 ```
 
-Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. Also run `bun run test:node` when touching the public entry or packaging.
+Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. Also run `bun run test:node` when touching the public entry or packaging. Releases follow [docs/release.md](docs/release.md).
 
 ## Rules
 
