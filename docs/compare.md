@@ -32,20 +32,32 @@ od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/
 
 ## 全見本の期待値
 
-`fixtures/compare/` に、`fixtures/parity`（17 ページ）と `fixtures/samples`（22 ページ）を navy の `template --from-base` と `new` で組んだときの Google の画像（small・medium、lossless の PNG）と形（`medium/presentation.json`。画像の一時 URL は消してある）を置いた（2026-12-03）。`packages/slides/test/compare.test.ts` が Google を呼ばずに全ページを比べ、`fixtures/compare/expected.json` の値と照らす。
+`fixtures/compare/` に、次の見本の Google の画像（small・medium、lossless の PNG）と形（`medium/presentation.json`。画像の一時 URL は消してある）を置いた。`packages/slides/test/compare.test.ts` が Google を呼ばずに全ページを比べ、`fixtures/compare/expected.json` の値と照らす。
+
+| 名前 | 組んだもの | テンプレート |
+|---|---|---|
+| `parity` | `fixtures/parity/deck.json`（20 ページ） | `template navy --from-base` |
+| `samples` | `fixtures/samples/deck.json`（22 ページ） | `template navy --from-base` |
+| `parity-white`・`parity-blue` | `fixtures/parity/deck_themes.json`（8 ページ。テーマを書かない） | `template white --from-base`・`template blue --from-base` |
+| `parity-template` | `fixtures/parity/deck_template.json`（表紙・扉 2 つずつと本文 1 ページ） | 装飾のある会社のテンプレート（white）。`template save` で `parity-template/tpl` に保存し、そのテーマのファイル（`white.json`）も置いた |
+
+parity は 2026-12-03 に 20 ページで組み直した（p1〜17 の画像は前と画素まで同じだった）。samples は組み直していない。
 
 - 違う画素の割合が、ページ・大きさごとの期待値 + 0.2% を超えたら落ちる。描画を直して減ったら `OD_UPDATE_COMPARE=1 bun test packages/slides/test/compare.test.ts` で数を書き直す（`notes` は残る）。
 - 形の差は、期待値と同じでなければ落ちる（減っても落ちるので、直したら書き直す）。
-- `notes` に、目で見た差を直す場所（`svg`・`google`・`engine`）ごとに書いた。全ページに共通するものは最上位の `notes`。
+- `notes` に、目で見た差を直す場所（`svg`・`google`・`engine`）ごとに書いた。全ページ・見本全体に共通するものは最上位の `notes`。
 
 測った値（違う画素の割合）:
 
 | 見本 | small | medium |
 |---|---|---|
-| parity（17 ページ） | 1.04–10.44%（中央 4.42%） | 0.60–3.31%（中央 2.49%） |
+| parity（20 ページ） | 0.54–10.44%（中央 3.64%） | 0.60–3.31%（中央 1.95%） |
 | samples（22 ページ） | 0.24–10.57%（中央 2.34%） | 0.30–3.84%（中央 1.67%） |
+| parity-white（8 ページ） | 1.13–7.69%（中央 3.68%） | 0.62–3.07%（中央 2.02%） |
+| parity-blue（8 ページ） | 0.75–5.57%（中央 3.12%） | 0.32–3.25%（中央 1.60%） |
+| parity-template（5 ページ） | 0.42–1.25%（中央 0.55%） | 0.36–1.82%（中央 0.55%） |
 
-（#6 で行の高さとベースラインを Google の画像に合わせたあとの値。前は parity の medium が中央 2.51%、samples の medium が中央 1.79%。[rendering.md](rendering.md)）
+（parity の中央が前の 2.49% より下がったのは、差の小さいページ（p18〜20）を足したため。p1〜17 の値は変わらない）
 
 保存した Google の形と、保存した時点の出力の差は、ページ番号の枠（Google だけにある placeholder SLIDE_NUMBER）だけだった。要素の位置・大きさ・表の行の高さは、presentations.get では組んだ値のまま（この見本では、Google が描くときに伸ばした表の行も、API の `rowHeight` は伸ばす前の値だった）。そのため表の行の伸び・コネクターの線は画素の差で見る。
 
@@ -58,8 +70,10 @@ od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/
 - engine: 箇条書きのセルの行の最小の高さが、Google が描く字の高さより低い（parity p10、samples p10）。
 - google: ページ番号の枠は Google がレイアウトから作り、local.ts は作らない。
 
+- svg: 会社のテンプレートの装飾の直角三角形（`RIGHT_TRIANGLE`）を四角に描いていた。#18 で描くようにした。
+- engine: 禁則（小書きのかな・長音）と kern、行に収める余裕（parity p19・p20）は #18 で Google に合わせた（[rendering.md](rendering.md)）。
+
 ## 残ること
 
-- 見本を組み直したり、テーマを替えたりしたら、Google の画像を取り直す（`googleReference(pid, { size, out: "fixtures/compare/<見本>/<size>" })`。small の `presentation.json` は medium と同じなので消す）。
-- 比べたテーマは navy だけ。
+- 見本を組み直したり、テーマを替えたりしたら、Google の画像を取り直す（`googleReference(pid, { size, out: "fixtures/compare/<名前>/<size>" })`。small の `presentation.json` は medium と同じなので消す）。
 - `large` の画像は置いていない（medium の 4 倍の大きさ）。必要なときは `--presentation … --size large` で取る。

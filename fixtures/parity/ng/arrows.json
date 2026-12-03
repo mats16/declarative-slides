@@ -1,0 +1,34 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "自動の配置でよけきれない矢印（NG）",
+ "lead": "組むときの警告で止めたい配置。Google の画像と比べても、両方が同じに崩れるので差に出ない",
+ "kicker": "arrow",
+ "body": [
+  {
+   "type": "frame",
+   "h": 3.2,
+   "items": [
+    {"type": "label", "id": "p", "text": "要求", "x": 0, "y": 0.4, "w": 1.2, "h": 0.6},
+    {"type": "label", "id": "q", "text": "応答", "x": 2.2, "y": 0.4, "w": 1.2, "h": 0.6},
+    {"type": "label", "id": "obs", "text": "注記", "x": 1.3, "y": 0.0, "w": 0.8, "h": 0.4, "fill": "CARD"},
+    {"type": "arrow", "from": "p", "to": "q", "label": "照会する", "num": 1},
+    {"type": "label", "id": "s", "text": "短い", "x": 4.0, "y": 0.4, "w": 1.0, "h": 0.6},
+    {"type": "label", "id": "t", "text": "間", "x": 5.2, "y": 0.4, "w": 1.0, "h": 0.6},
+    {"type": "arrow", "from": "s", "to": "t", "num": 2},
+    {"type": "label", "id": "u1", "text": "出す", "x": 7.0, "y": 2.2, "w": 1.0, "h": 0.6},
+    {"type": "label", "id": "u2", "text": "受ける", "x": 9.0, "y": 2.2, "w": 1.0, "h": 0.6},
+    {"type": "arrow", "from": "u1.bottom", "to": "u2.bottom", "label": "戻す"},
+    {"type": "label", "id": "a", "text": "上", "x": 0.6, "y": 1.8, "w": 1.0, "h": 0.5},
+    {"type": "label", "id": "b", "text": "下", "x": 0.6, "y": 2.7, "w": 1.0, "h": 0.5},
+    {"type": "label", "id": "c", "text": "右", "x": 3.0, "y": 2.2, "w": 1.0, "h": 0.5},
+    {"type": "label", "id": "mid", "text": "中", "x": 1.7, "y": 2.2, "w": 0.8, "h": 0.5},
+    {"type": "arrow", "from": "a", "to": "b"},
+    {"type": "arrow", "from": [0, 2.45], "to": [3.0, 2.45]}
+   ]
+  }
+ ],
+ "authorNotes": [
+  "NG の見本（deck.json に並べない）。engine.test で警告を固定する。1: 札と番号を置ける空いた点がない。2: 番号を置ける長さがない。3: U 字の底と札が frame の外に出る。4: 線が部品の上を通る（#18）"
+ ]
+}
