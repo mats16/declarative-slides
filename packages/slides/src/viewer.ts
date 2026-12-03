@@ -1,4 +1,4 @@
-// browser が作った SVG を並べて見せる（ページ送り、画面に合わせた拡大縮小、全画面、ノート）。配置は決めない。
+// browser が作った SVG を並べて見せる（ページ送り、画面に合わせた拡大縮小、全画面、ノート）。配置は決めない。操作はページの左下に重ね、ホバーのときだけ見せる。
 // 厳しい CSP（script-src 'self'）で動くように、eval も new Function もインラインのハンドラーも使わない。見た目は CSSOM（el.style）で書き、style 属性の文字列を書かない。
 import type { FontInput, Presentation, Renderer } from "./browser.ts";
 import type { Diagnostic } from "./lint.ts";
@@ -39,27 +39,183 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
 
   Object.assign(root.style, { display: "flex", flexDirection: "column", background: "#202124", color: "#e8eaed", font: "13px system-ui, sans-serif", height: "100%", outline: "none" });
   root.tabIndex = 0;
-  const stage = el("div", { flex: "1", minHeight: "0", display: "flex", alignItems: "center", justifyContent: "center", padding: "12px", position: "relative" });
+  // 100cqw・100cqh（stage の中身の幅・高さ）で、ページの比のまま stage に収まる大きさにする。操作パネルをページの左下に重ねるため、SVG の外の枠をページの大きさにそろえる
+  const stage = el("div", { flex: "1", minHeight: "0", display: "flex", alignItems: "center", justifyContent: "center", padding: "12px", position: "relative", containerType: "size" });
+  const frame = el("div", { position: "relative", maxWidth: "100%", maxHeight: "100%", containerType: "inline-size" });
   const mark = el("div", { position: "absolute", top: "16px", right: "16px", background: "#d93025", color: "#fff", padding: "2px 8px", borderRadius: "4px", display: "none" });
-  const bar = el("div", { display: "flex", gap: "8px", alignItems: "center", justifyContent: "center", padding: "6px" });
-  const btn = (label: string, title: string, fn: () => void): HTMLButtonElement => {
-    const b = el("button", { background: "#3c4043", color: "inherit", border: "0", borderRadius: "4px", padding: "4px 10px", cursor: "pointer" }, label);
-    b.type = "button";
-    b.title = title;
-    b.addEventListener("click", fn);
-    return b;
-  };
-  const counter = el("span", { minWidth: "64px", textAlign: "center" });
   const notes = el("aside", { display: "none", maxHeight: "30%", overflow: "auto", padding: "8px 16px", background: "#2d2e30", whiteSpace: "pre-wrap" });
   const checks = el("aside", { display: "none", maxHeight: "30%", overflow: "auto", padding: "8px 16px", background: "#2d2e30", whiteSpace: "pre-wrap" });
+  const toggleNotes = (): void => { notesOpen = !notesOpen; notes.style.display = notesOpen ? "block" : "none"; };
   const toggleChecks = (): void => { checksOpen = !checksOpen; checks.style.display = checksOpen ? "block" : "none"; };
-  const checkBtn = btn("点検", "lint の指摘（L）", toggleChecks);
-  bar.append(btn("◀", "前のページ（←）", () => show(page - 1)), counter, btn("▶", "次のページ（→）", () => show(page + 1)),
-    btn("ノート", "ノート（N）", () => { notesOpen = !notesOpen; notes.style.display = notesOpen ? "block" : "none"; }), checkBtn,
-    btn("全画面", "全画面（F）", () => void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.())));
-  stage.append(mark);
-  root.replaceChildren(stage, bar, notes, checks);
+  const fullscreen = (): void => void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.());
 
+  // 操作パネル（Google Slides の発表者の画面の左下と同じ形）。マウスがパネルの上にあるときと、キーボードでパネルに来たときだけ見せる。
+  // 大きさはページの幅に合わせる（--u はページの幅 1000 px で 0.6 px。小さく埋め込んでも押せるよう 0.4 px より小さくしない）
+  const u = (n: number): string => `calc(${n} * var(--u))`;
+  const ui = el("div", { position: "absolute", left: u(16), bottom: u(16), opacity: "0", transition: "opacity .15s", color: "#3c4043", font: "14px system-ui, sans-serif" });
+  ui.style.setProperty("--u", "max(.4px, .06cqw)");
+  const pill = el("div", { display: "flex", alignItems: "center", gap: u(4), height: u(48), padding: `0 ${u(6)}`, background: "#fff", borderRadius: u(24), boxShadow: "0 1px 3px rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15)" });
+  const menu = el("div", { display: "none", position: "absolute", left: "0", bottom: u(56), padding: `${u(8)} 0`, background: "#fff", borderRadius: u(8), boxShadow: "0 1px 3px rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15)", font: `max(11px, ${u(14)}) system-ui, sans-serif` }); // 字は読めるよう 11 px より小さくしない
+  menu.setAttribute("role", "menu");
+  const lit = (b: HTMLElement): void => { // CSSOM では :hover を書けないので、ポインターの出入りで色を付ける
+    b.addEventListener("pointerenter", () => { b.style.background = "#f1f3f4"; });
+    b.addEventListener("pointerleave", () => { b.style.background = "transparent"; });
+  };
+  const icon = (d: string, fill: boolean): SVGSVGElement => {
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    Object.assign(svg.style, { width: u(24), height: u(24) });
+    path.setAttribute("d", d);
+    path.setAttribute("fill", fill ? "currentColor" : "none");
+    if (!fill) { path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "2"); path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round"); }
+    svg.append(path);
+    return svg;
+  };
+  const iconBtn = (d: string, fill: boolean, label: string, fn: () => void): HTMLButtonElement => {
+    const b = el("button", { display: "flex", alignItems: "center", justifyContent: "center", width: u(40), height: u(40), padding: "0", border: "0", borderRadius: u(20), background: "transparent", color: "inherit", cursor: "pointer" });
+    b.type = "button";
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.append(icon(d, fill));
+    b.addEventListener("click", fn);
+    lit(b);
+    return b;
+  };
+  const num = el("input", { width: u(44), height: u(36), padding: "0", border: "0", borderRadius: u(18), background: "#f1f3f4", color: "#202124", font: `500 ${u(18)} system-ui, sans-serif`, textAlign: "center" });
+  num.inputMode = "numeric";
+  num.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { const k = Number(num.value); if (Number.isInteger(k) && k >= 1) show(k - 1); else num.value = String(page + 1); num.select(); }
+    else if (e.key === "Escape") { num.value = String(page + 1); root.focus(); }
+  });
+  num.addEventListener("blur", () => { num.value = String(page + 1); });
+  // 項目は Google のメニューと同じく、アイコン・名前・キーを並べる（大きさは menu の字の大きさ em に合わせる）
+  const item = (d: string, text: string, key: string, fn: () => void): [HTMLButtonElement, HTMLSpanElement] => {
+    const b = el("button", { display: "flex", alignItems: "center", gap: "1em", width: "100%", padding: ".55em 1.15em", border: "0", background: "transparent", color: "inherit", font: "inherit", textAlign: "left", cursor: "pointer", whiteSpace: "nowrap" });
+    b.type = "button";
+    b.setAttribute("role", "menuitem");
+    const ic = icon(d, false), label = el("span", { flex: "1" }, text);
+    Object.assign(ic.style, { width: "1.4em", height: "1.4em", flex: "none", color: "#444746" });
+    b.append(ic, label, el("span", { marginLeft: "1.7em", color: "#5f6368" }, key));
+    b.addEventListener("click", () => { fn(); setMenu(false); });
+    lit(b);
+    return [b, label];
+  };
+  const [notesItem] = item("M5 7h14M5 12h14M5 17h9", "ノート", "N", toggleNotes);
+  const [laserItem, laserLabel] = item("M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v2M12 19v2M3 12h2M19 12h2", "レーザーポインター", "L", () => setMode("laser"));
+  const [penItem, penLabel] = item("M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", "ペンで書く", "Shift+L", () => setMode("pen"));
+  const [eraseItem] = item("M4 20h16M7 16l9-9 4 4-7 7H9z", "書いた線を消す", "E", () => strokes.replaceChildren());
+  const [checkItem, checkLabel] = item("M5 12l4 4 10-10", "点検", "C", toggleChecks);
+  const [fullItem] = item("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", "全画面", "F", fullscreen);
+  menu.append(notesItem, laserItem, penItem, eraseItem, el("div", { height: "1px", margin: ".4em 0", background: "#dadce0" }), checkItem, fullItem);
+  const more = iconBtn("M12 6.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm0 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm0 7a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z", true, "そのほかの操作", () => setMenu(!menuOpen));
+  more.removeAttribute("title"); // 開いたメニューに説明の吹き出しが重なる
+  more.setAttribute("aria-haspopup", "menu");
+  // ペンの間は Google と同じく、パネルにペン（今の色の帯つき）と消しゴムを出す。ペンを押すと色を選ぶ
+  const COLORS: [string, string][] = [["#ea4335", "赤"], ["#000000", "黒"], ["#4285f4", "青"], ["#34a853", "緑"]];
+  let penColor = COLORS[0]![0], palOpen = false;
+  const penBtn = iconBtn("M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", false, "ペンの色", () => setPalette(!palOpen));
+  const bar = el("span", { position: "absolute", left: u(11), right: u(11), bottom: u(5), height: u(3), borderRadius: u(1.5) });
+  penBtn.style.position = "relative";
+  penBtn.append(bar);
+  const eraseBtn = iconBtn("M4 20h16M7 16l9-9 4 4-7 7H9z", false, "書いた線を消す（E）", () => strokes.replaceChildren());
+  penBtn.style.display = eraseBtn.style.display = "none";
+  const palette = el("div", { display: "none", position: "absolute", bottom: u(56), padding: u(16), background: "#fff", borderRadius: u(12), boxShadow: "0 1px 3px rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15)" });
+  const swatches = el("div", { display: "flex", gap: u(16), marginBottom: u(16) });
+  const marks = COLORS.map(([c, name]) => {
+    const b = el("button", { display: "flex", alignItems: "center", justifyContent: "center", width: u(32), height: u(32), padding: "0", border: "0", borderRadius: "50%", background: c, color: "#fff", cursor: "pointer" });
+    b.type = "button";
+    b.setAttribute("aria-label", `ペンの色: ${name}`);
+    const check = icon("M6 12l4 4 8-8", false);
+    Object.assign(check.style, { width: u(20), height: u(20) });
+    b.append(check);
+    b.addEventListener("click", () => { penColor = c; setPalette(false); });
+    swatches.append(b);
+    return { b, check, c };
+  });
+  const penOff = el("button", { display: "block", width: "100%", padding: `${u(6)} ${u(16)}`, border: "1px solid #c4c7c5", borderRadius: u(18), background: "transparent", color: "#0b57d0", font: `500 max(11px, ${u(14)}) system-ui, sans-serif`, cursor: "pointer", whiteSpace: "nowrap" }, "ペンを止める");
+  penOff.type = "button";
+  penOff.addEventListener("click", () => { setPalette(false); setMode("pen"); });
+  palette.append(swatches, penOff);
+  function setPalette(open: boolean): void {
+    if (open) { palette.style.left = `${penBtn.offsetLeft}px`; menuOpen = false; }
+    palOpen = open;
+    for (const m of marks) { m.check.style.visibility = m.c === penColor ? "visible" : "hidden"; m.b.setAttribute("aria-pressed", String(m.c === penColor)); }
+    bar.style.background = penColor;
+    penBtn.setAttribute("aria-expanded", String(open));
+    sync();
+  }
+  pill.append(iconBtn("M14.5 6.5 9 12l5.5 5.5", false, "前のページ（←）", () => show(page - 1)), num, iconBtn("M9.5 6.5 15 12l-5.5 5.5", false, "次のページ（→）", () => show(page + 1)), penBtn, eraseBtn, more);
+
+  // レーザーポインターとペン。ページの座標（viewBox）で描くので、窓の大きさが変わっても線がずれない。書いた線はページを替えると消す（Google と同じ）
+  const NS = "http://www.w3.org/2000/svg";
+  const ink = document.createElementNS(NS, "svg"), strokes = document.createElementNS(NS, "g"), laser = document.createElementNS(NS, "g");
+  Object.assign(ink.style, { position: "absolute", inset: "0", width: "100%", height: "100%", pointerEvents: "none", touchAction: "none" });
+  ink.setAttribute("preserveAspectRatio", "none");
+  const glow = document.createElementNS(NS, "circle"), dot = document.createElementNS(NS, "circle");
+  glow.setAttribute("fill", "rgba(234,67,53,.35)");
+  dot.setAttribute("fill", "#ea4335");
+  laser.append(glow, dot);
+  laser.style.display = "none";
+  ink.append(strokes, laser);
+  let W = 960, H = 540, mode: "" | "laser" | "pen" = "", line: SVGPolylineElement | null = null;
+  const at = (e: PointerEvent): string => { const b = ink.getBoundingClientRect(); return `${((e.clientX - b.left) / b.width * W).toFixed(1)},${((e.clientY - b.top) / b.height * H).toFixed(1)}`; };
+  ink.addEventListener("pointerdown", (e) => {
+    if (mode !== "pen") return;
+    ink.setPointerCapture(e.pointerId);
+    line = document.createElementNS(NS, "polyline");
+    for (const [k, v] of Object.entries({ fill: "none", stroke: penColor, "stroke-width": String(W * 0.004), "stroke-linecap": "round", "stroke-linejoin": "round", points: at(e) })) line.setAttribute(k, v);
+    strokes.append(line);
+  });
+  ink.addEventListener("pointermove", (e) => {
+    if (mode === "laser") { laser.style.display = ""; laser.setAttribute("transform", `translate(${at(e).replace(",", " ")})`); }
+    else if (line) line.setAttribute("points", `${line.getAttribute("points")} ${at(e)}`);
+  });
+  ink.addEventListener("pointerup", () => { line = null; });
+  ink.addEventListener("pointercancel", () => { line = null; });
+  ink.addEventListener("pointerleave", () => { laser.style.display = "none"; });
+  /** 同じものを選ぶと止める */
+  function setMode(m: "laser" | "pen"): void {
+    mode = mode === m ? "" : m;
+    line = null;
+    ink.style.pointerEvents = mode ? "auto" : "none";
+    ink.style.cursor = mode === "laser" ? "none" : mode === "pen" ? "crosshair" : "";
+    laser.style.display = "none";
+    laserLabel.textContent = mode === "laser" ? "レーザーポインターを止める" : "レーザーポインター";
+    penLabel.textContent = mode === "pen" ? "ペンを止める" : "ペンで書く";
+    penBtn.style.display = eraseBtn.style.display = mode === "pen" ? "flex" : "none";
+    setPalette(false);
+  }
+  ui.append(menu, palette, pill);
+
+  let hover = false, focused = false, menuOpen = false;
+  const sync = (): void => {
+    const on = hover || focused || menuOpen || palOpen || mode === "pen"; // ペンの間は色と消しゴムを使うので出したままにする
+    ui.style.opacity = on ? "1" : "0";
+    menu.style.display = menuOpen ? "block" : "none";
+    palette.style.display = palOpen ? "block" : "none";
+    more.setAttribute("aria-expanded", String(menuOpen));
+  };
+  function setMenu(open: boolean): void {
+    if (open) { menu.style.left = `${more.offsetLeft}px`; palOpen = false; } // Google と同じく ⋮ の左端から上に開く
+    menuOpen = open;
+    sync();
+  }
+  ui.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; sync(); } });
+  ui.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hover = false; sync(); } });
+  // タッチにはホバーがないので、見えないパネルを叩いたら押さずに出すだけにし、ページのほかの所を叩いたら隠す
+  ui.addEventListener("click", (e) => { if (ui.style.opacity === "0") { e.stopPropagation(); e.preventDefault(); hover = true; sync(); } }, true);
+  frame.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse" && !ui.contains(e.target as Node)) { hover = false; menuOpen = palOpen = false; sync(); } });
+  // マウスで押したボタンにもフォーカスは残るので、キーボードで動かしたフォーカス（:focus-visible）のときだけ見せる
+  ui.addEventListener("focusin", (e) => { focused = (e.target as Element).matches(":focus-visible"); sync(); });
+  ui.addEventListener("focusout", (e) => { focused = ui.contains(e.relatedTarget as Node | null); sync(); });
+  const onOutside = (e: PointerEvent): void => { if ((menuOpen || palOpen) && !ui.contains(e.target as Node)) { menuOpen = palOpen = false; sync(); } };
+  document.addEventListener("pointerdown", onOutside);
+
+  frame.append(ink, ui);
+  stage.append(frame, mark);
+  root.replaceChildren(stage, notes, checks);
+
+  let slide: SVGSVGElement | null = null;
   function show(i: number): void {
     const n = o.renderer.pageCount(cur);
     if (!n) return;
@@ -67,16 +223,27 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     const r = o.renderer.renderPage(cur, page);
     const doc = new DOMParser().parseFromString(r.svg, "image/svg+xml"); // innerHTML ではなく XML として読む（SVG の中の文字は escape 済み）
     const svg = document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
+    const vb = svg.viewBox.baseVal, ratio = vb && vb.width && vb.height ? vb.width / vb.height : 16 / 9;
     svg.setAttribute("width", "100%");
     svg.setAttribute("height", "100%");
-    Object.assign(svg.style, { maxWidth: "100%", maxHeight: "100%" });
+    svg.style.display = "block";
     svg.style.setProperty("text-spacing-trim", "space-all"); // Chrome の既定は続く約物（「）、」）を詰め、engine の行の幅と Google からずれる
-    stage.querySelector("svg")?.remove();
-    stage.prepend(svg);
-    counter.textContent = `${page + 1} / ${n}`;
+    Object.assign(frame.style, { aspectRatio: String(ratio), width: `min(100cqw, calc(100cqh * ${ratio}))` });
+    slide?.remove();
+    frame.prepend(svg);
+    slide = svg;
+    W = vb?.width || 960;
+    H = vb?.height || 540;
+    ink.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    glow.setAttribute("r", String(W * 0.012));
+    dot.setAttribute("r", String(W * 0.006));
+    strokes.replaceChildren();
+    num.value = String(page + 1);
+    num.title = `${page + 1} / ${n}`;
+    num.setAttribute("aria-label", `ページ番号（全 ${n} ページ）`);
     notes.textContent = r.notes || "（ノートなし）";
     const ds = (o.diagnostics ?? []).filter((d) => d.page === page + 1 || d.page === 0); // デッキ全体の指摘はどのページにも出す
-    checkBtn.textContent = `点検 ${ds.length}`;
+    checkLabel.textContent = `点検 ${ds.length}`;
     checks.textContent = ds.map((d) => `${d.severity === "error" ? "要修正" : "要確認"} [${d.rule}] ${d.page ? "" : "デッキ: "}${d.message}${d.where ? `（${d.where}）` : ""}`).join("\n") || "（指摘なし）";
     if (location.hash !== `#p${page + 1}`) history.replaceState(null, "", `#p${page + 1}`);
     // 書体が使えていなければ印を出す（黙って代わりの書体で描かない。計画の「書体をそろえる」）
@@ -87,13 +254,17 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     });
   }
   const onKey = (e: KeyboardEvent): void => {
+    if (e.target === num || e.metaKey || e.ctrlKey || e.altKey) return; // ページ番号を打っている間と、ブラウザーのショートカット（⌘F など）は取らない
     if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") show(page + 1);
     else if (e.key === "ArrowLeft" || e.key === "PageUp") show(page - 1);
     else if (e.key === "Home") show(0);
     else if (e.key === "End") show(Infinity);
-    else if (e.key === "f" || e.key === "F") void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.());
-    else if (e.key === "n" || e.key === "N") { notesOpen = !notesOpen; notes.style.display = notesOpen ? "block" : "none"; }
-    else if (e.key === "l" || e.key === "L") toggleChecks();
+    else if (e.key === "f" || e.key === "F") fullscreen();
+    else if (e.key === "n" || e.key === "N") toggleNotes();
+    else if (e.key === "l" || e.key === "L") setMode(e.shiftKey ? "pen" : "laser"); // Shift+L がペン（Google と同じ）。Caps Lock の L は shiftKey がないのでレーザー
+    else if (e.key === "e" || e.key === "E") strokes.replaceChildren();
+    else if (e.key === "c" || e.key === "C") toggleChecks();
+    else if (e.key === "Escape" && (menuOpen || palOpen || mode)) { if (menuOpen || palOpen) { menuOpen = palOpen = false; sync(); } else setMode(mode as "laser" | "pen"); }
     else return;
     e.preventDefault();
   };
@@ -107,6 +278,6 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     show, next: () => show(page + 1), prev: () => show(page - 1),
     update(d) { cur = d; show(page); }, // ライブの更新で変わったデッキを描き直す
     get page() { return page; },
-    destroy() { root.removeEventListener("keydown", onKey); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
+    destroy() { root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
   };
 }

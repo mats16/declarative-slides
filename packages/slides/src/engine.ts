@@ -53,11 +53,12 @@ function templatePages(dir: string): { masters: Dict[]; layouts: Dict[]; images:
 
 export type Loaded = { deck: Deck; pages: Dict; requests: Dict[]; theme: string };
 
-/** deck.json（か 1 ページの JSON）を解いて組む。Google は呼ばない。 */
-export async function loadDeck(path: string, o: LoadOpts): Promise<Loaded> {
+/** deck.json（か 1 ページの JSON）を解いて組む。Google は呼ばない。
+ * input はファイルのパスか、JSON の値そのもの（ページ・ページの並び・デッキ）。値で渡したときは、中のパスと assetsDirs をカレントディレクトリから解く */
+export async function loadDeck(input: string | Dict | Dict[], o: LoadOpts): Promise<Loaded> {
   return compile(async () => {
-    const file = resolve(path);
-    const data = JSON.parse(readFileSync(file, "utf8"));
+    const file = typeof input === "string" ? resolve(input) : null;
+    const data = file ? JSON.parse(readFileSync(file, "utf8")) : input;
     const name: string = data.kind === "deck" && typeof data.name === "string" ? data.name : "dry";
     const tpl = o.template ? templatePages(o.template) : null;
     const mark = tpl && deckTheme(tpl);
@@ -68,12 +69,12 @@ export async function loadDeck(path: string, o: LoadOpts): Promise<Loaded> {
     env.hexOf = hexOf;
     env.asset = (p: string) => {
       for (const d of o.assetsDirs ?? []) {
-        const f = isAbsolute(d) ? join(d, p) : join(dirname(file), d, p);
+        const f = isAbsolute(d) ? join(d, p) : join(file ? dirname(file) : process.cwd(), d, p);
         if (existsSync(f)) return f;
       }
       throw new OdError(`assets にない: ${p}（${(o.assetsDirs ?? []).join("、") || "assetsDirs を渡していない"} を見た）`);
     };
-    const make = (d: Deck) => void specDeck(d, file);
+    const make = (d: Deck) => void specDeck(d, file ?? data);
     await phrasePrefetch(() => make(new Deck(name)), segment);
     const deck = makeDeck(make, name, { run: o.run });
     for (const [node, f] of tpl?.images ?? []) { // テンプレートの画像も、ページの画像と同じく @IMG<番号> で引く

@@ -6,12 +6,12 @@ import { join } from "node:path";
 import { readFont, type Metrics } from "@od/core/font";
 import { subsetTables, toSfnt } from "@od/core/subset";
 import { createRenderer } from "../src/browser.ts";
-import { imageResolver, main } from "../src/cli.ts";
+import { main } from "../src/cli.ts";
 import { loadDeck, presentationOf } from "../src/engine.ts";
 import { setToken } from "../src/google/auth.ts";
 import { net } from "../src/google/net.ts";
 import { saveTemplate } from "../src/google/pages.ts";
-import { toHtml } from "../src/html.ts";
+import { htmlSlides, imageResolver, toHtml } from "../src/html.ts";
 import { checkFonts, fetchFonts, fontMetrics, rasterPixels, renderImages, type FontFile } from "../src/raster.ts";
 import { Faces, layoutText } from "../src/scene.ts";
 import { toSvg, type Presentation } from "../src/svg.ts";
@@ -210,6 +210,28 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
         expect(fromHtml.renderPage(p, i).svg).toBe(cli);
       }
     }
+  });
+
+  test("htmlSlides はファイルのパスでも JSON の値でも、同じ index.html を作る", async () => {
+    const file = join(ROOT, "fixtures/parity/arch_dark.json");
+    const o = { ...B, run: "r0", fontsDir: join(ROOT, "tmp/fonts") };
+    // 指摘の場所だけは、パスならファイル名、値なら spec で示す
+    const strip = (h: string): string => h.replace(/"where":"[^"]*"/g, "");
+    const byPath = await htmlSlides(file, o), byValue = await htmlSlides(JSON.parse(readFileSync(file, "utf8")), o);
+    expect(byPath).toContain(`"where":"${file}`);
+    expect(byValue).toContain('"where":"spec.');
+    expect(strip(byValue)).toBe(strip(byPath));
+  });
+
+  test("並行して別のデッキを組んでも、HTML は自身のページで使う書体だけを取る", async () => {
+    const input = { apiVersion: "slides/v1", kind: "page", title: "コード", body: [{ type: "code", text: "echo hello" }] };
+    const other = themePages("navy", { ...loadTheme("navy")!, mono: "Courier New" });
+    const [html] = await Promise.all([
+      htmlSlides(input, { ...B, fontsDir: join(ROOT, "tmp/fonts") }),
+      loadDeck({ ...input, body: [] }, { ...B, deck: other }),
+    ]);
+    expect(html).toContain("font-family:'Cascadia Mono'");
+    expect(html).not.toContain("font-family:'Courier New'");
   });
 
   test("index.html には使う字だけの WOFF2 を埋め込み、絞る前と同じに描く", async () => {

@@ -3,7 +3,7 @@ export { loadDeck, presentationOf, type LoadOpts, type Loaded } from "./engine.t
 export { Deck, makeDeck } from "./deck.ts";
 export { createRenderer, type Presentation, type ResolveImage, type Renderer } from "./browser.ts";
 export { toSvg } from "./svg.ts";
-export { toHtml } from "./html.ts";
+export { htmlSlides, imageResolver, toHtml } from "./html.ts";
 export { lint, locate, RULES, type Diagnostic, type LintOpts, type RuleId } from "./lint.ts";
 export { renderImages, fetchFonts, rasterize, SIZES, type FontFile, type Size } from "./raster.ts";
 export { build, cmdPlan } from "./google/build.ts";

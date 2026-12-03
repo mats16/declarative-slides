@@ -1,11 +1,16 @@
 // デッキを 1 つの index.html にする（JSON、browser と viewer の JS、書体、画像を埋め込む）。file:// で開いても、外のファイルもネットも読まない。
 // スクリプトとスタイルはハッシュで CSP に載せるので、'unsafe-inline' なしで動く。
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { extname, join } from "node:path";
 import { pickWidths, readFont } from "@od/core/font";
 import { sfntTables, subsetTables, toWoff2 } from "@od/core/subset";
-import { esc, type Presentation, type ResolveImage } from "./svg.ts";
-import type { FontFile } from "./raster.ts";
-import type { Diagnostic } from "./lint.ts";
+import { loadDeck, presentationOf, type Loaded, type LoadOpts } from "./engine.ts";
+import { esc, toSvg, type Presentation, type ResolveImage } from "./svg.ts";
+import { fetchFonts, type FontFile } from "./raster.ts";
+import { lint, locate, type Diagnostic } from "./lint.ts";
+import { deckFont, type Dict } from "./theme.ts";
 import { VIEWER_JS } from "./viewer.gen.ts";
 
 const SUBSET = /^Noto (Sans|Serif)( |$)/;
@@ -56,4 +61,51 @@ export function toHtml(deck: Presentation, opts: { fonts: FontFile[]; resolveIma
 <script>${js}</script>
 </body></html>
 `;
+}
+
+const MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml" };
+
+/** 描くページの画像（手元の画像の @IMG<番号> と、URL）を data: の URL にする。URL は取ってくる（取れなければ描かない）。 */
+export async function imageResolver(p: Presentation, images: string[]): Promise<ResolveImage> {
+  const map = new Map<string, string>();
+  await Promise.all([...imageRefs([p.slides, p.masters, p.layouts])].map(async (ref) => {
+    const m = /^@IMG(\d+)$/.exec(ref);
+    try {
+      if (m) {
+        const f = images[Number(m[1])]!;
+        map.set(ref, `data:${MIME[extname(f).toLowerCase()] ?? "image/png"};base64,${readFileSync(f).toString("base64")}`);
+      } else if (/^https?:\/\//.test(ref)) {
+        const r = await fetch(ref);
+        if (r.ok) map.set(ref, `data:${r.headers.get("content-type")?.split(";")[0] ?? "image/png"};base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`);
+      }
+    } catch {
+      // 取れない画像は描かない（svg が警告を出す）
+    }
+  }));
+  return (u) => map.get(u) ?? null;
+}
+
+export const FONTS_DIR = join(homedir(), ".cache", "od-slides", "fonts");
+
+/** 本文の代替書体と、テンプレートの装飾も含めて使う書体をそろえる（dir に置き、なければ Google Fonts から取る） */
+export function deckFonts(dir: string, l: Loaded, p: Presentation, selection?: number[]): Promise<FontFile[]> {
+  const used = new Set<string>();
+  const n = p.slides?.length ?? 0;
+  for (const page of selection ?? Array.from({ length: n }, (_, i) => i + 1)) {
+    // 範囲外の番号は描画側がまとめて検証するので、書体を探す段階では読まない
+    if (Number.isInteger(page) && page >= 1 && page <= n) toSvg(p, page - 1, { fonts: used });
+  }
+  return fetchFonts(dir, [...new Set([deckFont(l.pages), ...[...used].map((f) => f.slice(0, f.lastIndexOf(":")))])]);
+}
+
+/** JSON のページ（ファイルのパスか値）から、そのまま開ける index.html の中身を作る（組む・書体・画像・lint をまとめて行う）。
+ * fontsDir は書体を置くフォルダ（既定 ~/.cache/od-slides/fonts。なければ Google Fonts から取る） */
+export async function htmlSlides(input: string | Dict | Dict[], o: Partial<LoadOpts> & { fontsDir?: string; title?: string } = {}): Promise<string> {
+  const opts = { ...o, copyright: o.copyright ?? "" };
+  const l = await loadDeck(input, opts);
+  const p = presentationOf(l) as Presentation;
+  const fonts = await deckFonts(o.fontsDir ?? FONTS_DIR, l, p);
+  const metrics = fonts.map((f) => readFont(f.data, f.family, f.weight));
+  const diagnostics = locate(await lint(p, { copyright: opts.copyright, metrics, warnings: l.deck.warnings }), l.deck);
+  return toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: o.title ?? l.deck.name, diagnostics });
 }
