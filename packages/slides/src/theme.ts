@@ -12,7 +12,7 @@ import { useFont } from "@od/core/text";
 import { SPEC_THEME, specCheck } from "./spec/schema.ts";
 import { API_V2, themeColorsFromV2 } from "./spec/v2.ts";
 import { API_VERSION, BG, BLANK, EMU, FIXED, INSET, LAYOUT_MARK, NAMED, NAVY, RED, ROLE, SLOTS, SUB, THEME_KEYS, VISUAL } from "./consts.ts";
-import { checkPattern, layoutDefs, layoutWarnings, type Footer, type LayoutDefs } from "./layouts.ts";
+import { checkPattern, footerFrames, layoutDefs, layoutWarnings, type Footer, type LayoutDefs } from "./layouts.ts";
 
 export type Dict = Record<string, any>;
 export type Layout = { layout: string; w?: number; tone?: string; pageLayout?: string };
@@ -346,7 +346,7 @@ export function useTheme(t: Theme): void {
 
 /** ページ番号の枠の [左, 上, 幅, 高さ]（in）。枠の内側の余白が 0 なので、上端を INSET 下げて著作権表示の文字の上端にそろえる。template の styles と build の確かめが使う。 */
 export function numberPlace(f: Footer): [number, number, number, number] {
-  return [f.pageNumber.x, f.pageNumber.y + INSET, f.pageNumber.w, 0.28];
+  return footerFrames(f).pageNumber;
 }
 
 /** ページ番号の枠 e を numberPlace に置く変形（applyMode ABSOLUTE。縮尺は枠の今の大きさから）。 */

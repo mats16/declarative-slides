@@ -1,5 +1,6 @@
 // 名前つきの版面（テーマの pageLayouts）とデッキ全体のフッター（footer）。組み込みの値は、今までの定数（X・W・Y_KICK など）と同じ（docs/slides-layouts.md）。
 import { OdError } from "@od/core/errors";
+import { INSET } from "./consts.ts";
 
 /** かたまり（タイトル・出典・会社名・話す人）。x は見えている文字の左端、y は文字の枠の上端（in）。w がなければ、表紙と扉はパターンの幅 */
 export type Block = { x: number; y: number; w?: number };
@@ -11,6 +12,12 @@ export type PageLayout = { extends: Family; title: Block; body?: Body; source?: 
 export type Spot = { x: number; y: number; w: number };
 export type Footer = { copyright: Spot; pageNumber: Spot };
 export type LayoutDefs = { pageLayouts: Record<string, PageLayout>; footer: Footer };
+
+/** 描くフッターの枠。ページ番号だけは内側の余白がないため、上端をそろえる。 */
+export function footerFrames(f: Footer): Record<keyof Footer, [number, number, number, number]> {
+  const c = f.copyright, n = f.pageNumber;
+  return { copyright: [c.x - INSET, c.y, c.w + 2 * INSET, 0.28], pageNumber: [n.x, n.y + INSET, n.w, 0.28] };
+}
 
 export const PAGE_W = 13.333, PAGE_H = 7.5;
 const X = 0.6, W = 12.13, HALF = 6.667, GAP = 0.4;
@@ -122,7 +129,8 @@ export function layoutDefs(t: { pageLayouts?: unknown; footer?: unknown }, where
     copyright: { ...FOOTER.copyright, ...(fo.copyright !== undefined ? rect(fo.copyright, `${where}.footer.copyright`, ["x", "y", "w"], []) : {}) },
     pageNumber: { ...FOOTER.pageNumber, ...(fo.pageNumber !== undefined ? rect(fo.pageNumber, `${where}.footer.pageNumber`, ["x", "y", "w"], []) : {}) },
   };
-  for (const [k, v] of Object.entries(footer)) rect(v, `${where}.footer.${k}`, ["x", "y", "w"], []);
+  for (const [k, [x, y, w, h]] of Object.entries(footerFrames(footer)))
+    rect({ x, y, w, h }, `${where}.footer.${k}`, ["x", "y", "w", "h"], []);
   return { pageLayouts: ls, footer };
 }
 
@@ -142,22 +150,20 @@ export function pageLayoutOf(defs: LayoutDefs, name: string | null | undefined, 
   return l;
 }
 
-const FOOT_H = 0.28;
 const hits = (a: [number, number, number, number], b: [number, number, number, number]) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 
 /** 止めずに知らせる版面とフッターの重なり（組むときの警告）。 */
 export function layoutWarnings(defs: LayoutDefs): string[] {
   const out: string[] = [];
-  const { copyright: c, pageNumber: n } = defs.footer;
-  const cb: [number, number, number, number] = [c.x, c.y, c.w, FOOT_H], nb: [number, number, number, number] = [n.x, n.y, n.w, FOOT_H];
+  const { copyright: cb, pageNumber: nb } = footerFrames(defs.footer);
   if (hits(cb, nb)) out.push("テーマの footer の copyright と pageNumber が重なる");
-  const top = Math.min(c.y, n.y);
+  const top = Math.min(cb[1], nb[1]);
   for (const [name, l] of Object.entries(defs.pageLayouts)) {
     const rs: [string, [number, number, number, number]][] = [];
     if (l.body) rs.push(["body", [l.body.x, l.body.y, l.body.w, l.body.bottom - l.body.y]]);
     if (l.source) rs.push(["source", [l.source.x, l.source.y, l.source.w ?? 0, 0.3]]);
     for (const [k, a] of Object.entries(l.areas)) rs.push([`areas.${k}`, [a.x, a.y, a.w, a.h]]);
-    for (const [k, r] of rs) if (r[1] + r[3] > top + 0.001 && (hits(r, cb) || hits(r, nb))) out.push(`テーマの版面 ${name} の ${k} が、フッターの行（${top} in から ${FOOT_H} in）に重なる`);
+    for (const [k, r] of rs) if (r[1] + r[3] > top + 0.001 && (hits(r, cb) || hits(r, nb))) out.push(`テーマの版面 ${name} の ${k} が、フッターの行（${top} in から ${cb[3]} in）に重なる`);
   }
   return out;
 }

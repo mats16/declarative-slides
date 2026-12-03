@@ -101,7 +101,35 @@ describe("版面とフッター", () => {
       [{ footer: { pageNumber: { x: 12.5 } } }, "footer.pageNumber"],
     ] as [Dict, string][]) expect(() => readTheme(themeFile(o))).toThrow(`${at}: ページ（13.333 × 7.5 in）の外にはみ出す`);
     expect(() => readTheme(themeFile({ pageLayouts: { page: { title: { x: 1.5, w: 11.833 }, body: { y: 1.5, h: 6 } } },
-      footer: { copyright: { x: 0.333, w: 13 } } }))).not.toThrow();
+      footer: { copyright: { x: 0.233, w: 13, y: 7.22 }, pageNumber: { y: 7.12 } } }))).not.toThrow();
+  });
+
+  test("フッターは余白と高さを含む枠がページ内に収まる必要がある", () => {
+    for (const footer of [
+      { pageNumber: { y: 7.3 } }, { copyright: { y: 7.3 } },
+      { copyright: { x: 0 } }, { copyright: { x: 0.333, w: 13 } },
+    ]) expect(() => readTheme(themeFile({ footer }))).toThrow();
+  });
+
+  test("lint: フッターを上に移動しても、離れた本文の出典と社外秘の点検を続ける", async () => {
+    for (const footer of [{}, { pageNumber: { y: 0.2 } }, { copyright: { y: 0.2 } }]) {
+      const l = await load([{ type: "page", title: "業績", body: [{ type: "text", text: "Revenue increased by 45%." }, { type: "text", text: "Internal Only" }] }], { footer });
+      const p = presentationOf(l), opts = { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs };
+      const google = structuredClone(p), sid = p.slides[0].objectId, hash = "0123456789abcdef";
+      google.slides[0].objectId = `remoteh${hash}`;
+      for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: [hash] } } })]) {
+        expect(ds.filter((d) => d.rule === "json/no-source")).toHaveLength(1);
+        expect(ds.filter((d) => d.rule === "json/confidential" && d.page === 1)).toHaveLength(1);
+        expect(ds.filter((d) => d.rule === "layout/copyright-size")).toEqual([]);
+      }
+    }
+  });
+
+  test("lint: 上に移したページ番号と同じ行でも、別の枠の本文はフッターにしない", async () => {
+    const l = await load([{ type: "page", title: "業績", body: [{ type: "text", text: "Revenue increased by 45%." }] }], { footer: { pageNumber: { y: 0.2 } } });
+    const p = presentationOf(l), body = p.slides[0].pageElements.find((e: Dict) => JSON.stringify(e.shape?.text ?? {}).includes("Revenue"));
+    body.transform.translateY = 0.3 * EMU;
+    expect((await lint(p, { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs })).filter((d) => d.rule === "json/no-source")).toHaveLength(1);
   });
 
   test("警告: フッターの copyright と pageNumber の重なり、版面の本文・領域がフッターの行に重なる", async () => {
@@ -134,6 +162,23 @@ describe("版面とフッター", () => {
     close([width(wide)], [9.2]);
     expect(wide.deck.warnings).toEqual(["[p1] 表紙のタイトル（版面 cover の title）が、テンプレートの置き物に重なる見込み（右端 9.7 in > パターンの幅の右端 7.58 in）"]);
     close([width(await load([COVER]))], [12.33]); // パターンがなければ W
+  });
+
+  test("表紙と扉の x だけを動かすと、元の右端までの幅を使う。文字の幅が残らなければ止める", async () => {
+    for (const [type, family] of [["cover", "cover"], ["divider", "section"]] as const) {
+      const page = type === "cover" ? COVER : { type, num: "01", title: "扉" };
+      for (const measured of [false, true]) {
+        const pattern = measured ? { [family]: [{ layout: family, w: 7.08, tone: "dark", pageLayout: "shifted" }] } : {};
+        const layout = measured ? "shifted" : family;
+        const theme = { ...pattern, pageLayouts: { [layout]: { ...(measured ? { extends: family } : {}), title: { x: 7 } } } };
+        const l = await load([page], theme), [x, , w] = at(l.requests, page.title);
+        close([x, w, x + w], measured ? [6.9, 0.68, 7.58] : [6.9, 5.93, 12.83]);
+        expect(l.deck.warnings.filter((w) => w.includes("テンプレートの置き物"))).toEqual([]);
+        const bad = { ...pattern, pageLayouts: { [layout]: { ...(measured ? { extends: family } : {}), title: { x: measured ? 7.5 : 12.8 } } } };
+        expect(load([page], bad)).rejects.toThrow("title.x から右端まで文字の幅がない");
+        expect(load([page], { pageLayouts: { [family]: { title: { x: 12, w: 1.333 } } } })).rejects.toThrow("文字の枠がページの右端を越える");
+      }
+    }
   });
 
   test("表紙と扉のパターンが選んだ版面で組み、話す人（speaker）を置く", async () => {

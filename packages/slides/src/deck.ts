@@ -10,7 +10,7 @@ import {
   ALIGN, BAND_PAD_X, BG, CARD, CARD_DOWN, CORNER_RADIUS, CORNERS, EMPH_PT, HEAD, INSET, NAVY, NUM, NUM_SHAPES, ON_RED, PANEL, RED, RED_ON_NAVY,
   RED_TEXT, RULE, SHAPES, SITE, SUB, SUB_ON_NAVY, TERM_BAR, TERM_GAP, TERM_LIGHTS, TONES, VALIGN, W, X,
 } from "./consts.ts";
-import { BUILTIN, COVER_TITLE_GAP, LEAD_AT, pageLayoutOf, SECTION_SUB_GAP, SECTION_TITLE_GAP, snap, TITLE_GAP, type LayoutDefs, type PageLayout } from "./layouts.ts";
+import { BUILTIN, COVER_TITLE_GAP, footerFrames, LEAD_AT, PAGE_W, pageLayoutOf, SECTION_SUB_GAP, SECTION_TITLE_GAP, snap, TITLE_GAP, type LayoutDefs, type PageLayout } from "./layouts.ts";
 import { allBold, bandH, cardGrow, cardH, cardItems, cardPx, cardTop, cellParts, numW, specPlain, tableGrid, tableH, type Cell } from "./measure.ts";
 import { emu, hexOf, monoReqs, numberStyle, numInk, paint, place, pt, runStyle, state, type Dict } from "./theme.ts";
 import type { SpecSources } from "./spec/files.ts";
@@ -219,7 +219,12 @@ export class Deck {
       this.footc[s] = TONES[tone]![3];
       if (tone === "dark") this.dark.add(s);
     }
-    const tw = l.title.w !== undefined ? l.title.w + 2 * INSET : pw || W + 2 * INSET;
+    const fallback = Math.min(pw || W + 2 * INSET, PAGE_W - (X - INSET));
+    const tw = l.title.w !== undefined ? l.title.w + 2 * INSET : fallback - (l.title.x - X);
+    if (tw <= 2 * INSET)
+      throw new OdError(`${kind === "cover" ? "表紙" : "扉"}のタイトル（版面 ${name ?? kind} の title）: title.x から右端まで文字の幅がない。title.x を左に戻すか title.w を書く`);
+    if (l.title.x - INSET + tw > PAGE_W + 0.01)
+      throw new OdError(`${kind === "cover" ? "表紙" : "扉"}のタイトル（版面 ${name ?? kind} の title）: 文字の枠がページの右端を越える。title.x か title.w を小さくする`);
     if (l.title.w !== undefined && pw && l.title.x + l.title.w + INSET > X - INSET + pw + 0.01)
       this.warn(`${kind === "cover" ? "表紙" : "扉"}のタイトル（版面 ${name ?? kind} の title）が、テンプレートの置き物に重なる見込み（右端 ${snap(l.title.x + l.title.w + INSET)} in > パターンの幅の右端 ${snap(X - INSET + pw)} in）`);
     return [s, tw, TONES[tone]!, l];
@@ -685,14 +690,14 @@ export class Deck {
   finish(): void {
     const cls = this.name.match(/(?:^|[｜|])\s*(Internal Only|Confidential)\s*$/i);
     const footer = state.copyright + (cls ? `｜${cls[1]}` : "");
-    const cr = this.layoutDefs.footer.copyright;
+    const [crx, cry, crw, crh] = footerFrames(this.layoutDefs.footer).copyright;
     for (const sid of this.slides) {
       if (this.nofoot.has(sid)) {
         if (sid !== this.slides[0]) this.reqs.push({ deleteObject: { objectId: sid + "_n" } });
         continue;
       }
       const c = this.footc[sid] || (this.dark.has(sid) ? SUB_ON_NAVY : SUB);
-      this.text(sid, { x: cr.x - INSET, y: cr.y, w: cr.w + 2 * INSET, h: 0.28, parts: footer, size: COPYRIGHT_PT, color: c });
+      this.text(sid, { x: crx, y: cry, w: crw, h: crh, parts: footer, size: COPYRIGHT_PT, color: c });
       if (sid !== this.slides[0]) this.reqs.push(...numberStyle(sid + "_n", c));
     }
     for (const [req, n] of this.links) {
