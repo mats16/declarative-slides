@@ -1,0 +1,33 @@
+# 公開したリリースの tarball を、checksum と版を確かめてから npm に出す。初回はトークン、その後は Trusted Publishing（docs/release.md）。
+name: Publish npm
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  npm:
+    runs-on: ubuntu-24.04
+    environment: npm
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: リリースの tarball と SHA256SUMS を取って確かめる
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tgz' --pattern SHA256SUMS --dir rel
+          cd rel && sha256sum --check --ignore-missing SHA256SUMS
+          test "v$(tar -xOzf od-slides-*.tgz package/package.json | jq -r .version)" = "$TAG"
+      - name: npm publish（版に - があれば next のタグで出す）
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          # 初回だけ。Trusted Publisher を登録したら、次の版を出す前にこの行と secret の NPM_TOKEN を消す
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish ./rel/od-slides-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
