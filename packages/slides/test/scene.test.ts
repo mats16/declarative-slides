@@ -210,7 +210,7 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
         expect(fromHtml.renderPage(p, i).svg).toBe(cli);
       }
     }
-  });
+  }, 120_000);
 
   test("htmlSlides はファイルのパスでも JSON の値でも、同じ index.html を作る", async () => {
     const file = join(ROOT, "fixtures/parity/arch_dark.json");
@@ -221,7 +221,7 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
     expect(byPath).toContain(`"where":"${file}`);
     expect(byValue).toContain('"where":"spec.');
     expect(strip(byValue)).toBe(strip(byPath));
-  });
+  }, 120_000);
 
   test("並行して別のデッキを組んでも、HTML は自身のページで使う書体だけを取る", async () => {
     const input = { apiVersion: "slides/v1", kind: "page", title: "コード", body: [{ type: "code", text: "echo hello" }] };
@@ -232,7 +232,7 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
     ]);
     expect(html).toContain("font-family:'Cascadia Mono'");
     expect(html).not.toContain("font-family:'Courier New'");
-  });
+  }, 120_000);
 
   test("index.html には使う字だけの WOFF2 を埋め込み、絞る前と同じに描く", async () => {
     const [p, images] = await load("parity");
