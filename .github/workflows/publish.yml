@@ -1,5 +1,5 @@
-# 公開したリリースの tarball を、checksum と版を確かめてから npm に出す。初回はトークン、その後は Trusted Publishing（docs/release.md）。
-name: Publish npm
+# 公開したリリースの tarball を npm に、wheel を TestPyPI（prerelease）か PyPI に、checksum と版を確かめてから出す。2 つは互いに止めない（docs/release.md）。
+name: Publish
 on:
   release:
     types: [published]
@@ -31,3 +31,69 @@ jobs:
           # 初回だけ。Trusted Publisher を登録したら、次の版を出す前にこの行と secret の NPM_TOKEN を消す
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish ./rel/d2slides-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
+
+  pypi-gate:
+    # 同梱物の許諾（#38）と License-Expression を済ませ、Trusted Publisher を登録してから、リポジトリの変数 PYPI_PUBLISH を true にする
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      enabled: ${{ steps.gate.outputs.enabled }}
+    steps:
+      - id: gate
+        env:
+          PYPI_PUBLISH: ${{ vars.PYPI_PUBLISH }}
+        # Actions の文字列比較は大文字小文字を区別しないので、environment に入る前に shell で比べる
+        run: |
+          if [ "$PYPI_PUBLISH" = true ]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  pypi:
+    needs: pypi-gate
+    if: needs.pypi-gate.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    environment: ${{ github.event.release.prerelease && 'testpypi' || 'pypi' }}
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: リリースの wheel 3 つを、名前・タグ・版・SHA256SUMS と prerelease の印で確かめる
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.whl' --pattern SHA256SUMS --dir rel
+          version=$(python3 tools/check_release_wheels.py rel "$TAG" "$PRERELEASE")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          rm rel/SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: rel
+          repository-url: ${{ github.event.release.prerelease && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+
+  pypi-install:
+    needs: pypi
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: astral-sh/setup-uv@v7
+      - name: 出した版を uvx と空の venv の pip で入れて動かす（索引に載るまで待つ）
+        env:
+          V: ${{ needs.pypi.outputs.version }}
+          TAG: ${{ github.event.release.tag_name }}
+          INDEX: ${{ github.event.release.prerelease && 'https://test.pypi.org/simple/' || 'https://pypi.org/simple/' }}
+        run: |
+          for i in $(seq 20); do
+            got=$(uvx --no-cache --default-index "$INDEX" --from "d2slides==$V" d2slides --version) && break
+            sleep 30
+          done
+          test "$got" = "${TAG#v}"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-cache-dir --index-url "$INDEX" "d2slides==$V"
+          test "$("$RUNNER_TEMP/venv/bin/d2slides" --version)" = "${TAG#v}"

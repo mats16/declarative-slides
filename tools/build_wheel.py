@@ -16,6 +16,18 @@ TAGS = {
     "linux-arm64": "manylinux_2_28_aarch64",
 }
 PRE = {"alpha": "a", "beta": "b", "rc": "rc"}
+# PyPI のページに出す説明。twine check --strict は、これがないと落ちる
+DESCRIPTION = """# d2slides
+
+宣言的に書いたスライドの JSON を、手元の SVG・WebP・HTML と Google Slides に組む CLI。中身は Node も Bun も要らない単体バイナリ（macOS arm64、Linux x64・arm64）。
+
+```sh
+uvx d2slides --version        # uv がある環境
+pip install d2slides          # pip しかない環境
+```
+
+使い方は https://github.com/mats16/open-declarative-office
+"""
 root = Path(__file__).resolve().parent.parent
 
 
@@ -37,7 +49,7 @@ def build(binary: Path, target: str, version: str, out: Path) -> Path:
     metadata = "\n".join([
         "Metadata-Version: 2.4", "Name: d2slides", f"Version: {v}", f"Summary: {pkg['description']}",
         "Project-URL: Source, https://github.com/mats16/open-declarative-office",
-        *(f"License-File: {n}" for n in licenses), "",
+        *(f"License-File: {n}" for n in licenses), "Description-Content-Type: text/markdown", "", DESCRIPTION,
     ])
     wheel = f"Wheel-Version: 1.0\nGenerator: d2slides tools/build_wheel.py\nRoot-Is-Purelib: false\nTag: py3-none-{tag}\n"
     files = [

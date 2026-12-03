@@ -11,7 +11,8 @@ pip install d2slides && d2slides render ...    # pip しかない環境（pipx r
 
 - 済み：`tools/build_wheel.py`（と `build_wheel.test.ts`）、タグの点検の `tools/check_wheel.sh`、release.yml の `binary` のジョブで wheel を組んで確かめること、リリースへの添付、リポジトリ直下の `LICENSE` と npm の tarball への写し、release.md。
 - 手元（darwin-arm64、Bun 1.4.5）で確かめた：`minos` は 13.0、リンクは `/usr/lib` の下だけ。バイナリは 94 MB、wheel は 42 MB。空の venv に pip 21.2（Python 3.9）で入れて `smoke_bin.sh` が通り、`uv pip install` と `uvx --from` でも動いた。`check_wheel.sh` は、わざと `macosx_12_0` にした wheel で落ちた。
-- まだ：Linux の測定（手元はネットワークがなく、Linux 向けの Bun を取れなかった。最初の CI で `check_wheel.sh` が出す値を見る）、前提の許諾の作業、`License-Expression`、publish.yml の `pypi` のジョブ、Trusted Publishing、README、issue。
+- 済み（2026-12-04、#39）：publish.yml の `pypi`・`pypi-install` のジョブ（`tools/check_release_wheels.py` で確かめてから出す。リポジトリの変数 `PYPI_PUBLISH` が `true` のときだけ走る）、release.yml の `twine check --strict`（そのために METADATA に説明を入れた）、README、release.md の公開の手順と初回の設定。
+- まだ：Linux の測定（手元はネットワークがなく、Linux 向けの Bun を取れなかった。最初の CI で `check_wheel.sh` が出す値を見る）、前提の許諾の作業（#38）、`License-Expression`、名前の確認と Trusted Publishing の登録、`PYPI_PUBLISH` を入れること（release.md の「初回だけ（PyPI・TestPyPI 側の設定）」）。
 
 ## 方針
 
@@ -23,7 +24,7 @@ pip install d2slides && d2slides render ...    # pip しかない環境（pipx r
 
 ## 前提：同梱した依存の許諾の義務を満たす
 
-wheel を PyPI に出す前に、別の issue・PR で済ませる。npm の tarball と単体バイナリにも同じ不足があるので、PyPI の作業には混ぜない。済むまで、publish.yml の `pypi` のジョブは足さない。
+wheel を PyPI に出す前に、別の issue・PR（#38）で済ませる。npm の tarball と単体バイナリにも同じ不足があるので、PyPI の作業には混ぜない。publish.yml の `pypi` のジョブは足したが、済むまでリポジトリの変数 `PYPI_PUBLISH` を入れず、走らせない。
 
 - `@resvg/resvg-wasm` の wasm には、tiny-skia（BSD-3-Clause）、rustybuzz・ttf-parser・fontdb・roxmltree・png・flate2 など、40 ほどの Rust のクレートが入っている。ところが `tools/licenses/resvg-wasm-2.6.2.txt` には MPL-2.0 の本文しかない。BSD と MIT は、配る物に許諾の表示を含めることを求める。
 - 入っているクレートとその版は、wasm の文字列から推さない。resvg-js の `v2.6.2` のタグの `Cargo.lock` から取る。クレートごとの許諾は、それぞれの crate の `Cargo.toml` の `license` と、同梱されている許諾のファイルで確かめる。原文を `tools/licenses/resvg-wasm-2.6.2.txt` に足す。`licenses.ts` は npm のパッケージの許諾のファイルしか拾わないので、これは手で補う。
@@ -99,7 +100,7 @@ PyPI の最初の版は、正式な版（今の `0.1.0-rc.1` の次なら `0.1.0
    - `astral-sh/setup-uv` で uv を入れ、`uvx --no-index --from <wheel> d2slides --version` が版を返すことを確かめる。
    - wheel を `bin-<target>` の artifact に加える。
 4. **release.yml の `release` のジョブ**：変えるところはない（`dist/release/*` を全部 `SHA256SUMS` に入れてリリースに付けるので、wheel もそこに入る）。`chmod +x d2slides-*-*64` は wheel の名前（`d2slides-…`）には当たらない。
-5. **publish.yml に `pypi` のジョブを足す**（前提が済んでから）：`id-token: write`。版に `-` があれば環境 `testpypi`、なければ `pypi` を使う。
+5. **publish.yml に `pypi` のジョブを足す**（済み。走らせるのは前提が済んでから）：`id-token: write`。版に `-` があれば環境 `testpypi`、なければ `pypi` を使う。
    - リリースから `*.whl` と `SHA256SUMS` を取る。`SHA256SUMS` には npm の tarball やバイナリも載っているので、npm のジョブと同じく `sha256sum --check --ignore-missing` で確かめる。
    - `--ignore-missing` は、取れなかったファイルを黙って飛ばす。だから wheel が 3 つちょうどあること、名前がタグを書き換えた版と 3 つのプラットフォームのタグに合うことも確かめる。
    - `pypa/gh-action-pypi-publish` で出す（TestPyPI なら `repository-url: https://test.pypi.org/legacy/`）。
