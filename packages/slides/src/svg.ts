@@ -1,7 +1,9 @@
 // presentations.get の形のデッキを、1 ページずつ SVG にする（DOM もファイルもネットも使わない。node でもブラウザでも同じに動く）。
-// 段階 1 の下書き: すべてを描くが、Google と画素でそろえるのは後の段階。行は engine が決めるようになるまで、ここで簡単に折り返す。
-import { FONT, MONO_DEFAULT } from "@od/core/brand";
-import { emWidth } from "@od/core/text";
+// 行・ベースライン・字の書体は scene.ts が決め、ここは描くだけ（CLI の画像とブラウザーが同じ行になる）。
+import type { Metrics } from "@od/core/font";
+import { Faces, drawSize, family, layoutText, paragraphs, pt, type Piece } from "./scene.ts";
+
+export { pt };
 
 // biome-ignore lint: presentations.get の JSON は形がゆるいので、読むところだけを見る
 type Obj = Record<string, any>;
@@ -17,21 +19,20 @@ export interface SvgOptions {
   warnings?: string[];
   /** 使った書体と太さ（"Noto Sans JP:700"）をここに足す。画像にする前に、書体がそろっているかを見るため */
   fonts?: Set<string>;
+  /** 描く書体の字幅（readFont）。行をこの字幅で決める。渡さなければ字幅の見積もりで決める（書体のない下書き） */
+  metrics?: Metrics[];
 }
 
 const EMU_PT = 12700;
 const INSET = 7.2; // 文字の枠の内側の余白（Google は 0.1 in で変えられない）
 const CELL_X = 7.2, CELL_Y = 5.76; // 表のセルの余白。shortcut: 見積もりの値、段階 5 で Google の画像から測り直す
-const LINE = 1.2; // 行の高さ（字の大きさに対する倍率。measure.ts の specTextH と同じ）
 const KAPPA = 0.5522847498;
-const MONO = new Set([MONO_DEFAULT, "Cascadia Code", "Fira Code", "JetBrains Mono", "Roboto Mono", "Source Code Pro", "Courier New", "Consolas"]);
 
 /** XML に書けない字（\v などの制御文字）を除いてエスケープする */
 export function esc(s: string): string {
   return s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 const num = (v: number): string => String(Math.round(v * 100) / 100);
-const pt = (d: Obj | undefined): number => (d?.magnitude ? (d.unit === "PT" ? d.magnitude : d.magnitude / EMU_PT) : 0);
 
 // ---- 色 ----
 const hex2 = (v: number | undefined): string => Math.round(Math.max(0, Math.min(1, v ?? 0)) * 255).toString(16).padStart(2, "0");
@@ -41,9 +42,11 @@ class Ctx {
   scheme = new Map<string, string>();
   slides: Obj[];
   opts: SvgOptions;
+  faces: Faces;
   constructor(slides: Obj[], opts: SvgOptions) {
     this.slides = slides;
     this.opts = opts;
+    this.faces = new Faces(opts.metrics ?? [], (m) => this.warn(m));
   }
   /** { rgbColor } か { themeColor } を #rrggbb に。分からなければ null */
   color(c: Obj | undefined): string | null {
@@ -64,15 +67,15 @@ class Ctx {
 }
 
 // ---- 位置: Google の transform（scaleX shearY shearX scaleY translateX translateY）を pt の行列にする ----
-type M = [number, number, number, number, number, number];
+export type M = [number, number, number, number, number, number];
 const ID: M = [1, 0, 0, 1, 0, 0];
-function mat(t: Obj | undefined): M {
+export function mat(t: Obj | undefined): M {
   if (!t) return ID;
   const k = t.unit === "PT" ? 1 : 1 / EMU_PT;
   return [t.scaleX ?? 0, t.shearY ?? 0, t.shearX ?? 0, t.scaleY ?? 0, (t.translateX ?? 0) * k, (t.translateY ?? 0) * k]; // 省いた値は 0（proto の既定）
 }
-const mul = (p: M, c: M): M => [p[0] * c[0] + p[2] * c[1], p[1] * c[0] + p[3] * c[1], p[0] * c[2] + p[2] * c[3], p[1] * c[2] + p[3] * c[3], p[0] * c[4] + p[2] * c[5] + p[4], p[1] * c[4] + p[3] * c[5] + p[5]];
-const ap = (m: M, x: number, y: number): [number, number] => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+export const mul = (p: M, c: M): M => [p[0] * c[0] + p[2] * c[1], p[1] * c[0] + p[3] * c[1], p[0] * c[2] + p[2] * c[3], p[1] * c[2] + p[3] * c[3], p[0] * c[4] + p[2] * c[5] + p[4], p[1] * c[4] + p[3] * c[5] + p[5]];
+export const ap = (m: M, x: number, y: number): [number, number] => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
 
 /** 要素の向きを残したまま、縮尺を外した行列と大きさ（角丸の半径などは描いた大きさで決まるため） */
 function frame(m: M, w: number, h: number): { n: M; W: number; H: number } {
@@ -150,52 +153,7 @@ function strokeAttrs(ctx: Ctx, fill: Obj | undefined, weight: Obj | undefined, d
 }
 const fillAttr = (f: [string, number] | null): string => (f ? ` fill="${f[0]}"${f[1] < 1 ? ` fill-opacity="${num(f[1])}"` : ""}` : ` fill="none"`);
 
-// ---- 文字 ----
-type Run = { text: string; st: Obj };
-type Para = { runs: Run[]; ps: Obj; bullet: boolean };
-function paragraphs(text: Obj | undefined): Para[] {
-  const out: Para[] = [];
-  for (const te of text?.textElements ?? []) {
-    if (te.paragraphMarker) out.push({ runs: [], ps: te.paragraphMarker.style ?? {}, bullet: !!te.paragraphMarker.bullet });
-    else if (te.textRun) {
-      if (!out.length) out.push({ runs: [], ps: {}, bullet: false });
-      out[out.length - 1]!.runs.push({ text: te.textRun.content ?? "", st: te.textRun.style ?? {} });
-    } else if (te.autoText) {
-      if (!out.length) out.push({ runs: [], ps: {}, bullet: false });
-      out[out.length - 1]!.runs.push({ text: te.autoText.content ?? "", st: te.autoText.style ?? {} });
-    }
-  }
-  for (const p of out) { // 段落の終わりの改行は描かない
-    const last = p.runs[p.runs.length - 1];
-    if (last) last.text = last.text.replace(/\n$/, "");
-  }
-  return out;
-}
-const family = (st: Obj): string => st.weightedFontFamily?.fontFamily ?? st.fontFamily ?? FONT;
-const size = (st: Obj): number => pt(st.fontSize) || 14;
-const bold = (st: Obj): boolean => (st.weightedFontFamily?.weight ?? 400) >= 600 || !!st.bold;
-
-type Piece = { text: string; st: Obj; w: number };
-/** shortcut: 字幅の見積もり（emWidth）で貪欲に折り返す。英数字の語は切らない。engine がすべての行を決めるようになったら、ここを外す */
-function wrap(runs: Run[], avail: number): Piece[][] {
-  const lines: Piece[][] = [[]];
-  let cur = 0, soft = false; // soft: 折り返して始めた行（先頭の空白は描かない）
-  for (const r of runs) {
-    const em = size(r.st), mono = MONO.has(family(r.st)), b = bold(r.st);
-    for (const tok of r.text.match(/[\v\n]|[!-~]+| +|[^]/gu) ?? []) {
-      if (tok === "\v" || tok === "\n") { lines.push([]); cur = 0; soft = false; continue; }
-      const w = emWidth(tok, mono, b) * em;
-      if (cur > 0 && cur + w > avail + 0.01 && tok.trim()) { lines.push([]); cur = 0; soft = true; }
-      if (soft && !cur && !tok.trim()) continue;
-      const ln = lines[lines.length - 1]!;
-      const prev = ln[ln.length - 1];
-      if (prev && prev.st === r.st) { prev.text += tok; prev.w += w; } else ln.push({ text: tok, st: r.st, w });
-      cur += w;
-    }
-  }
-  return lines;
-}
-
+// ---- 文字（行は scene.ts が決める） ----
 function safeHref(ctx: Ctx, link: Obj | undefined): string | null {
   if (!link) return null;
   if (typeof link.url === "string") return /^https?:\/\//i.test(link.url) ? link.url : null;
@@ -204,51 +162,35 @@ function safeHref(ctx: Ctx, link: Obj | undefined): string | null {
 }
 
 function tspan(ctx: Ctx, p: Piece, dflt: string): string {
-  const st = p.st;
-  const fam = family(st).replace(/['"\\;]/g, "");
+  const st = p.st, fam = p.family, wt = p.weight;
   const c = ctx.color(st.foregroundColor?.opaqueColor) ?? dflt;
   const deco = [st.underline && "underline", st.strikethrough && "line-through"].filter(Boolean).join(" ");
   const base = st.baselineOffset === "SUPERSCRIPT" ? ' baseline-shift="super"' : st.baselineOffset === "SUBSCRIPT" ? ' baseline-shift="sub"' : "";
-  const fs = base ? size(st) * 0.6 : size(st);
-  if (p.text.trim()) ctx.opts.fonts?.add(`${fam}:${bold(st) ? 700 : 400}`);
-  const span = `<tspan font-family="'${esc(fam)}'" font-size="${num(fs)}" font-weight="${bold(st) ? 700 : 400}"${st.italic ? ' font-style="italic"' : ""} fill="${c}"${deco ? ` text-decoration="${deco}"` : ""}${base}>${esc(p.text)}</tspan>`;
+  if (p.text.trim()) ctx.opts.fonts?.add(`${fam}:${wt}`);
+  const span = `<tspan font-family="'${esc(fam)}'" font-size="${num(drawSize(st))}" font-weight="${wt}"${st.italic ? ' font-style="italic"' : ""} fill="${c}"${deco ? ` text-decoration="${deco}"` : ""}${base}>${esc(p.text)}</tspan>`;
   const href = safeHref(ctx, st.link);
   return href ? `<a href="${esc(href)}">${span}</a>` : span;
 }
 
 /** 箱（x, y, w, h。余白を引いたあと）に段落を描く */
 function drawText(ctx: Ctx, text: Obj | undefined, x: number, y: number, w: number, h: number, valign: string | undefined): string {
-  const paras = paragraphs(text);
-  if (!paras.some((p) => p.runs.some((r) => r.text.trim()))) return "";
+  const { lines, height } = layoutText(ctx.faces, text, w);
+  if (!lines.some((l) => l.pieces.some((q) => q.text.trim()))) return "";
   const dflt = ctx.scheme.get("DARK1") ?? "#000000";
-  type L = { pieces: Piece[]; top: number; base: number; x: number; anchor: string; bullet?: [number, number, Obj] };
-  const lines: L[] = [];
-  let cy = 0;
-  for (const p of paras) {
-    const ps = p.ps;
-    const sp = (ps.lineSpacing ?? 100) / 100;
-    const indent = pt(ps.indentStart), first = pt(ps.indentFirstLine);
-    const sz0 = p.runs.length ? Math.max(...p.runs.map((r) => size(r.st))) : 14;
-    cy += pt(ps.spaceAbove);
-    const wrapped = wrap(p.runs, Math.max(w - indent, 1));
-    wrapped.forEach((pieces, j) => {
-      const big = pieces.length ? Math.max(...pieces.map((q) => size(q.st))) : sz0;
-      const lh = big * LINE * sp;
-      const left = x + (j === 0 && !p.bullet ? first : indent); // 箇条書きの 1 行目は、印が indentFirstLine、文字が indentStart
-      const al = ps.alignment ?? "START";
-      const [lx, anchor] = al === "CENTER" ? [left + (x + w - left) / 2, "middle"] : al === "END" ? [x + w, "end"] : [left, "start"];
-      // 字の中心を行の中ほどに置く（和文の字面は em の箱に収まるため）。shortcut: 書体の ascent から決めるのは段階 5
-      lines.push({ pieces, top: cy, base: cy + lh / 2 + big * 0.38, x: lx, anchor, bullet: j === 0 && p.bullet ? [x + first, big, p.runs[0]?.st ?? {}] : undefined });
-      cy += lh;
-    });
-    cy += pt(ps.spaceBelow);
-  }
-  const off = valign === "MIDDLE" ? (h - cy) / 2 : valign === "BOTTOM" ? h - cy : 0;
+  const off = valign === "MIDDLE" ? (h - height) / 2 : valign === "BOTTOM" ? h - height : 0;
   return lines.map((l) => {
-    const by = y + off + l.base;
-    if (l.bullet) ctx.opts.fonts?.add(`${family(l.bullet[2]).replace(/['"\\;]/g, "")}:400`);
-    const bul = l.bullet ? `<text x="${num(l.bullet[0])}" y="${num(by)}" font-family="'${esc(family(l.bullet[2]).replace(/['"\\;]/g, ""))}'" font-size="${num(l.bullet[1] * 0.7)}" fill="${ctx.color(l.bullet[2].foregroundColor?.opaqueColor) ?? dflt}">●</text>` : "";
-    return `${bul}<text x="${num(l.x)}" y="${num(by)}" text-anchor="${l.anchor}" xml:space="preserve">${l.pieces.map((q) => tspan(ctx, q, dflt)).join("")}</text>`;
+    const by = y + off + l.base, ps = l.para.ps, left = x + l.indent;
+    const al = ps.alignment ?? "START";
+    const [lx, anchor] = al === "CENTER" ? [left + (x + w - left) / 2, "middle"] : al === "END" ? [x + w, "end"] : [left, "start"];
+    let bul = "";
+    if (l.first && l.para.bullet) { // 箇条書きの 1 行目は、印が indentFirstLine、文字が indentStart
+      const st = l.para.runs[0]?.st ?? {};
+      const [fam, , wt] = ctx.faces.glyph("●", family(st), 400);
+      ctx.opts.fonts?.add(`${fam}:${wt}`);
+      bul = `<text x="${num(x + pt(ps.indentFirstLine))}" y="${num(by)}" font-family="'${esc(fam)}'" font-size="${num(l.big * 0.7)}"${wt !== 400 ? ` font-weight="${wt}"` : ""} fill="${ctx.color(st.foregroundColor?.opaqueColor) ?? dflt}">●</text>`;
+    }
+    // data-od-w は engine が決めた行の幅。ブラウザーの幅と比べる（compare の drift）
+    return `${bul}<text x="${num(lx)}" y="${num(by)}" text-anchor="${anchor}" xml:space="preserve"${l.pieces.some((q) => q.text.trim()) ? ` data-od-w="${num(l.w)}"` : ""}>${l.pieces.map((q) => tspan(ctx, q, dflt)).join("")}</text>`;
   }).join("");
 }
 
@@ -375,7 +317,7 @@ function drawTable(ctx: Ctx, e: Obj, m: M): string {
   }));
   // 行の高さ: Google の値（rowHeight）があればそれ、なければ中の文字の高さ（local.json は持たない）
   const rh = Array.from({ length: nr }, (_, i) => pt(t.tableRows?.[i]?.rowHeight) || pt(t.tableRows?.[i]?.tableRowProperties?.minRowHeight));
-  const need = (x: (typeof cells)[number]): number => textHeight(x.cell.text, cw.slice(x.c, x.c + x.cs).reduce((a, b) => a + b, 0) - 2 * CELL_X) + 2 * CELL_Y;
+  const need = (x: (typeof cells)[number]): number => layoutText(ctx.faces, x.cell.text, cw.slice(x.c, x.c + x.cs).reduce((a, b) => a + b, 0) - 2 * CELL_X).height + 2 * CELL_Y;
   for (const x of [...cells].sort((a, b) => a.rs - b.rs)) {
     if (pt(t.tableRows?.[x.r]?.rowHeight)) continue;
     const have = rh.slice(x.r, x.r + x.rs).reduce((a, b) => a + b, 0);
@@ -404,19 +346,6 @@ function drawTable(ctx: Ctx, e: Obj, m: M): string {
     if (s) borders += `<path d="M${num(xs[c]!)} ${num(ys[r]!)}V${num(ys[r + 1]!)}"${s}/>`;
   }));
   return fills + texts + borders;
-}
-
-/** 段落の高さ（pt）。表の行の高さを決めるのに使う */
-function textHeight(text: Obj | undefined, w: number): number {
-  let hgt = 0;
-  for (const p of paragraphs(text)) {
-    const sp = (p.ps.lineSpacing ?? 100) / 100;
-    for (const pieces of wrap(p.runs, Math.max(w - pt(p.ps.indentStart), 1))) {
-      hgt += (pieces.length ? Math.max(...pieces.map((q) => size(q.st))) : size(p.runs[0]?.st ?? {})) * LINE * sp;
-    }
-    hgt += pt(p.ps.spaceAbove) + pt(p.ps.spaceBelow);
-  }
-  return hgt;
 }
 
 function drawElement(ctx: Ctx, e: Obj, parent: M): string {

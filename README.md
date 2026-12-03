@@ -9,6 +9,8 @@
 
 `od-docs`（Google Docs）は、あとで足す。
 
+手元の描画は、書体のファイルの字幅で行を決めてから描く（CLI・ブラウザー・`index.html` で同じ行）。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
+
 ## 今の段階
 
 ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す TS に移しているところ。解いた形は `fixtures/python/` の見本（Python の出力）と同じになることを確かめる。組む要求と presentations.get の形は、箱を背景と文字の枠のグループにしたので Python と分かれ、期待値は `fixtures/slides/` にある。手元の SVG と Google の差を詰めるのは、その次の段階。進め方は [PORTING.md](PORTING.md)。
@@ -18,10 +20,14 @@ ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す
 ```sh
 od-slides render deck.json --copyright "© 2026 Example, Inc. All rights reserved." --out render   # p-01.webp …（既定は medium の 800×450、品質 80）
 od-slides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
-od-slides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける）
+od-slides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける。書体は使う字だけの WOFF2）
+od-slides template save <テンプレートの URL> --out tpl                # masters・layouts と装飾の画像を保存する
+od-slides render deck.json --copyright … --template tpl --out render  # 保存したテンプレートで、表紙・扉の装飾まで手元で描く
 od-slides serve deck.json --copyright …                            # JSON を直すたびに描き直す
 od-slides build <Google Slides の URL> deck.json --copyright …     # 変わったページだけを組む
 od-slides thumbnails <Google Slides の URL> --size large --lossless --out img
+od-slides compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
+od-slides compare deck.json --google cmp/google/medium --copyright … --out cmp             # 保存した画像で比べ直す（Google を呼ばない）
 od-slides schema --brief --v2                                      # 色を使い方の名前で書く slides/v2 の早見表
 ```
 
@@ -42,4 +48,5 @@ bun run build:bin   # 単体バイナリ dist/od-slides（Node も Bun も要ら
 bun run build:npm   # Node 向けの CLI とライブラリ
 bun run test:node   # Node から公開入口を読み込んでデッキを組む
 OD_LIVE_FOLDER=<Drive のフォルダの ID> bun test packages/slides/test/live.test.ts   # 本物の Google で組む（渡したときだけ。docs/live-check.md）
+OD_UPDATE_COMPARE=1 bun test packages/slides/test/compare.test.ts   # 描画を直して Google との差が減ったら、期待値を書き直す（docs/compare.md）
 ```

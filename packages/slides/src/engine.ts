@@ -9,7 +9,7 @@ import { Deck, makeDeck } from "./deck.ts";
 import { localJson } from "./local.ts";
 import { specDeck } from "./spec/files.ts";
 import { env } from "./spec/page.ts";
-import { deckContext, hexOf, resolved, useBrand, type Dict } from "./theme.ts";
+import { deckContext, deckTheme, hexOf, resolved, useBrand, type Dict } from "./theme.ts";
 
 export type LoadOpts = {
   /** 著作権表示（全ページの左下）。テーマの copyright があればそれが勝つ */
@@ -24,7 +24,30 @@ export type LoadOpts = {
   theme?: string;
   /** ID の先頭（既定は時刻から作る） */
   run?: string;
+  /** 保存したテンプレートのフォルダ（saveTemplate の pages.json と画像）。その masters・layouts で組み、表紙・扉の装飾も描く */
+  template?: string;
 };
+
+export const PAGES_FILE = "pages.json";
+
+/** 保存したテンプレートの masters・layouts。画像はフォルダの中のファイルだけを読む */
+function templatePages(dir: string): { masters: Dict[]; layouts: Dict[]; images: [Dict, string][] } {
+  const file = join(dir, PAGES_FILE);
+  if (!existsSync(file)) throw new OdError(`${file} がない。template save <テンプレート> --out ${dir} で保存する`);
+  const p = JSON.parse(readFileSync(file, "utf8"));
+  if (!Array.isArray(p.masters) || !Array.isArray(p.layouts) || !p.masters.length) throw new OdError(`${file} に masters・layouts がない`);
+  const images: [Dict, string][] = [];
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) {
+      if (k !== "contentUrl") walk(x);
+      else if (typeof x === "string" && /^img-\d+\.(png|jpg|gif)$/.test(x) && existsSync(join(dir, x))) images.push([v as Dict, join(dir, x)]);
+      else throw new OdError(`${file} の画像 ${JSON.stringify(x)} が、フォルダの中の img-N.png・jpg・gif でない`);
+    }
+  };
+  walk([p.masters, p.layouts]);
+  return { masters: p.masters, layouts: p.layouts, images };
+}
 
 export type Loaded = { deck: Deck; pages: Dict; requests: Dict[]; theme: string };
 
@@ -34,9 +57,12 @@ export async function loadDeck(path: string, o: LoadOpts): Promise<Loaded> {
     const file = resolve(path);
     const data = JSON.parse(readFileSync(file, "utf8"));
     const name: string = data.kind === "deck" && typeof data.name === "string" ? data.name : "dry";
-    const theme = o.theme ?? (data.kind === "deck" && typeof data.theme === "string" ? data.theme : "navy");
+    const tpl = o.template ? templatePages(o.template) : null;
+    const mark = tpl && deckTheme(tpl);
+    const theme = o.theme ?? (data.kind === "deck" && typeof data.theme === "string" ? data.theme : mark ?? "navy");
+    if (mark && mark !== theme) throw new OdError(`テーマは ${theme} だが、テンプレートのテーマは ${mark}。2 つをそろえる`);
     useBrand(o.copyright, o.company ?? "");
-    const [, , pages] = deckContext(theme, { themeFiles: o.themeFiles });
+    const [, , pages] = deckContext(theme, { themeFiles: o.themeFiles, pages: tpl ?? undefined });
     env.hexOf = hexOf;
     env.asset = (p: string) => {
       for (const d of o.assetsDirs ?? []) {
@@ -48,6 +74,10 @@ export async function loadDeck(path: string, o: LoadOpts): Promise<Loaded> {
     const make = (d: Deck) => void specDeck(d, file);
     await phrasePrefetch(() => make(new Deck(name)), segment);
     const deck = makeDeck(make, name, { run: o.run });
+    for (const [node, f] of tpl?.images ?? []) { // テンプレートの画像も、ページの画像と同じく @IMG<番号> で引く
+      deck.images.push(f);
+      node.contentUrl = `@IMG${deck.images.length - 1}`;
+    }
     return { deck, pages, requests: resolved(deck, pages), theme };
   });
 }

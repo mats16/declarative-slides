@@ -182,7 +182,7 @@ bun packages/slides/src/cli.ts serve /tmp/parity/deck.json --port 8765 "${B[@]}"
 
 - 上記の実環境の記録のあと、構造比較が本文中の ID らしい文字列や要素のタイトルまで消していた問題を修正した。修正はオフラインの回帰テストで確認し、Google 上のデッキの比較は再実行していない。画像の比較方法は変えていない。
 - 比べたテーマは navy だけ。white・blue は `fixtures/python/` の値での一致だけ。
-- 手元の SVG と Google の画像の差は、この確認では測っていない（#5 の compare と #6）。
+- 手元の SVG と Google の画像の差は、この確認では測っていない。#5 の compare で測った（[compare.md](compare.md)）。詰めるのは #6。
 - `build` は deck.json のテーマの名前の切り替えを受け付けず、`new` で作り直すよう案内する（Python と同じ）。
 - テーマのファイルがないデッキ（ほかの人のテーマ）は、TS は止まる（`cli.ts` の `remote` の shortcut。Python はデッキが持つ値で組む）。
 - 「組み終えたあと、目印を書く前の共同編集」で止まる場面（`組んでいる間に共同編集されたため…`）は、疑似 API のテストだけで確かめた。

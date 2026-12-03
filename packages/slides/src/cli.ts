@@ -12,7 +12,9 @@ import { build, chosen, cmdPlan, PLAN_FIELDS } from "./google/build.ts";
 import { fileId, folderId, trash } from "./google/drive.ts";
 import { DECK_FIELDS } from "./google/notes.ts";
 import { CLOCK, DRIVE, request, SLIDES } from "./google/request.ts";
+import { saveTemplate } from "./google/pages.ts";
 import { thumbnails } from "./google/thumbs.ts";
+import { compare, googleReference, readReference } from "./compare.ts";
 import { deckThemeTools } from "./google/tools.ts";
 import { toHtml } from "./html.ts";
 import { audit, template } from "./template.ts";
@@ -21,7 +23,7 @@ import { specFiles } from "./spec/files.ts";
 import { specBrief, specSchema, specUpgrade } from "./spec/schema.ts";
 import { briefV2, schemaV2 } from "./spec/v2.ts";
 import { upgradeDeckV2, upgradeThemeV2 } from "./upgrade.ts";
-import type { Presentation, ResolveImage } from "./svg.ts";
+import { toSvg, type Presentation, type ResolveImage } from "./svg.ts";
 import { deckFont, deckTheme, loadTheme, state as themeState, themePath, useBrand, type Dict } from "./theme.ts";
 
 const USAGE = `usage: od-slides <コマンド> [引数]
@@ -39,7 +41,12 @@ const USAGE = `usage: od-slides <コマンド> [引数]
     plan <デッキ> <deck.json> [<ページのファイル>…]                      build が書くもの（書かない）
     build <デッキ> <deck.json> [<ページのファイル>…] [--force]           変わったページだけを組む
     thumbnails <デッキ> [--size …] [--pages 3,5] [--lossless] (--out <フォルダ> | --base64)
+    compare <deck.json> (--presentation <デッキ> | --google <フォルダ>) [--size …] [--pages 3,5] [--tolerance 0.0025] [--browser <Chrome>] [--out <フォルダ>]
+                                                 Google の画像の幅・高さで手元を描いて比べる。--presentation は Google の画像と形を <out>/google/<size> に保存し、
+                                                 デッキのリビジョンが同じなら次から取り直さない。--google は保存したもの（thumbnails --out の
+                                                 p-NN.png・webp と presentation.json）を読む（Google を呼ばない）
     template audit <テンプレート>                                       元にするテンプレートを読んで確かめる
+    template save <テンプレート> --out <フォルダ>                        masters・layouts と装飾の画像を保存する（--template で手元に描く）
     template <テーマ> --presentation <テンプレート>                     テーマに合わせ直す（ID は変わらない）
     template <テーマ> --from-base [<元のテンプレート>] --folder <Drive のフォルダ（その下の Themes に作る）> [--write-theme <フォルダ>]
                                                  複製して作り直す（元を渡さなければ白紙の pptx）。ID を出す
@@ -48,7 +55,8 @@ const USAGE = `usage: od-slides <コマンド> [引数]
     --company <名前>   表紙の左下の社名（OD_COMPANY）
     --theme-file <パス>  ワークスペースのテーマのファイル（何度でも）
     --assets <フォルダ>  asset() で探すフォルダ（何度でも）
-    --fonts <フォルダ>   書体のファイルを置く・取ってくるフォルダ（既定 ~/.cache/od-slides/fonts）`;
+    --fonts <フォルダ>   書体のファイルを置く・取ってくるフォルダ（既定 ~/.cache/od-slides/fonts）
+    --template <フォルダ>  template save で保存したテンプレート。その masters・layouts で組み、表紙・扉の装飾も手元で描く`;
 
 type Args = { pos: string[]; flags: Map<string, string[]>; bools: Set<string> };
 const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--v2"]);
@@ -85,7 +93,7 @@ const size = (a: Args): Size => {
 
 function loadOpts(a: Args, theme?: string): LoadOpts {
   const copyright = one(a, "--copyright") ?? process.env.OD_COPYRIGHT ?? "";
-  return { copyright, company: one(a, "--company") ?? process.env.OD_COMPANY ?? "", themeFiles: a.flags.get("--theme-file") ?? [], assetsDirs: a.flags.get("--assets") ?? [], theme };
+  return { copyright, company: one(a, "--company") ?? process.env.OD_COMPANY ?? "", themeFiles: a.flags.get("--theme-file") ?? [], assetsDirs: a.flags.get("--assets") ?? [], theme, template: one(a, "--template") };
 }
 
 const need = (a: Args, n: number): void => {
@@ -95,13 +103,13 @@ const need = (a: Args, n: number): void => {
 const MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml" };
 
 /** 描くページの画像（手元の画像の @IMG<番号> と、URL）を data: の URL にする。URL は取ってくる（取れなければ描かない）。 */
-async function imageResolver(p: Presentation, images: string[]): Promise<ResolveImage> {
+export async function imageResolver(p: Presentation, images: string[]): Promise<ResolveImage> {
   const refs = new Set<string>();
   const walk = (o: unknown) => {
     if (Array.isArray(o)) o.forEach(walk);
     else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) (k === "contentUrl" || k === "sourceUrl") && typeof v === "string" ? refs.add(v) : walk(v);
   };
-  walk(p.slides);
+  walk([p.slides, p.masters, p.layouts]);
   const map = new Map<string, string>();
   await Promise.all([...refs].map(async (ref) => {
     const m = /^@IMG(\d+)$/.exec(ref);
@@ -121,8 +129,16 @@ async function imageResolver(p: Presentation, images: string[]): Promise<Resolve
 }
 
 const fontsDir = (a: Args) => one(a, "--fonts") ?? join(homedir(), ".cache", "od-slides", "fonts");
-/** そのデッキの本文と等幅の書体（通常と太字）。なければ取ってくる */
-const deckFonts = (a: Args, l: Loaded) => fetchFonts(fontsDir(a), [...new Set([deckFont(l.pages), themeState.mono])]);
+/** 本文・等幅に加え、テンプレートの装飾も描く書体をそろえる */
+const deckFonts = (a: Args, l: Loaded, p: Presentation, selection?: number[]) => {
+  const used = new Set<string>();
+  const n = p.slides?.length ?? 0;
+  for (const page of selection ?? Array.from({ length: n }, (_, i) => i + 1)) {
+    // 範囲外の番号は描画側がまとめて検証するので、書体を探す段階では読まない
+    if (Number.isInteger(page) && page >= 1 && page <= n) toSvg(p, page - 1, { fonts: used });
+  }
+  return fetchFonts(fontsDir(a), [...new Set([deckFont(l.pages), themeState.mono, ...[...used].map((f) => f.slice(0, f.lastIndexOf(":")))])]);
+};
 
 async function local(a: Args): Promise<[Loaded, Presentation]> {
   need(a, 2);
@@ -130,14 +146,18 @@ async function local(a: Args): Promise<[Loaded, Presentation]> {
   return [l, presentationOf(l) as Presentation];
 }
 
-/** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
-async function remote(a: Args, pid: string, file: string, fields: string) {
-  const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
+function targetOpts(a: Args, p: Dict, file: string) {
   const mark = deckTheme(p);
   const want = JSON.parse(readFileSync(file, "utf8")).theme as string | undefined;
   if (want && mark && want !== mark)
     throw new OdError(`deck.json の theme は ${want} だが、デッキのテーマは ${mark}。2 つをそろえる。テーマを替えるなら、deck.json を新しいテーマにして new で作り直す`);
-  const o = loadOpts(a, mark ?? want);
+  return { mark, o: loadOpts(a, mark ?? want) };
+}
+
+/** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
+async function remote(a: Args, pid: string, file: string, fields: string) {
+  const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
+  const { mark, o } = targetOpts(a, p, file);
   const t = loadTheme(mark, o.themeFiles);
   // shortcut: テーマのファイルがないデッキ（ほかの人のテーマ）は、Python はデッキが持つ値で組む。ここではまだ止める
   if (t === null) throw new OdError(`デッキのテーマ ${mark ?? "（目印なし）"} のファイルがない。--theme-file で渡す`);
@@ -178,7 +198,8 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       return out((await local(a))[0].requests);
     case "render": {
       const [l, p] = await local(a);
-      const r = await renderImages(p, { size: size(a), pages: pages(a), fonts: await deckFonts(a, l), resolveImage: await imageResolver(p, l.deck.images), out: a.bools.has("--base64") ? undefined : (one(a, "--out") ?? "render") } as never);
+      const selected = pages(a);
+      const r = await renderImages(p, { size: size(a), pages: selected, fonts: await deckFonts(a, l, p, selected), resolveImage: await imageResolver(p, l.deck.images), out: a.bools.has("--base64") ? undefined : (one(a, "--out") ?? "render") } as never);
       return out(r);
     }
     case "html": {
@@ -186,7 +207,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const dir = one(a, "--out") ?? ".";
       mkdirSync(dir, { recursive: true });
       const f = join(dir, "index.html");
-      writeFileSync(f, toHtml(p, { fonts: await deckFonts(a, l), resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name }));
+      writeFileSync(f, toHtml(p, { fonts: await deckFonts(a, l, p), resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name }));
       return out(f);
     }
     case "serve":
@@ -228,11 +249,28 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       need(a, 2);
       return out(await thumbnails(fileId(a.pos[1]!), { size: size(a), pages: pages(a), lossless: a.bools.has("--lossless"), out: a.bools.has("--base64") ? undefined : (one(a, "--out") ?? "thumbnails") }));
     }
+    case "compare": {
+      need(a, 2);
+      const dir = one(a, "--out") ?? "compare", saved = one(a, "--google"), pid = one(a, "--presentation");
+      if (!saved === !pid) throw new OdError("compare には --presentation か --google のどちらか 1 つを渡す");
+      const opts = saved ? loadOpts(a) : targetOpts(a, await request("GET", `${SLIDES}/${fileId(pid!)}?fields=${DECK_FIELDS}`), a.pos[1]!).o;
+      const l = await loadDeck(a.pos[1]!, opts);
+      const p = presentationOf(l) as Presentation;
+      const ref = saved ? readReference(saved, pages(a)) : await googleReference(fileId(pid!), { size: size(a), pages: pages(a), out: join(dir, "google", size(a)) });
+      const tol = one(a, "--tolerance");
+      if (tol !== undefined && !(Number(tol) >= 0 && Number(tol) < 1)) throw new OdError(`--tolerance はページの幅・高さに対する割合（0 以上 1 未満）: ${tol}`);
+      return out(await compare(p, ref, { fonts: await deckFonts(a, l, p, ref.images.map((r) => r.page)), resolveImage: await imageResolver(p, l.deck.images), tolerance: tol === undefined ? undefined : Number(tol), browser: one(a, "--browser"), out: dir }));
+    }
     case "template": {
       need(a, 2);
       if (a.pos[1] === "audit") {
         need(a, 3);
         return out(await audit(a.pos[2]!));
+      }
+      if (a.pos[1] === "save") {
+        need(a, 3);
+        if (!one(a, "--out")) throw new OdError("template save は --out <フォルダ> に保存する");
+        return out({ file: await saveTemplate(fileId(a.pos[2]!), one(a, "--out")!) });
       }
       const o = loadOpts(a);
       useBrand(o.copyright, o.company ?? "");
@@ -258,7 +296,7 @@ async function serve(a: Args): Promise<void> {
     try {
       const l = await loadDeck(file, loadOpts(a));
       const p = presentationOf(l) as Presentation;
-      const fonts = await deckFonts(a, l);
+      const fonts = await deckFonts(a, l, p);
       // 描き直しを知らせる小さなスクリプトを、CSP のハッシュに載せずに足せないので、別の URL（/events）を読むだけの script を外のファイルにする
       page = toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name }).replace("</body>", '<script src="/reload.js"></script></body>').replace("script-src ", "script-src 'self' ").replace("default-src 'none'", "default-src 'none'; connect-src 'self'");
       error = "";

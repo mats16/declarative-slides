@@ -1,0 +1,159 @@
+// 文字の行を決める（presentations.get の形の文字 → 行・ベースライン・字の書体と幅）。SVG・ブラウザー・lint はこの結果を描くだけで、形式ごとに折り返さない。
+// 字幅は渡した書体のファイルから読む（Metrics）。書体を渡さないとき（書体のないアプリの下書き）だけ、字幅の見積もり（emWidth）を使う。
+import { FONT, MONO_DEFAULT } from "@od/core/brand";
+import type { Metrics } from "@od/core/font";
+import { NO_HEAD, OPEN_BRACKET, emWidth } from "@od/core/text";
+
+// biome-ignore lint: presentations.get の JSON は形がゆるいので、読むところだけを見る
+type Obj = Record<string, any>;
+
+const EMU_PT = 12700;
+export const pt = (d: Obj | undefined): number => (d?.magnitude ? (d.unit === "PT" ? d.magnitude : d.magnitude / EMU_PT) : 0);
+const LINE = 1.2; // 行の高さ（字の大きさに対する倍率。measure.ts の specTextH と同じ）
+const MONO = new Set([MONO_DEFAULT, "Cascadia Code", "Fira Code", "JetBrains Mono", "Roboto Mono", "Source Code Pro", "Courier New", "Consolas"]);
+// 行頭に置かない字。小書きのかなと長音は行頭に置ける（UAX #14 の CJ。Chrome の既定）。
+// shortcut: 禁則で行を送る Google の画像はまだない（fixtures/compare の見本では起きない）。live の見本に足したら Google に合わせる
+const NO_START = new Set([...NO_HEAD].filter((c) => !"ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー".includes(c)));
+const NO_END = new Set(OPEN_BRACKET);
+
+export type Run = { text: string; st: Obj };
+export type Para = { runs: Run[]; ps: Obj; bullet: boolean };
+export function paragraphs(text: Obj | undefined): Para[] {
+  const out: Para[] = [];
+  for (const te of text?.textElements ?? []) {
+    if (te.paragraphMarker) out.push({ runs: [], ps: te.paragraphMarker.style ?? {}, bullet: !!te.paragraphMarker.bullet });
+    else if (te.textRun || te.autoText) {
+      if (!out.length) out.push({ runs: [], ps: {}, bullet: false });
+      const r = te.textRun ?? te.autoText;
+      out[out.length - 1]!.runs.push({ text: r.content ?? "", st: r.style ?? {} });
+    }
+  }
+  for (const p of out) { // 段落の終わりの改行は描かない
+    const last = p.runs[p.runs.length - 1];
+    if (last) last.text = last.text.replace(/\n$/, "");
+  }
+  return out;
+}
+export const family = (st: Obj): string => (st.weightedFontFamily?.fontFamily ?? st.fontFamily ?? FONT).replace(/['"\\;]/g, "");
+export const size = (st: Obj): number => pt(st.fontSize) || 14;
+export const weight = (st: Obj): number => ((st.weightedFontFamily?.weight ?? 400) >= 600 || st.bold ? 700 : 400);
+/** 描く字の大きさ（上付き・下付きは小さくする） */
+export const drawSize = (st: Obj): number => (st.baselineOffset === "SUPERSCRIPT" || st.baselineOffset === "SUBSCRIPT" ? size(st) * 0.6 : size(st));
+
+/** 渡した書体のファイルの字幅。字がその書体になければ、字を持つほかの書体で描く（同じ太さを優先し、選んだ書体と太さを名指しする） */
+export class Faces {
+  private by = new Map<string, Metrics>();
+  private list: Metrics[];
+  /** 書体にもほかの書体にもない字（字ごとに 1 度だけ warn に渡す） */
+  private missing = new Set<string>();
+  private warn: (m: string) => void;
+  constructor(list: Metrics[], warn: (m: string) => void = () => {}) {
+    this.list = list;
+    this.warn = warn;
+    for (const m of list) this.by.set(`${m.family}:${m.weight}`, m);
+  }
+  /** 字 c を描く書体、1 pt あたりの幅、選んだ太さ。
+   * shortcut: 字詰め（GPOS の kern）を数えないので、行の幅は resvg・Chrome より 0.3% ほど広い（compare の drift）。行の端で折り返しが変わる見本が出たら kern を読む */
+  glyph(c: string, fam: string, w: number): [string, number, number] {
+    const own = this.by.get(`${fam}:${w}`);
+    if (!own) return [fam, emWidth(c, MONO.has(fam), w >= 700), w]; // 書体がない（書体の確かめで止まる）か、書体を渡していない下書き
+    if (c in own.widths) return [fam, own.widths[c]! / own.upem, w];
+    const alt = this.list.find((m) => m.weight === w && c in m.widths) ?? this.list.find((m) => c in m.widths);
+    if (alt) return [alt.family, alt.widths[c]! / alt.upem, alt.weight];
+    if (!this.missing.has(c) && /\S/u.test(c)) {
+      this.missing.add(c);
+      this.warn(`字「${c}」（U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}）を描ける書体がない（${fam}）`);
+    }
+    return [fam, emWidth(c, MONO.has(fam), w >= 700), w];
+  }
+  /** 書体の ascent・descent（字の大きさに対する割合）。書体がなければ Noto Sans JP の値 */
+  vertical(fam: string, w: number): [number, number] {
+    const m = this.by.get(`${fam}:${w}`) ?? this.by.get(`${fam}:400`);
+    return m ? [m.ascent / m.upem, m.descent / m.upem] : [1.16, 0.288];
+  }
+}
+
+/** 行の中の、同じ書式・同じ書体の字の並び。w は幅（pt） */
+export type Piece = { text: string; st: Obj; family: string; weight: number; w: number };
+/** big は行でいちばん大きい字（pt）。top・base は箱の上からの位置（上下の寄せの前） */
+export type Line = { pieces: Piece[]; w: number; big: number; top: number; height: number; base: number; indent: number; first: boolean; para: Para };
+
+/** runs を幅 avail（pt）で折り返す。英数字の語は、行より長いときだけ字で切る */
+function wrap(faces: Faces, runs: Run[], avail: number): Piece[][] {
+  type Tok = { pieces: Piece[]; w: number; space: boolean; head: string; tail: string };
+  const toks: (Tok | null)[] = []; // null は手の改行
+  for (const r of runs) {
+    const sz = drawSize(r.st), fam = family(r.st), wt = weight(r.st);
+    for (const s of r.text.match(/[\v\n]|[!-~]+| +|[^]/gu) ?? []) {
+      if (s === "\v" || s === "\n") { toks.push(null); continue; }
+      const cs = [...s].map((c) => { const [f, em, weight] = faces.glyph(c, fam, wt); return { c, f, weight, w: em * sz }; });
+      const tw = cs.reduce((a, x) => a + x.w, 0);
+      // 行に収まらない語は字で切れるようにする（Google も字で切る）
+      const parts = tw > avail + 0.01 && cs.length > 1 && s.trim() ? cs.map((x) => [x]) : [cs];
+      for (const p of parts) {
+        const pieces: Piece[] = p.map((x) => ({ text: x.c, st: r.st, family: x.f, weight: x.weight, w: x.w }));
+        toks.push({ pieces, w: p.reduce((a, x) => a + x.w, 0), space: !s.trim(), head: p[0]!.c, tail: p[p.length - 1]!.c });
+      }
+    }
+  }
+  const lines: Tok[][] = [[]];
+  let cur = 0, soft = false; // soft: 折り返して始めた行（先頭の空白は描かない）
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (!t) { lines.push([]); cur = 0; soft = false; continue; }
+    const ln = lines[lines.length - 1]!;
+    if (!t.space && cur > 0 && cur + t.w > avail + 0.01) {
+      // 行頭に置かない字の前・行末に置かない字の後では切らず、切れる所まで戻って次の行に送る。戻れなければその場で切る
+      const head = (k: number) => (k === ln.length ? t : ln[k]!).head;
+      let k = ln.length;
+      while (k > 0 && !ln[k - 1]!.space && (NO_START.has(head(k)) || NO_END.has(ln[k - 1]!.tail))) k--;
+      const next = [...ln.splice(k || ln.length), t];
+      while (next[0]!.space) next.shift();
+      // 禁則で送った字が語の場所を狭めたときは、語を字ごとに戻して次の行で判定し直す
+      if (next.reduce((a, x) => a + x.w, 0) > avail + 0.01 && t.pieces.length > 1) {
+        next.pop();
+        toks.splice(i, 1, ...t.pieces.map((p) => ({ pieces: [p], w: p.w, space: false, head: p.text, tail: p.text })));
+        i--;
+      }
+      lines.push(next);
+      cur = next.reduce((a, x) => a + x.w, 0);
+      soft = true;
+      continue;
+    }
+    if (soft && cur === 0 && t.space) continue;
+    ln.push(t);
+    cur += t.w;
+  }
+  return lines.map((ln) => {
+    const out: Piece[] = [];
+    for (const p of ln.flatMap((t) => t.pieces)) {
+      const last = out[out.length - 1];
+      if (last && last.st === p.st && last.family === p.family && last.weight === p.weight) { last.text += p.text; last.w += p.w; } else out.push({ ...p });
+    }
+    return out;
+  });
+}
+
+/** 幅 w（pt。余白を引いたあと）の箱に置く段落の行。top・base は箱の上からの位置（上下の寄せの前） */
+export function layoutText(faces: Faces, text: Obj | undefined, w: number): { lines: Line[]; height: number } {
+  const lines: Line[] = [];
+  let cy = 0;
+  for (const p of paragraphs(text)) {
+    const ps = p.ps;
+    const sp = (ps.lineSpacing ?? 100) / 100;
+    const indent = pt(ps.indentStart), first = pt(ps.indentFirstLine);
+    const sz0 = p.runs.length ? Math.max(...p.runs.map((r) => size(r.st))) : size({});
+    cy += pt(ps.spaceAbove);
+    wrap(faces, p.runs, Math.max(w - indent, 1)).forEach((pieces, j) => {
+      const lead = pieces.length ? pieces.reduce((a, q) => (size(q.st) > size(a.st) ? q : a)) : null;
+      const big = lead ? size(lead.st) : sz0;
+      const lh = big * LINE * sp;
+      // ベースライン: 書体の ascent・descent の箱を行の高さに縮めて置き、字の大きさの 2% 上げる（Google の画像で測った。parity・samples の medium で差がいちばん小さい）
+      const [asc, desc] = faces.vertical(lead?.family ?? family(p.runs[0]?.st ?? {}), lead?.weight ?? 400);
+      lines.push({ pieces, w: pieces.reduce((a, q) => a + q.w, 0), big, top: cy, height: lh, base: cy + big * (LINE * asc / (asc + desc) - 0.02) + (lh - big * LINE) / 2, indent: j === 0 && !p.bullet ? first : indent, first: j === 0, para: p });
+      cy += lh;
+    });
+    cy += pt(ps.spaceBelow);
+  }
+  return { lines, height: cy };
+}

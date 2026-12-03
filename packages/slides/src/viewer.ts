@@ -66,6 +66,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     svg.setAttribute("width", "100%");
     svg.setAttribute("height", "100%");
     Object.assign(svg.style, { maxWidth: "100%", maxHeight: "100%" });
+    svg.style.setProperty("text-spacing-trim", "space-all"); // Chrome の既定は続く約物（「）、」）を詰め、engine の行の幅と Google からずれる
     stage.querySelector("svg")?.remove();
     stage.prepend(svg);
     counter.textContent = `${page + 1} / ${n}`;

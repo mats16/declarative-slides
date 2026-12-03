@@ -4,8 +4,8 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 
 ## Layout
 
-- `packages/core` (`@od/core`, private): glyph width tables, Japanese line breaking, BudouX, color contrast, Python-compatible rounding.
-- `packages/slides` (`od-slides`): `spec/` (JSON validation and resolution), `deck.ts` and `theme.ts` (Slides requests), `engine.ts` (`loadDeck`), `compile.ts` (exclusive use of shared settings), `svg.ts`, `raster.ts`, `html.ts` (local rendering), `google/` (Slides API), `template.ts`, `cli.ts`.
+- `packages/core` (`@od/core`, private): glyph width tables, Japanese line breaking, BudouX, color contrast, Python-compatible rounding, font file metrics (`font.ts`) and WOFF2 subsetting (`subset.ts`, Node only).
+- `packages/slides` (`od-slides`): `spec/` (JSON validation and resolution), `deck.ts` and `theme.ts` (Slides requests), `engine.ts` (`loadDeck`), `compile.ts` (exclusive use of shared settings), `scene.ts` (lines, baselines and fonts of text, shared by every local output; docs/rendering.md), `svg.ts`, `raster.ts`, `html.ts` (local rendering), `compare.ts` (local vs Google images, docs/compare.md), `google/` (Slides API), `template.ts`, `cli.ts`.
 - `fixtures/python/`: golden output from the Python implementation. Spec (resolved form, errors, schema), text and masters tests still compare against it by value.
 - `fixtures/slides/`: expected Deck output (requests, `local.json`, meta, specimen pages, page hashes). Deck output no longer follows Python since boxes became a background plus a text frame in a group (docs/slides-text-shape-grouping.md).
 - Remaining work and its order is tracked in issue #12. One issue per PR.
@@ -35,6 +35,7 @@ Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. 
 - Theme, glyph widths, assets, etc. live in module state and are guarded by `compile()` (`packages/slides/src/compile.ts`), one compilation at a time. New shared state must be set inside that guard.
 - Copyright notice and company name come in as arguments. The library never reads `desk.toml` or host-specific settings.
 - `src/viewer.gen.ts` is generated: rerun `gen_viewer.ts` instead of editing it.
+- To add a new element or setting to the JSON, follow [docs/new-element.md](docs/new-element.md).
 - Code comments, test names and user-facing text are in Japanese. Comments state only the why the code cannot show.
 - A shortcut with a known limit gets `// shortcut: <limit>. <when to fix>`.
 
