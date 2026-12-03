@@ -6,7 +6,7 @@
    "foo": 1
   },
   "ok": false,
-  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・band・source・speakerNotes・authorNotes。新しい形のキーなら、プラグインを update する）",
+  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・band・source・speakerNotes・authorNotes・pageLayout・areas・background。新しい形のキーなら、プラグインを update する）",
   "warnings": []
  },
  {

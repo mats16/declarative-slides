@@ -23,7 +23,7 @@ export type Compiled = {
 };
 
 // 部品の場所（spec[0].body[1].items[2]、p1.json.body[0]、エラーなら後ろに（box）.from などが付く）
-const LOC = /^(?:([^（]+?\.json)|spec)((?:\[\d+\]|\.[A-Za-z_]\w*)*)(?:（[^）]*）((?:\.[A-Za-z_]\w*)*))?(?=$|[:（])/;
+const LOC = /^(?:([^（]+?\.json)|spec)((?:\[\d+\]|\.[A-Za-z0-9_-]+)*)(?:（[^）]*）((?:\.[A-Za-z0-9_-]+)*))?(?=$|[:（])/;
 const sourceRoot = (loc: string, sources: SpecSources): string | undefined => Object.keys(sources).sort((a, b) => b.length - a.length).find((r) => loc === r || [".", "[", "（", ":"].includes(loc[r.length] ?? "") && loc.startsWith(r));
 
 /** 部品の場所を、元の JSON の場所（ファイルと JSON Pointer）にする。spec は値で渡した JSON、ほかはそのファイル */

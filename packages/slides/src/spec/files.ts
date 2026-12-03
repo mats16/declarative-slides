@@ -3,7 +3,8 @@ import { basename, cwd, dirname, isAbsolute, join, relative } from "#host";
 import { OdError } from "@od/core/errors";
 import { chars } from "@od/core/py";
 import type { Part, Parts } from "@od/core/text";
-import { API_VERSION, BAND_BOTTOM, GAP_BODY, KINDS, SUB, W, X, Y_BODY, Y_BODY_NOLEAD, Y_SRC } from "../consts.ts";
+import { API_VERSION, GAP_BODY, KINDS, SUB } from "../consts.ts";
+import { BUILTIN, LEAD_GAP, pageLayoutOf, snap, type Area, type LayoutDefs, type PageLayout } from "../layouts.ts";
 import { bandH } from "../measure.ts";
 import { specColor, specMd, specPlain } from "./md.ts";
 import { SpecPage } from "./page.ts";
@@ -33,6 +34,8 @@ export interface SpecDeck {
   mark(sid: string): number;
   /** mark のあとに作った要素を 1 つのグループにする */
   groupSince(sid: string, m: number): unknown;
+  /** mark のあとに作った要素を、ページのいちばん下に送る */
+  toBack(sid: string, m: number): void;
   /** 解いた形 */
   resolved: Obj[];
   /** ページの ID → (部品の場所, 文字) */
@@ -47,11 +50,15 @@ export interface SpecDeck {
   specSources?: Record<string, SpecSources>;
   /** 組んでいる部品の場所（Deck が作った図形の ID に結びつける） */
   at?: string | null;
+  /** 組み込みとテーマを合わせた版面とフッター */
+  layoutDefs: LayoutDefs;
+  /** ページの ID → 版面の名前 */
+  pageLayouts: Record<string, string>;
   warn(msg: string, where?: string | null): void;
-  page(kw: { title: string; lead?: string; kicker?: string }): string;
-  cover(kw: { title: string; kicker: string; sub?: string; variant?: number }): string;
+  page(kw: { title: string; lead?: string; kicker?: string; pageLayout?: string }): string;
+  cover(kw: { title: string; kicker: string; sub?: string; speaker?: string; variant?: number }): string;
   divider(kw: { num: string; title: string; sub?: string; variant?: number }): string;
-  slide(kw: { bg?: string; foot?: boolean }): string;
+  slide(kw: { bg?: string; foot?: boolean; pageLayout?: string }): string;
   text(sid: string, kw: Obj): unknown;
   label(sid: string, kw: Obj): unknown;
   card(sid: string, kw: Obj): unknown;
@@ -166,20 +173,33 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
   const kind = isDict(p) ? (has(p, "type") ? p.type : "page") : null;
   if (!has(SPEC_PAGE, kind)) throw new OdError(`${loc}: type「${pyStr(kind)}」はない（ページは ${Object.keys(SPEC_PAGE).join("・")}、部品は ${Object.keys(SPEC_EL).join("・")}）`);
   specCheck(p, SPEC_PAGE[kind]!, `${loc}（${kind}）`);
-  const kw: Obj = Object.fromEntries(Object.entries(p).filter(([k]) => !["type", "body", "band", "source", "speakerNotes", "authorNotes"].includes(k)).map(([k, v]) => [k, k === "bg" ? specColor(v) : v]));
+  const kw: Obj = Object.fromEntries(Object.entries(p).filter(([k]) => !["type", "body", "band", "source", "speakerNotes", "authorNotes", "areas"].includes(k)).map(([k, v]) => [k, k === "bg" ? specColor(v) : v]));
+  const paged = kind === "page" || kind === "slide";
+  if (paged) pageLayoutOf(d.layoutDefs, p.pageLayout, loc); // ない版面・本文のページに使えない版面なら、場所を付けて止める
+  const sp = new SpecPage(base, p.bg ?? null);
+  if (p.background) { // 画像は部品の image の src と同じ書き方
+    const { overlay } = p.background;
+    kw.background = { ...p.background, image: sp.src({ src: p.background.image }, `${loc}.background`), ...(overlay ? { overlay: { ...overlay, color: specColor(overlay.color) } } : {}) };
+  }
   d.at = loc;
   const sid = (d[kind as "page"] as (kw: Obj) => string).call(d, kw);
+  const lay: PageLayout = d.layoutDefs.pageLayouts[d.pageLayouts[sid] ?? "page"] ?? BUILTIN.page!;
   if (name) {
     if (has(d.pageNames, name)) throw new OdError(`${loc}: ページの名前「${name}」が 2 つある（ファイル名をページの名前にする。同じファイルを 2 回並べない）`);
     d.pageNames[name] = sid;
   }
-  const sp = new SpecPage(base, p.bg ?? null);
   sp.index.push(...["title", "lead", "kicker", "sub"].filter((k) => has(p, k)).map((k) => [`${loc}.${k}`, p[k]] as [string, string]));
   const band = p.band ?? null;
   const b: Obj | null = typeof band === "string" ? { text: band } : band;
-  const limit = band ? BAND_BOTTOM - bandH(b!.text, b!.sub ?? null) - 0.2 : Y_SRC - 0.08; // 本文の下端の限り
+  const body = lay.body ?? BUILTIN.page!.body!, srcY = (lay.source ?? BUILTIN.page!.source!).y;
+  const srcLimit = p.source ? srcY - 0.08 : Infinity;
+  const bandLimit = band ? body.bottom - bandH(b!.text, b!.sub ?? null, body.w) - 0.2 : Infinity;
+  const limit = Math.min(body.bottom, srcLimit, bandLimit);
+  // 組み込みの本文の下端と出典の行は同じ高さなので、既存の警告の文を残す
+  const edge = limit === bandLimit ? "結論バンド" : limit === srcLimit || Math.abs(limit - (srcY - 0.08)) <= 0.005 ? "出典の行" : "版面の本文の下端";
   [sp.body, sp.room] = [`${loc}.body`, limit];
-  const bottom = sp.flow(p.body ?? [], X, p.lead ? Y_BODY : Y_BODY_NOLEAD, W, GAP_BODY, `${loc}.body`);
+  const areaBottoms = flowAreas(sp, p, lay, kind, loc);
+  const bottom = sp.flow(p.body ?? [], body.x, p.lead ? snap(body.y + LEAD_GAP) : body.y, body.w, GAP_BODY, `${loc}.body`);
   sp.loneText();
   // U 字は狭いものから引き、広いものがその外を回る（ほかの矢印は書いた順のまま先に）
   const order = sp.arrows.map((a) => [a, Boolean(sp.uEnds(a[0])), sp.uSpan(a[0])] as const);
@@ -188,14 +208,18 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
   sp.marks();
   sp.tangles();
   for (const w of sp.warns) d.warn(w, null); // 場所は警告が持つ。ページの位置で上書きしない
+  const m = d.mark(sid);
   drawEls(d, sid, sp.out);
+  if (!paged && p.areas) d.toBack(sid, m); // 表紙と扉の領域の部品は、タイトルより下（背景はさらに下）
   if (band) {
     d.at = `${loc}.band`;
     d.band(sid, b!.text, b!.sub ?? null);
     sp.index.push([`${loc}.band`, b!.text + (b!.sub ?? "")]);
   }
   if (p.body?.length && bottom > limit + 0.01)
-    d.warn(`本文が${band ? "結論バンド" : "出典の行"}に重なる見込み（${loc}.body の下端 ${fixed(bottom)} in > ${fixed(limit)} in）。中身を減らすか、ページを分ける`, `${loc}.body`);
+    d.warn(`本文が${edge}に重なる見込み（${loc}.body の下端 ${fixed(bottom)} in > ${fixed(limit)} in）。中身を減らすか、ページを分ける`, `${loc}.body`);
+  for (const [n, [bot, a]] of Object.entries(areaBottoms))
+    if (bot > a.y + a.h + 0.01) d.warn(`領域 ${n} の中身が、領域の下端を越える見込み（${loc}.areas.${n} の下端 ${fixed(bot)} in > ${fixed(a.y + a.h)} in）。中身を減らすか、版面の領域を広げる`, `${loc}.areas.${n}`);
   const src = p.source;
   if (src) {
     d.at = `${loc}.source`;
@@ -209,6 +233,22 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
   d.resolved.push({ type: kind, loc, ...kw, els: sp.out, ...(band ? { band } : {}), ...(has(p, "source") ? { source: p.source } : {}),
     ...(has(p, "speakerNotes") ? { speakerNotes: p.speakerNotes } : {}) });
   return sid;
+}
+
+/** ページの areas を、選んだ版面の領域ごとに、本文と同じ決まりで左上から積む。戻りは領域の名前 → [中身の下端, 領域]。
+ * 領域の中の画像で w・h を書かなければ、領域の大きさにする（縦横の比は要らない）。 */
+function flowAreas(sp: SpecPage, p: Obj, lay: PageLayout, kind: string, loc: string): Record<string, [number, Area]> {
+  const out: Record<string, [number, Area]> = {};
+  if (p.areas === undefined) return out;
+  const have = Object.keys(lay.areas);
+  const name = (p.pageLayout as string | undefined) ?? (kind === "page" || kind === "slide" ? "page" : kind === "cover" ? "表紙のパターンの版面" : "扉のパターンの版面");
+  for (const [n, items] of Object.entries(p.areas as Record<string, Obj[]>)) {
+    const a = lay.areas[n];
+    if (!a) throw new OdError(`${loc}.areas.${n}: 版面（${name}）に領域 ${n} がない（${have.length ? `ある領域: ${have.join("・")}` : "この版面に領域はない。テーマの pageLayouts で areas を書くか、image-left などの版面を選ぶ"}）`);
+    const fill = items.map((e) => (isDict(e) && e.type === "image" && !has(e, "w") && !has(e, "h") ? copyFloats(e, { ...e, h: a.h }) : e));
+    out[n] = [sp.flow(fill, a.x, a.y, a.w, GAP_BODY, `${loc}.areas.${n}`), a];
+  }
+  return out;
 }
 
 /** Deck.spec: JSON で書いたページ（ファイルのパス、dict、その並び、deck.json、部品 1 つ）を解いて組み、ページの ID の並びを返す。 */

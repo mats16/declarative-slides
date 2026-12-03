@@ -4,6 +4,7 @@ Stage 1 of the plan: the TS library must produce **the same output as the Python
 
 - Python source (read only, never edit): `<ai-desktools checkout>/skills/build-slides/scripts/` (`build_slides.py`, `gapi.py`, `notes.py`, `template.py`, `lint.py`, `textlint.py`, `brand.py`).
 - Deck output (requests, `local.json`, meta, specimen pages, page hashes) no longer follows Python: its expected values are `fixtures/slides/` (rewrite with `OD_WRITE_FIXTURES=1 bun test`). The Python files below stay as the record and as inputs.
+- Since 2026-12-03 the theme and page JSON have keys Python does not have (docs/slides-layouts.md). JSON without them must still resolve and fail as in Python; the schema test compares with `fixtures/slides/schema.json` instead of `fixtures/python/schema.json`, and the "unknown key" messages list the new keys.
 - Golden output: `fixtures/python/<theme>/` (`resolved.json`, `requests.json`, `local.json`, `masters.json`, `phrases.json`, `meta.json`), `fixtures/python/text.json`, `fixtures/python/schema.json`. Regenerate with `python3 tools/export_python.py <ai-desktools checkout>`. Do not edit `tools/export_python.py` (other tasks run in parallel). To dump more Python cases, write your own `tools/export_<task>.py` that writes under `fixtures/<task>/`.
 - Do not commit. Do not touch files owned by another task (below). If you need a change in a shared file, write it in your final report instead.
 

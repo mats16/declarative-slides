@@ -1,0 +1,7 @@
+{"apiVersion": "slides/v1", "kind": "page", "type": "page", "pageLayout": "photo-grid",
+ "kicker": "テーマで足した版面", "title": "3 つの領域と、右の本文",
+ "areas": {
+  "wide": [{"type": "image", "id": "w", "src": "img/tall.png", "fit": "cover"}],
+  "tall": [{"type": "image", "src": "img/wide.png", "fit": "cover"}],
+  "note": [{"type": "card", "id": "n", "head": "領域の部品", "text": "本文と同じ決まりで、領域の左上から積む"}]},
+ "body": [{"type": "card", "id": "b", "head": "本文", "text": "photo-grid は extends: page。title と source は page を受け継ぐ"}]}

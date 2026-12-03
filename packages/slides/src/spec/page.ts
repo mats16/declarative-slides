@@ -1019,7 +1019,7 @@ export class SpecPage {
         mono_cols: (e.mono_cols ?? []).map((c: number) => c - 1), row_h: e.row_h ?? 0.36,
         fills: (e.fills ?? []).map(([r, c, col]: unknown[]) => [r === "all" ? null : (r as number) - 1, c === "all" ? null : (c as number) - 1, specColor(col)]) });
     }
-    if (kind === "image") return this.emit("image", loc, e, { src: this.src(e, loc), x, y, w, h, alt: e.alt ?? null });
+    if (kind === "image") return this.emit("image", loc, e, { src: this.src(e, loc), x, y, w, h, alt: e.alt ?? null, ...(e.fit ? { fit: e.fit } : {}) });
     if (kind === "icon") return this.emit("icon", loc, e, { name: e.name, x, y, size: w, color: env.hexOf(specColor(e.color ?? "TEXT")) });
     if (kind === "num") return this.emit("num", loc, e, { n: e.n, cx: x + w / 2, cy: y + h / 2, size: e.size ?? "medium", fill: specColor(e.fill ?? "RED"), ...(has(e, "shape") ? { shape: e.shape } : {}) });
     if (kind === "box") {

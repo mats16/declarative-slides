@@ -2,11 +2,12 @@
 // 規則は 3 層に分ける: json（JSON の文と組み方で決まる）、layout（scene の行と位置で決まる。描く形式によらない）、google（保存したデッキの状態）。
 // 手元のデッキ（localJson）には json・layout を、Google のデッキには 3 層ともかける。結果はデータ（Diagnostic）で返し、CLI と viewer が同じものを見せる。
 import { CLASSIFICATION, COPYRIGHT_PT, FONT, JA, MONO_DEFAULT, themeMono } from "@od/core/brand";
-import { contrast } from "@od/core/color";
+import { contrast, lum } from "@od/core/color";
 import type { Metrics } from "@od/core/font";
-import { chars, strip } from "@od/core/py";
+import { chars, pyRound, strip } from "@od/core/py";
 import { useFont } from "@od/core/text";
-import { BAND_BOTTOM, EMU, INSET, LAYOUT_MARK, Y_BODY_NOLEAD, Y_FOOT, Y_LEAD } from "./consts.ts";
+import { EMU, INSET, LAYOUT_MARK } from "./consts.ts";
+import { BUILTIN, COVER_TITLE_GAP, FOOTER, footerFrames, LEAD_AT, SECTION_TITLE_GAP, TITLE_GAP, layoutDefs, snap, type LayoutDefs } from "./layouts.ts";
 import { PAGE_HASH } from "./google/build.ts";
 import { compile } from "./compile.ts";
 import { flatten, mag, noteText, PAGE_KEY, pageKey, paras, ptext } from "./google/notes.ts";
@@ -73,6 +74,7 @@ export const RULES = {
   "layout/render": { layer: "layout", severity: "warn" },
   "layout/font-missing": { layer: "layout", severity: "warn" },
   "layout/width-drift": { layer: "layout", severity: "warn" },
+  "layout/text-on-image": { layer: "layout", severity: "warn" },
   "google/added-page": { layer: "google", severity: "warn" },
   "google/added-element": { layer: "google", severity: "warn" },
   "google/edited-text": { layer: "google", severity: "warn" },
@@ -112,6 +114,10 @@ export type LintOpts = {
   local?: { deck: Dict; hashes: Record<string, string[]>; pageNames?: Record<string, string> };
   /** 組むときの警告（Deck.warnings） */
   warnings?: string[];
+  /** 手元のページの ID → 版面の名前（Deck.pageLayouts）。Google のデッキは local で対応づけた手元のページで引く。なければ page の版面 */
+  pageLayouts?: Record<string, string>;
+  /** 組んだときの版面とフッター（Deck.layoutDefs）。なければデッキのテーマの目印の値、それもなければ組み込みの値 */
+  layoutDefs?: LayoutDefs;
 };
 
 // ---- textlint.py の表記の決まり ----
@@ -145,10 +151,12 @@ const SOURCE_IN = new RegExp(`(?<!${W})Sources?\\s*[：:]`, "iu");
 
 const MIN_PT = 11, FIG_MIN_PT = MIN_PT - 2, BIG_NUM_PT = 28, DIVIDER_MIN = 12, CLAIM_MAX = 3;
 const THIN = 0.05 * EMU, AXIS_GAP = 0.2 * EMU;
-const BODY_TOP = Y_BODY_NOLEAD * EMU, BODY_BOTTOM = BAND_BOTTOM * EMU, FOOT_TOP = (Y_FOOT - 0.13) * EMU;
 const PAGE_W = 12192000, PAGE_H = 6858000;
 
 const cut = (s: string, n: number): string => chars(s).slice(0, n).join("");
+/** 不透明度 a の色 top を、色 under の上に重ねた色（sRGB の成分ごと。Slides と SVG と同じ） */
+const blend = (top: string, under: string, a: number): string =>
+  [0, 2, 4].map((i) => pyRound(a * parseInt(top.slice(i, i + 2), 16) + (1 - a) * parseInt(under.slice(i, i + 2), 16)).toString(16).toUpperCase().padStart(2, "0")).join("");
 const f2 = (v: number): string => v.toFixed(2);
 const size = (st: Dict): number | undefined => st.fontSize?.magnitude;
 type Box = number[];
@@ -299,6 +307,23 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
   }
   const reuse = String(p.title ?? "").includes("差し替え用"); // 社内資料の差し替え用は元の大きさのまま
   const font = deckFont(p), t = markValues(p), mono = themeMono(t);
+  let defs = o.layoutDefs;
+  if (!defs) {
+    try {
+      defs = layoutDefs({ pageLayouts: t.pageLayouts, footer: t.footer });
+    } catch {
+      defs = layoutDefs({}); // 目印の値が読めなければ組み込みの値
+    }
+  }
+  const [copyrightX, copyrightY] = footerFrames(defs.footer).copyright;
+  // 版面の目印がない古いデッキだけは、Python と同じ既定のフッター行で見る。
+  const legacyFooter = !o.layoutDefs && t.footer === undefined && t.pageLayouts === undefined;
+  const matched = o.local ? localPages(p, o.local) : new Map<number, [Dict, number]>();
+  /** k 枚目の版面（手元のデッキはページの ID、Google のデッキは対応づけた手元のページの ID で引く） */
+  const layoutOf = (s: Dict, k: number) => {
+    const id = matched.get(k + 1)?.[0].objectId ?? s.objectId;
+    return defs!.pageLayouts[o.pageLayouts?.[id] ?? "page"] ?? defs!.pageLayouts.page ?? BUILTIN.page!;
+  };
   const copyright = strip(typeof t.copyright === "string" ? t.copyright : (o.copyright ?? ""));
   const crights = new Set([copyright, copyright.replace(CLASSIFICATION, "")].filter(Boolean));
   useFont(font); // 字幅の見積もりはデッキの書体のもの（metrics がないとき）
@@ -308,6 +333,9 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
 
   (p.slides ?? []).forEach((s: Dict, k: number) => {
     const i = k + 1;
+    const selected = layoutOf(s, k), lay = selected.extends === "page" ? selected : defs!.pageLayouts.page ?? BUILTIN.page!;
+    const BODY_TOP = lay.body!.y * EMU, BODY_BOTTOM = lay.body!.bottom * EMU, LEAD_Y = snap(lay.title.y + LEAD_AT);
+    const TITLE_Y = snap(selected.title.y + (selected.extends === "cover" ? COVER_TITLE_GAP : selected.extends === "section" ? SECTION_TITLE_GAP : TITLE_GAP));
     const scheme = schemeOf(p, s.slideProperties?.masterObjectId);
     const bg = hexof(pageFill(p, s, scheme), scheme) ?? "FFFFFF";
     dark.push(isDark(p, s, scheme));
@@ -327,7 +355,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       const t = gbox.get(g.at(-1)!)!;
       return [t[0]!, t[1]!, t[2]! - t[0]!, t[3]! - t[1]!];
     };
-    const shapes: [Box, string | null, string | null][] = [], lines: Box[] = [], arrows: Box[] = [], boxes: Box[] = [];
+    const shapes: [Box, string | null, string | null, number][] = [], lines: Box[] = [], arrows: Box[] = [], boxes: Box[] = [];
     const pairs = new Map<string, [string, string, number, string[]]>();
     let best: [number, Dict | null, Box | null] = [0, null, null], top: [number, Dict | null, Box | null] = [0, null, null], hasSrc = false;
     const nums: string[] = [];
@@ -341,7 +369,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
         continue;
       }
       if (!e.shape && !e.table) { // 画像など。上に重ねた文字の地は分からない
-        shapes.push([b, "IMAGE", null]);
+        shapes.push([b, "IMAGE", null, 1]);
         continue;
       }
       const texts = cells(e, scheme);
@@ -349,12 +377,21 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       if (e.shape && ["RECTANGLE", "ROUND_RECTANGLE"].includes(sh.shapeType) && b[3]! > 0) boxes.push(b);
       const cx = b[0]! + b[2]! / 2, cy = b[1]! + b[3]! / 2;
       let under: string | null = bg, ub: Box | null = null, uid: string | null = null;
-      for (const [ob, of, oi] of shapes) // 下に重なっている最後の塗り
-        if (of && ob[0]! <= cx && cx <= ob[0]! + ob[2]! && ob[1]! <= cy && cy <= ob[1]! + ob[3]!)
-          [under, ub, uid] = of === "IMAGE" ? [null, null, null] : [of, ob, oi];
+      let onImage: [string, string] | null = null; // 画像の上なら、黒と白の画像に半透明の塗りを重ねた地の 2 色
+      for (const [ob, of, oi, alpha] of shapes) // 下に重なっている最後の塗り
+        if (of && ob[0]! <= cx && cx <= ob[0]! + ob[2]! && ob[1]! <= cy && cy <= ob[1]! + ob[3]!) {
+          if (of === "IMAGE") [under, ub, uid, onImage] = [null, null, null, ["000000", "FFFFFF"]];
+          else if (onImage && alpha < 1) onImage = [blend(of, onImage[0], alpha), blend(of, onImage[1], alpha)];
+          else [under, ub, uid, onImage] = [of, ob, oi, null];
+        }
+      let warnedImage = false;
       const up = ups.get(e.objectId);
       const framed = !!(up?.length && uid && (ups.get(uid) ?? []).includes(up.at(-1)!)); // 下の塗りと同じグループの文字（角丸の札）
-      const footer = b[1]! >= FOOT_TOP;
+      const notice = shapeText(e);
+      const copyrightShape = Math.abs(b[0]! / EMU - copyrightX) < 0.02 && Math.abs(b[1]! / EMU - copyrightY) < 0.02
+        && (COPYRIGHT_FOOTER.test(notice) || crights.has(notice.replace(CLASSIFICATION, "")));
+      const footer = sh.placeholder?.type === "SLIDE_NUMBER" || copyrightShape
+        || (legacyFooter && b[1]! >= (FOOTER.copyright.y - 0.13) * EMU);
       if (e.shape && !footer && !reuse) {
         const m = tightPad(e.shape, b, own ? b : (outer(uid) ?? ub));
         if (m) hit("layout/pad", i, m, e.objectId);
@@ -398,18 +435,27 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
             if (sz === undefined) continue; // プレースホルダーから継承（ページ番号など）
             const minimum = copyrightFooter ? COPYRIGHT_PT : e.shape && (f || framed) ? FIG_MIN_PT : MIN_PT;
             if (sz < minimum && !reuse) hit(copyrightFooter ? "layout/copyright-size" : "layout/min-size", i, `${sz}pt「${cut(txt, 20)}」`, e.objectId);
-            const col = hexof(st.foregroundColor as Dict, scheme), ground = f ?? under;
+            const col = hexof(st.foregroundColor as Dict, scheme);
+            let ground = f ?? under;
+            if (col && !ground && onImage) { // 画像の色によらず読めるかを、とりうる地の輝度の範囲で見る
+              const [lo, hi] = [lum(onImage[0]), lum(onImage[1])], l = lum(col);
+              if (l >= lo && l <= hi) {
+                if (!warnedImage) hit("layout/text-on-image", i, `「${cut(shapeText(e), 20)}」。画像の色によっては読めない。読めるかを画像で確かめる（overlay の不透明度を上げると、確かめずに済む）`, e.objectId);
+                warnedImage = true;
+              } else ground = l > hi ? onImage[1] : onImage[0];
+            }
             if (col && ground) {
               const need = sz >= 18 || (sz >= 11 && st.bold) ? 3 : 4.5, key = `${col}/${ground}/${need}`;
               const v = pairs.get(key) ?? pairs.set(key, [col, ground, need, []]).get(key)!;
               v[3].push(txt);
             }
             if (sz > best[0] && !/^[\p{Nd}\s.]+$/u.test(txt)) best = [sz, e, b];
-            if (0.3 * EMU <= b[1]! && b[1]! <= 1.3 * EMU && sz >= 20 && sz > top[0]) top = [sz, e, b];
+            const distance = Math.abs(b[1]! / EMU - TITLE_Y), previous = top[2] ? Math.abs(top[2][1]! / EMU - TITLE_Y) : Infinity;
+            if (distance < 0.12 && (distance < previous || (distance === previous && sz > top[0]))) top = [sz, e, b];
           }
         }
       }
-      if (e.shape) shapes.push([b, own, e.objectId]);
+      if (e.shape) shapes.push([b, own, e.objectId, e.shape.shapeProperties?.shapeBackgroundFill?.solidFill?.alpha ?? 1]);
     }
     for (const [fg, ground, need, ts] of pairs.values()) {
       const c = contrast(fg, ground);
@@ -425,10 +471,10 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       if (!dark.at(-1) && head.includes("、") && CLAIM_END.test(head) && !/\p{Nd}+ つ$/u.test(head)) claims.push(i);
       // 見出しの行は scene で数える（Python は字幅の和を枠の幅で割る）
       const n = e.shape ? L.of(e.shape, b[2]!)?.n ?? 1 : 1;
-      if (top[1] && n > 1) hit("layout/two-lines", i, `見出し: 「${shown}」`, e.objectId);
+      if (top[1] && selected.extends === "page" && n > 1) hit("layout/two-lines", i, `見出し: 「${shown}」`, e.objectId);
     }
-    for (const [e, b] of els) // リード（上端 1.20 in）
-      if (e.shape && e !== best[1] && Math.abs(b[1]! / EMU - Y_LEAD) < 0.12) {
+    for (const [e, b] of els) // リード（組み込みの版面は上端 1.20 in）
+      if (e.shape && e !== best[1] && Math.abs(b[1]! / EMU - LEAD_Y) < 0.12) {
         const lead = shapeText(e);
         if ((L.of(e.shape, b[2]!)?.n ?? 0) > 1) hit("layout/two-lines", i, `リード: 「${cut(lead, 30)}」`, e.objectId);
       }
@@ -491,6 +537,26 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
 }
 
 // ---- Google 固有（保存したデッキの状態） ----
+/** Google のデッキ g の何枚目 → [同じ中身の手元のページ, 手元の何枚目]。同じ中身のページは ID の末尾のハッシュが同じ。
+ * 保存済みのファイル名の印があれば、それも照合する。候補が 1 つに決まらないページは入れない。 */
+function localPages(g: Dict, local: NonNullable<LintOpts["local"]>): Map<number, [Dict, number]> {
+  const byHash = new Map<string, [Dict, number][]>();
+  (local.deck.slides ?? []).forEach((s: Dict, k: number) => {
+    for (const h of new Set(local.hashes[s.objectId] ?? []))
+      byHash.set(h, [...(byHash.get(h) ?? []), [s, k + 1]]);
+  });
+  const keys = new Map(Object.entries(local.pageNames ?? {}).map(([name, id]) => [id, pageKey(name)]));
+  const out = new Map<number, [Dict, number]>();
+  (g.slides ?? []).forEach((s: Dict, k: number) => {
+    const h = PAGE_HASH.exec(s.objectId ?? "")?.[1];
+    if (!h) return;
+    const savedKey = PAGE_KEY.exec(s.objectId ?? "")?.[1];
+    const candidates = (byHash.get(h) ?? []).filter(([x]) => !savedKey || local.pageNames === undefined || keys.get(x.objectId) === savedKey);
+    if (candidates.length === 1) out.set(k + 1, candidates[0]!);
+  });
+  return out;
+}
+
 const textOf = (e: Dict): string => cells(e).map(([t]) => paras(t).map(ptext).join("\n")).join("\t");
 
 /** 保存したデッキ g の、組んだ形にないもの: 画面で足したページ・要素、直した文字、build の使わないレイアウトとプレースホルダー、テーマの目印 */
@@ -500,13 +566,7 @@ function googleLayer(g: Dict, local: NonNullable<LintOpts["local"]>, out: Diagno
   const hit = (rule: RuleId, page: number, message: string, objectId?: string) =>
     out.push({ rule, layer: "google", severity: RULES[rule].severity, page, message, ...(objectId ? { objectId } : {}) });
   if (!deckMark(g)) hit("google/theme-mark", 0, "マスターにテーマの目印がない（書体・等幅・著作権表示を既定の値で見た）。template でテーマに合わせ直す");
-  // 同じ中身のページは ID の末尾のハッシュが同じ。要素は、ページの ID の番号からの差で対応づける（compare の boxes と同じ）
-  const byHash = new Map<string, [Dict, number][]>();
-  (local.deck.slides ?? []).forEach((s: Dict, k: number) => {
-    for (const h of new Set(local.hashes[s.objectId] ?? []))
-      byHash.set(h, [...(byHash.get(h) ?? []), [s, k + 1]]);
-  });
-  const keys = new Map(Object.entries(local.pageNames ?? {}).map(([name, id]) => [id, pageKey(name)]));
+  const matched = localPages(g, local);
   const layouts = new Map<string, Dict>((g.layouts ?? []).map((l: Dict) => [l.objectId, l]));
   (g.slides ?? []).forEach((s: Dict, k: number) => {
     const i = k + 1, h = PAGE_HASH.exec(s.objectId ?? "")?.[1];
@@ -523,10 +583,9 @@ function googleLayer(g: Dict, local: NonNullable<LintOpts["local"]>, out: Diagno
       if (ph && ph !== "SLIDE_NUMBER" && hasText(e)) hit("google/placeholder", i, `${ph} のプレースホルダーの文字「${cut(shapeText(e), 20)}」。大きさと書体をレイアウトから受け継ぐので、大きさの点検から外れる`, e.objectId);
       else if (!ph && !(e.objectId ?? "").startsWith(`${run}_`)) hit("google/added-element", i, `build が作っていない要素（画面で足したもの）${hasText(e) ? `「${cut(shapeText(e), 20)}」` : ""}。JSON に書かなければ、このページを組み直すと消える`, e.objectId);
     }
-    const savedKey = PAGE_KEY.exec(s.objectId ?? "")?.[1];
-    const candidates = (byHash.get(h) ?? []).filter(([s]) => !savedKey || local.pageNames === undefined || keys.get(s.objectId) === savedKey);
-    if (candidates.length !== 1) return; // 同じ中身だけでは、元のファイルは決まらない
-    const [want, sourcePage] = candidates[0]!;
+    const m = matched.get(i);
+    if (!m) return; // 同じ中身だけでは、元のファイルは決まらない
+    const [want, sourcePage] = m;
     sourcePages.set(i, sourcePage);
     const actual = elementBoxes(s), a = elementBoxes(want);
     const tx = (g.pageSize ? mag(g.pageSize.width) : PAGE_W) / 12700 * 0.0025;

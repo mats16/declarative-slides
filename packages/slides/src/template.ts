@@ -14,8 +14,9 @@ import { pyRound, strip as pyStrip } from "@od/core/py";
 import { phrasePrefetch, useFont, type Part } from "@od/core/text";
 import {
   BG, BLANK, CARD, CARD_DOWN, DECOR, EMU, FIXED as FIXED_DEFAULT, GA, HEAD, HEAD_PT, INSET, LAYOUT_MARK, NAMED, NAVY, NAVY_BLOCK, ON_RED, OSS, PAD, PANEL, PREVIEW, RED,
-  RED_ON_NAVY, RED_SOFT, RED_TEXT, ROLE, SLOTS, STAGE_TEXT, SUB, SUB_ON_NAVY, THEME_PROP, THEMES_DIR, TONES, W, X, Y_BODY, Y_FOOT,
+  RED_ON_NAVY, RED_SOFT, RED_TEXT, ROLE, SLOTS, STAGE_TEXT, SUB, SUB_ON_NAVY, THEME_PROP, THEMES_DIR, TONES, W, X,
 } from "./consts.ts";
+import { LEAD_GAP, snap } from "./layouts.ts";
 import { Deck, makeDeck } from "./deck.ts";
 import { build } from "./google/build.ts";
 import { fileId, folderId, trash, upload } from "./google/drive.ts";
@@ -25,7 +26,7 @@ import { DRIVE, FOLDER, GSLIDES, PPTX, SLIDES, batch, request } from "./google/r
 import { deckThemeTools } from "./google/tools.ts";
 import { cols } from "./measure.ts";
 import {
-  isBlank, loadTheme, needBrand, numberStyle, placeholders, pyIn, state, themeFile, themeFixed, themeNames, themeReqs, themeSlots, useLayouts, useTheme, type Dict, type Theme,
+  isBlank, loadTheme, needBrand, numberStyle, numberTransform, placeholders, pyIn, state, themeFile, themeFixed, themeNames, themeReqs, themeSlots, useLayouts, useTheme, type Dict, type Theme,
 } from "./theme.ts";
 
 /** 元の URL を渡さないときの元（build-slides の assets/blank.pptx を写したもの）。 */
@@ -308,6 +309,7 @@ export function specimen(name: string, t: Theme, origin: Part[] = [], o: Specime
 async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: SpecimenOpts = {}): Promise<Deck> {
   const T = palette(t);
   useTheme(t); // 固定の色と著作権表示はテーマの値
+  const Y_BODY = snap(state.layouts.pageLayouts.page!.body!.y + LEAD_GAP); // 見本の本文のページはリードがある
   useFont(themeFont(t)); // 字幅は、styles がマスターに書く書体のもの
   const today = o.today ?? localDate();
   const docs = "https://developers.google.com/workspace/slides"; // 出典の行の見本のリンク。会社に結びつかない公開のページ
@@ -516,8 +518,8 @@ export async function strip(pid: string, p: Dict, master: Dict, blank: Dict, ext
 /** テーマの表 t の cover・section に、テンプレートのレイアウト（extras）で測った文字の幅（textW）と地の明るさ（bgTone）を入れたもの。 */
 export function measured(t0: Theme, master: Dict, extras: Record<string, Dict[]> | null): Theme {
   const t: Theme = { ...t0 };
-  for (const [k, ls] of Object.entries(extras ?? {}))
-    t[k] = ls.map((l) => { const w = textW(l); return { layout: ln(l), ...(w ? { w } : {}), tone: bgTone(t, master, l) }; });
+  for (const [k, ls] of Object.entries(extras ?? {})) // テーマのパターンのほかのキー（pageLayout）は残し、測った w・tone だけを書く
+    t[k] = ls.map((l, i) => { const w = textW(l); const { w: _w, tone: _t, ...rest } = (t0[k]?.[i] ?? {}) as Dict; return { ...rest, layout: ln(l), ...(w ? { w } : {}), tone: bgTone(t, master, l) }; });
   return t;
 }
 
@@ -530,10 +532,7 @@ export function styles(name: string, t: Theme, master: Dict, blank: Dict, extras
     for (const e of pg?.pageElements ?? []) {
       if (!isDeepStrictEqual(placeholders({ pageElements: [e] }), ["SLIDE_NUMBER"])) continue;
       if (!reqs.some((r) => r.updatePageElementAltText?.objectId === e.objectId)) continue; // 目印を書いた枠（表紙・扉の 2 つ目の枠は strip が消した）
-      const size = e.size;
-      reqs.push({ updatePageElementTransform: { objectId: e.objectId, applyMode: "ABSOLUTE", transform: {
-        scaleX: (1.0 * EMU) / size.width.magnitude, scaleY: (0.28 * EMU) / size.height.magnitude,
-        translateX: pyRound((X + W - 1.0) * EMU), translateY: pyRound((Y_FOOT + INSET) * EMU), unit: "EMU" } } },
+      reqs.push(numberTransform(e, state.layouts.footer),
       { updateShapeProperties: { objectId: e.objectId, shapeProperties: { contentAlignment: "TOP" }, fields: "contentAlignment" } },
       ...numberStyle(e.objectId));
     }

@@ -193,7 +193,7 @@ test("テーマのファイル: spec と同じ形の確かめ（v2 の色の名�
     writeFileSync(f, JSON.stringify({ apiVersion: "slides/v1", kind: "theme", ...o }));
     return () => readTheme(f);
   };
-  expect(bad({ fonts: "x" })).toThrow("（theme）: 知らないキー fonts（書けるもの: type・description・font・mono・copyright・company・colors・cover・section。");
+  expect(bad({ fonts: "x" })).toThrow("（theme）: 知らないキー fonts（書けるもの: type・description・font・mono・copyright・company・colors・footer・pageLayouts・cover・section。");
   expect(bad({ cover: [{ layout: "Title", tone: "dim" }] })).toThrow("（theme）.cover: ");
   expect(bad({ colors: { NAVY: "12345" } })).toThrow("（theme）.colors: ");
 });

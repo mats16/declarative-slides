@@ -120,7 +120,8 @@ async function deckLint(a: Args, l: Loaded, p: Presentation, google?: Dict, font
     }
     local = { deck: p, hashes, pageNames: l.deck.pageNames };
   }
-  return locate(await lint(google ?? p, { copyright: loadOpts(a).copyright, metrics, warnings: l.deck.warnings, local }), l.deck);
+  return locate(await lint(google ?? p, { copyright: loadOpts(a).copyright, metrics, warnings: l.deck.warnings, local,
+    pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs }), l.deck);
 }
 
 async function local(a: Args): Promise<[Loaded, Presentation]> {

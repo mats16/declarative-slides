@@ -77,3 +77,15 @@ test("v2 の schema は色を使い方の名前で並べる", () => {
   expect(s).not.toContain('"NAVY"');
   expect(s).toContain("slides/v2");
 });
+
+test("v2 でもテーマの pageLayouts・footer とページの pageLayout・areas・background を読み、背景の overlay の色を使い方の名前で書ける", async () => {
+  const d = mkdtempSync(join(tmpdir(), "od-v2-"));
+  writeFileSync(join(d, "lay.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "theme", footer: { pageNumber: { x: 11.5 } }, pageLayouts: { photo: { extends: "page", areas: { a: { x: 0, y: 0, w: 6, h: 6 } } } } }));
+  const img = join(root, "fixtures/assets/gcp/bigquery.png");
+  const page = (v: string, color: string) => ({ apiVersion: v, kind: "page", type: "page", title: "見出し", pageLayout: "photo", areas: { a: [{ type: "image", src: img }] },
+    background: { image: img, overlay: { color, opacity: 0.5 } } });
+  const o = { ...opts, theme: "lay", themeFiles: [join(d, "lay.json")] };
+  const v2 = await loadDeck(page("slides/v2", "INVERSE"), o), v1 = await loadDeck(page("slides/v1", "NAVY"), o);
+  expect(v2.requests).toEqual(v1.requests);
+  expect(readTheme(join(d, "lay.json")).footer).toEqual({ pageNumber: { x: 11.5 } });
+});

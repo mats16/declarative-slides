@@ -6,3 +6,4 @@ export { AsyncLocalStorage } from "node:async_hooks";
 export { isDeepStrictEqual } from "node:util";
 export const cwd = (): string => process.cwd();
 export const readFilePath = (p: string): string => p;
+export { fitImage } from "./fit-png.ts";

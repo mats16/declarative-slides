@@ -1,6 +1,6 @@
 // 保存した Google の画像と手元の描画を、compare.test.ts と同じ読み方（見本ごとのテーマ・テンプレート）で比べる。Google を呼ばない。
 // usage: bun .agents/skills/tune-svg-google/compare_pages.ts <見本> [--size large] [--pages 3,5] [--out tmp/cmp]
-//   見本: parity・samples・parity-white・parity-blue・parity-template。--out に Google・手元・差を並べた compare-p-NN.webp を書く。
+//   見本: parity・samples・parity-white・parity-blue・parity-template・parity-layouts。--out に Google・手元・差を並べた compare-p-NN.webp を書く。
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { compare, readReference } from "../../../packages/slides/src/compare.ts";
@@ -18,6 +18,7 @@ const SOURCES: Record<string, [string, object]> = {
   "parity-white": ["parity/deck_themes.json", { theme: "white" }],
   "parity-blue": ["parity/deck_themes.json", { theme: "blue" }],
   "parity-template": ["parity/deck_template.json", { template: TPL, themeFiles: [join(TPL, "white.json")] }],
+  "parity-layouts": ["parity/deck_layouts.json", { themeFiles: [join(ROOT, "fixtures/parity/themes/layouts.json")] }],
 };
 
 const { positionals: [name], values } = parseArgs({ allowPositionals: true, options: { size: { type: "string", default: "large" }, pages: { type: "string" }, out: { type: "string" } } });

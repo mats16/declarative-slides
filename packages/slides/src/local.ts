@@ -14,7 +14,7 @@ const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
  * 表の大きさは、Google と同じく 3,000,000 EMU の正方形にする。Google が描いてから決まるもの（画像の枠、ページ番号の枠、実際の折り返し）は入らない。
  * full なら、lint が見ない表の行の高さ（tableRowProperties）と罫線（horizontalBorderRows・verticalBorderRows）も presentations.get の形で入れる（描画のため。
  * Python の local_json は入れないので、既定は入れない）。 */
-export function localJson(reqs: Dict[], deck: { name: string; notes: Record<string, string> }, p: Dict, opts: { full?: boolean } = {}): Dict {
+export function localJson(reqs: Dict[], deck: { name: string; notes: Record<string, string>; imageRatios?: Record<number, number | null> }, p: Dict, opts: { full?: boolean } = {}): Dict {
   const master: Record<string, string | undefined> = {};
   for (const l of p.layouts ?? []) master[l.objectId] = l.layoutProperties?.masterObjectId;
   const slides: Dict[] = [];
@@ -58,6 +58,24 @@ export function localJson(reqs: Dict[], deck: { name: string; notes: Record<stri
 
   for (const r of reqs) {
     const [k, v] = Object.entries(r)[0] as [string, Dict];
+    if (k === "replaceImage" && els.has(v.imageObjectId)) { // CENTER_CROP: 枠の大きさのまま、本物の画像で埋める（はみ出しを中央で切る）
+      const e = els.get(v.imageObjectId)![0], img = /^@IMG(\d+)$/.exec(v.url);
+      e.image = { contentUrl: v.url };
+      const r = img ? deck.imageRatios?.[Number(img[1])] : null, fr = e.size.width.magnitude / e.size.height.magnitude;
+      if (r) { // Google と同じ式で切り抜き（0 の辺は省く）
+        const c = r > fr ? (1 - fr / r) / 2 : (1 - r / fr) / 2, crop: Dict = {};
+        if (c > 0) Object.assign(crop, r > fr ? { leftOffset: c, rightOffset: c } : { topOffset: c, bottomOffset: c });
+        if (Object.keys(crop).length) e.image.imageProperties = { cropProperties: crop };
+      } else e.image.imageReplaceMethod = v.imageReplaceMethod; // shortcut: URL の画像は比が分からず cropProperties を書けない。URL の画像の大きさを読むようにしたら外す
+      continue;
+    }
+    if (k === "updatePageElementsZOrder" && v.operation === "SEND_TO_BACK") { // 並びの順のまま、ページのいちばん下へ
+      const ids: string[] = v.pageElementObjectIds, lst = els.get(ids[0]!)?.[1];
+      if (!lst) continue;
+      const move = ids.map((id) => els.get(id)![0]);
+      lst.splice(0, lst.length, ...move, ...lst.filter((x) => !move.includes(x)));
+      continue;
+    }
     const o: string | undefined = v.objectId;
     const cl = v.cellLocation;
     const key = cl ? `${o}|${cl.rowIndex ?? 0}|${cl.columnIndex ?? 0}` : `${o}`;

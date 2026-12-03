@@ -1,0 +1,4 @@
+{"apiVersion": "slides/v1", "kind": "page", "type": "page",
+ "kicker": "本文のページの背景", "title": "暗い背景の上は、タイトルが白になる",
+ "background": {"image": "img/wide.png", "overlay": {"color": "NAVY", "opacity": 0.8}},
+ "body": [{"type": "text", "text": "overlay の色が暗いと tone は dark。フッターとページ番号も濃紺の上の色にする。", "color": "WHITE", "size": 14}]}
