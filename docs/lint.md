@@ -1,10 +1,10 @@
 # lint（組んだデッキの点検）
 
-`od-slides lint deck.json` は、JSON を組んだ形（presentations.get の形）に決まりをかけ、指摘をデータで返す。ai-desktools の `lint.py`・`textlint.py` の規則のうち、下の表で「TS」としたものを移した（`packages/slides/src/lint.ts`）。
+`d2slides lint deck.json` は、JSON を組んだ形（presentations.get の形）に決まりをかけ、指摘をデータで返す。ai-desktools の `lint.py`・`textlint.py` の規則のうち、下の表で「TS」としたものを移した（`packages/slides/src/lint.ts`）。
 
 ```sh
-od-slides lint deck.json --copyright …                                   # json・layout の層。組むときの警告も json/build に入る
-od-slides lint deck.json --copyright … --presentation <Google Slides の URL>   # 保存したデッキに 3 層をかける
+d2slides lint deck.json --copyright …                                   # json・layout の層。組むときの警告も json/build に入る
+d2slides lint deck.json --copyright … --presentation <Google Slides の URL>   # 保存したデッキに 3 層をかける
 ```
 
 要修正（`severity: "error"`）が 1 つでもあれば 1 で終わる（Python の lint.py と同じ）。`html`・`serve` の `index.html` は、同じ結果をページごとに「点検」の欄に出す（⋮ のメニューか C キー）。
@@ -41,14 +41,14 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 
 - ID はこのリポジトリが持つ（`lint.ts` の `RULES`）。形は `<層>/<名前>`。一度出したら変えない（中身を直しても、層を移しても同じ ID のまま。要らなくなった ID は使い回さない）。
 - 各 ID は、Python の指摘の名前（lint.py の出力の `[名前]`。ai-desktools の `.desk/lint_runs.jsonl` はこの名前で数える）を `python` に、lint.py に書かれた決まりの ID（`slides-lint-001` など）を `cite` に持つ。ai-desktools の決まりの ID（`ledger.py` が振るもの）は ai-desktools が持ち、ここでは振らない。
-- ai-desktools は使う od-slides のバージョンを固定し、`rule`・`python`・`Diagnostic` の形を互換テストで追う（#9）。lint.py の規則を変えたら、`python3 tools/export_lint.py <ai-desktools の checkout>` で `fixtures/lint/python/` を書き直し、`bun test packages/slides/test/lint.test.ts` で TS との差を見る。
+- ai-desktools は使う d2slides のバージョンを固定し、`rule`・`python`・`Diagnostic` の形を互換テストで追う（#9）。lint.py の規則を変えたら、`python3 tools/export_lint.py <ai-desktools の checkout>` で `fixtures/lint/python/` を書き直し、`bun test packages/slides/test/lint.test.ts` で TS との差を見る。
 
 ## 文と言い回しの点検をどこが持つか
 
 - textlint.py の表記の決まり（絵文字・長いダッシュ・置き換え忘れ・空疎な言い回し・和欧間のスペースなど、正規表現で決まるもの）は `json` の層に写した。名前と抜き出し方（前後 12 字）は Python と同じ。
 - yomiyasu の言い回し（動詞を名詞にした語・直訳の語・たとえの動詞・見出しと箇条の間の読点。deck-lint-027）と、その記録（wording.py、deck-lint-028）は ai-desktools に残す。yomiyasu を取り込み、判断（keep・ask・ok）をワークスペースのファイルに残す仕組みなので、ライブラリに入れない。
 - 出典の表にない数字（deck-lint-026）とワークスペースの点検（`checks.py`）も ai-desktools に残す（資料のフォルダとワークスペースのファイルを読む）。
-- `od-docs` を作るときに、textlint.py の表記の決まりを `@od/core` に移して Docs と分け合う（#12）。
+- `d2docs` を作るときに、textlint.py の表記の決まりを `@od/core` に移して Docs と分け合う（#12）。
 
 ## Python の規則の仕分け
 

@@ -9,7 +9,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 cover=$root/fixtures/samples/cover.json
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
-fonts=${OD_FONTS:-$HOME/.cache/od-slides/fonts}
+fonts=${OD_FONTS:-$HOME/.cache/d2slides/fonts}
 bare() { env -i HOME="$HOME" PATH=/usr/bin:/bin "$@"; }
 if bare sh -c 'command -v node || command -v bun' >/dev/null; then echo "注意: /usr/bin か /bin に node か bun がある" >&2; fi
 
@@ -24,4 +24,4 @@ end=$(date +%s)
 [ -s "$d/render/p-01.webp" ]
 bare "$bin" html "$cover" --copyright "Binary smoke" --fonts "$fonts" --out "$d/html" > /dev/null
 [ -s "$d/html/index.html" ]
-echo "od-slides $v: $(wc -c < "$bin" | tr -d ' ') bytes、render 1 ページ $((end - start)) 秒（書体の取得を含む）"
+echo "d2slides $v: $(wc -c < "$bin" | tr -d ' ') bytes、render 1 ページ $((end - start)) 秒（書体の取得を含む）"

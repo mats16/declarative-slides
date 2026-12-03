@@ -1,10 +1,10 @@
 # 単体バイナリを PyPI に出し、uvx・pip で使えるようにする（計画）
 
-Python と pip しかない環境でもスライドを組めるようにする計画。中身は、いまリリースに付けている `bun build --compile` の単体バイナリのまま変えない。OS・CPU ごとの wheel に入れて PyPI の `od-slides` として出す。ruff と同じ形にする（ruff の wheel は、Rust のバイナリを `ruff-<版>.data/scripts/ruff` に置いているだけ）。
+Python と pip しかない環境でもスライドを組めるようにする計画。中身は、いまリリースに付けている `bun build --compile` の単体バイナリのまま変えない。OS・CPU ごとの wheel に入れて PyPI の `d2slides` として出す。ruff と同じ形にする（ruff の wheel は、Rust のバイナリを `ruff-<版>.data/scripts/ruff` に置いているだけ）。
 
 ```sh
-uvx od-slides@0.1.0 render deck.json --out out   # uv がある環境
-pip install od-slides && od-slides render ...    # pip しかない環境（pipx run od-slides も同じ）
+uvx d2slides@0.1.0 render deck.json --out out   # uv がある環境
+pip install d2slides && d2slides render ...    # pip しかない環境（pipx run d2slides も同じ）
 ```
 
 ## 進み具合（2026-12-03）
@@ -29,8 +29,8 @@ wheel を PyPI に出す前に、別の issue・PR で済ませる。npm の tar
 - 入っているクレートとその版は、wasm の文字列から推さない。resvg-js の `v2.6.2` のタグの `Cargo.lock` から取る。クレートごとの許諾は、それぞれの crate の `Cargo.toml` の `license` と、同梱されている許諾のファイルで確かめる。原文を `tools/licenses/resvg-wasm-2.6.2.txt` に足す。`licenses.ts` は npm のパッケージの許諾のファイルしか拾わないので、これは手で補う。
 - 同じ目で、ほかの wasm（`@jsquash/webp` の libwebp は `LICENSE.codec.md` で入っている）と Bun の表に抜けがないかも見直す。
 - **LGPL（Bun の中の JavaScriptCore・WebKit・tinycc）**：単体バイナリは Bun を静的にリンクしているので、手を加えていなくても、利用者がライブラリを変えて組み直せるようにする義務がかかる。表示を付けるだけでは済まない。
-  - 組み直す手順を確かめて書く。Bun の許諾の手順で、変えた JavaScriptCore の `bun` を組む。その `bun` で、同じタグの od-slides を `bun build --compile packages/slides/src/cli.ts` する。`--compile` が、動かした `bun` そのものを埋め込むのか、配布の Bun を取ってくるのかは確かめる（手元では、別の OS・CPU の target だと `bun-<target>-v1.4.5` を取りに行き、同じ target ならネットワークなしで組めた。だから同じ OS・CPU の上で組み直せば、組んだ `bun` が入るはず）。手順を 1 度通して、組み直したバイナリが `smoke_bin.sh` を通ることを確かめる。
-  - 確かめた手順は `THIRD_PARTY_LICENSES.md`（`--binary` 版）と release.md に書く。od-slides 側の材料（ソース・`bun.lock`・`.bun-version`）は、同じタグの公開リポジトリにある。
+  - 組み直す手順を確かめて書く。Bun の許諾の手順で、変えた JavaScriptCore の `bun` を組む。その `bun` で、同じタグの d2slides を `bun build --compile packages/slides/src/cli.ts` する。`--compile` が、動かした `bun` そのものを埋め込むのか、配布の Bun を取ってくるのかは確かめる（手元では、別の OS・CPU の target だと `bun-<target>-v1.4.5` を取りに行き、同じ target ならネットワークなしで組めた。だから同じ OS・CPU の上で組み直せば、組んだ `bun` が入るはず）。手順を 1 度通して、組み直したバイナリが `smoke_bin.sh` を通ることを確かめる。
+  - 確かめた手順は `THIRD_PARTY_LICENSES.md`（`--binary` 版）と release.md に書く。d2slides 側の材料（ソース・`bun.lock`・`.bun-version`）は、同じタグの公開リポジトリにある。
   - 対応するソースの渡し方を決める。WebKit は、Bun 1.4.5 の `WEBKIT_VERSION` が指す oven-sh/WebKit の commit を固定の URL で示す。LGPL は、配布物と同じ場所から同等に取れることを求めている。だから、他人の GitHub を示すだけで足りるのか、その commit のソースを GitHub Releases に付けるのかは、ここで決める（大きさの問題もある）。tinycc も同じく決める。
 - **MPL-2.0（resvg-wasm）**：手を加えずに同梱するので、こちらのコードに MPL はかからない。実行形式で配るときに、受け取った人へソースの取り方を知らせる義務がある。resvg-js の `v2.6.2` と、中の resvg の版のソースの場所を表示に書く。
 - 本体の LICENSE を MIT にすること自体は、どの依存とも両立する（GPL だけの依存はない。jszip・zstd は MIT・BSD の側を選ぶ）。配ってよいかは、上の表示と LGPL・MPL の義務を満たしたかで決まる。
@@ -38,15 +38,15 @@ wheel を PyPI に出す前に、別の issue・PR で済ませる。npm の tar
 
 ## wheel の中身
 
-ファイルの名前は `od_slides-<PEP 440 の版>-py3-none-<プラットフォーム>.whl`。
+ファイルの名前は `d2slides-<PEP 440 の版>-py3-none-<プラットフォーム>.whl`。
 
 ```
-od_slides-0.1.0.data/scripts/od-slides        # 単体バイナリ（zip の属性で 0755）
-od_slides-0.1.0.dist-info/METADATA            # Metadata-Version 2.4、Name、Version、Summary、Project-URL、License-File（License-Expression は前提が済んでから）
-od_slides-0.1.0.dist-info/WHEEL               # Wheel-Version: 1.0、Root-Is-Purelib: false、Tag: py3-none-<プラットフォーム>
-od_slides-0.1.0.dist-info/licenses/LICENSE
-od_slides-0.1.0.dist-info/licenses/THIRD_PARTY_LICENSES.md   # binary のジョブで作る --binary 版
-od_slides-0.1.0.dist-info/RECORD              # 各ファイルの sha256（urlsafe base64、= なし）と大きさ
+d2slides-0.1.0.data/scripts/d2slides        # 単体バイナリ（zip の属性で 0755）
+d2slides-0.1.0.dist-info/METADATA            # Metadata-Version 2.4、Name、Version、Summary、Project-URL、License-File（License-Expression は前提が済んでから）
+d2slides-0.1.0.dist-info/WHEEL               # Wheel-Version: 1.0、Root-Is-Purelib: false、Tag: py3-none-<プラットフォーム>
+d2slides-0.1.0.dist-info/licenses/LICENSE
+d2slides-0.1.0.dist-info/licenses/THIRD_PARTY_LICENSES.md   # binary のジョブで作る --binary 版
+d2slides-0.1.0.dist-info/RECORD              # 各ファイルの sha256（urlsafe base64、= なし）と大きさ
 ```
 
 `License-Expression` は、本体の許諾ではなく、その wheel に入っているもの全部の許諾を表す。wheel には Bun（LGPL を含む）と resvg-wasm（MPL-2.0）なども入るので、`MIT` だけにはしない。前提で作った wheel 用の式を `build_wheel.py` に固定で書く。それまでは `License-Expression` を書かない（間違った式を書くよりよい。`License-File` だけでも Metadata 2.4 として通る）。PyPI は SPDX の式として検証するので、手順 1 で、その式が `pip`・`uv`・PyPI（TestPyPI）に通ることも確かめる。`License-File` には `LICENSE` と `THIRD_PARTY_LICENSES.md` の両方を書く。
@@ -59,9 +59,9 @@ wheel の大きさは、darwin-arm64 で 94 MB のバイナリを deflate で詰
 
 | バイナリ | タグ |
 |---|---|
-| `od-slides-darwin-arm64` | `macosx_13_0_arm64`（測った） |
-| `od-slides-linux-x64` | `manylinux_2_28_x86_64`（まだ測っていない） |
-| `od-slides-linux-arm64` | `manylinux_2_28_aarch64`（まだ測っていない） |
+| `d2slides-darwin-arm64` | `macosx_13_0_arm64`（測った） |
+| `d2slides-linux-x64` | `manylinux_2_28_x86_64`（まだ測っていない） |
+| `d2slides-linux-arm64` | `manylinux_2_28_aarch64`（まだ測っていない） |
 
 タグは「この環境なら動く」という約束になる。下限を実際より低く書くと、古い環境に入るが起動しない。だから当て推量はしない。測った値を `build_wheel.py` に固定で書き、CI で毎回バイナリの実際の要求と比べ、ずれたら落とす。Bun の版を上げてずれたら、そこで測り直して書き直す。
 
@@ -72,12 +72,12 @@ wheel の大きさは、darwin-arm64 で 94 MB のバイナリを deflate で詰
 
 ## prerelease の扱い
 
-PyPI に正式な版がまだなければ、`pip install od-slides` と `uvx od-slides` は版を書かなくても rc を選ぶ（rc だけの配布物で、pip と uv の両方で確かめた）。正式な版が出た後も、利用者が pip の `--pre` や uv の `--prerelease allow` を付ければ、rc が入る。
+PyPI に正式な版がまだなければ、`pip install d2slides` と `uvx d2slides` は版を書かなくても rc を選ぶ（rc だけの配布物で、pip と uv の両方で確かめた）。正式な版が出た後も、利用者が pip の `--pre` や uv の `--prerelease allow` を付ければ、rc が入る。
 
 そこで、版に `-` があれば TestPyPI に、なければ PyPI に出す。npm の `next` の dist-tag と役は同じで、試す人だけが入れる。
 
 ```sh
-uvx --index https://test.pypi.org/simple/ od-slides@0.2.0rc1 --version
+uvx --index https://test.pypi.org/simple/ d2slides@0.2.0rc1 --version
 ```
 
 PyPI の最初の版は、正式な版（今の `0.1.0-rc.1` の次なら `0.1.0`）にする。
@@ -86,7 +86,7 @@ PyPI の最初の版は、正式な版（今の `0.1.0-rc.1` の次なら `0.1.0
 
 1. **測る・確かめる**：
    - 手元と CI の 3 つの runner で、`minos`・`NEEDED`・シンボルの版を出し、Bun 1.4.5 の値を `build_wheel.py` に書く（darwin-arm64 は済み。Linux は最初の CI の `check_wheel.sh` の出力で確かめ、2.28 より下げられるなら下げる）。
-   - PyPI と TestPyPI に `od-slides` という名前が空いているかを確かめる。
+   - PyPI と TestPyPI に `d2slides` という名前が空いているかを確かめる。
    - 前提で決めた wheel 用の `License-Expression` を入れた試しの wheel を、`pip`・`uv` で入れ、`twine check` を通す。式が SPDX として通らなければ、TestPyPI に上げる前に直す。
 2. **`tools/build_wheel.py`**（済み）：`python3 tools/build_wheel.py <バイナリ> <target> <package.json の版> <出力先>` で wheel を 1 つ組む。
    - 標準ライブラリ（`zipfile`・`hashlib`・`base64`）だけで書く。tools/ には Python の書き出し用スクリプトがすでにあるし、Bun と Node には zip を書く API がない。
@@ -94,11 +94,11 @@ PyPI の最初の版は、正式な版（今の `0.1.0-rc.1` の次なら `0.1.0
    - 入ってきた値は検証して止める（target が表にない、版が書き換えられない、許諾のファイルがない）。
 3. **release.yml の `binary` のジョブ**（済み）：`smoke_bin.sh` の後で wheel を組み、確かめる。
    - タグの点検：`sh tools/check_wheel.sh <wheel>`（Linux は `NEEDED` と `GLIBC_`、macOS は `minos` と `otool -L`）。
-   - `python3 -m venv` の空の venv に `pip install --no-index <wheel>` で入れ、`sh tools/smoke_bin.sh <venv>/bin/od-slides <版>` を通す（pip が入れた実行ファイルで、いまと同じ点検をする）。
+   - `python3 -m venv` の空の venv に `pip install --no-index <wheel>` で入れ、`sh tools/smoke_bin.sh <venv>/bin/d2slides <版>` を通す（pip が入れた実行ファイルで、いまと同じ点検をする）。
    - Linux は、下限の manylinux のコンテナでも同じく venv に入れて `smoke_bin.sh` を通す。
-   - `astral-sh/setup-uv` で uv を入れ、`uvx --no-index --from <wheel> od-slides --version` が版を返すことを確かめる。
+   - `astral-sh/setup-uv` で uv を入れ、`uvx --no-index --from <wheel> d2slides --version` が版を返すことを確かめる。
    - wheel を `bin-<target>` の artifact に加える。
-4. **release.yml の `release` のジョブ**：変えるところはない（`dist/release/*` を全部 `SHA256SUMS` に入れてリリースに付けるので、wheel もそこに入る）。`chmod +x od-slides-*-*64` は wheel の名前（`od_slides-…`）には当たらない。
+4. **release.yml の `release` のジョブ**：変えるところはない（`dist/release/*` を全部 `SHA256SUMS` に入れてリリースに付けるので、wheel もそこに入る）。`chmod +x d2slides-*-*64` は wheel の名前（`d2slides-…`）には当たらない。
 5. **publish.yml に `pypi` のジョブを足す**（前提が済んでから）：`id-token: write`。版に `-` があれば環境 `testpypi`、なければ `pypi` を使う。
    - リリースから `*.whl` と `SHA256SUMS` を取る。`SHA256SUMS` には npm の tarball やバイナリも載っているので、npm のジョブと同じく `sha256sum --check --ignore-missing` で確かめる。
    - `--ignore-missing` は、取れなかったファイルを黙って飛ばす。だから wheel が 3 つちょうどあること、名前がタグを書き換えた版と 3 つのプラットフォームのタグに合うことも確かめる。
@@ -114,16 +114,16 @@ PyPI の最初の版は、正式な版（今の `0.1.0-rc.1` の次なら `0.1.0
 
 ## 確かめること
 
-- 手元（darwin-arm64）で `bun run build:bin` → `build_wheel.py` → 空の venv に `pip install` → `smoke_bin.sh` を通す。`uvx --from <wheel> od-slides --version` も通す。
-- `python3 -m zipfile -l <wheel>` で中身を見る。`pip install` の後で `<venv>/bin/od-slides` に実行の権限があることも確かめる。
+- 手元（darwin-arm64）で `bun run build:bin` → `build_wheel.py` → 空の venv に `pip install` → `smoke_bin.sh` を通す。`uvx --from <wheel> d2slides --version` も通す。
+- `python3 -m zipfile -l <wheel>` で中身を見る。`pip install` の後で `<venv>/bin/d2slides` に実行の権限があることも確かめる。
 - CI で 3 つの wheel が組めて、タグの点検と、runner と下限のコンテナでの点検が通ること。
 - わざと低いタグ（例：`manylinux_2_17`）を書いて、CI のタグの点検が落ちることを一度確かめる。
-- 最初の rc を TestPyPI に出し、`uvx --index https://test.pypi.org/simple/ od-slides@<版>` で入って動くことを確かめてから、正式な版を PyPI に出す。
+- 最初の rc を TestPyPI に出し、`uvx --index https://test.pypi.org/simple/ d2slides@<版>` で入って動くことを確かめてから、正式な版を PyPI に出す。
 
 ## やらないこと・残ること
 
 - Windows・Intel の Mac・musl（Alpine）。バイナリ自体を出していないので、使う人が出てから、バイナリと一緒に足す。
 - x64 は [Bun 1.4 の CPU 要件](https://bun.sh/docs/installation#cpu-requirements) と同じく SSE4.2（Nehalem 以降）が必要。AVX2 は不要で、`-baseline` は同じバイナリの別名になっている。wheel の `x86_64` タグでは命令セットを区別できないので、pip・uv がインストールできても、SSE4.2 のない CPU・仮想マシンでは実行できない。
-- `python -m od_slides`。Python から呼ぶ人が出てから足す。
+- `python -m d2slides`。Python から呼ぶ人が出てから足す。
 - 書体：render と html は、書体がキャッシュになければ Google Fonts から取る。ネットワークが閉じた環境では、いまと同じく `--fonts` で渡す。
 - Google の認証：`auth.ts` は gcloud なしで動くが、認証情報の JSON を作る案内（`LOGIN`）は gcloud を前提にしている。Python しかない環境で Google Slides に上げるなら、`GOOGLE_OAUTH_ACCESS_TOKEN` で渡すしかない。gcloud のない環境での入手手段は、別の issue にする。ローカルの SVG・WebP・HTML には関わらない。

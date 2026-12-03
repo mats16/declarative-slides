@@ -53,11 +53,11 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 
 ## アプリに組み込む（webview）
 
-アプリは `od-slides/browser` と `od-slides/viewer` だけを読む。CLI の `index.html` と同じ `createRenderer`・`mountViewer` で描く。ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
+アプリは `d2slides/browser` と `d2slides/viewer` だけを読む。CLI の `index.html` と同じ `createRenderer`・`mountViewer` で描く。ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
 
 ```ts
-import { compileDeck, createRenderer } from "od-slides/browser";
-import { mountViewer } from "od-slides/viewer";
+import { compileDeck, createRenderer } from "d2slides/browser";
+import { mountViewer } from "d2slides/viewer";
 
 const files = { "img/logo.png": bytes };  // ページの JSON・手元の画像・テーマ・テンプレート・asset。ホストのファイルは読まない
 const c = await compileDeck(deckJson, { copyright: "© …", theme: "navy", files });
@@ -101,6 +101,6 @@ parity p19・p20 を Google で組み、手元と行を比べて決めた。
 
 ## テンプレートの装飾
 
-`od-slides template save <テンプレート> --out <フォルダ>`（`saveTemplate`）が、Google のテンプレートの masters・layouts を `pages.json` に、装飾の画像を `img-N.png` などに保存する。画像の一時 URL は残さない。`--template <フォルダ>`（`LoadOpts.template`）を付けて組むと、そのテンプレートの masters・layouts と ID で組み、表紙・扉のレイアウトの写真や図形も手元で描く。テンプレートにテーマの目印があれば、そのテーマで組む（違うテーマを指定すると止める）。`pages.json` の画像はフォルダの中の `img-N.png`・`jpg`・`gif` しか読まない。
+`d2slides template save <テンプレート> --out <フォルダ>`（`saveTemplate`）が、Google のテンプレートの masters・layouts を `pages.json` に、装飾の画像を `img-N.png` などに保存する。画像の一時 URL は残さない。`--template <フォルダ>`（`LoadOpts.template`）を付けて組むと、そのテンプレートの masters・layouts と ID で組み、表紙・扉のレイアウトの写真や図形も手元で描く。テンプレートにテーマの目印があれば、そのテーマで組む（違うテーマを指定すると止める）。`pages.json` の画像はフォルダの中の `img-N.png`・`jpg`・`gif` しか読まない。
 
 組み込みのテーマ（navy・white・blue）は白紙の pptx から作るので装飾がなく、`--template` なしで同じに描ける。会社のテンプレートの表紙・扉の Google の画像との比べは、そのテンプレートで live の見本を組んだときに `fixtures/compare` に足す。

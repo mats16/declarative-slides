@@ -14,11 +14,15 @@
         "budoux": "0.9.3",
       },
     },
+    "packages/docs": {
+      "name": "d2docs",
+      "version": "0.0.0",
+    },
     "packages/slides": {
-      "name": "od-slides",
+      "name": "d2slides",
       "version": "0.0.0",
       "bin": {
-        "od-slides": "./src/cli.ts",
+        "d2slides": "./src/cli.ts",
       },
       "dependencies": {
         "@jsquash/webp": "^1.5.0",
@@ -55,6 +59,10 @@
 
     "cssomnom": ["cssomnom@0.1.12", "https://registry.npmjs.org/cssomnom/-/cssomnom-0.1.12.tgz", {}, "sha512-nlsLjRxRN2RPomw3r+e+oD3KQBbEbKK0+oBUATbodf5N38FlOMg/5nqV0CdClNvpVsjFLikD63H6dgKTgeuuUg=="],
 
+    "d2docs": ["d2docs@workspace:packages/docs"],
+
+    "d2slides": ["d2slides@workspace:packages/slides"],
+
     "dom-serializer": ["dom-serializer@3.1.1", "https://registry.npmjs.org/dom-serializer/-/dom-serializer-3.1.1.tgz", { "dependencies": { "domelementtype": "^3.0.0", "domhandler": "^6.0.0", "entities": "^8.0.0" } }, "sha512-4MEa38/QexBob6gFNwu+EGdWvhJ1OKuNwdYY3Y3NyeWDQfnGeDYQUDfIRzWu5B5gsv03so2Uxd28YC6zrsx3Lw=="],
 
     "domelementtype": ["domelementtype@2.3.0", "https://registry.npmjs.org/domelementtype/-/domelementtype-2.3.0.tgz", {}, "sha512-OLETBj6w0OsagBwdXnPdN0cnMfF9opN69co+7ZrbfPGrdpPVNBUj02spi6B1N7wChLQiPn4CSH/zJvXw56gmHw=="],
@@ -86,8 +94,6 @@
     "linkedom": ["linkedom@0.18.15", "https://registry.npmjs.org/linkedom/-/linkedom-0.18.15.tgz", { "dependencies": { "css-select": "^7.0.0", "cssomnom": "^0.1.11", "html-escaper": "^3.0.3", "htmlparser2": "^10.1.0", "uhyphen": "^0.2.0" }, "peerDependencies": { "canvas": ">= 2" }, "optionalPeers": ["canvas"] }, "sha512-o0w7eD/SvoCao+pUi6dzocCLuMR11g4Tv/et0W2OUzwWmUcewntSzyl+Ua/K+0yKym0Y/Mav3nFAaI5Av5jvZg=="],
 
     "nth-check": ["nth-check@3.0.1", "https://registry.npmjs.org/nth-check/-/nth-check-3.0.1.tgz", { "dependencies": { "boolbase": "^2.0.0" } }, "sha512-GX0gsdbGVCgnRgbeGaubfjpBXyYRWOOCVeYh08bSQvDZqxz5ndXs1OTfAt/h36G1xvI94YIspsI0sVFqAV9+RQ=="],
-
-    "od-slides": ["od-slides@workspace:packages/slides"],
 
     "pako": ["pako@1.0.11", "https://registry.npmjs.org/pako/-/pako-1.0.11.tgz", {}, "sha512-4hLB8Py4zZce5s4yd9XzopqwVv/yGNhV1Bl8NTmCq1763HeK2+EwVTv+leGeL13Dnh2wfbqowVPXCIO0z4taYw=="],
 
