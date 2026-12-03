@@ -16,7 +16,7 @@ try {
   mkdirSync(dest, { recursive: true });
   const [packed] = JSON.parse(run("npm", ["pack", join(root, "dist/npm"), "--json", "--pack-destination", dest]));
   const files = packed.files.map((f) => f.path);
-  for (const want of ["cli.js", "index.js", "browser.js", "viewer.js", "types/slides/src/index.d.ts", "THIRD_PARTY_LICENSES.md"]) assert.ok(files.includes(want), `${want} が tarball にない`);
+  for (const want of ["cli.js", "index.js", "browser.js", "viewer.js", "types/slides/src/index.d.ts", "LICENSE", "THIRD_PARTY_LICENSES.md"]) assert.ok(files.includes(want), `${want} が tarball にない`);
   for (const ext of [/^index_bg-.*\.wasm$/, /^webp_enc_simd-.*\.wasm$/, /^webp_dec-.*\.wasm$/, /^blank-.*\.pptx$/]) assert.ok(files.some((f) => ext.test(f)), `${ext} が tarball にない`);
   console.log(`${packed.filename}: ${files.length} ファイル、${(packed.size / 1e6).toFixed(1)} MB（展開 ${(packed.unpackedSize / 1e6).toFixed(1)} MB）`);
   const tgz = join(dest, packed.filename);

@@ -6,11 +6,12 @@
 
 | ファイル | 中身 |
 |---|---|
-| `od-slides-darwin-arm64`・`-linux-x64`・`-linux-arm64` | `bun build --compile` の単体バイナリ（Node も Bun も要らない。約 65 MB） |
+| `od-slides-darwin-arm64`・`-linux-x64`・`-linux-arm64` | `bun build --compile` の単体バイナリ（Node も Bun も要らない。darwin-arm64 で約 94 MB） |
+| `od_slides-<版>-py3-none-<タグ>.whl`（3 つ） | 単体バイナリを OS・CPU ごとの wheel に詰めたもの。版は PEP 440（`0.1.0-rc.1` → `0.1.0rc1`）。PyPI にはまだ出さない（[pypi.md](pypi.md)） |
 | `od-slides-<版>.tgz` | npm に出す tarball（`dist/npm` を `npm pack` したもの） |
 | `slides-v1.schema.json`・`slides-v2.schema.json` | `od-slides schema`・`schema --v2` の JSON Schema |
 | `SHA256SUMS` | 上の全部の SHA-256 |
-| `THIRD_PARTY_LICENSES.md` | 単体バイナリに同梱した依存と Bun の許諾（npm の tarball 内にも依存の許諾を入れる） |
+| `THIRD_PARTY_LICENSES.md` | 単体バイナリに同梱した依存と Bun の許諾（npm の tarball と wheel の中にも入れる） |
 
 npm の tarball は依存を持たない。非公開の `@od/core` も、pptxgenjs・resvg・jSquash・BudouX も JS にまとめ、wasm・白紙の pptx は隣のファイルにする（組み込みのテーマは JS に入る）。まとめた依存の許諾は `THIRD_PARTY_LICENSES.md` に書く。入口は `od-slides`（Node）、`od-slides/browser`、`od-slides/viewer` と CLI の `od-slides`。型の宣言も入れる。組むのは `tools/build_npm.ts`、`packages/slides/package.json` の名前・版・説明・repository を写す。
 
@@ -22,6 +23,10 @@ Windows は、使う人が出てから足す。
 bun run test:node                      # dist/npm を組み、pack した tarball を空のフォルダに入れて、Node の import・型・npx・bunx を通す
 node tools/smoke_node.mjs dist/release # tarball を dist/release に残す（中身は npm pack --dry-run dist/npm でも見られる）
 bun run build:bin && sh tools/smoke_bin.sh dist/od-slides   # 手元の OS・CPU のバイナリを、PATH に Node・Bun のない状態で動かす
+# wheel（darwin-arm64 の例）。check_wheel.sh はタグがバイナリの要求を満たすかを見る
+bun tools/licenses.ts dist/THIRD_PARTY_LICENSES.md --binary
+python3 tools/build_wheel.py dist/od-slides darwin-arm64 "$(jq -r .version packages/slides/package.json)" dist
+sh tools/check_wheel.sh dist/od_slides-*.whl && uvx --no-index --from dist/od_slides-*.whl od-slides --version
 ```
 
 どちらの点検もレジストリに繋がない（tarball は依存を持たないので `npm install --offline` で入る）。render は書体を `~/.cache/od-slides/fonts` から読み、なければ Google Fonts から取る。
@@ -29,7 +34,7 @@ bun run build:bin && sh tools/smoke_bin.sh dist/od-slides   # 手元の OS・CPU
 ## 出す手順
 
 1. `packages/slides/package.json` の `version` を上げて main に入れる。
-2. `v<版>` のタグを付けて push する。`.github/workflows/release.yml` が、Bun 1.4.5 でテスト・型・npm の tarball の点検をし、3 つの OS・CPU の runner でバイナリを組んで動かす。タグと版が違えば止まる。
+2. `v<版>` のタグを付けて push する。`.github/workflows/release.yml` が、Bun 1.4.5 でテスト・型・npm の tarball の点検をし、3 つの OS・CPU の runner でバイナリを組んで動かす。同じジョブで wheel に詰め、タグを点検し、pip で入れたものと uvx でも動かす（Linux はタグと同じ下限の manylinux のコンテナでも動かす）。タグと版が違えば止まる。
 3. 全部通ると、成果物と `SHA256SUMS` を付けた下書きのリリースができる。版に `-` があれば（`1.0.0-rc.1`）GitHub でも prerelease にする。中身を確かめて公開する。
 4. 公開すると `.github/workflows/publish.yml` が、リリースの tarball を `SHA256SUMS` と版で確かめてから `npm publish` する。版に `-` があれば（`1.0.0-rc.1`）dist-tag を `next` にする。
 
