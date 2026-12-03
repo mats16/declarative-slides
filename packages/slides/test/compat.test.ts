@@ -1,0 +1,207 @@
+// 既存のデッキとの互換（#11）: テーマのファイルがないデッキ、アイコンの名前、テーマのファイルの確かめ、目印の数の表記。
+import { afterEach, expect, test } from "bun:test";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setToken } from "../src/google/auth.ts";
+import { checkIcons, iconsOk, pagesOf } from "../src/google/build.ts";
+import { net } from "../src/google/net.ts";
+import { pageKey } from "../src/google/notes.ts";
+import { DRIVE, SLIDES } from "../src/google/request.ts";
+import { main } from "../src/cli.ts";
+import { renderIcon } from "../src/deck.ts";
+import { loadDeck } from "../src/engine.ts";
+import { BUILTIN_THEMES, readTheme, themeDiff, themePages } from "../src/theme.ts";
+
+const ROOT = join(import.meta.dir, "..", "..", "..");
+const PAGE = join(ROOT, "fixtures/samples/list.json"); // Iconify のアイコンを使うページ
+const ASSETS = join(ROOT, "fixtures/assets");
+const realNet = { ...net }, realOk = iconsOk.file, print = console.log;
+const dir = mkdtempSync(join(tmpdir(), "od-compat-"));
+
+afterEach(() => {
+  Object.assign(net, realNet);
+  iconsOk.file = realOk;
+  console.log = print;
+  setToken(null);
+});
+
+/** navy の値で、テーマの名前だけ acme のファイル（ほかの人のテーマの代わり） */
+function acme(): [string, Record<string, any>] {
+  const f = join(dir, "acme.json");
+  writeFileSync(f, readFileSync(join(BUILTIN_THEMES, "navy.json")));
+  return [f, readTheme(f)];
+}
+
+test("テーマのファイルがないデッキ: デッキが持つ値で組み、ファイルで組んだときと同じ要求（ページのハッシュ）になる", async () => {
+  const [file, t] = acme();
+  const o = { copyright: "© Example", company: "Example", theme: "acme", run: "r0", assetsDirs: [ASSETS] };
+  const byFile = await loadDeck(PAGE, { ...o, themeFiles: [file] });
+  const byDeck = await loadDeck(PAGE, { ...o, deck: themePages("acme", t) });
+  expect(byDeck.requests).toEqual(byFile.requests);
+});
+
+test("plan: テーマのファイルがなければデッキの値で組み、マスターは書き換えない。ファイルがあれば違いを出す", async () => {
+  const [file, t] = acme();
+  const deck = themePages("acme", { ...t, NAVY: "112233" }); // 画面のテーマビルダーで色を替えたデッキ
+  const heads: string[] = [];
+  net.fetch = async (url, init) => {
+    if (init.method === "HEAD") return heads.push(url), new Response("", { status: 200 });
+    if (url.startsWith(`${DRIVE}/files/`) && url.includes("/revisions?")) return Response.json({ revisions: [{ id: "rev" }] });
+    if (url.startsWith(`${DRIVE}/files/`) && url.includes("/comments?")) return Response.json({ comments: [] });
+    if (url.includes("fields=appProperties")) return Response.json({ appProperties: {} });
+    if (init.method === "GET" && url.startsWith(`${SLIDES}/pid?`)) return Response.json({ ...deck, revisionId: "1", slides: [] });
+    throw new Error(`知らない呼び出し: ${init.method} ${url}`);
+  };
+  setToken("test");
+  iconsOk.file = join(dir, "icons_ok");
+  const plan = async (...more: string[]) => {
+    const logs: string[] = [];
+    console.log = (s: string) => void logs.push(s);
+    await main(["plan", "pid", PAGE, "--copyright", "© Example", "--assets", ASSETS, ...more]);
+    console.log = print;
+    return JSON.parse(logs.join("\n"));
+  };
+  expect(await plan()).toMatchObject({ theme: [], rebuild: [1] });
+  expect(heads.map((u) => u.replace("https://api.iconify.design/", "")).sort()).toEqual(["tabler/circle-check.svg", "tabler/database.svg"]);
+  expect((await plan("--theme-file", file)).theme).toEqual(["NAVY"]);
+  expect(heads.length).toBe(2); // 確かめた名前は、もう問い合わせない
+});
+
+test("plan・build は残すページのアイコンを確かめず、new は複製前に全ページを確かめる", async () => {
+  const file = join(dir, "partial.json");
+  const first = join(dir, "first.json"), second = join(dir, "second.json");
+  const page = (path: string, title: string, icon: string) => writeFileSync(path, JSON.stringify({
+    apiVersion: "slides/v1", kind: "page", title, body: [{ type: "list", icon, items: ["本文"] }],
+  }));
+  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "部分更新", theme: "navy", pages: [first, second] }));
+  page(first, "前", "tabler:database");
+  page(second, "残すページ", "tabler:circle-check");
+  const old = await loadDeck(file, { copyright: "© Example", run: "r0" });
+  const [, hashes] = pagesOf(old.deck, old.requests);
+  const names = Object.fromEntries(Object.entries(old.deck.pageNames).map(([name, sid]) => [sid, name]));
+  const snapshot = { ...old.pages, slides: old.deck.slides.map((sid) => ({ objectId: `${sid}k${pageKey(names[sid]!)}h${hashes[sid]}`, pageElements: [] as Record<string, any>[] })) };
+  page(first, "直したページ", "tabler:database");
+  page(second, "保存しない変更", "nope:missing");
+  let rev = 1;
+  const heads: string[] = [], writes: string[] = [];
+  net.fetch = async (url, init) => {
+    if (init.method === "HEAD") {
+      heads.push(url);
+      return new Response(null, { status: url.includes("/nope/") ? 404 : 200 });
+    }
+    if (init.method === "GET" && url.startsWith(`${SLIDES}/pid?`)) return Response.json({ ...snapshot, revisionId: String(rev) });
+    if (url.includes("/revisions?")) return Response.json({ revisions: [{ id: "rev" }] });
+    if (url.includes("/comments?")) return Response.json({ comments: [] });
+    if (url.includes("fields=appProperties")) return Response.json({ appProperties: {} });
+    if (init.method === "POST" && url.endsWith(":batchUpdate")) {
+      writes.push(url);
+      return Response.json({ writeControl: { requiredRevisionId: String(++rev) } });
+    }
+    if (init.method === "PATCH" && url.startsWith(DRIVE)) return Response.json({});
+    throw new Error(`知らない呼び出し: ${init.method} ${url}`);
+  };
+  setToken("test");
+  iconsOk.file = join(dir, "icons_partial");
+  const command = async (...args: string[]) => {
+    const logs: string[] = [];
+    console.log = (s: string) => void logs.push(s);
+    await main([...args, "--copyright", "© Example"]);
+    return JSON.parse(logs.join("\n"));
+  };
+  expect(await command("plan", "pid", file, first)).toMatchObject({ rebuild: [1], frozen: [2] });
+  expect(await command("build", "pid", file, first)).toMatchObject({ rebuilt: [1], frozen: [2] });
+  expect(heads).toEqual(["https://api.iconify.design/tabler/database.svg"]);
+  expect(writes.length).toBeGreaterThan(0);
+  writes.length = 0;
+  await expect(command("plan", "pid", file, second)).rejects.toThrow("アイコンがない: nope:missing");
+  await expect(command("build", "pid", file, second)).rejects.toThrow("アイコンがない: nope:missing");
+  expect(writes).toEqual([]);
+  const absent = snapshot.slides.pop()!;
+  await expect(command("plan", "pid", file, first)).rejects.toThrow("アイコンがない: nope:missing"); // 未作成のページは選んでいなくても作る
+  snapshot.slides.push(absent);
+  absent.pageElements = [{ shape: { text: { textElements: [{ textRun: { style: { link: { pageObjectId: snapshot.slides[0]!.objectId } } } }] } } }];
+  await expect(command("build", "pid", file, first)).rejects.toThrow("アイコンがない: nope:missing"); // 作り直す先へのリンクを持つページも確かめる
+  absent.pageElements = [];
+  expect(writes).toEqual([]);
+  await expect(command("new", "pid", "folder", "20261203_test", file)).rejects.toThrow("アイコンがない: nope:missing");
+  expect(writes).toEqual([]); // copy は上の fetch が断るので、404 より先ならテストが失敗する
+});
+
+test("checkIcons: ない名前は止め、確かめられない名前は警告して組む", async () => {
+  iconsOk.file = join(dir, "icons_check");
+  const errs: string[] = [];
+  net.err = (s) => void errs.push(s);
+  net.fetch = async (url) => {
+    if (url.includes("/nope/")) return new Response("", { status: 404 });
+    if (url.includes("/flaky/")) throw new TypeError("fetch failed");
+    return new Response("", { status: 503 });
+  };
+  await expect(checkIcons(["nope:x"])).rejects.toThrow("アイコンがない: nope:x。名前は https://icon-sets.iconify.design/ で探す");
+  await checkIcons(["flaky:x", "busy:x"]);
+  expect(errs).toEqual([
+    "警告: アイコンの名前を確かめられなかった: busy:x（503）。組むときに Slides API が取れなければ止まる",
+    "警告: アイコンの名前を確かめられなかった: flaky:x（fetch failed）。組むときに Slides API が取れなければ止まる",
+  ]);
+  expect(() => readFileSync(iconsOk.file)).toThrow(); // 確かめられなかった名前は覚えない
+});
+
+test("new: 複製前に確認できなかったアイコンは同じ実行では取り直さず、次の実行で取り直す", async () => {
+  const file = join(dir, "new-once.json");
+  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "一度だけ確かめる", body: [{ type: "list", icon: "tabler:database", items: ["本文"] }] }));
+  const deck = themePages("navy", readTheme(join(BUILTIN_THEMES, "navy.json")));
+  let heads = 0, copies = 0, batches = 0, trashed = 0;
+  const warnings: string[] = [];
+  net.err = (s) => void warnings.push(s);
+  net.fetch = async (url, init) => {
+    if (init.method === "HEAD") return new Response(null, { status: ++heads === 1 ? 503 : 404 });
+    if (init.method === "GET" && url.startsWith(SLIDES)) return Response.json({ ...deck, slides: [] });
+    if (url.includes("/copy?")) { copies++; return Response.json({ id: "created" }); }
+    if (url.endsWith(":batchUpdate")) { batches++; return Response.json({}); }
+    if (url.includes("/revisions?")) return Response.json({ revisions: [{ id: "rev" }] });
+    if (init.method === "PATCH") {
+      if (JSON.parse(String(init.body)).trashed) trashed++;
+      return Response.json({});
+    }
+    if (url.startsWith("https://wsrv.nl/")) return new Response(null, { status: 200 });
+    throw new Error(`知らない呼び出し: ${init.method} ${url}`);
+  };
+  setToken("test");
+  iconsOk.file = join(dir, "icons_once");
+  console.log = () => {};
+  const command = () => main(["new", "pid", "folder", "20261203_test", file, "--copyright", "© Example", "--company", "Example"]);
+  await command();
+  expect({ heads, copies, trashed }).toEqual({ heads: 1, copies: 1, trashed: 0 });
+  expect(batches).toBeGreaterThan(0);
+  expect(warnings.filter((s) => s.includes("アイコンの名前を確かめられなかった")).length).toBe(1);
+  expect(() => readFileSync(iconsOk.file)).toThrow(); // 回線の失敗を成功のキャッシュに残さない
+  await expect(command()).rejects.toThrow("アイコンがない: tabler:database");
+  expect({ heads, copies, trashed }).toEqual({ heads: 2, copies: 1, trashed: 0 });
+});
+
+test("react-icons の名前: 理由と Iconify の名前の候補を返して止める", () => {
+  expect(() => renderIcon("TbDatabase", "000000")).toThrow('react-icons のアイコン（TbDatabase）は組めない。Iconify の名前（"tabler:database"）に書き換え、https://icon-sets.iconify.design/ で同じ図柄か確かめる');
+  expect(() => renderIcon("TbSquareNumber1", "000000")).toThrow('"tabler:square-number-1"');
+  expect(() => renderIcon("SiGooglecloud", "000000")).toThrow('"simple-icons:googlecloud"');
+  expect(() => renderIcon("FaBeer", "000000")).toThrow('Iconify の名前（"tabler:database" など）');
+});
+
+test("テーマのファイル: spec と同じ形の確かめ（v2 の色の名前を読んだあと）で止める", () => {
+  const bad = (o: object) => {
+    const f = join(dir, "bad.json");
+    writeFileSync(f, JSON.stringify({ apiVersion: "slides/v1", kind: "theme", ...o }));
+    return () => readTheme(f);
+  };
+  expect(bad({ fonts: "x" })).toThrow("（theme）: 知らないキー fonts（書けるもの: type・description・font・mono・copyright・company・colors・cover・section。");
+  expect(bad({ cover: [{ layout: "Title", tone: "dim" }] })).toThrow("（theme）.cover: ");
+  expect(bad({ colors: { NAVY: "12345" } })).toThrow("（theme）.colors: ");
+});
+
+test("目印の数の表記: Python が書いた w=9.0 は 9 と同じ値で、テーマの違いにも作り直しにもならない", () => {
+  const t = { ...readTheme(join(BUILTIN_THEMES, "navy.json")), cover: [{ layout: "Title", w: 9, tone: "dark" }] };
+  const p = JSON.parse(JSON.stringify(themePages("navy", t)).replace("w=9 ", "w=9.0 "));
+  expect(JSON.stringify(p)).toContain("layout=cover:1 w=9.0 tone=dark");
+  expect(themeDiff("navy", t, p)).toEqual([]);
+});
+
+process.on("exit", () => rmSync(dir, { recursive: true, force: true }));

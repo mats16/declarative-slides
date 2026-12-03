@@ -1,6 +1,6 @@
 // Google の API を呼ぶ（gapi.py の request・batch・window_end・Clock・pace・thumbnail・user）。
 // Databricks の Unity Catalog の connection の proxy（route・uc・databricks_token・cli_token・rejected）は持たない（ユーザーが範囲の外と決めた）。
-import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, constants, ftruncateSync, openSync, readFileSync, renameSync, writeFileSync, writeSync } from "node:fs";
 import { userInfo } from "node:os";
 import { join, resolve } from "node:path";
 import { pyRound } from "@od/core/py";
@@ -173,32 +173,51 @@ export function tempDir(): string {
 
 export const THUMB_PER_MIN = 60; // ページの画像は 1 人 1 分 60 回まで（Slides API の expensive read）
 export const THUMB_LOG = join(tempDir(), `gapi_thumbnails_${user()}`); // この機械で画像を取った時刻。Python の build も同じファイルに書き、上限を分け合う
-export const thumbs = { log: THUMB_LOG }; // pace の既定のファイル（テストが差し替える）
+// macOS の open(2) の O_EXLOCK は 0x20。flock と同じ錠になる（Node の fs.constants にない）
+export const thumbs = { log: THUMB_LOG, lock: process.platform === "darwin" ? 0x20 : 0 }; // pace の既定のファイル（テストが差し替える）
 
 /** ページの画像を取る前に呼ぶ。この機械で直前の window 秒に limit 回取っていたら、空くまで待つ（超えると 429 で、分の枠が明けるまで止まる）。
- * ファイルの形は Python と同じ（epoch 秒を空白で区切る）。
- * shortcut: Node に flock がないので、同時に書く Python と TS の取り手が 1 回分を落としうる（429 の取り直しが拾う）。数がずれるならネイティブの flock にする。 */
+ * ファイルの形は Python と同じ（epoch 秒を空白で区切る）。macOS では Python の flock と同じ錠を取り、Python と同じに書き直す。
+ * 錠を取れない OS では書き直さず、1 回の追記（O_APPEND）で足す。錠なしで書き直すと、ほかの取り手の分を消し、Python の追記と重なると同じ時刻が増えていく
+ * （Python 4 本と TS 4 本で 1,600 回取ると、337 回しか残らない回と 77,909 回に増えた回があった。錠を取ると 1,600 回）。古い時刻は PRUNE を超えたら置き換えて消す。
+ * shortcut: 錠のない OS では、Python が読んでから書き直す間と、置き換える間に足した 1 回は落ちうる（429 の取り直しが拾う）。数がずれるなら、その OS の錠を足す。 */
 export async function pace(path = thumbs.log, limit = THUMB_PER_MIN, window = 61): Promise<void> {
   if (process.platform === "win32") return; // Python も Windows では見越さない（fcntl がない）
   for (;;) {
-    let ts: number[];
+    let w: number;
     try {
-      closeSync(openSync(path, "a")); // a+ と同じに、なければ作る
-      const now = net.now();
-      ts = (readFileSync(path, "utf8").match(/\d+(?:\.\d+)?/g) ?? []).map(Number).filter((t) => now - t < window).sort((a, b) => a - b); // 数でないものは読み飛ばす
-      if (ts.length < limit) {
-        writeFileSync(path, [...ts, now].map(pyFloat).join(" "));
-        return;
+      const fd = openSync(path, constants.O_RDWR | constants.O_APPEND | constants.O_CREAT | thumbs.lock, 0o666); // a+ と同じに、なければ作る
+      try {
+        const now = net.now();
+        const all = (readFileSync(fd, "utf8").match(/\d+(?:\.\d+)?/g) ?? []).map(Number); // 数でないものは読み飛ばす
+        const ts = all.filter((t) => now - t < window).sort((a, b) => a - b);
+        if (ts.length < limit) {
+          const line = [...ts, now].map(pyFloat).join(" ");
+          if (thumbs.lock) {
+            ftruncateSync(fd, 0);
+            writeSync(fd, line);
+          } else {
+            writeSync(fd, " " + pyFloat(now));
+            if (all.length - ts.length > PRUNE) {
+              writeFileSync(`${path}.${process.pid}`, line);
+              renameSync(`${path}.${process.pid}`, path);
+            }
+          }
+          return;
+        }
+        w = ts[ts.length - limit]! + window - now;
+      } finally {
+        closeSync(fd); // 待つ間は錠を持たない
       }
-      const w = ts[ts.length - limit]! + window - now;
-      PACED.push(w);
-      await net.sleep(w);
     } catch (e) {
       if ((e as { code?: unknown }).code !== undefined) return; // 読み書きできなければ見越さない（429 の取り直しが拾う）
       throw e;
     }
+    PACED.push(w);
+    await net.sleep(w);
   }
 }
+const PRUNE = 1000; // 錠のない OS で、窓を出た時刻がこれより多ければファイルを置き換える（読むたびの大きさを抑える）
 
 /** Google が描いたページの画像（1600 × 900）の情報。contentUrl は 30 分で切れ、知っていれば誰でも開ける（人に見せない）。上限を見越して待つ（pace）。 */
 export const thumbnail = (pid: string, obj: string): Promise<any> =>

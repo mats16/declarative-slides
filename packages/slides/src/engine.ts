@@ -9,7 +9,7 @@ import { Deck, makeDeck } from "./deck.ts";
 import { localJson } from "./local.ts";
 import { specDeck } from "./spec/files.ts";
 import { env } from "./spec/page.ts";
-import { deckContext, deckTheme, hexOf, resolved, useBrand, type Dict } from "./theme.ts";
+import { deckContext, deckTheme, hexOf, resolved, useBrand, type Dict, type Pages } from "./theme.ts";
 
 export type LoadOpts = {
   /** 著作権表示（全ページの左下）。テーマの copyright があればそれが勝つ */
@@ -26,6 +26,8 @@ export type LoadOpts = {
   run?: string;
   /** 保存したテンプレートのフォルダ（saveTemplate の pages.json と画像）。その masters・layouts で組み、表紙・扉の装飾も描く */
   template?: string;
+  /** 組む先の Google のデッキの masters・layouts。テーマのファイルの代わりに、その値（themeFrom）で組む（ほかの人のテーマのデッキ） */
+  deck?: Pick<Pages, "masters" | "layouts">;
 };
 
 export const PAGES_FILE = "pages.json";
@@ -62,7 +64,7 @@ export async function loadDeck(path: string, o: LoadOpts): Promise<Loaded> {
     const theme = o.theme ?? (data.kind === "deck" && typeof data.theme === "string" ? data.theme : mark ?? "navy");
     if (mark && mark !== theme) throw new OdError(`テーマは ${theme} だが、テンプレートのテーマは ${mark}。2 つをそろえる`);
     useBrand(o.copyright, o.company ?? "");
-    const [, , pages] = deckContext(theme, { themeFiles: o.themeFiles, pages: tpl ?? undefined });
+    const [, , pages] = deckContext(theme, { themeFiles: o.themeFiles, pages: tpl ?? undefined, deck: o.deck });
     env.hexOf = hexOf;
     env.asset = (p: string) => {
       for (const d of o.assetsDirs ?? []) {

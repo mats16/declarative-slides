@@ -9,6 +9,7 @@ import { contrast } from "@od/core/color";
 import { OdError } from "@od/core/errors";
 import { pyRound } from "@od/core/py";
 import { useFont } from "@od/core/text";
+import { SPEC_THEME, specCheck } from "./spec/schema.ts";
 import { API_V2, themeColorsFromV2 } from "./spec/v2.ts";
 import { API_VERSION, BG, BLANK, EMU, FIXED, LAYOUT_MARK, NAMED, NAVY, RED, ROLE, SLOTS, SUB, THEME_KEYS, VISUAL } from "./consts.ts";
 
@@ -189,7 +190,7 @@ export function layoutMarks(p: Dict): [Dict, RegExpMatchArray][] {
 }
 
 export function layoutMark(kind: string, n: number, l: Layout): string {
-  // shortcut: theme_from で読んだ整数の幅（float の 9.0）を Python は "9.0" と書くが、JS は 9 と区別できず "9" にする。目印を Python の出力と比べるなら、w を文字で持つ
+  // Python が書いた w=9.0 は 9 と書き直す。読めば同じ値なので、themeDiff もページのハッシュも変わらない（test: 目印の数の表記）
   return `ai-deck-factory layout=${kind}:${n}` + (l.w ? ` w=${l.w}` : "") + (l.tone ? ` tone=${l.tone}` : "");
 }
 
@@ -207,20 +208,7 @@ export function useLayouts(p: Dict): void {
 }
 
 // ---- テーマのファイル ----
-const THEME_STR = ["description", "font", "mono", "copyright", "company"];
 const COLOR_KEYS = [...Object.keys(ROLE), ...Object.keys(FIXED), ...Object.keys(NAMED)];
-
-/** shortcut: SPEC_THEME の spec_check の代わりの小さな確かめ（文は Python と違う）。spec/ の specCheck ができたら、それを呼ぶ。 */
-function checkTheme(o: Dict, loc: string): void {
-  for (const [k, v] of Object.entries(o)) {
-    if (!["description", "font", "mono", "copyright", "company", "colors", "cover", "section"].includes(k)) throw new OdError(`${loc}: 知らないキー ${k}`);
-    if (THEME_STR.includes(k) && typeof v !== "string") throw new OdError(`${loc}.${k}: ${JSON.stringify(v)} は書けない（文字列）`);
-    if (k === "colors" && (!v || typeof v !== "object" || Array.isArray(v) || Object.entries(v).some(([c, h]) => !COLOR_KEYS.includes(c) || typeof h !== "string" || !HEX6.test(h))))
-      throw new OdError(`${loc}.colors: ${JSON.stringify(v)} は書けない（役割の名前 → 6 桁の色）`);
-    if ((k === "cover" || k === "section") && (!Array.isArray(v) || v.some((l) => typeof l !== "string" && (!l || typeof l !== "object" || typeof l.layout !== "string"))))
-      throw new OdError(`${loc}.${k}: ${JSON.stringify(v)} は書けない（レイアウトの名前か {"layout": 名前, "w": 幅, "tone": …} の並び）`);
-  }
-}
 
 /** テーマのファイル path（kind theme）を確かめて、テーマの表にする。 */
 export function readTheme(path: string): Theme {
@@ -236,7 +224,7 @@ export function readTheme(path: string): Theme {
     throw new OdError(`${path}: ファイルの先頭は {"apiVersion": "${API_VERSION}", "kind": "theme", …}`);
   const { apiVersion: ver, kind: _k, ...rest } = o;
   if (ver === API_V2 && rest.colors && typeof rest.colors === "object") rest.colors = themeColorsFromV2(rest.colors, `${path}（theme）`); // v2 は使い方の名前
-  checkTheme(rest, `${path}（theme）`);
+  specCheck(rest, SPEC_THEME, `${path}（theme）`);
   const t: Theme = {};
   for (const [k, v] of Object.entries(rest)) if (k !== "colors") t[k] = v;
   for (const [k, v] of Object.entries((rest.colors ?? {}) as Record<string, string>)) t[k] = v.toUpperCase();
@@ -355,15 +343,15 @@ export function usePages(p: Dict): void {
   useFont(deckFont(p));
 }
 
-export type ContextOpts = { themeFiles?: string[]; title?: string; pages?: Pick<Pages, "masters" | "layouts"> };
+export type ContextOpts = { themeFiles?: string[]; title?: string; pages?: Pick<Pages, "masters" | "layouts">; deck?: Pick<Pages, "masters" | "layouts"> };
 
-/** 組む・見るデッキのテーマを決める（Google を読まない。テーマはファイルから）。戻り: [テーマの名前, テーマの表, masters・layouts]。 */
+/** 組む・見るデッキのテーマを決める（Google を読まない。テーマはファイルから。deck を渡せば、そのデッキが持つ値から）。戻り: [テーマの名前, テーマの表, masters・layouts]。 */
 export function deckContext(name = "navy", o: ContextOpts = {}): [string, Theme, Pages] {
-  const t = loadTheme(name, o.themeFiles);
+  const t = o.deck ? themeFrom(o.deck) : loadTheme(name, o.themeFiles);
   if (t === null)
     throw new OdError(`テーマ ${name} のファイルがない（${themeNames(o.themeFiles).join(", ")}。ワークスペースの themes/slides/${name}.json に書くか、build_slides.py theme <テンプレートの URL> で写す）`);
   // pages は保存したテンプレートの masters・layouts（手元で装飾まで描く）。なければテーマから作る
-  const p: Pages = { title: o.title ?? "", ...(o.pages ?? themePages(name, t)) };
+  const p: Pages = { title: o.title ?? "", ...(o.deck ?? o.pages ?? themePages(name, t)) };
   usePages(p);
   useTheme(t);
   return [name, t, p];

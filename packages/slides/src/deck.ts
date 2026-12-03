@@ -34,15 +34,20 @@ export function png(url: string, w = 1024): string {
 }
 
 /** Iconify のアイコン（"tabler:database"）の PNG の URL。color（6 桁）は 1 色のセットにだけ効く。
- * shortcut: Python は名前があるかを組む前に HEAD で確かめる（名前の間違いを先に止める）。ここでは確かめず URL だけを返す。ネットワークを使えるところで確かめるなら、build の前に足す。 */
+ * 名前があるかは、組む前に buildPlan と new が checkIcons で確かめる（Deck は回線を使わない）。 */
 export function iconify(name: string, color: string = TEXT, w = 512): string {
   const svg = "https://api.iconify.design/" + name.replace(":", "/") + ".svg";
   return png(`${svg}?color=%23${color}`, w);
 }
 
-/** react-icons のアイコンを PNG にする（Python は node と sharp で描く）。 */
+const REACT_SETS: Record<string, string> = { Tb: "tabler", Si: "simple-icons" };
+
+/** react-icons のアイコン（Python は node と sharp で描く）。組めないので、Iconify の名前への書き換え方を返して止める。
+ * 名前は自動で書き換えない（同じ名前でも別の図柄のことがある）。 */
 export function renderIcon(name: string, _color: string): string {
-  throw new OdError(`react-icons のアイコン（${name}）はまだ組めない。Iconify の名前（"tabler:database" など）で書く`);
+  const set = REACT_SETS[name.slice(0, 2)];
+  const guess = set && /^[A-Z0-9]/.test(name.slice(2)) ? `"${set}:${name.slice(2).replace(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Za-z])(?=[0-9])/g, "-").toLowerCase()}"` : '"tabler:database" など';
+  throw new OdError(`react-icons のアイコン（${name}）は組めない。Iconify の名前（${guess}）に書き換え、https://icon-sets.iconify.design/ で同じ図柄か確かめる`);
 }
 
 let lastRun = 0;
@@ -72,6 +77,8 @@ export class Deck {
   notes: Record<string, string> = {};
   slides: string[] = [];
   images: string[] = [];
+  /** 使った Iconify のアイコンの名前（組む前に checkIcons が確かめる） */
+  icons: Record<string, Set<string>> = {};
   n = 0;
   /** 濃紺の地のページ（表紙・扉。フッターとページ番号を SUB_ON_NAVY にする） */
   dark = new Set<string>();
@@ -522,6 +529,7 @@ export class Deck {
     const { name, x, y, size } = o;
     const color = hexOf(o.color ?? TEXT); // 画像の色はテーマの色を指せないので、デッキの配色の 6 桁にする
     if (!/^[0-9A-Fa-f]{6}$/.test(String(color))) throw new OdError(`アイコンの色は役割の名前か 6 桁で渡す: ${name} に '${color}'`);
+    if (name.includes(":")) (this.icons[sid] ??= new Set()).add(name);
     return this.image(sid, { src: name.includes(":") ? iconify(name, color) : renderIcon(name, color), x, y, w: size, h: size, alt: name });
   }
 

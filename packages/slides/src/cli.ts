@@ -8,7 +8,7 @@ import { serializedRebuild } from "./rebuild.ts";
 import { OdError } from "@od/core/errors";
 import { loadDeck, presentationOf, type Loaded, type LoadOpts } from "./engine.ts";
 import { ApiError } from "./google/auth.ts";
-import { build, chosen, cmdPlan, pagesOf, resolveBuild, PLAN_FIELDS } from "./google/build.ts";
+import { build, checkIcons, chosen, cmdPlan, pagesOf, resolveBuild, PLAN_FIELDS } from "./google/build.ts";
 import { fileId, folderId, trash } from "./google/drive.ts";
 import { DECK_FIELDS } from "./google/notes.ts";
 import { CLOCK, DRIVE, request, SLIDES } from "./google/request.ts";
@@ -178,10 +178,9 @@ async function remote(a: Args, pid: string, file: string, fields: string) {
   const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
   const { mark, o } = targetOpts(a, p, file);
   const t = loadTheme(mark, o.themeFiles);
-  // shortcut: テーマのファイルがないデッキ（ほかの人のテーマ）は、Python はデッキが持つ値で組む。ここではまだ止める
-  if (t === null) throw new OdError(`デッキのテーマ ${mark ?? "（目印なし）"} のファイルがない。--theme-file で渡す`);
-  const l = await loadDeck(file, o);
-  return { p, mark, own: [mark!, t] as [string, Dict], l, o };
+  // テーマのファイルがないデッキ（ほかの人のテーマ）は、デッキが持つ値で組み、マスターは書き換えない
+  const l = await loadDeck(file, t ? o : { ...o, deck: { masters: p.masters, layouts: p.layouts } });
+  return { p, mark, own: t ? ([mark!, t] as [string, Dict]) : null, l, o };
 }
 
 function only(a: Args, l: Loaded, mark: string | null, o: LoadOpts): Set<string> | null {
@@ -254,10 +253,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const [, tpl, folder, name, file] = a.pos as [string, string, string, string, string];
       if (!/^\d{8}_/.test(name)) throw new OdError("Drive 上の名前は YYYYMMDD_ で始める: " + name);
       const { own, l } = await remote(a, fileId(tpl), file, DECK_FIELDS); // テンプレートのテーマで組む（複製は同じ目印を持つ）
+      const checkedIcons = await checkIcons(Object.values(l.deck.icons).flatMap((names) => [...names]));
       deckThemeTools.needBrand(); // 複製する前に止める
       const pid = (await request("POST", `${DRIVE}/files/${fileId(tpl)}/copy?supportsAllDrives=true&fields=id`, { name, parents: [folderId(folder)] })).id as string;
       try {
-        return out(await build(pid, l.deck as never, deckThemeTools, { force: true, theme: own })); // 複製したばかりなので、画面での修正もコメントもない
+        return out(await build(pid, l.deck as never, deckThemeTools, { force: true, theme: own, checkedIcons })); // 複製したばかりなので、画面での修正もコメントもない
       } catch (e) {
         await trash(pid);
         console.error(`組めなかったので、作った複製 ${pid} をゴミ箱に移した`);
