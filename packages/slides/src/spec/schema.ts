@@ -1,6 +1,7 @@
 // JSON のページの形（slides/v1）: 部品・ページ・デッキのキーと型、型を確かめる spec_check、JSON Schema（spec_schema）、早見表（spec_brief）、raw の書き換え（spec_upgrade）。
 // build_slides.py の SPEC_EL〜SPEC_TYPES・spec_ok・spec_check・SPEC_UNIT・spec_brief・spec_schema・spec_promoted・spec_from_deck・spec_out_hits・spec_upgrade を写した。
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "#host";
+import { readText } from "../read.ts";
 import { OdError } from "@od/core/errors";
 import { ALIGN, API_VERSION, B_SERIES, B_VMAX, COLOR_NAMES, COLOR_VALUE, CORNERS, FIXED, GANTT_STATUS, NAMED, NUM, NUM_SHAPES, ROLE, SHAPES, TABLE_BORDERS, TONES, VALIGN } from "../consts.ts";
 import { dumpJson, parseJson } from "./json.ts";
@@ -277,7 +278,7 @@ export function specUpgrade(paths: string[], say: (s: string) => void = console.
   for (const path of paths) {
     let o: unknown, n = 0;
     try {
-      o = parseJson(readFileSync(path, "utf8"));
+      o = parseJson(readText(path));
     } catch (e) {
       throw new OdError(`${path}: 読めない（${(e as Error).message}）`);
     }

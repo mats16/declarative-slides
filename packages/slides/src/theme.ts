@@ -1,9 +1,9 @@
 // テーマと配色の状態、テーマのファイル（build_slides.py の use_theme・use_palette・paint・theme_pages・read_theme・resolved などと、notes.py の deck_mark・deck_font を写した）。
-import { readFileSync, statSync } from "node:fs";
-import { BUILTIN_THEME_FILES } from "./assets.ts";
-import { basename, join } from "node:path";
-import { isDeepStrictEqual } from "node:util";
-import { fileURLToPath } from "node:url";
+import { basename, isDeepStrictEqual } from "#host";
+import blue from "../themes/blue.json" with { type: "json" };
+import navy from "../themes/navy.json" with { type: "json" };
+import white from "../themes/white.json" with { type: "json" };
+import { inputFile, isFile, readJson } from "./read.ts";
 import { FONT, FONT_EM, JP_FONTS, MONO_DEFAULT, needBrand as brandNeed, themeFont, themeMono, WHITE, TEXT, COPYRIGHT_PT } from "@od/core/brand";
 import { contrast } from "@od/core/color";
 import { OdError } from "@od/core/errors";
@@ -22,7 +22,8 @@ export type Pages = { title?: string; masters: Dict[]; layouts: Dict[] };
 
 /** テーマの目印。マスターのページ番号の枠の代替テキストに、名前と theme_extras の JSON を書く（notes.py）。 */
 export const THEME_MARK = /ai-deck-factory theme=([A-Za-z0-9_-]+)(?: (\{.*\}))?/s;
-export const BUILTIN_THEMES = fileURLToPath(new URL("../themes/", import.meta.url));
+/** 組み込みのテーマのファイルの中身（ファイルを読まずに、ブラウザーでも使えるように） */
+const BUILTIN: Record<string, Dict> = { blue, navy, white };
 
 // shortcut: module state like Python globals; move to a context object before building decks in parallel.
 export const state = {
@@ -212,14 +213,15 @@ const COLOR_KEYS = [...Object.keys(ROLE), ...Object.keys(FIXED), ...Object.keys(
 
 /** テーマのファイル path（kind theme）を確かめて、テーマの表にする。 */
 export function readTheme(path: string): Theme {
-  const stem = basename(path).replace(/\.[^.]*$/, "");
-  if (!/^[A-Za-z0-9_-]+$/.test(stem)) throw new OdError(`${path}: テーマのファイルの名前は英数字と - _ だけにする（名前がテーマの名前）`);
-  let o: any;
-  try {
-    o = JSON.parse(readFileSync(path, "utf8"));
-  } catch (e) {
-    throw new OdError(`${path}: 読めない（${(e as Error).message}）`);
-  }
+  return inputFile(path, () => {
+    const stem = basename(path).replace(/\.[^.]*$/, "");
+    if (!/^[A-Za-z0-9_-]+$/.test(stem)) throw new OdError(`${path}: テーマのファイルの名前は英数字と - _ だけにする（名前がテーマの名前）`);
+    return themeOf(readJson(path), path);
+  });
+}
+
+/** テーマのファイルの中身 o を確かめて、テーマの表にする（path はエラーに書く名前）。 */
+function themeOf(o: any, path: string): Theme {
   if (!o || typeof o !== "object" || Array.isArray(o) || ![API_VERSION, API_V2].includes(o.apiVersion) || o.kind !== "theme")
     throw new OdError(`${path}: ファイルの先頭は {"apiVersion": "${API_VERSION}", "kind": "theme", …}`);
   const { apiVersion: ver, kind: _k, ...rest } = o;
@@ -237,29 +239,19 @@ export function readTheme(path: string): Theme {
   return t;
 }
 
-/** テーマ name のファイル。ワークスペースのテーマのファイル（wsFiles。desk.toml の themes/slides の代わり）が組み込みに勝つ。 */
-export function themePath(name: string, wsFiles: string[] = []): string | null {
-  const ws = wsFiles.find((f) => basename(f) === `${name}.json` && isFile(f));
-  if (ws) return ws;
-  return BUILTIN_THEME_FILES[name] ?? null;
-}
+/** ワークスペースのテーマのファイル（wsFiles。desk.toml の themes/slides の代わり）のうち、テーマ name のもの。組み込みに勝つ。 */
+export const wsTheme = (name: string, wsFiles: string[] = []): string | undefined => wsFiles.find((f) => basename(f) === `${name}.json` && isFile(f));
 
 export function themeNames(wsFiles: string[] = []): string[] {
-  const b = Object.keys(BUILTIN_THEME_FILES).map((n) => `${n}.json`).sort();
+  const b = Object.keys(BUILTIN).map((n) => `${n}.json`).sort();
   return [...new Set([...b, ...wsFiles.map((f) => basename(f)).filter((f) => f.endsWith(".json")).sort()].map((f) => f.slice(0, -5)))];
 }
 
-const isFile = (f: string): boolean => {
-  try {
-    return statSync(f).isFile();
-  } catch {
-    return false;
-  }
-};
-
 export function loadTheme(name: string | null | undefined, wsFiles: string[] = []): Theme | null {
-  const f = name ? themePath(name, wsFiles) : null;
-  return f ? readTheme(f) : null;
+  if (!name) return null;
+  const f = wsTheme(name, wsFiles);
+  if (f) return readTheme(f);
+  return Object.hasOwn(BUILTIN, name) ? themeOf(structuredClone(BUILTIN[name]), `${name}.json`) : null;
 }
 
 /** テーマの表 t の 12 の枠の色。書いていない役割は navy の色。 */

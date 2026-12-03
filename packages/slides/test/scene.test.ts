@@ -215,8 +215,8 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
   test("htmlSlides はファイルのパスでも JSON の値でも、同じ index.html を作る", async () => {
     const file = join(ROOT, "fixtures/parity/arch_dark.json");
     const o = { ...B, run: "r0", fontsDir: join(ROOT, "tmp/fonts") };
-    // 指摘の場所だけは、パスならファイル名、値なら spec で示す
-    const strip = (h: string): string => h.replace(/"where":"[^"]*"/g, "");
+    // 指摘の場所とページのファイルだけは、パスならファイル名、値なら spec で示す（値ならファイルはない）
+    const strip = (h: string): string => h.replace(/"where":"[^"]*"/g, "").replace(/,"(?:file|odFile)":"[^"]*"/g, "");
     const byPath = await htmlSlides(file, o), byValue = await htmlSlides(JSON.parse(readFileSync(file, "utf8")), o);
     expect(byPath).toContain(`"where":"${file}`);
     expect(byValue).toContain('"where":"spec.');

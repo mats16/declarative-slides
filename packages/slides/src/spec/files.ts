@@ -1,6 +1,5 @@
 // JSON のページのファイルを読んで、ページごとに Deck を呼ぶ（build_slides.py の spec_files・spec_page・spec_where と Deck.spec を写した）。
-import { readFileSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative } from "node:path";
+import { basename, cwd, dirname, isAbsolute, join, relative } from "#host";
 import { OdError } from "@od/core/errors";
 import { chars } from "@od/core/py";
 import type { Part, Parts } from "@od/core/text";
@@ -9,9 +8,19 @@ import { bandH } from "../measure.ts";
 import { specColor, specMd, specPlain } from "./md.ts";
 import { SpecPage } from "./page.ts";
 import { JsonError, parseJson } from "./json.ts";
+import { FileInputError, readText } from "../read.ts";
 import { asciiDigits, copyFloats, fixed, PY_SPACE, pyRepr, pyStr } from "./py.ts";
 import { API_V2, fromV2 } from "./v2.ts";
 import { has, isDict, SPEC_DECK, SPEC_EL, SPEC_PAGE, specCheck, type Obj } from "./schema.ts";
+
+export type SpecSources = Record<string, { json: Obj; component: boolean; file: boolean }>;
+export class SpecSourceError extends OdError {
+  readonly sources: SpecSources;
+  constructor(error: OdError, sources: SpecSources) {
+    super(error.message);
+    this.sources = sources;
+  }
+}
 
 /** spec_page が Deck に求めるもの。メソッドは Python のキーワード引数を 1 つの dict で受ける（getattr(d, kind)(**kw)）。 */
 export interface SpecDeck {
@@ -34,9 +43,11 @@ export interface SpecDeck {
   readFiles: string[];
   /** ページの ID → そのページを書いた JSON のファイル */
   pageFiles: Record<string, string>;
+  /** 展開前の JSON。部品のラッパーや合成した text を元の場所へ戻す */
+  specSources?: SpecSources;
   /** 組んでいる部品の場所（Deck が作った図形の ID に結びつける） */
   at?: string | null;
-  warn(msg: string): void;
+  warn(msg: string, where?: string | null): void;
   page(kw: { title: string; lead?: string; kicker?: string }): string;
   cover(kw: { title: string; kicker: string; sub?: string; variant?: number }): string;
   divider(kw: { num: string; title: string; sub?: string; variant?: number }): string;
@@ -73,34 +84,38 @@ function osError(e: NodeJS.ErrnoException, path: string): string {
 }
 
 /** src（ファイルのパス、dict、そのどちらかの並び）から (ページ, 画像のパスの起点, 場所, 名前) を順に出す。 */
-export function* specFiles(src: unknown, base: string | null = null, where: string | null = null, file = false, read: string[] | null = null): Generator<SpecFile> {
-  base = base || process.cwd();
+export function* specFiles(src: unknown, base: string | null = null, where: string | null = null, file = false, read: string[] | null = null, source?: (loc: string, value: SpecSources[string]) => void): Generator<SpecFile> {
+  base = base || cwd();
   if (typeof src === "string") {
     const path = isAbsolute(src) ? src : join(base, src);
     where = where || src;
     let text: string;
     try {
-      text = readFileSync(path, "utf8");
+      text = readText(path);
     } catch (e) {
-      throw new OdError(`${where}: 読めない（${osError(e as NodeJS.ErrnoException, path)}）`);
+      throw new FileInputError(`${where}: 読めない（${osError(e as NodeJS.ErrnoException, path)}）`, where);
     }
     let o: unknown;
     try {
       o = parseJson(text);
     } catch (e) {
-      if (e instanceof JsonError) throw new OdError(`${where}: 読めない（${e.message}）`);
+      if (e instanceof JsonError) throw new FileInputError(`${where}: 読めない（${e.message}）`, where);
       throw e;
     }
     if (read !== null) read.push(path);
-    yield* specFiles(o, dirname(path), where, true, read);
+    yield* specFiles(o, dirname(path), where, true, read, source);
     return;
   }
   where = where || "spec";
   if (Array.isArray(src) && !file) {
-    for (const [i, p] of src.entries()) yield* specFiles(p, base, typeof p === "string" ? null : `${where}[${i}]`, false, read);
+    for (const [i, p] of src.entries()) yield* specFiles(p, base, typeof p === "string" ? null : `${where}[${i}]`, false, read, source);
     return;
   }
-  if (!isDict(src)) throw new OdError(`${where}: ファイルの先頭は {"apiVersion": "${API_VERSION}", "kind": "deck"・"page"・"component", …}`);
+  if (!isDict(src)) {
+    const message = `${where}: ファイルの先頭は {"apiVersion": "${API_VERSION}", "kind": "deck"・"page"・"component", …}`;
+    throw file ? new FileInputError(message, where) : new OdError(message);
+  }
+  source?.(where, { json: src, component: src.kind === "component" || (!has(src, "kind") && has(SPEC_EL, src.type)), file });
   let kind: unknown;
   if (file || has(src, "apiVersion") || has(src, "kind")) {
     const v = src.apiVersion ?? null;
@@ -114,7 +129,7 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
   if (src.apiVersion === API_V2) body = fromV2(body, where); // 色を v1 の名前に直して解く（組む要求は v1 と同じ）
   if (kind === "deck") {
     specCheck(body, SPEC_DECK, `${where}（deck）`);
-    for (const p of body.pages as string[]) yield* specFiles(p, base, p, false, read);
+    for (const p of body.pages as string[]) yield* specFiles(p, base, p, false, read, source);
   } else if (kind === "theme")
     throw new OdError(`${where}: テーマのファイルはページに並べない（deck.json の theme に名前を書く。テーマのファイルだけを見るなら build_slides.py lint <ファイル>）`);
   else if (kind === "component") yield [{ type: "slide", body: [body] }, base, where, null]; // 部品 1 つだけのファイルは、型のないページに置く
@@ -171,7 +186,7 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
   for (const [[e, l, origin, bounds]] of order) sp.link(e, l, origin, bounds);
   sp.marks();
   sp.tangles();
-  for (const w of sp.warns) d.warn(w);
+  for (const w of sp.warns) d.warn(w, null); // 場所は警告が持つ。ページの位置で上書きしない
   drawEls(d, sid, sp.out);
   if (band) {
     d.at = `${loc}.band`;
@@ -179,7 +194,7 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
     sp.index.push([`${loc}.band`, b!.text + (b!.sub ?? "")]);
   }
   if (p.body?.length && bottom > limit + 0.01)
-    d.warn(`本文が${band ? "結論バンド" : "出典の行"}に重なる見込み（${loc}.body の下端 ${fixed(bottom)} in > ${fixed(limit)} in）。中身を減らすか、ページを分ける`);
+    d.warn(`本文が${band ? "結論バンド" : "出典の行"}に重なる見込み（${loc}.body の下端 ${fixed(bottom)} in > ${fixed(limit)} in）。中身を減らすか、ページを分ける`, `${loc}.body`);
   const src = p.source;
   if (src) {
     d.at = `${loc}.source`;
@@ -198,11 +213,18 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
 /** Deck.spec: JSON で書いたページ（ファイルのパス、dict、その並び、deck.json、部品 1 つ）を解いて組み、ページの ID の並びを返す。 */
 export function specDeck(d: SpecDeck, src: unknown): string[] {
   const out: string[] = [];
-  for (const [p, base, loc, name] of specFiles(src, null, null, false, d.readFiles)) {
-    const sid = specPage(d, p, base, loc, name);
-    out.push(sid);
-    const f = join(base, basename(loc));
-    if (d.readFiles.length && f === d.readFiles.at(-1)) d.pageFiles[sid] = relative(process.cwd(), f); // ページを書いたファイル
+  const sources = d.specSources ??= {};
+  try {
+    for (const [p, base, loc, name] of specFiles(src, null, null, false, d.readFiles, (loc, value) => { sources[loc] = value; })) {
+      const sid = specPage(d, p, base, loc, name);
+      out.push(sid);
+      const f = join(base, basename(loc));
+      if (d.readFiles.length && f === d.readFiles.at(-1)) d.pageFiles[sid] = relative(cwd(), f); // ページを書いたファイル
+    }
+  } catch (e) {
+    if (e instanceof FileInputError) throw e;
+    if (e instanceof OdError) throw new SpecSourceError(e, sources);
+    throw e;
   }
   return out;
 }

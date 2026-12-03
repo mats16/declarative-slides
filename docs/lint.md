@@ -27,13 +27,15 @@ od-slides lint deck.json --copyright … --presentation <Google Slides の URL> 
 ## 指摘の形
 
 ```ts
-type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity: "error" | "warn"; page: number; message: string; objectId?: string; sourceObjectId?: string; sourcePage?: number; where?: string; estimate?: boolean };
+type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity: "error" | "warn"; page: number; message: string; objectId?: string; sourceObjectId?: string; sourcePage?: number; where?: string; path?: string; file?: string; estimate?: boolean };
 ```
 
 - `page` は 1 から。デッキ全体の指摘は 0。
 - `message` は Python の指摘から頭の「p3: 」を除いた文（「p3 の見出し: 」は「見出し: 」）。
 - `where` は元の JSON の場所（`diagram.json.body[1].items[0]`）。Deck が組んだ図形の ID から引き（`Deck.specLocs`）、図形のない指摘は引用した文から引く（`specWhere`）。Google のデッキは、照合した手元の要素の `sourceObjectId` と `sourcePage` から引く。`objectId` と `page` は Google 側のまま保つので、全文を置換したり、保存先でページを並べ替えたりしても元の場所を返す。
+- `path` は `where` を JSON Pointer にしたもの（`/body/1/items/0`）、`file` はそのページを書いたファイル（deck.json の `pages` に書いた形。値で渡した JSON ならない）。`html` と `compileDeck` が付ける。
 - `estimate` は字幅と行の高さの見込みから出したもの。Google の画像で確かめる。
+- 同じ形で、lint 以外の指摘も返す: 組めない JSON（`json/spec`。`compileDeck` が例外の代わりに返す）、描けなかったもの（`layout/render`）、ブラウザーで書体が使えない（`layout/font-missing`）、ブラウザーの行の幅が engine と 2 pt を超えて違う（`layout/width-drift`）。後の 3 つはビューアーが描いたページで見つけ、`mountViewer` の `onDiagnostics` に渡す（docs/rendering.md の「アプリに組み込む」）。
 
 ## 決まりの ID
 
@@ -60,6 +62,7 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 | 書体が Noto Sans JP でない・等幅の Cascadia Mono に和文（要修正） | json | `json/font` `json/mono-ja` | TS（Google のデッキでは画面で替えた書体も見つかる） |
 | 1 枚目が表紙でない・12 枚を超えるのに章の扉がない・扉のあとが 1 枚だけの章 | json | `json/no-cover` `json/no-divider` `json/short-chapter` | TS |
 | 組むときの警告（build_slides.py が出すもの） | json | `json/build` | TS |
+| （lint でない）組めない JSON・描けなかったもの・ブラウザーの書体と行の幅 | json・layout | `json/spec` `layout/render` `layout/font-missing` `layout/width-drift` | TS だけ（`compileDeck` とビューアー） |
 | 11pt 未満の文字・9pt 未満の著作権フッター（要修正） | layout | `layout/min-size` `layout/copyright-size` | TS |
 | コントラストが基準に届かない色の組（Python は一覧の表） | layout | `layout/contrast` | TS（ページと色の組ごとの指摘にした） |
 | 塗りの箱の端と文字の間が 1 字分より狭い | layout | `layout/pad` | TS |

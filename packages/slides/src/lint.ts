@@ -58,6 +58,7 @@ export const RULES = {
   "json/no-divider": { layer: "json", severity: "warn", python: "12 枚を超えるのに章の扉がない", cite: "slides-lint-003" },
   "json/short-chapter": { layer: "json", severity: "warn", python: "扉のあとが 1 枚だけの章", cite: "slides-lint-003" },
   "json/build": { layer: "json", severity: "warn" },
+  "json/spec": { layer: "json", severity: "error" },
   "layout/min-size": { layer: "layout", severity: "warn", python: "11pt 未満の文字", cite: "slides-lint-001" },
   "layout/copyright-size": { layer: "layout", severity: "error", python: `${COPYRIGHT_PT}pt 未満の著作権フッター` },
   "layout/contrast": { layer: "layout", severity: "warn" },
@@ -69,6 +70,9 @@ export const RULES = {
   "layout/two-lines": { layer: "layout", severity: "warn", python: "見出しかリードが 2 行の見込み", estimate: true },
   "layout/text-overflow": { layer: "layout", severity: "warn", estimate: true },
   "layout/off-page": { layer: "layout", severity: "warn" },
+  "layout/render": { layer: "layout", severity: "warn" },
+  "layout/font-missing": { layer: "layout", severity: "warn" },
+  "layout/width-drift": { layer: "layout", severity: "warn" },
   "google/added-page": { layer: "google", severity: "warn" },
   "google/added-element": { layer: "google", severity: "warn" },
   "google/edited-text": { layer: "google", severity: "warn" },
@@ -92,6 +96,9 @@ export type Diagnostic = {
   sourcePage?: number;
   /** 元の JSON の場所（loadDeck の deck が分かるとき） */
   where?: string;
+  /** where を JSON Pointer にしたもの（compileDeck・html）。file はページを書いたファイル（値で渡した JSON ならない） */
+  path?: string;
+  file?: string;
   estimate?: boolean;
 };
 

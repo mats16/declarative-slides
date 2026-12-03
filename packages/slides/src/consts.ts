@@ -1,9 +1,6 @@
 // 版面・色の役割・部品の定数（ai-desktools の build_slides.py の 51〜130 行と 1166〜1263 行から写した）。値を変えるときは Python の見本も作り直す。
 import { RULE, TEXT, WHITE } from "@od/core/brand";
-import { readFileSync } from "node:fs";
-import { BUILTIN_THEME_FILES } from "./assets.ts";
-
-const navy = JSON.parse(readFileSync(BUILTIN_THEME_FILES.navy!, "utf8")) as { colors: Record<string, string> };
+import navy from "../themes/navy.json" with { type: "json" };
 
 export const BLANK = "Content E - Blank";
 export const MONO_EM = 0.586;

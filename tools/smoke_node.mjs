@@ -17,7 +17,7 @@ try {
   const [packed] = JSON.parse(run("npm", ["pack", join(root, "dist/npm"), "--json", "--pack-destination", dest]));
   const files = packed.files.map((f) => f.path);
   for (const want of ["cli.js", "index.js", "browser.js", "viewer.js", "types/slides/src/index.d.ts", "THIRD_PARTY_LICENSES.md"]) assert.ok(files.includes(want), `${want} が tarball にない`);
-  for (const ext of [/^index_bg-.*\.wasm$/, /^webp_enc_simd-.*\.wasm$/, /^webp_dec-.*\.wasm$/, /^blank-.*\.pptx$/, /^navy-.*\.json$/]) assert.ok(files.some((f) => ext.test(f)), `${ext} が tarball にない`);
+  for (const ext of [/^index_bg-.*\.wasm$/, /^webp_enc_simd-.*\.wasm$/, /^webp_dec-.*\.wasm$/, /^blank-.*\.pptx$/]) assert.ok(files.some((f) => ext.test(f)), `${ext} が tarball にない`);
   console.log(`${packed.filename}: ${files.length} ファイル、${(packed.size / 1e6).toFixed(1)} MB（展開 ${(packed.unpackedSize / 1e6).toFixed(1)} MB）`);
   const tgz = join(dest, packed.filename);
   // npm は rel/名前.tgz を GitHub の略記と解釈するので、Actions と同じ ./rel/ で通す。
@@ -33,12 +33,20 @@ try {
   writeFileSync(join(d, "lib.mjs"), `
 import assert from "node:assert/strict";
 import { lint, loadDeck, presentationOf } from "od-slides";
-import { createRenderer } from "od-slides/browser";
+import { readFileSync } from "node:fs";
+import { compileDeck, createRenderer } from "od-slides/browser";
 const deck = await loadDeck(${JSON.stringify(cover)}, { copyright: "Node smoke", run: "node" });
 assert.ok(JSON.stringify(deck.requests).includes("Node smoke"));
 const p = presentationOf(deck);
 assert.ok((await lint(p, { copyright: "Node smoke" })).every((d) => d.rule && d.layer));
 assert.ok(createRenderer().renderPage(p, 0).svg.startsWith("<svg"));
+// ブラウザーの入口は、渡したファイルだけを読む
+const files = { ${JSON.stringify(cover)}: readFileSync(${JSON.stringify(cover)}) };
+const c = await compileDeck(${JSON.stringify(cover)}, { copyright: "Node smoke", files });
+assert.ok(createRenderer().renderPage(c.presentation, 0).svg.includes('data-od-id="p1"'));
+const missing = await compileDeck(${JSON.stringify(cover)}, { copyright: "Node smoke" });
+assert.equal(missing.presentation, null);
+assert.equal(missing.diagnostics[0].rule, "json/spec");
 `);
   run("node", ["lib.mjs"]);
   writeFileSync(join(d, "types.ts"), `import { loadDeck, htmlSlides, type DeckInput } from "od-slides";\nimport { createRenderer } from "od-slides/browser";\nimport { mountViewer } from "od-slides/viewer";\nexport const f: [typeof loadDeck, typeof createRenderer, typeof mountViewer] = [loadDeck, createRenderer, mountViewer];\nconst input: DeckInput = [${JSON.stringify(cover)}, { title: "値のページ", body: [] }];\nexport const mixed = () => Promise.all([loadDeck(input, { copyright: "" }), htmlSlides(input)]);\nexport const paths = () => Promise.all([loadDeck([${JSON.stringify(cover)}], { copyright: "" }), htmlSlides([${JSON.stringify(cover)}])]);\n`);

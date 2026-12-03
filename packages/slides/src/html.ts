@@ -6,6 +6,7 @@ import { homedir } from "node:os";
 import { extname, join } from "node:path";
 import { pickWidths, readFont } from "@od/core/font";
 import { sfntTables, subsetTables, toWoff2 } from "@od/core/subset";
+import { localDeck } from "./browser.ts";
 import { loadDeck, presentationOf, type DeckInput, type Loaded, type LoadOpts } from "./engine.ts";
 import { esc, toSvg, type Presentation, type ResolveImage } from "./svg.ts";
 import { fetchFonts, type FontFile } from "./raster.ts";
@@ -65,14 +66,15 @@ export function toHtml(deck: Presentation, opts: { fonts: FontFile[]; resolveIma
 
 const MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml" };
 
-/** 描くページの画像（手元の画像の @IMG<番号> と、URL）を data: の URL にする。URL は取ってくる（取れなければ描かない）。 */
+/** 描くページの画像（手元の画像の @IMG<番号> か、localDeck の形ではそのパスと、URL）を data: の URL にする。URL は取ってくる（取れなければ描かない）。
+ * 手元のファイルは images（組んだデッキの画像）にあるものだけを読む */
 export async function imageResolver(p: Presentation, images: string[]): Promise<ResolveImage> {
   const map = new Map<string, string>();
   await Promise.all([...imageRefs([p.slides, p.masters, p.layouts])].map(async (ref) => {
     const m = /^@IMG(\d+)$/.exec(ref);
+    const f = m ? images[Number(m[1])] : images.includes(ref) ? ref : undefined;
     try {
-      if (m) {
-        const f = images[Number(m[1])]!;
+      if (f) {
         map.set(ref, `data:${MIME[extname(f).toLowerCase()] ?? "image/png"};base64,${readFileSync(f).toString("base64")}`);
       } else if (/^https?:\/\//.test(ref)) {
         const r = await fetch(ref);
@@ -103,9 +105,9 @@ export function deckFonts(dir: string, l: Loaded, p: Presentation, selection?: n
 export async function htmlSlides(input: DeckInput, o: Partial<LoadOpts> & { fontsDir?: string; title?: string } = {}): Promise<string> {
   const opts = { ...o, copyright: o.copyright ?? "" };
   const l = await loadDeck(input, opts);
-  const p = presentationOf(l) as Presentation;
-  const fonts = await deckFonts(o.fontsDir ?? FONTS_DIR, l, p);
+  const p0 = presentationOf(l) as Presentation;
+  const fonts = await deckFonts(o.fontsDir ?? FONTS_DIR, l, p0);
   const metrics = fonts.map((f) => readFont(f.data, f.family, f.weight));
-  const diagnostics = locate(await lint(p, { copyright: opts.copyright, metrics, warnings: l.deck.warnings }), l.deck);
+  const { presentation: p, diagnostics } = localDeck(l, locate(await lint(p0, { copyright: opts.copyright, metrics, warnings: l.deck.warnings }), l.deck));
   return toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: o.title ?? l.deck.name, diagnostics });
 }

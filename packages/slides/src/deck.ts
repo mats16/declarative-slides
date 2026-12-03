@@ -1,6 +1,6 @@
 // ページを組む要求（batchUpdate）を貯める Deck（build_slides.py の class Deck・make_deck・iconify を写した）。Google の API は呼ばない。
 // 部品のメソッドは (ページ, 引数の dict) で呼ぶ。引数の名前は Python の引数のまま（解いた形の els の call と同じ。spec_page が getattr(d, call)(sid, **kw) で呼ぶ）。
-import { resolve } from "node:path";
+import { resolve } from "#host";
 import { COPYRIGHT_PT, FONT, TEXT, WHITE } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
 import { strip, sum } from "@od/core/py";
@@ -11,6 +11,7 @@ import {
 } from "./consts.ts";
 import { allBold, bandH, cardGrow, cardH, cardItems, cardPx, cardTop, cellParts, numW, specPlain, tableGrid, tableH, type Cell } from "./measure.ts";
 import { emu, hexOf, monoReqs, numberStyle, numInk, paint, place, pt, runStyle, state, type Dict } from "./theme.ts";
+import type { SpecSources } from "./spec/files.ts";
 
 type Num = number;
 type Color = string;
@@ -93,6 +94,7 @@ export class Deck {
   groups: Dict[] = [];
   private tableIds = new Set<string>();
   warnings: string[] = [];
+  warningSources: { page: number; message: string; where: string | null }[] = [];
   run: string;
   /** JSON のページのファイル名（拡張子なし）→ ページの ID */
   pageNames: Record<string, string> = {};
@@ -104,6 +106,7 @@ export class Deck {
   /** 組んでいる JSON の部品の場所と、図形の ID → その場所。lint の指摘に元の場所を付ける */
   at: string | null = null;
   specLocs: Record<string, string> = {};
+  specSources: SpecSources = {};
   /** 最後に戻った部品の、矢印をつなぐ図形の ID（グループにはつなげないので、箱と同じ大きさの図形）。何も描かなければ null */
   anchor: string | null = null;
 
@@ -121,7 +124,8 @@ export class Deck {
     return id;
   }
 
-  warn(msg: string): void {
+  warn(msg: string, where: string | null = this.at): void {
+    this.warningSources.push({ page: this.slides.length, message: msg, where });
     msg = `[p${this.slides.length}] ${msg}`;
     this.warnings.push(msg);
     console.error("警告:", msg);
@@ -539,10 +543,10 @@ export class Deck {
     if (kicker) this.text(sid, { x: X - INSET, y: Y_KICK, w: W + 2 * INSET, h: 0.26, parts: kicker, size: 11, color: RED_TEXT, bold: true });
     let sz = 24; // 1 行に収まらなければ 18pt まで縮め、警告する
     while ((emWidth(title, false, true) * sz) / 72 > W && sz > 18) sz -= 0.5;
-    if (sz < 24) this.warn(`見出しを ${sz}pt に縮めた「${title}」`);
+    if (sz < 24) this.warn(`見出しを ${sz}pt に縮めた「${title}」`, this.at ? `${this.at}.title` : null);
     this.text(sid, { x: X - INSET, y: Y_TITLE, w: W + 2 * INSET, h: 0.5, parts: title, size: sz, color: HEAD, bold: true });
     if (lead) {
-      if (estLines(lead, W, 12) > 1) this.warn(`リードが 2 行の見込み「${lead}」`);
+      if (estLines(lead, W, 12) > 1) this.warn(`リードが 2 行の見込み「${lead}」`, this.at ? `${this.at}.lead` : null);
       this.text(sid, { x: X - INSET, y: Y_LEAD, w: W + 2 * INSET, h: 0.34, parts: lead, size: 12 });
     }
     return sid;
