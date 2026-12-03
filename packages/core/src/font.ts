@@ -53,7 +53,7 @@ export function cmap({ view: v, tables }: Sfnt): Map<number, number> {
 }
 
 /** GPOS の kern（pair 調整の 1 つ目の字の送り幅の増減）を、字形の番号の組 → upem の単位で読む。
- * shortcut: 用字系・言語で lookup を分けず、kern のどの feature の lookup も足す。class 0 どうしの組（ふつうは 0）は読まない。用字系ごとに違う書体を渡すようになったら分ける */
+ * shortcut: 用字系・言語で lookup を分けず、kern のどの feature の lookup も足す。用字系ごとに違う書体を渡すようになったら分ける */
 export function gposKern({ view: v, tables }: Sfnt): Map<number, Map<number, number>> {
   const out = new Map<number, Map<number, number>>(), gpos = tables.get("GPOS")?.offset;
   if (gpos === undefined) return out;
@@ -79,16 +79,16 @@ export function gposKern({ view: v, tables }: Sfnt): Map<number, Map<number, num
   };
   const bits = (n: number) => { let c = 0; for (; n; n &= n - 1) c++; return c; };
   for (const li of [...want].sort((a, b) => a - b)) {
-    const lk = lookups + u16(lookups + 2 + li * 2), seen = new Set<string>(); // lookup の中では、先の subtable に当たった組を後で上書きしない
+    const lk = lookups + u16(lookups + 2 + li * 2), seen = new Set<string>(), covered = new Set<number>(); // lookup の中では、先の subtable に当たった組を後で上書きしない
     for (let s = 0; s < u16(lk + 4); s++) {
       let st = lk + u16(lk + 6 + s * 2), type = u16(lk);
       if (type === 9) { type = u16(st + 2); st += v.getUint32(st + 4); }
       if (type !== 2) continue;
       const vf1 = u16(st + 4), vf2 = u16(st + 6), size = 2 * (bits(vf1) + bits(vf2)), at = 2 * bits(vf1 & 3);
-      if (!(vf1 & 4)) continue; // 1 つ目の字の送り幅を変えない
+      const delta = (o: number) => vf1 & 4 ? v.getInt16(o + at) : 0;
       const add = (a: number, b: number, d: number) => {
         const k = `${a},${b}`;
-        if (seen.has(k)) return;
+        if (covered.has(a) || seen.has(k)) return;
         seen.add(k);
         if (!d) return;
         if (!out.has(a)) out.set(a, new Map());
@@ -97,15 +97,24 @@ export function gposKern({ view: v, tables }: Sfnt): Map<number, Map<number, num
       const cov = glyphs(st + u16(st + 2));
       if (u16(st) === 1) cov.forEach((a, i) => {
         const ps = st + u16(st + 10 + i * 2);
-        for (let j = 0; j < u16(ps); j++) { const r = ps + 2 + j * (2 + size); add(a, u16(r), v.getInt16(r + 2 + at)); }
+        for (let j = 0; j < u16(ps); j++) { const r = ps + 2 + j * (2 + size); add(a, u16(r), delta(r + 2)); }
       });
       else if (u16(st) === 2) {
         const c1 = classes(st + u16(st + 8)), c2 = classes(st + u16(st + 10)), n2 = u16(st + 14);
         const by2 = new Map<number, number[]>();
-        for (const [g, c] of c2) if (c) by2.set(c, [...(by2.get(c) ?? []), g]);
-        for (const a of cov) for (const [c, bs] of by2) {
-          const d = v.getInt16(st + 16 + ((c1.get(a) ?? 0) * n2 + c) * size + at);
-          for (const b of bs) add(a, b, d);
+        for (let g = 0; g < u16(tables.get("maxp")!.offset + 4); g++) {
+          const c = c2.get(g) ?? 0;
+          if (!by2.has(c)) by2.set(c, []);
+          by2.get(c)!.push(g);
+        }
+        for (const a of cov) {
+          if (covered.has(a)) continue;
+          for (const [c, bs] of by2) {
+            const d = delta(st + 16 + ((c1.get(a) ?? 0) * n2 + c) * size);
+            if (d) for (const b of bs) add(a, b, d);
+          }
+          // format 2 は class 0 も含む全ての後続字形に一致する。0 の組を展開せず、後の subtable を止める
+          covered.add(a);
         }
       }
     }
