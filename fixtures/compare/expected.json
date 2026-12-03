@@ -12,6 +12,14 @@
   {
    "cause": "google",
    "note": "ページ番号の枠は Google がレイアウトから作り、local.ts は作らない（形の差の google-only SLIDE_NUMBER）"
+  },
+  {
+   "cause": "svg",
+   "note": "parity-white・parity-blue: navy の parity と同じ差（字の形・太さ、ページ番号、円柱の上面、表の行の伸び）。テーマの色による差はない"
+  },
+  {
+   "cause": "svg",
+   "note": "parity-template: 会社のテンプレート（white、fixtures/compare/parity-template/tpl）の表紙・扉の装飾（直角三角形）も手元で描く（#18 で RIGHT_TRIANGLE を足した）"
   }
  ],
  "parity": {
@@ -155,6 +163,45 @@
     {
      "cause": "svg",
      "note": "コネクターの矢印の線と、アイコンの色"
+    }
+   ]
+  },
+  "18": {
+   "small": 0.0138,
+   "medium": 0.0137,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "svg",
+     "note": "矢印の番号・札・U 字の置き場所は Google と同じ（spec/page.ts が決める）。差は字と矢じりの形だけ"
+    }
+   ]
+  },
+  "19": {
+   "small": 0.0054,
+   "medium": 0.0115,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "engine",
+     "note": "禁則の 7 つの段落の行は Google と同じ（小書きのかな・長音も行頭に置かない。scene.ts の NO_START）"
+    }
+   ]
+  },
+  "20": {
+   "small": 0.0089,
+   "medium": 0.0191,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "engine",
+     "note": "kern と行に収める余裕（scene.ts の FIT）で、12 の箱の行が Google と同じ。Google は kern を入れた幅が箱を 0.5 pt 超えても収め、1.0 pt 超えると送る"
     }
    ]
   }
@@ -324,6 +371,147 @@
   "22": {
    "small": 0.0722,
    "medium": 0.0232,
+   "structure": []
+  }
+ },
+ "parity-white": {
+  "1": {
+   "small": 0.0292,
+   "medium": 0.0134,
+   "structure": []
+  },
+  "2": {
+   "small": 0.015,
+   "medium": 0.0062,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "3": {
+   "small": 0.0113,
+   "medium": 0.0182,
+   "structure": []
+  },
+  "4": {
+   "small": 0.0635,
+   "medium": 0.0275,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "5": {
+   "small": 0.0364,
+   "medium": 0.0186,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "6": {
+   "small": 0.0372,
+   "medium": 0.0265,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "7": {
+   "small": 0.0425,
+   "medium": 0.0219,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "8": {
+   "small": 0.0769,
+   "medium": 0.0307,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  }
+ },
+ "parity-blue": {
+  "1": {
+   "small": 0.0208,
+   "medium": 0.0078,
+   "structure": []
+  },
+  "2": {
+   "small": 0.0095,
+   "medium": 0.0032,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "3": {
+   "small": 0.0075,
+   "medium": 0.0153,
+   "structure": []
+  },
+  "4": {
+   "small": 0.054,
+   "medium": 0.0203,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "5": {
+   "small": 0.0305,
+   "medium": 0.0158,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "6": {
+   "small": 0.0319,
+   "medium": 0.0325,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "7": {
+   "small": 0.0398,
+   "medium": 0.0162,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "8": {
+   "small": 0.0557,
+   "medium": 0.0164,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  }
+ },
+ "parity-template": {
+  "1": {
+   "small": 0.0125,
+   "medium": 0.0113,
+   "structure": []
+  },
+  "2": {
+   "small": 0.0055,
+   "medium": 0.0055,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "3": {
+   "small": 0.0042,
+   "medium": 0.0047,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "4": {
+   "small": 0.005,
+   "medium": 0.0036,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "5": {
+   "small": 0.0113,
+   "medium": 0.0182,
    "structure": []
   }
  }

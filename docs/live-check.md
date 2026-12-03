@@ -22,7 +22,7 @@ OD_LIVE_FOLDER=<テスト専用の Drive のフォルダの ID> bun test package
 
 `OD_LIVE_FOLDER` がなければ全部飛ばすので、ふだんの `bun test` と公開 CI は認証も Google への書き込みも要らない。テンプレートを作り、見本を `new` で組み、終わりに作ったテンプレートとデッキをゴミ箱に移す（フォルダの下に `Themes` が残る）。90 秒ほど。確かめること:
 
-1. `template navy --from-base` と `new` で 17 ページを組み、画像を運ぶ仮のファイル（My Drive の直下の `tmp_images`）が残らない
+1. `template navy --from-base` と `new` で 20 ページを組み、画像を運ぶ仮のファイル（My Drive の直下の `tmp_images`）が残らない
 2. 変えていなければ `plan` が何も作り直さない
 3. 1 ページの中身と別のページのノートを変えると、そのページだけを作り直し、ほかのページの ID・ノートが残り、Drive の目印（appProperties の `slides_py_revision`）が新しいリビジョンになる
 4. 未解決のコメントがあれば、何も書かずに止まる
@@ -181,7 +181,7 @@ bun packages/slides/src/cli.ts serve /tmp/parity/deck.json --port 8765 "${B[@]}"
 ## 残る差と、確かめていないこと
 
 - 上記の実環境の記録のあと、構造比較が本文中の ID らしい文字列や要素のタイトルまで消していた問題を修正した。修正はオフラインの回帰テストで確認し、Google 上のデッキの比較は再実行していない。画像の比較方法は変えていない。
-- 比べたテーマは navy だけ。white・blue は `fixtures/python/` の値での一致だけ。
+- Python と TS を Google で比べたテーマは navy だけ。white・blue は `fixtures/python/` の値での一致だけ（手元と Google の比較は white・blue も見た。[compare.md](compare.md)）。
 - 手元の SVG と Google の画像の差は、この確認では測っていない。#5 の compare で測った（[compare.md](compare.md)）。詰めるのは #6。
 - `build` は deck.json のテーマの名前の切り替えを受け付けず、`new` で作り直すよう案内する（Python と同じ）。
 - テーマのファイルがないデッキ（ほかの人のテーマ）は、TS は止まる（`cli.ts` の `remote` の shortcut。Python はデッキが持つ値で組む）。

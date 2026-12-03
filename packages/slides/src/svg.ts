@@ -124,6 +124,7 @@ function outline(type: string, W: number, H: number): { body: Seg[]; fillOnly?: 
     case "CHEVRON": { const a = s * 0.5; return { body: poly([[0, 0], [W - a, 0], [W, H / 2], [W - a, H], [0, H], [a, H / 2]]) }; }
     case "HOME_PLATE": { const a = s * 0.5; return { body: poly([[0, 0], [W - a, 0], [W, H / 2], [W - a, H], [0, H]]) }; }
     case "TRIANGLE": return { body: poly([[W / 2, 0], [W, H], [0, H]]) };
+    case "RIGHT_TRIANGLE": return { body: poly([[0, 0], [W, H], [0, H]]) }; // OOXML rtTriangle: 直角は左下（向きは transform の反転）
     case "FOLDED_CORNER": {
       const a = s * 0.16667;
       return { body: poly([[0, 0], [W, 0], [W, H - a], [W - a, H], [0, H]]), shade: poly([[W - a, H], [W - a * 0.8, H - a * 0.8], [W, H - a]]) };

@@ -39,11 +39,21 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 ## 3 つの経路の行
 
 - CLI とブラウザー: 同じ scene と同じ字幅なので、同じ SVG になる。`index.html` は使う字の字幅だけを JSON に埋め込み、ブラウザーの中でも同じ行を決める（`scene.test.ts` が parity・samples の全ページで、CLI・書体を渡した `createRenderer`・`index.html` の字幅の 3 つが同じ SVG を描くことを見る）。
-- Google: parity・samples で手元が折り返す段落（parity p3・p5、samples p3・p7）を Google の画像と目で比べ、同じ行だった。`scene.test.ts` がその行を固定する。
-- ブラウザーの実際の幅: SVG の行に engine の幅（`data-od-w`）を書き、`compare --browser` が Chrome の幅との差がいちばん大きい行を `drift` に出す。parity・samples では Chrome が 0.6〜2.3 pt 狭い（行の幅の 0.3% ほど）。engine は字詰め（GPOS の kern）を数えないため（scene.ts の shortcut）。
+- Google: parity・samples で手元が折り返す段落（parity p3・p5・p19・p20、samples p3・p7）を Google の画像と目で比べ、同じ行だった。`scene.test.ts` がその行を固定する。
+- ブラウザーの実際の幅: SVG の行に engine の幅（`data-od-w`）を書き、`compare --browser` が Chrome の幅との差がいちばん大きい行を `drift` に出す。parity では 0.04 pt 以下、samples では書式が混ざる 1 行（p3）だけ Chrome が 0.97 pt 狭い（kern を入れる前は、どちらも 0.6〜2.3 pt 狭かった）。
 - Chrome は既定で続く約物（「）、」「）。」）を字の半分詰める（`text-spacing-trim`）。Google は詰めないので、ビューアーと compare のページでは詰めを止める。止めないと、約物が続く行で 6 pt ずれた。
 
-まだ見ていないこと: 行頭・行末の禁則で行を送る段落は、見本の Google の画像にない（scene.ts の shortcut）。live の見本に足したら Google に合わせる。
+## 禁則・kern・行に収める余裕（#18）
+
+parity p19・p20 を Google で組み、手元と行を比べて決めた。
+
+- 禁則: 行頭に句読点・閉じ括弧を置かず、行末に開き括弧を置かない（前の字ごと次の行へ送る）。Google は小書きのかな（ッ・ュ・ォ など）と長音（ー）も行頭に置かない（Chrome の既定より厳しい）ので、engine も置かない（`scene.ts` の `NO_START`）。組む側（`@od/core/text`）は文節の切れ目に改行を入れるので、Google が行の中で折り返すのは、行より長い語（長いカタカナの語、英字だけの段落）の中だけ。
+- kern: 字幅に、書体の GPOS の kern（pair 調整）を足す（`@od/core/font` の `gposKern`）。同じ書式・同じ書体の続く字だけを詰め、行の終わりの字は次の行の字と詰めない。Noto Sans JP では「Tableau, AWS, and Azure keep WAVE」が 1.1% 狭くなる。かなの組（「スペ」など）も詰める。
+- 行に収める余裕: Google は、kern を入れた行の幅が箱を 0.5 pt 超えても収め、1.0 pt 超えると送る（英字の 200 pt の行と和英混植の 101 pt の行で同じ。割合ではない）。engine はその間の 0.75 pt を使う（`scene.ts` の `FIT`）。
+
+## 矢印の自動の配置
+
+番号の丸と札（`spec/page.ts` の `marks`）と U 字の深さ（`uTurn`）は spec が決め、Google と手元で同じ位置になる（parity p18 の Google の画像）。両方が同じに崩れても compare の差に出ないので、`engine.test.ts` が p18 の置き場所と、よけきれない配置（`fixtures/parity/ng/arrows.json`）の警告を固定する。
 
 ## index.html の書体
 

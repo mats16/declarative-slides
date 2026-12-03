@@ -1,8 +1,8 @@
-// 書体のファイル（TrueType・OpenType）から、字の送り幅と ascent・descent を読む。DOM も node のモジュールも使わないので、ブラウザでも動く。
+// 書体のファイル（TrueType・OpenType）から、字の送り幅・kern と ascent・descent を読む。DOM も node のモジュールも使わないので、ブラウザでも動く。
 import { OdError } from "./errors.ts";
 
-/** 字幅の表。widths は字（コードポイント 1 つ）→ 送り幅（upem の単位）。JSON にできるので、index.html に使う字だけを埋め込める */
-export type Metrics = { family: string; weight: number; upem: number; ascent: number; descent: number; lineGap: number; widths: Record<string, number> };
+/** 字幅の表。widths は字（コードポイント 1 つ）→ 送り幅、kern は続く 2 字 → 1 つ目の送り幅の増減（どちらも upem の単位）。JSON にできるので、index.html に使う字だけを埋め込める */
+export type Metrics = { family: string; weight: number; upem: number; ascent: number; descent: number; lineGap: number; widths: Record<string, number>; kern?: Record<string, number> };
 
 export type Sfnt = { view: DataView; tables: Map<string, { offset: number; length: number }> };
 
@@ -52,20 +52,88 @@ export function cmap({ view: v, tables }: Sfnt): Map<number, number> {
   return out;
 }
 
+/** GPOS の kern（pair 調整の 1 つ目の字の送り幅の増減）を、字形の番号の組 → upem の単位で読む。
+ * shortcut: 用字系・言語で lookup を分けず、kern のどの feature の lookup も足す。class 0 どうしの組（ふつうは 0）は読まない。用字系ごとに違う書体を渡すようになったら分ける */
+export function gposKern({ view: v, tables }: Sfnt): Map<number, Map<number, number>> {
+  const out = new Map<number, Map<number, number>>(), gpos = tables.get("GPOS")?.offset;
+  if (gpos === undefined) return out;
+  const u16 = (o: number) => v.getUint16(o);
+  const features = gpos + u16(gpos + 6), lookups = gpos + u16(gpos + 8), want = new Set<number>();
+  for (let i = 0; i < u16(features); i++) {
+    const r = features + 2 + i * 6;
+    if (String.fromCharCode(v.getUint8(r), v.getUint8(r + 1), v.getUint8(r + 2), v.getUint8(r + 3)) !== "kern") continue;
+    const f = features + u16(r + 4);
+    for (let j = 0; j < u16(f + 2); j++) want.add(u16(f + 4 + j * 2));
+  }
+  const glyphs = (o: number): number[] => { // Coverage の並び順の字形
+    const g: number[] = [];
+    if (u16(o) === 1) for (let i = 0; i < u16(o + 2); i++) g.push(u16(o + 4 + i * 2));
+    else for (let i = 0; i < u16(o + 2); i++) for (let x = u16(o + 4 + i * 6); x <= u16(o + 6 + i * 6); x++) g.push(x);
+    return g;
+  };
+  const classes = (o: number): Map<number, number> => {
+    const m = new Map<number, number>();
+    if (u16(o) === 1) for (let i = 0, s = u16(o + 2); i < u16(o + 4); i++) m.set(s + i, u16(o + 6 + i * 2));
+    else for (let i = 0; i < u16(o + 2); i++) for (let x = u16(o + 4 + i * 6); x <= u16(o + 6 + i * 6); x++) m.set(x, u16(o + 8 + i * 6));
+    return m;
+  };
+  const bits = (n: number) => { let c = 0; for (; n; n &= n - 1) c++; return c; };
+  for (const li of [...want].sort((a, b) => a - b)) {
+    const lk = lookups + u16(lookups + 2 + li * 2), seen = new Set<string>(); // lookup の中では、先の subtable に当たった組を後で上書きしない
+    for (let s = 0; s < u16(lk + 4); s++) {
+      let st = lk + u16(lk + 6 + s * 2), type = u16(lk);
+      if (type === 9) { type = u16(st + 2); st += v.getUint32(st + 4); }
+      if (type !== 2) continue;
+      const vf1 = u16(st + 4), vf2 = u16(st + 6), size = 2 * (bits(vf1) + bits(vf2)), at = 2 * bits(vf1 & 3);
+      if (!(vf1 & 4)) continue; // 1 つ目の字の送り幅を変えない
+      const add = (a: number, b: number, d: number) => {
+        const k = `${a},${b}`;
+        if (seen.has(k)) return;
+        seen.add(k);
+        if (!d) return;
+        if (!out.has(a)) out.set(a, new Map());
+        out.get(a)!.set(b, (out.get(a)!.get(b) ?? 0) + d);
+      };
+      const cov = glyphs(st + u16(st + 2));
+      if (u16(st) === 1) cov.forEach((a, i) => {
+        const ps = st + u16(st + 10 + i * 2);
+        for (let j = 0; j < u16(ps); j++) { const r = ps + 2 + j * (2 + size); add(a, u16(r), v.getInt16(r + 2 + at)); }
+      });
+      else if (u16(st) === 2) {
+        const c1 = classes(st + u16(st + 8)), c2 = classes(st + u16(st + 10)), n2 = u16(st + 14);
+        const by2 = new Map<number, number[]>();
+        for (const [g, c] of c2) if (c) by2.set(c, [...(by2.get(c) ?? []), g]);
+        for (const a of cov) for (const [c, bs] of by2) {
+          const d = v.getInt16(st + 16 + ((c1.get(a) ?? 0) * n2 + c) * size + at);
+          for (const b of bs) add(a, b, d);
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /** 字幅の表を読む。family・weight は呼ぶ側の名前（書体の中の名前は見ない） */
 export function readFont(data: Uint8Array | ArrayBuffer, family: string, weight: number): Metrics {
   const f = sfnt(data), v = f.view, t = (k: string) => f.tables.get(k)!.offset;
   const upem = v.getUint16(t("head") + 18), hhea = t("hhea");
   const nh = v.getUint16(hhea + 34), hmtx = t("hmtx");
   const adv = (g: number) => v.getUint16(hmtx + Math.min(g, nh - 1) * 4);
-  const widths: Record<string, number> = {};
-  for (const [c, g] of cmap(f)) widths[String.fromCodePoint(c)] = adv(g);
-  return { family, weight, upem, ascent: v.getInt16(hhea + 4), descent: -v.getInt16(hhea + 6), lineGap: v.getInt16(hhea + 8), widths };
+  const widths: Record<string, number> = {}, chars = new Map<number, string[]>();
+  for (const [c, g] of cmap(f)) {
+    const s = String.fromCodePoint(c);
+    widths[s] = adv(g);
+    chars.set(g, [...(chars.get(g) ?? []), s]);
+  }
+  const kern: Record<string, number> = {};
+  for (const [a, m] of gposKern(f)) for (const [b, d] of m) for (const x of chars.get(a) ?? []) for (const y of chars.get(b) ?? []) kern[x + y] = d;
+  return { family, weight, upem, ascent: v.getInt16(hhea + 4), descent: -v.getInt16(hhea + 6), lineGap: v.getInt16(hhea + 8), widths, kern };
 }
 
 /** 使う字だけの字幅の表（index.html に埋め込む） */
 export function pickWidths(m: Metrics, text: Iterable<string>): Metrics {
-  const widths: Record<string, number> = {};
+  const widths: Record<string, number> = {}, kern: Record<string, number> = {};
   for (const c of text) if (c in m.widths) widths[c] = m.widths[c]!;
-  return { ...m, widths };
+  for (const [k, d] of Object.entries(m.kern ?? {})) { const [a, b] = [...k]; if (a! in widths && b! in widths) kern[k] = d; }
+  return { ...m, widths, kern };
 }

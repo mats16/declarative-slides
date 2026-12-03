@@ -473,7 +473,8 @@ describe("pages_of", () => {
     };
     const l = await loadDeck(join(ROOT, "fixtures", "parity", "deck.json"), { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures", "assets")] });
     const [, digest] = pagesOf(l.deck, l.requests);
-    expect(Object.fromEntries(Object.entries(l.deck.pageNames).map(([n, s]) => [n, digest[s]]))).toEqual(want);
+    // #18 で足したページ（arrows_auto・kinsoku・edge_wrap）は Python の答えがないので比べない
+    expect(Object.fromEntries(Object.entries(l.deck.pageNames).filter(([n]) => n in want).map(([n, s]) => [n, digest[s]]))).toEqual(want);
   });
 });
 
