@@ -9,7 +9,7 @@ import { useFont } from "@od/core/text";
 import { BAND_BOTTOM, EMU, INSET, LAYOUT_MARK, Y_BODY_NOLEAD, Y_FOOT, Y_LEAD } from "./consts.ts";
 import { PAGE_HASH } from "./google/build.ts";
 import { compile } from "./compile.ts";
-import { flatten, mag, noteText, paras, ptext } from "./google/notes.ts";
+import { flatten, mag, noteText, PAGE_KEY, pageKey, paras, ptext } from "./google/notes.ts";
 import { boxes as elementBoxes, matchBoxes } from "./geometry.ts";
 import { Faces, layoutText, shapeTextFrame } from "./scene.ts";
 import { specWhere } from "./spec/files.ts";
@@ -101,8 +101,8 @@ export type LintOpts = {
   /** 行を決める書体の字幅（描くときと同じもの）。なければ字幅の見積もり（Python と同じ） */
   metrics?: Metrics[];
   /** p が Google のデッキなら、同じ JSON から組んだ手元のデッキと、そのページの ID → build が付ける中身のハッシュ（pagesOf の 2 つ）。
-   * google の層をかけ、同じハッシュのページで画面で直した文字を見つける */
-  local?: { deck: Dict; hashes: Record<string, string[]> };
+   * google の層をかけ、同じハッシュのページで画面で直した文字を見つける。pageNames は Deck.pageNames（ファイル名 → ページ ID）で、保存済みのファイル名キーを照合する */
+  local?: { deck: Dict; hashes: Record<string, string[]>; pageNames?: Record<string, string> };
   /** 組むときの警告（Deck.warnings） */
   warnings?: string[];
 };
@@ -487,17 +487,19 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
 const textOf = (e: Dict): string => cells(e).map(([t]) => paras(t).map(ptext).join("\n")).join("\t");
 
 /** 保存したデッキ g の、組んだ形にないもの: 画面で足したページ・要素、直した文字、build の使わないレイアウトとプレースホルダー、テーマの目印 */
-function googleLayer(g: Dict, local: { deck: Dict; hashes: Record<string, string[]> }, out: Diagnostic[]): void {
+function googleLayer(g: Dict, local: NonNullable<LintOpts["local"]>, out: Diagnostic[]): void {
   const sourcePages = new Map<number, number>();
   const sourceIds = new Map<string, string>();
   const hit = (rule: RuleId, page: number, message: string, objectId?: string) =>
     out.push({ rule, layer: "google", severity: RULES[rule].severity, page, message, ...(objectId ? { objectId } : {}) });
   if (!deckMark(g)) hit("google/theme-mark", 0, "マスターにテーマの目印がない（書体・等幅・著作権表示を既定の値で見た）。template でテーマに合わせ直す");
   // 同じ中身のページは ID の末尾のハッシュが同じ。要素は、ページの ID の番号からの差で対応づける（compare の boxes と同じ）
-  const byHash = new Map<string, [Dict, number]>();
+  const byHash = new Map<string, [Dict, number][]>();
   (local.deck.slides ?? []).forEach((s: Dict, k: number) => {
-    for (const h of local.hashes[s.objectId] ?? []) byHash.set(h, [s, k + 1]);
+    for (const h of new Set(local.hashes[s.objectId] ?? []))
+      byHash.set(h, [...(byHash.get(h) ?? []), [s, k + 1]]);
   });
+  const keys = new Map(Object.entries(local.pageNames ?? {}).map(([name, id]) => [id, pageKey(name)]));
   const layouts = new Map<string, Dict>((g.layouts ?? []).map((l: Dict) => [l.objectId, l]));
   (g.slides ?? []).forEach((s: Dict, k: number) => {
     const i = k + 1, h = PAGE_HASH.exec(s.objectId ?? "")?.[1];
@@ -514,9 +516,10 @@ function googleLayer(g: Dict, local: { deck: Dict; hashes: Record<string, string
       if (ph && ph !== "SLIDE_NUMBER" && hasText(e)) hit("google/placeholder", i, `${ph} のプレースホルダーの文字「${cut(shapeText(e), 20)}」。大きさと書体をレイアウトから受け継ぐので、大きさの点検から外れる`, e.objectId);
       else if (!ph && !(e.objectId ?? "").startsWith(`${run}_`)) hit("google/added-element", i, `build が作っていない要素（画面で足したもの）${hasText(e) ? `「${cut(shapeText(e), 20)}」` : ""}。JSON に書かなければ、このページを組み直すと消える`, e.objectId);
     }
-    const match = byHash.get(h);
-    if (!match) return;
-    const [want, sourcePage] = match;
+    const savedKey = PAGE_KEY.exec(s.objectId ?? "")?.[1];
+    const candidates = (byHash.get(h) ?? []).filter(([s]) => !savedKey || keys.get(s.objectId) === savedKey);
+    if (candidates.length !== 1) return; // 同じ中身だけでは、元のファイルは決まらない
+    const [want, sourcePage] = candidates[0]!;
     sourcePages.set(i, sourcePage);
     const actual = elementBoxes(s), a = elementBoxes(want);
     const tx = (g.pageSize ? mag(g.pageSize.width) : PAGE_W) / 12700 * 0.0025;
@@ -541,7 +544,7 @@ function googleLayer(g: Dict, local: { deck: Dict; hashes: Record<string, string
 export function locate(ds: Diagnostic[], deck: { slides: string[]; specIndex: Record<string, [string, string][]>; specLocs: Record<string, string> }): Diagnostic[] {
   const byText = specWhere(deck);
   return ds.map((d) => {
-    const sourceId = d.sourceObjectId ?? d.objectId, sourcePage = d.sourcePage ?? d.page;
+    const sourceId = d.sourceObjectId ?? (d.sourcePage === undefined ? d.objectId : undefined), sourcePage = d.sourcePage ?? d.page;
     const at = d.where || (sourceId && deck.specLocs[sourceId]) || (sourcePage ? byText(`p${sourcePage}: ${d.message}`).replace(/^（|）$/g, "") : "");
     return at ? { ...d, where: at } : d;
   });

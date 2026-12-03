@@ -148,9 +148,13 @@ async function deckLint(a: Args, l: Loaded, p: Presentation, google?: Dict, font
   const metrics = (fonts ?? await deckFonts(a, l, p)).map((f) => readFont(f.data, f.family, f.weight));
   let local;
   if (google) {
-    const { reqs } = resolveBuild(l.deck as never, deckThemeTools, google, targetTheme);
-    const [, h, , withNotes] = pagesOf(l.deck as never, reqs);
-    local = { deck: p, hashes: Object.fromEntries(l.deck.slides.map((s) => [s, [h[s]!, withNotes[s]!]])) };
+    let hashes: Record<string, string[]> = {};
+    if (targetTheme) {
+      const { reqs } = resolveBuild(l.deck as never, deckThemeTools, google, targetTheme);
+      const [, h, , withNotes] = pagesOf(l.deck as never, reqs);
+      hashes = Object.fromEntries(l.deck.slides.map((s) => [s, [h[s]!, withNotes[s]!]]));
+    }
+    local = { deck: p, hashes, pageNames: l.deck.pageNames };
   }
   return locate(await lint(google ?? p, { copyright: loadOpts(a).copyright, metrics, warnings: l.deck.warnings, local }), l.deck);
 }
@@ -171,7 +175,7 @@ function targetOpts(a: Args, p: Dict, file: string) {
 
 /** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
 async function remote(a: Args, pid: string, file: string, fields: string) {
-  const p = await request("GET", `${SLIDES}/${pid}${fields ? `?fields=${fields}` : ""}`);
+  const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
   const { mark, o } = targetOpts(a, p, file);
   const t = loadTheme(mark, o.themeFiles);
   // shortcut: テーマのファイルがないデッキ（ほかの人のテーマ）は、Python はデッキが持つ値で組む。ここではまだ止める
@@ -208,9 +212,12 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     case "lint": {
       need(a, 2);
       const pid = one(a, "--presentation");
-      const target = pid ? await remote(a, fileId(pid), a.pos[1]!, "") : undefined;
-      const [l, p] = target ? [target.l, presentationOf(target.l)] : await local(a);
-      const ds = await deckLint(a, l, p, target?.p, undefined, target?.own);
+      const google = pid ? await request("GET", `${SLIDES}/${fileId(pid)}`) : undefined;
+      const mark = google ? deckTheme(google) : null;
+      const theme = loadTheme(mark, loadOpts(a).themeFiles);
+      const opts = google && theme ? targetOpts(a, google, a.pos[1]!).o : loadOpts(a);
+      const l = await loadDeck(a.pos[1]!, opts), p = presentationOf(l);
+      const ds = await deckLint(a, l, p, google, undefined, theme ? [mark!, theme] : undefined);
       out({ file: a.pos[1], slides: l.deck.slides.length, diagnostics: ds });
       if (ds.some((d) => d.severity === "error")) process.exitCode = 1;
       return;

@@ -15,6 +15,7 @@ import { makeDeck } from "../src/deck.ts";
 import { deckContext, loadTheme, resolved, useBrand } from "../src/theme.ts";
 import { structureDiff } from "../src/compare.ts";
 import { pagesOf, resolveBuild } from "../src/google/build.ts";
+import { pageKey } from "../src/google/notes.ts";
 import { loadDeck, presentationOf } from "../src/engine.ts";
 import { toHtml } from "../src/html.ts";
 import { lint, locate, RULES, type Diagnostic, type Rule } from "../src/lint.ts";
@@ -216,6 +217,22 @@ test("CLI の Google lint は保存先のテーマ・レイアウトで照合し
       expect(edits.map((d) => [d.page, d.objectId, d.sourcePage, d.where])).toEqual([[2, changed.objectId, 1, "first.json.body[0]"]]);
       expect(edits[0]!.sourceObjectId).toBeTruthy();
       expect(ds.find((d) => d.rule === "json/tbd" && d.objectId === changed.objectId)?.where).toBe("first.json.body[0]");
+      if (theme === "navy") {
+        // build できない保存先も、読み取りだけの点検は続ける。
+        for (const m of google.masters) for (const e of m.pageElements ?? []) delete e.description;
+        google.layouts = [];
+        for (const marker of [null, "ai-deck-factory theme=unknown-for-lint"]) {
+          google.masters[0].pageElements[0].description = marker;
+          logs.length = 0;
+          console.log = (s: string) => { logs.push(s); };
+          await main(["lint", file, "--presentation", "target_deck", "--fonts", fonts, "--copyright", "© Example", "--company", "Example"]);
+          console.log = print;
+          const ds: Diagnostic[] = JSON.parse(logs.join("\n")).diagnostics;
+          expect(ds.some((d) => d.rule === "google/theme-mark")).toBe(marker === null);
+          expect(ds.some((d) => d.rule === "json/tbd")).toBe(true);
+          expect(ds.find((d) => d.rule === "json/tbd")?.where).toBeUndefined();
+        }
+      }
     }
   } finally {
     console.log = print;
@@ -225,3 +242,47 @@ test("CLI の Google lint は保存先のテーマ・レイアウトで照合し
     rmSync(dir, { recursive: true, force: true });
   }
 }, 120_000);
+
+test("同じ中身でもファイル名キーで元ページを区別し、一意でなければ元の場所を推測しない", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "od-lint-identity-"));
+  try {
+    const file = join(dir, "deck.json");
+    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
+    for (const name of ["first", "second"])
+      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v1", kind: "page", type: "slide", foot: false, body: [{ type: "text", text: "同じ本文" }] }));
+    const l = await loadDeck(file, { ...OPTS, run: "same" }), local = presentationOf(l);
+    const [, hashes, , withNotes] = pagesOf(l.deck as never, l.requests as never);
+    const [first, second] = l.deck.slides as [string, string];
+    expect(hashes[first]).toBe(hashes[second]);
+    expect(withNotes[first]).toBe(withNotes[second]);
+    const opts = { local: { deck: local, hashes: Object.fromEntries(l.deck.slides.map((s) => [s, [hashes[s]!, withNotes[s]!, hashes[s]!]])), pageNames: l.deck.pageNames } };
+    for (const hash of [hashes[first], withNotes[first]]) {
+      const g = structuredClone(local);
+      const changed = g.slides[0].pageElements.find((e: any) => l.deck.specLocs[e.objectId] === "first.json.body[0]");
+      changed.shape.text.textElements.find((t: any) => t.textRun).textRun.content = "要確認 全面置換\n";
+      g.slides.forEach((s: any, i: number) => { s.objectId += `k${pageKey(i ? "second" : "first")}h${hash}`; });
+      g.slides.reverse();
+      const run = () => lint(g, opts).then((ds) => locate(ds, l.deck));
+      const ds = await run();
+      expect(ds.filter((d) => d.rule === "google/edited-text").map((d) => [d.page, d.sourcePage, d.where])).toEqual([[2, 1, "first.json.body[0]"]]);
+      expect(ds.find((d) => d.rule === "json/tbd" && d.objectId === changed.objectId)?.where).toBe("first.json.body[0]");
+      for (const key of ["", `k${pageKey("unknown")}`]) {
+        g.slides.forEach((s: any) => { s.objectId = s.objectId.replace(/(?:k[0-9a-f]{8})?h[0-9a-f]{16}$/, `${key}h${hash}`); });
+        // 同じ run の図形 ID でも、曖昧なページの出典として流用しない。
+        const ds = await run(), tbd = ds.find((d) => d.rule === "json/tbd" && d.objectId === changed.objectId)!;
+        expect(tbd).toBeDefined();
+        expect([tbd.sourcePage, tbd.sourceObjectId, tbd.where]).toEqual([0, undefined, undefined]);
+        expect(ds.some((d) => d.rule === "google/edited-text")).toBe(false);
+      }
+      // キーのない旧形式も、ハッシュの候補が 1 枚だけなら引ける。
+      opts.local.deck = { ...local, slides: [local.slides[0]] };
+      g.slides[1].objectId = `${first}h${hash}`;
+      expect((await run()).find((d) => d.rule === "google/edited-text")?.where).toBe("first.json.body[0]");
+      g.slides[1].objectId = `${first}k${pageKey("unknown")}h${hash}`;
+      expect((await run()).some((d) => d.rule === "google/edited-text")).toBe(false);
+      opts.local.deck = local;
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
