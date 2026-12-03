@@ -20,6 +20,7 @@ export interface BuildDeck {
   run: string; // この組みの ID の先頭（"r0" なら r0_0001…）
   pageNames: Record<string, string>; // JSON のページのファイル名（拡張子なし）→ ページの ID
   warnings: unknown[];
+  icons?: Record<string, Set<string>>; // 元のページの ID → 使う Iconify の名前
 }
 
 /** build が使う、テーマとデッキの部品（deck の作業の theme.ts が持つ。Python の resolved・deck_font・theme_diff・theme_pages・theme_reqs・deck_parts・need_brand）。 */
@@ -257,6 +258,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
       cur.splice(k, 0, x);
     }
   });
+  await checkIcons(deck.slides.filter((s) => !(s in keep)).flatMap((s) => [...(deck.icons?.[s] ?? [])]));
   CLOCK.lap("差分を出す");
   return { p, themed, font: tools.deckFont(q), ids, keep, frozen: new Set([...frozen].filter((s) => s in keep)), body, old, moves,
     rebuilt: deck.slides.flatMap((s, i) => (s in keep ? [] : [i + 1])) };

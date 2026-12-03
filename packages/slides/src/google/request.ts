@@ -173,7 +173,8 @@ export function tempDir(): string {
 
 export const THUMB_PER_MIN = 60; // ページの画像は 1 人 1 分 60 回まで（Slides API の expensive read）
 export const THUMB_LOG = join(tempDir(), `gapi_thumbnails_${user()}`); // この機械で画像を取った時刻。Python の build も同じファイルに書き、上限を分け合う
-export const thumbs = { log: THUMB_LOG }; // pace の既定のファイル（テストが差し替える）
+// macOS の open(2) の O_EXLOCK は 0x20。flock と同じ錠になる（Node の fs.constants にない）
+export const thumbs = { log: THUMB_LOG, lock: process.platform === "darwin" ? 0x20 : 0 }; // pace の既定のファイル（テストが差し替える）
 
 /** ページの画像を取る前に呼ぶ。この機械で直前の window 秒に limit 回取っていたら、空くまで待つ（超えると 429 で、分の枠が明けるまで止まる）。
  * ファイルの形は Python と同じ（epoch 秒を空白で区切る）。macOS では Python の flock と同じ錠を取り、Python と同じに書き直す。
@@ -185,14 +186,14 @@ export async function pace(path = thumbs.log, limit = THUMB_PER_MIN, window = 61
   for (;;) {
     let w: number;
     try {
-      const fd = openSync(path, constants.O_RDWR | constants.O_APPEND | constants.O_CREAT | EXLOCK, 0o666); // a+ と同じに、なければ作る
+      const fd = openSync(path, constants.O_RDWR | constants.O_APPEND | constants.O_CREAT | thumbs.lock, 0o666); // a+ と同じに、なければ作る
       try {
         const now = net.now();
         const all = (readFileSync(fd, "utf8").match(/\d+(?:\.\d+)?/g) ?? []).map(Number); // 数でないものは読み飛ばす
         const ts = all.filter((t) => now - t < window).sort((a, b) => a - b);
         if (ts.length < limit) {
           const line = [...ts, now].map(pyFloat).join(" ");
-          if (EXLOCK) {
+          if (thumbs.lock) {
             ftruncateSync(fd, 0);
             writeSync(fd, line);
           } else {
@@ -216,7 +217,6 @@ export async function pace(path = thumbs.log, limit = THUMB_PER_MIN, window = 61
     await net.sleep(w);
   }
 }
-const EXLOCK = process.platform === "darwin" ? 0x20 : 0; // macOS の open(2) の O_EXLOCK。flock と同じ錠になる（Node の fs.constants にない）
 const PRUNE = 1000; // 錠のない OS で、窓を出た時刻がこれより多ければファイルを置き換える（読むたびの大きさを抑える）
 
 /** Google が描いたページの画像（1600 × 900）の情報。contentUrl は 30 分で切れ、知っていれば誰でも開ける（人に見せない）。上限を見越して待つ（pace）。 */

@@ -180,7 +180,6 @@ async function remote(a: Args, pid: string, file: string, fields: string) {
   const t = loadTheme(mark, o.themeFiles);
   // テーマのファイルがないデッキ（ほかの人のテーマ）は、デッキが持つ値で組み、マスターは書き換えない
   const l = await loadDeck(file, t ? o : { ...o, deck: { masters: p.masters, layouts: p.layouts } });
-  await checkIcons(l.deck.icons);
   return { p, mark, own: t ? ([mark!, t] as [string, Dict]) : null, l, o };
 }
 
@@ -254,6 +253,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const [, tpl, folder, name, file] = a.pos as [string, string, string, string, string];
       if (!/^\d{8}_/.test(name)) throw new OdError("Drive 上の名前は YYYYMMDD_ で始める: " + name);
       const { own, l } = await remote(a, fileId(tpl), file, DECK_FIELDS); // テンプレートのテーマで組む（複製は同じ目印を持つ）
+      await checkIcons(Object.values(l.deck.icons).flatMap((names) => [...names]));
       deckThemeTools.needBrand(); // 複製する前に止める
       const pid = (await request("POST", `${DRIVE}/files/${fileId(tpl)}/copy?supportsAllDrives=true&fields=id`, { name, parents: [folderId(folder)] })).id as string;
       try {

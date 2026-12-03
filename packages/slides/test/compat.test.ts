@@ -4,8 +4,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setToken } from "../src/google/auth.ts";
-import { checkIcons, iconsOk } from "../src/google/build.ts";
+import { checkIcons, iconsOk, pagesOf } from "../src/google/build.ts";
 import { net } from "../src/google/net.ts";
+import { pageKey } from "../src/google/notes.ts";
 import { DRIVE, SLIDES } from "../src/google/request.ts";
 import { main } from "../src/cli.ts";
 import { renderIcon } from "../src/deck.ts";
@@ -65,6 +66,66 @@ test("plan: テーマのファイルがなければデッキの値で組み、�
   expect(heads.map((u) => u.replace("https://api.iconify.design/", "")).sort()).toEqual(["tabler/circle-check.svg", "tabler/database.svg"]);
   expect((await plan("--theme-file", file)).theme).toEqual(["NAVY"]);
   expect(heads.length).toBe(2); // 確かめた名前は、もう問い合わせない
+});
+
+test("plan・build は残すページのアイコンを確かめず、new は複製前に全ページを確かめる", async () => {
+  const file = join(dir, "partial.json");
+  const first = join(dir, "first.json"), second = join(dir, "second.json");
+  const page = (path: string, title: string, icon: string) => writeFileSync(path, JSON.stringify({
+    apiVersion: "slides/v1", kind: "page", title, body: [{ type: "list", icon, items: ["本文"] }],
+  }));
+  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "部分更新", theme: "navy", pages: [first, second] }));
+  page(first, "前", "tabler:database");
+  page(second, "残すページ", "tabler:circle-check");
+  const old = await loadDeck(file, { copyright: "© Example", run: "r0" });
+  const [, hashes] = pagesOf(old.deck, old.requests);
+  const names = Object.fromEntries(Object.entries(old.deck.pageNames).map(([name, sid]) => [sid, name]));
+  const snapshot = { ...old.pages, slides: old.deck.slides.map((sid) => ({ objectId: `${sid}k${pageKey(names[sid]!)}h${hashes[sid]}`, pageElements: [] as Record<string, any>[] })) };
+  page(first, "直したページ", "tabler:database");
+  page(second, "保存しない変更", "nope:missing");
+  let rev = 1;
+  const heads: string[] = [], writes: string[] = [];
+  net.fetch = async (url, init) => {
+    if (init.method === "HEAD") {
+      heads.push(url);
+      return new Response(null, { status: url.includes("/nope/") ? 404 : 200 });
+    }
+    if (init.method === "GET" && url.startsWith(`${SLIDES}/pid?`)) return Response.json({ ...snapshot, revisionId: String(rev) });
+    if (url.includes("/revisions?")) return Response.json({ revisions: [{ id: "rev" }] });
+    if (url.includes("/comments?")) return Response.json({ comments: [] });
+    if (url.includes("fields=appProperties")) return Response.json({ appProperties: {} });
+    if (init.method === "POST" && url.endsWith(":batchUpdate")) {
+      writes.push(url);
+      return Response.json({ writeControl: { requiredRevisionId: String(++rev) } });
+    }
+    if (init.method === "PATCH" && url.startsWith(DRIVE)) return Response.json({});
+    throw new Error(`知らない呼び出し: ${init.method} ${url}`);
+  };
+  setToken("test");
+  iconsOk.file = join(dir, "icons_partial");
+  const command = async (...args: string[]) => {
+    const logs: string[] = [];
+    console.log = (s: string) => void logs.push(s);
+    await main([...args, "--copyright", "© Example"]);
+    return JSON.parse(logs.join("\n"));
+  };
+  expect(await command("plan", "pid", file, first)).toMatchObject({ rebuild: [1], frozen: [2] });
+  expect(await command("build", "pid", file, first)).toMatchObject({ rebuilt: [1], frozen: [2] });
+  expect(heads).toEqual(["https://api.iconify.design/tabler/database.svg"]);
+  expect(writes.length).toBeGreaterThan(0);
+  writes.length = 0;
+  await expect(command("plan", "pid", file, second)).rejects.toThrow("アイコンがない: nope:missing");
+  await expect(command("build", "pid", file, second)).rejects.toThrow("アイコンがない: nope:missing");
+  expect(writes).toEqual([]);
+  const absent = snapshot.slides.pop()!;
+  await expect(command("plan", "pid", file, first)).rejects.toThrow("アイコンがない: nope:missing"); // 未作成のページは選んでいなくても作る
+  snapshot.slides.push(absent);
+  absent.pageElements = [{ shape: { text: { textElements: [{ textRun: { style: { link: { pageObjectId: snapshot.slides[0]!.objectId } } } }] } } }];
+  await expect(command("build", "pid", file, first)).rejects.toThrow("アイコンがない: nope:missing"); // 作り直す先へのリンクを持つページも確かめる
+  absent.pageElements = [];
+  expect(writes).toEqual([]);
+  await expect(command("new", "pid", "folder", "20261203_test", file)).rejects.toThrow("アイコンがない: nope:missing");
+  expect(writes).toEqual([]); // copy は上の fetch が断るので、404 より先ならテストが失敗する
 });
 
 test("checkIcons: ない名前は止め、確かめられない名前は警告して組む", async () => {

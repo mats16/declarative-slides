@@ -34,7 +34,7 @@ export function png(url: string, w = 1024): string {
 }
 
 /** Iconify のアイコン（"tabler:database"）の PNG の URL。color（6 桁）は 1 色のセットにだけ効く。
- * 名前があるかは、組む前に CLI が checkIcons で確かめる（Deck は回線を使わない）。 */
+ * 名前があるかは、組む前に buildPlan と new が checkIcons で確かめる（Deck は回線を使わない）。 */
 export function iconify(name: string, color: string = TEXT, w = 512): string {
   const svg = "https://api.iconify.design/" + name.replace(":", "/") + ".svg";
   return png(`${svg}?color=%23${color}`, w);
@@ -78,7 +78,7 @@ export class Deck {
   slides: string[] = [];
   images: string[] = [];
   /** 使った Iconify のアイコンの名前（組む前に checkIcons が確かめる） */
-  icons = new Set<string>();
+  icons: Record<string, Set<string>> = {};
   n = 0;
   /** 濃紺の地のページ（表紙・扉。フッターとページ番号を SUB_ON_NAVY にする） */
   dark = new Set<string>();
@@ -529,7 +529,7 @@ export class Deck {
     const { name, x, y, size } = o;
     const color = hexOf(o.color ?? TEXT); // 画像の色はテーマの色を指せないので、デッキの配色の 6 桁にする
     if (!/^[0-9A-Fa-f]{6}$/.test(String(color))) throw new OdError(`アイコンの色は役割の名前か 6 桁で渡す: ${name} に '${color}'`);
-    if (name.includes(":")) this.icons.add(name);
+    if (name.includes(":")) (this.icons[sid] ??= new Set()).add(name);
     return this.image(sid, { src: name.includes(":") ? iconify(name, color) : renderIcon(name, color), x, y, w: size, h: size, alt: name });
   }
 

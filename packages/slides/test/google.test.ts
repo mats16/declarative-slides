@@ -100,7 +100,9 @@ describe("gapi", () => {
     }
   });
 
-  test("request の取り直し", async () => {
+  for (const lock of new Set([thumbs.lock, 0])) test(`request の取り直し（錠 ${lock}）`, async () => {
+    const oldLock = thumbs.lock;
+    thumbs.lock = lock;
     const d = mkdtempSync(join(tmpdir(), "gapi_"));
     const log = thumbs.log;
     thumbs.log = join(d, "thumbs");
@@ -114,7 +116,7 @@ describe("gapi", () => {
       };
       expect(await request("GET", "https://example.invalid", undefined, { paced: true })).toEqual({});
       expect(slept).toEqual([5]); // 明けた枠なら、前の 5 秒で取り直す
-      expect(readFileSync(thumbs.log, "utf8").split(" ").length).toBe(2); // 取り直しも、上限を見越して数える
+      expect(readFileSync(thumbs.log, "utf8").trim().split(/\s+/).map(Number).length).toBe(2); // 取り直しも、上限を見越して数える
       calls = [{ url: "", init: {} }]; // 1 回目を 429 にしない
       HOLD[0] = Date.now() / 1000 + 30; // ほかの取り手が 429 で枠を待っている
       expect(await request("GET", "https://example.invalid")).toEqual({});
@@ -178,11 +180,14 @@ describe("gapi", () => {
       expect(slept).toEqual([5, 15, 30, 60]);
     } finally {
       thumbs.log = log;
+      thumbs.lock = oldLock;
       rmSync(d, { recursive: true, force: true });
     }
   });
 
-  test("pace: 上限に届いたら、いちばん古い 1 回が窓を出るまで待つ", async () => {
+  for (const lock of new Set([thumbs.lock, 0])) test(`pace: 上限に届いたら、いちばん古い 1 回が窓を出るまで待つ（錠 ${lock}）`, async () => {
+    const oldLock = thumbs.lock;
+    thumbs.lock = lock;
     const d = mkdtempSync(join(tmpdir(), "gapi_"));
     try {
       const log = join(d, "t");
@@ -195,13 +200,17 @@ describe("gapi", () => {
       await pace(log, 3, 0.75);
       expect(PACED.length).toBe(1);
       expect(PACED).toEqual([0.25]); // いちばん古い 1 回（0.5 秒前）が 0.75 秒の窓を出るまで
-      expect(readFileSync(log, "utf8").split(/\s+/).length).toBeLessThanOrEqual(3);
+      expect(readFileSync(log, "utf8").trim().split(/\s+/).map(Number).filter((t) => clock - t < 0.75)).toEqual([1023.75, 1024, 1024.25]);
+      writeFileSync(log, Array(1002).fill(clock - 1).join(" "));
+      await pace(log, 3, 0.75);
+      expect(readFileSync(log, "utf8").trim().split(/\s+/).map(Number)).toEqual([clock]); // 追記でも、古い記録が閾値を超えたら刈る
       writeFileSync(log, "x 1.5.6"); // 壊れた中身は読み飛ばす
       await pace(log, 3, 0.75);
       expect(PACED.length).toBe(1);
       await pace(join(d, "no", "such"), 3); // 書けないところでも止まらない
       expect(basename(thumbs.log)).toBe(`gapi_thumbnails_${user()}`); // Python と同じファイルの名前
     } finally {
+      thumbs.lock = oldLock;
       rmSync(d, { recursive: true, force: true });
     }
   });
