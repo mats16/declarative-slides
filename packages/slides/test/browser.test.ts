@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -54,7 +54,7 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
     for (const text of [null, "{", "null", JSON.stringify({ ...page, body: "配列でない" })]) {
       const bad = await compile(input, { ...B, files: text === null ? {} : { [source]: text } });
       expect(bad.presentation).toBeNull();
-      expect(bad.diagnostics).toMatchObject([{ file: source }]);
+      expect(bad.diagnostics).toMatchObject([{ file: text === null && compile === compileDeck ? ref : source }]);
       expect(bad.diagnostics[0]!.where).toStartWith(ref);
       expect(bad.diagnostics[0]!.message).toStartWith(ref);
     }
@@ -66,6 +66,29 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
 
 const at = (o: unknown, ptr: string): any => ptr.split("/").slice(1).reduce((x: any, k) => x[k.replace(/~1/g, "/").replace(/~0/g, "~")], o);
 const find = (els: any[], path: string): any => els.flatMap((e) => [e, ...(e.elementGroup?.children ?? [])]).find((e) => e.odPath === path);
+
+test("symlink/.. のディスクの原稿と仮想ファイルは、実際に読んだほうの出典を返す", () => withDir(async (dir) => {
+  mkdirSync(join(dir, "real/sub"), { recursive: true });
+  symlinkSync(join(dir, "real/sub"), join(dir, "link"), "dir");
+  const ref = `${dir}/link/../page.json`, normalized = join(dir, "page.json"), disk = join(dir, "real/page.json");
+  const page = (title: string) => ({ apiVersion: "slides/v1", kind: "page", title: title.repeat(80), body: [] });
+  writeFileSync(normalized, JSON.stringify(page("別")));
+  writeFileSync(disk, JSON.stringify(page("実")));
+  const input = { name: "symlink", pages: [ref] };
+  for (const overlay of [false, true]) {
+    const file = overlay ? normalized : ref, title = page(overlay ? "仮" : "実").title;
+    const c = await compileDeck(input, { ...B, files: overlay ? { [normalized]: JSON.stringify(page("仮")) } : {} });
+    expect(c.presentation!.slides![0]).toMatchObject({ odFile: file, odPath: "" });
+    const heading = find(c.presentation!.slides![0]!.pageElements, "/title");
+    expect(heading.shape.text.textElements.map((t: any) => t.textRun?.content ?? "").join("").trimEnd()).toBe(title);
+    expect(c.diagnostics).toMatchObject([{ file, path: "/title", where: `${ref}.title` }]);
+  }
+  writeFileSync(disk, "{");
+  const invalid = await compileDeck(input, B);
+  expect(invalid.diagnostics).toMatchObject([{ file: ref, where: ref, path: "" }]);
+  const missing = `${dir}/link/../missing.json`;
+  expect((await compileDeck([missing], B)).diagnostics).toMatchObject([{ file: missing, where: missing, path: "" }]);
+}));
 
 test("ページ・表紙・章扉の文字は各フィールドを指し、ページと本文の場所も保つ", async () => {
   const pages = [

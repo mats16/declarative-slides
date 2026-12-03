@@ -1,6 +1,6 @@
 // 組むときに読むファイル（ページの JSON、手元の画像、テーマ、テンプレート、asset）。
 // 呼ぶ側が中身を渡せば（useFiles）、ホストのファイルより先にそれを読む。ブラウザーでは渡したものしか読まない（host-browser.ts）。
-import { readFileSync, resolve, statSync } from "#host";
+import { readFilePath, readFileSync, resolve, statSync } from "#host";
 import { OdError } from "@od/core/errors";
 
 let files = new Map<string, string | Uint8Array>();
@@ -20,10 +20,16 @@ export function useFiles(f: Record<string, string | Uint8Array> = {}): void {
   files = new Map(Object.entries(f).map(([k, v]) => [resolve(k), v]));
 }
 
+/** 仮想ファイルは正規化したキー、ディスクは symlink/.. を含む読込パスを保ち、同じ選択で中身を読む。 */
+export function textSource(p: string): { file: string; read(): string } {
+  const key = resolve(p), v = files.get(key);
+  return v === undefined
+    ? { file: readFilePath(p), read: () => readFileSync(p, "utf8") }
+    : { file: key, read: () => typeof v === "string" ? v : new TextDecoder().decode(v) };
+}
+
 export function readText(p: string): string {
-  const v = files.get(resolve(p));
-  if (v === undefined) return readFileSync(p, "utf8");
-  return typeof v === "string" ? v : new TextDecoder().decode(v);
+  return textSource(p).read();
 }
 
 export function readJson(p: string): any {

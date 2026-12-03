@@ -22,6 +22,7 @@ const norm = (p: string): string => {
   return out.join("/");
 };
 export const resolve = (...ps: string[]): string => "/" + norm(ps.reduce((a, p) => (isAbsolute(p) ? p : `${a}/${p}`), cwd()));
+export const readFilePath = resolve;
 export const join = (...ps: string[]): string => {
   const p = ps.filter(Boolean).join("/"), n = norm(p);
   return isAbsolute(p) ? `/${n}` : n || ".";

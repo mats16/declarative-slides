@@ -5,3 +5,4 @@ export { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 export { AsyncLocalStorage } from "node:async_hooks";
 export { isDeepStrictEqual } from "node:util";
 export const cwd = (): string => process.cwd();
+export const readFilePath = (p: string): string => p;

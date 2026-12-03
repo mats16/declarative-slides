@@ -1,5 +1,5 @@
 // JSON のページのファイルを読んで、ページごとに Deck を呼ぶ（build_slides.py の spec_files・spec_page・spec_where と Deck.spec を写した）。
-import { basename, cwd, dirname, isAbsolute, join, relative, resolve } from "#host";
+import { basename, cwd, dirname, isAbsolute, join, relative } from "#host";
 import { OdError } from "@od/core/errors";
 import { chars } from "@od/core/py";
 import type { Part, Parts } from "@od/core/text";
@@ -8,7 +8,7 @@ import { bandH } from "../measure.ts";
 import { specColor, specMd, specPlain } from "./md.ts";
 import { SpecPage } from "./page.ts";
 import { JsonError, parseJson } from "./json.ts";
-import { FileInputError, readText } from "../read.ts";
+import { FileInputError, textSource } from "../read.ts";
 import { asciiDigits, copyFloats, fixed, PY_SPACE, pyRepr, pyStr } from "./py.ts";
 import { API_V2, fromV2 } from "./v2.ts";
 import { has, isDict, SPEC_DECK, SPEC_EL, SPEC_PAGE, specCheck, type Obj } from "./schema.ts";
@@ -88,23 +88,23 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
   base = base || cwd();
   if (typeof src === "string") {
     const path = isAbsolute(src) ? src : join(base, src);
-    const fileIdentity = resolve(path);
+    const input = textSource(path);
     where = where || src;
     let text: string;
     try {
-      text = readText(path);
+      text = input.read();
     } catch (e) {
-      throw new FileInputError(`${where}: 読めない（${osError(e as NodeJS.ErrnoException, path)}）`, sourceFile ?? fileIdentity, where);
+      throw new FileInputError(`${where}: 読めない（${osError(e as NodeJS.ErrnoException, path)}）`, sourceFile ?? input.file, where);
     }
     let o: unknown;
     try {
       o = parseJson(text);
     } catch (e) {
-      if (e instanceof JsonError) throw new FileInputError(`${where}: 読めない（${e.message}）`, sourceFile ?? fileIdentity, where);
+      if (e instanceof JsonError) throw new FileInputError(`${where}: 読めない（${e.message}）`, sourceFile ?? input.file, where);
       throw e;
     }
     if (read !== null) read.push(path);
-    yield* specFiles(o, dirname(path), where, true, read, source, fileIdentity);
+    yield* specFiles(o, dirname(path), where, true, read, source, input.file);
     return;
   }
   where = where || "spec";
