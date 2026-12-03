@@ -264,6 +264,8 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     });
   }
   const onKey = (e: KeyboardEvent): void => {
+    // マウスで残ったフォーカスからキー操作に替えても、次のクリックを表示だけで消費しない。
+    if (ui.contains(document.activeElement)) { focused = true; sync(); }
     if (e.target === num || e.metaKey || e.ctrlKey || e.altKey) return; // ページ番号を打っている間と、ブラウザーのショートカット（⌘F など）は取らない
     if (e.key === " " && e.target !== root) return; // ボタンの Space は、ページ送りにせず標準の押す動作を残す
     if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") show(page + 1);

@@ -48,6 +48,7 @@ test.skipIf(!existsSync(CHROME))("操作ボタンの Space を奪わず、メニ
     const menu = root.querySelector<HTMLElement>('[role="menu"]')!;
     more.focus();
     check(!key(more, " ").defaultPrevented && viewer.page === 0, "Space はボタンの標準操作に残す");
+    check(menu.parentElement!.style.opacity === "1", "ボタンにフォーカスを残したままキーを押してもパネルを出す");
     more.click();
     check(document.activeElement === menu.querySelector("button"), "開くと最初の項目にフォーカスする");
     check(Boolean(more.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING), "Tab の順でトリガーの後にメニューがある");
@@ -55,7 +56,8 @@ test.skipIf(!existsSync(CHROME))("操作ボタンの Space を奪わず、メニ
     check(!key(first, " ").defaultPrevented, "メニューの項目でも Space を残す");
     first.click();
     check(document.activeElement === more && menu.style.display === "none", "項目を押すとトリガーに戻る");
-    more.click();
+    key(more, " "); more.click();
+    check(document.activeElement === first && menu.style.display === "block", "もう一度キーで開いても最初の項目に入る");
     key(document.activeElement!, "Escape");
     check(document.activeElement === more && menu.style.display === "none", "Escape でトリガーに戻る");
     root.focus(); key(root, "L", true);
@@ -76,6 +78,9 @@ test.skipIf(!existsSync(CHROME))("操作ボタンの Space を奪わず、メニ
     check(document.activeElement === root, "ペンを止めても非表示のボタンにフォーカスを残さない");
     key(root, " ");
     check(viewer.page === 1, "ビューアー自身の Space はページを送る");
+    const num = root.querySelector("input")!;
+    num.focus(); key(num, "Escape");
+    check(document.activeElement === root && menu.parentElement!.style.opacity === "0", "ページ番号から Escape で戻るとパネルも隠す");
     viewer.destroy();
   });
 }, 60_000);
