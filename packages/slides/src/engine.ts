@@ -52,10 +52,11 @@ function templatePages(dir: string): { masters: Dict[]; layouts: Dict[]; images:
 }
 
 export type Loaded = { deck: Deck; pages: Dict; requests: Dict[]; theme: string };
+export type DeckInput = string | Dict | (string | Dict)[];
 
 /** deck.json（か 1 ページの JSON）を解いて組む。Google は呼ばない。
  * input はファイルのパスか、JSON の値そのもの（ページ・ページの並び・デッキ）。値で渡したときは、中のパスと assetsDirs をカレントディレクトリから解く */
-export async function loadDeck(input: string | Dict | Dict[], o: LoadOpts): Promise<Loaded> {
+export async function loadDeck(input: DeckInput, o: LoadOpts): Promise<Loaded> {
   return compile(async () => {
     const file = typeof input === "string" ? resolve(input) : null;
     const data = file ? JSON.parse(readFileSync(file, "utf8")) : input;

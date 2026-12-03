@@ -6,11 +6,11 @@ import { homedir } from "node:os";
 import { extname, join } from "node:path";
 import { pickWidths, readFont } from "@od/core/font";
 import { sfntTables, subsetTables, toWoff2 } from "@od/core/subset";
-import { loadDeck, presentationOf, type Loaded, type LoadOpts } from "./engine.ts";
+import { loadDeck, presentationOf, type DeckInput, type Loaded, type LoadOpts } from "./engine.ts";
 import { esc, toSvg, type Presentation, type ResolveImage } from "./svg.ts";
 import { fetchFonts, type FontFile } from "./raster.ts";
 import { lint, locate, type Diagnostic } from "./lint.ts";
-import { deckFont, type Dict } from "./theme.ts";
+import { deckFont } from "./theme.ts";
 import { VIEWER_JS } from "./viewer.gen.ts";
 
 const SUBSET = /^Noto (Sans|Serif)( |$)/;
@@ -100,7 +100,7 @@ export function deckFonts(dir: string, l: Loaded, p: Presentation, selection?: n
 
 /** JSON のページ（ファイルのパスか値）から、そのまま開ける index.html の中身を作る（組む・書体・画像・lint をまとめて行う）。
  * fontsDir は書体を置くフォルダ（既定 ~/.cache/od-slides/fonts。なければ Google Fonts から取る） */
-export async function htmlSlides(input: string | Dict | Dict[], o: Partial<LoadOpts> & { fontsDir?: string; title?: string } = {}): Promise<string> {
+export async function htmlSlides(input: DeckInput, o: Partial<LoadOpts> & { fontsDir?: string; title?: string } = {}): Promise<string> {
   const opts = { ...o, copyright: o.copyright ?? "" };
   const l = await loadDeck(input, opts);
   const p = presentationOf(l) as Presentation;

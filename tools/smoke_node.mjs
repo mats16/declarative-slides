@@ -41,7 +41,7 @@ assert.ok((await lint(p, { copyright: "Node smoke" })).every((d) => d.rule && d.
 assert.ok(createRenderer().renderPage(p, 0).svg.startsWith("<svg"));
 `);
   run("node", ["lib.mjs"]);
-  writeFileSync(join(d, "types.ts"), `import { loadDeck } from "od-slides";\nimport { createRenderer } from "od-slides/browser";\nimport { mountViewer } from "od-slides/viewer";\nexport const f: [typeof loadDeck, typeof createRenderer, typeof mountViewer] = [loadDeck, createRenderer, mountViewer];\n`);
+  writeFileSync(join(d, "types.ts"), `import { loadDeck, htmlSlides, type DeckInput } from "od-slides";\nimport { createRenderer } from "od-slides/browser";\nimport { mountViewer } from "od-slides/viewer";\nexport const f: [typeof loadDeck, typeof createRenderer, typeof mountViewer] = [loadDeck, createRenderer, mountViewer];\nconst input: DeckInput = [${JSON.stringify(cover)}, { title: "値のページ", body: [] }];\nexport const mixed = () => Promise.all([loadDeck(input, { copyright: "" }), htmlSlides(input)]);\nexport const paths = () => Promise.all([loadDeck([${JSON.stringify(cover)}], { copyright: "" }), htmlSlides([${JSON.stringify(cover)}])]);\n`);
   run(join(root, "node_modules/.bin/tsc"), ["--noEmit", "--strict", "--module", "nodenext", "--moduleResolution", "nodenext", "--target", "es2022", "--lib", "es2022,dom", "--skipLibCheck", "false", "--types", "node", "--typeRoots", join(root, "node_modules/@types"), "types.ts"]);
 
   // CLI（npx と bunx。wasm を読む render と、書体を埋め込む html も通す）

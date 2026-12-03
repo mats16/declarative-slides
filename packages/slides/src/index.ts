@@ -1,5 +1,5 @@
 // Node/Bun 向けのライブラリ入口。ブラウザでは od-slides/browser を使う。
-export { loadDeck, presentationOf, type LoadOpts, type Loaded } from "./engine.ts";
+export { loadDeck, presentationOf, type DeckInput, type LoadOpts, type Loaded } from "./engine.ts";
 export { Deck, makeDeck } from "./deck.ts";
 export { createRenderer, type Presentation, type ResolveImage, type Renderer } from "./browser.ts";
 export { toSvg } from "./svg.ts";
