@@ -369,7 +369,7 @@ Google のテンプレートのレイアウトにある置き物（ロゴ、線�
 
 Google のデッキに目印は書かない。手元のデッキの版面を、今の lint のページの対応づけで引く。
 
-- `od-slides lint deck.json --presentation <URL>` は、いつも同じ JSON から手元のデッキを組み、Google のページと対応づけている（`google` の層。build がページの ID の末尾に付ける中身のハッシュ（`pagesOf`）と、ファイル名のキー（`pageNames`）を使う。[lint.md](lint.md)）。
+- `d2slides lint deck.json --presentation <URL>` は、いつも同じ JSON から手元のデッキを組み、Google のページと対応づけている（`google` の層。build がページの ID の末尾に付ける中身のハッシュ（`pagesOf`）と、ファイル名のキー（`pageNames`）を使う。[lint.md](lint.md)）。
 - 手元の `Deck` に「ページの ID → 版面の名前」（`Deck.pageLayouts`）を持たせる。lint は、Google のページに対応した手元のページの版面で、本文の領域とフッターの検査をする。
 - 今の `lint()` は `Deck` を受け取らない（`LintOpts` は `copyright`・`metrics`・`warnings`・`local`）。そのため、`LintOpts` に `pageLayouts`（手元のページの ID → 版面の名前）を足し、呼ぶところで渡す。
   - `cli.ts` の lint（123 行あたり）と、`html.ts` の診断（109 行あたり）。どちらも `l.deck` を持っているので、`l.deck.pageLayouts` を渡す。
@@ -457,7 +457,7 @@ issue #12 に段を足し、1 段を 1 issue・1 PR にする。どの段も、�
    - テンプレートを作る流れ（疑似 API）で、パターンの `pageLayout` が `measured()`、書き戻すテーマのファイル、目印から読んだテーマのどれにも残る。
    - 表紙のタイトルの幅: テーマに書いた `title.w` がパターンの `w` に勝つ。書かなければ `w − 2·INSET`（今と同じ要求）。`w` より右に出れば警告する。
    - 検証のエラーと、フッターに重なるときの警告。
-   - Google で一度組み、ページ番号と著作権表示の位置を `od-slides compare` で確かめる（[compare.md](compare.md)）。
+   - Google で一度組み、ページ番号と著作権表示の位置を `d2slides compare` で確かめる（[compare.md](compare.md)）。
 3. **本文のページの名前つきの版面と `areas`。** `extends: "page"` の新しい名前、ページの `pageLayout`・`areas`、組み込みの `image-left`・`image-right`、`Deck.pageLayouts` と lint の引き方、版面ごとの見本のページ。テスト:
    - `image` の画像が領域に置かれ、本文が反対の半分に流れる。
    - `areas` から本文へ矢印を引ける。
@@ -471,7 +471,7 @@ issue #12 に段を足し、1 段を 1 issue・1 PR にする。どの段も、�
    - `CENTER_CROP` で置き換えた画像の `contentUrl` が、切り抜く前と後のどちらの画素か（使い回しの前提。比をハッシュに入れるので、どちらでも正しく組めるが、記録に残す）。
    - 同じ URL で 2 回目の build をすると、本物の画像を使い回し、運ぶのは仮の画像だけになる。
    - `SEND_TO_BACK` した背景が、ページ番号の枠と著作権表示より下にある。
-   - `overlay` の `alpha` が、Google と手元の画像で同じ濃さに見える（`od-slides compare`）。
+   - `overlay` の `alpha` が、Google と手元の画像で同じ濃さに見える（`d2slides compare`）。
    - テスト:
      - `fit` を書かない画像は今と同じ要求になる。
      - `cover` では、仮の PNG での `createImage` と、`replaceImage` が足される。仮の PNG の比が枠と合う。

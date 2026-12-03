@@ -1,12 +1,12 @@
 {
-  "name": "od-slides",
-  "version": "0.1.0-rc.1",
+  "name": "d2slides",
+  "version": "0.1.0-rc.2",
   "private": true,
   "description": "Compile declarative slide JSON into local SVG/WebP/HTML and Google Slides",
   "repository": { "type": "git", "url": "git+https://github.com/mats16/open-declarative-office.git", "directory": "packages/slides" },
   "type": "module",
   "bin": {
-    "od-slides": "./src/cli.ts"
+    "d2slides": "./src/cli.ts"
   },
   "exports": {
     ".": "./src/index.ts",

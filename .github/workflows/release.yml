@@ -37,7 +37,7 @@ jobs:
         run: |
           bun packages/slides/src/cli.ts schema > dist/release/slides-v1.schema.json
           bun packages/slides/src/cli.ts schema --v2 > dist/release/slides-v2.schema.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: npm
           path: dist/release
@@ -57,12 +57,31 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - run: bun build --compile --target=bun-${{ matrix.target }} packages/slides/src/cli.ts --outfile dist/release/od-slides-${{ matrix.target }}
+      - run: bun build --compile --target=bun-${{ matrix.target }} packages/slides/src/cli.ts --outfile dist/release/d2slides-${{ matrix.target }}
       - name: Node・Bun のない PATH で動かす
-        run: sh tools/smoke_bin.sh dist/release/od-slides-${{ matrix.target }} "$(jq -r .version packages/slides/package.json)"
+        run: sh tools/smoke_bin.sh dist/release/d2slides-${{ matrix.target }} "$(jq -r .version packages/slides/package.json)"
       - name: 同梱した依存と Bun の許諾
         run: bun tools/licenses.ts dist/release/THIRD_PARTY_LICENSES.md --binary
-      - uses: actions/upload-artifact@v4
+      - name: wheel に詰め、タグがバイナリの実際の要求を満たすか確かめる（docs/pypi.md）
+        run: |
+          python3 tools/build_wheel.py dist/release/d2slides-${{ matrix.target }} ${{ matrix.target }} "$(jq -r .version packages/slides/package.json)" dist/release
+          sh tools/check_wheel.sh dist/release/d2slides-*.whl
+      - name: pip で空の venv に入れて動かす
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index dist/release/d2slides-*.whl
+          sh tools/smoke_bin.sh "$RUNNER_TEMP/venv/bin/d2slides" "$(jq -r .version packages/slides/package.json)"
+      - name: タグと同じ下限の manylinux のコンテナで動かす（書体は上の点検で取ったものを使う）
+        if: runner.os == 'Linux'
+        run: |
+          tag=$(basename dist/release/d2slides-*.whl .whl)
+          docker run --rm -v "$PWD:/w:ro" -v "$HOME/.cache/d2slides:/root/.cache/d2slides" -w /w \
+            -e V="$(jq -r .version packages/slides/package.json)" "quay.io/pypa/${tag##*-}" \
+            sh -c '/opt/python/cp312-cp312/bin/python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --no-index dist/release/d2slides-*.whl && sh tools/smoke_bin.sh /tmp/venv/bin/d2slides "$V"'
+      - uses: astral-sh/setup-uv@v7
+      - name: uvx で動かす
+        run: test "$(uvx --no-index --from dist/release/d2slides-*.whl d2slides --version)" = "$(jq -r .version packages/slides/package.json)"
+      - uses: actions/upload-artifact@v6
         with:
           name: bin-${{ matrix.target }}
           path: dist/release
@@ -74,14 +93,14 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
         with:
           path: dist/release
           merge-multiple: true
       - name: SHA256SUMS
         working-directory: dist/release
         run: |
-          chmod +x od-slides-*-*64
+          chmod +x d2slides-*-*64
           sha256sum * > SHA256SUMS
           cat SHA256SUMS
       - name: 下書きのリリース（中身を確かめてから公開する。公開すると publish.yml が npm に出す）

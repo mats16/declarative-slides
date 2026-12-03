@@ -41,13 +41,14 @@ if (unresolved.length) throw new Error(`向け直していない import があ�
 writeLicenses(join(out, "THIRD_PARTY_LICENSES.md"));
 
 cpSync(join(root, "README.md"), join(out, "README.md"));
+cpSync(join(root, "LICENSE"), join(out, "LICENSE"));
 const entry = (n: string) => ({ types: `./types/slides/src/${n}.d.ts`, default: `./${n}.js` });
 const { private: _, dependencies: __, bin: ___, exports: ____, imports: _____, ...meta } = pkg; // imports（#host）はまとめるときに解いてある
 writeFileSync(join(out, "package.json"), JSON.stringify({
   ...meta,
-  engines: { node: ">=20" },
-  bin: { "od-slides": "./cli.js" },
+  engines: { node: ">=24" },
+  bin: { "d2slides": "./cli.js" },
   types: "./types/slides/src/index.d.ts",
   exports: { ".": entry("index"), "./browser": entry("browser"), "./viewer": entry("viewer"), "./package.json": "./package.json" },
 }, null, 2) + "\n");
-console.log(`${out} に od-slides@${pkg.version} を組んだ`);
+console.log(`${out} に d2slides@${pkg.version} を組んだ`);

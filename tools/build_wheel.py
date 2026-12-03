@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""単体バイナリを、OS・CPU ごとの wheel に詰める（docs/pypi.md）。
+
+usage: python3 tools/build_wheel.py <バイナリ> <target> <package.json の版> <出力先>
+  バイナリは <名前>.data/scripts/d2slides に置く（pip・uv が venv の bin/ に入れる）。Python の起動用スクリプトは書かない。
+  許諾は、リポジトリ直下の LICENSE と、バイナリと同じフォルダの THIRD_PARTY_LICENSES.md（licenses.ts の --binary 版）を入れる。
+  組んだ wheel のパスを出す。
+"""
+import base64, hashlib, json, re, sys, zipfile
+from pathlib import Path
+
+# 測った値（Bun 1.4.5）。CI の tools/check_wheel.sh が毎回バイナリの実際の要求と比べる。Bun を上げてずれたら測り直す
+TAGS = {
+    "darwin-arm64": "macosx_13_0_arm64",
+    "linux-x64": "manylinux_2_28_x86_64",
+    "linux-arm64": "manylinux_2_28_aarch64",
+}
+PRE = {"alpha": "a", "beta": "b", "rc": "rc"}
+root = Path(__file__).resolve().parent.parent
+
+
+def pep440(version: str) -> str:
+    m = re.fullmatch(r"(\d+\.\d+\.\d+)(?:-(alpha|beta|rc)\.(\d+))?", version)
+    if not m: sys.exit(f"版 {version} を PEP 440 に書き換えられない（x.y.z か x.y.z-alpha|beta|rc.N）")
+    return m[1] + (PRE[m[2]] + m[3] if m[2] else "")
+
+
+def build(binary: Path, target: str, version: str, out: Path) -> Path:
+    if target not in TAGS: sys.exit(f"target {target} は {', '.join(TAGS)} のどれか")
+    licenses = {"LICENSE": root / "LICENSE", "THIRD_PARTY_LICENSES.md": binary.parent / "THIRD_PARTY_LICENSES.md"}
+    for p in [binary, *licenses.values()]:
+        if not p.is_file(): sys.exit(f"{p} がない")
+    v, tag = pep440(version), TAGS[target]
+    info = f"d2slides-{v}.dist-info"
+    pkg = json.loads((root / "packages/slides/package.json").read_text())
+    # shortcut: License-Expression は書かない。同梱物の SPDX の式を決める前提（docs/pypi.md）が済んだら足す
+    metadata = "\n".join([
+        "Metadata-Version: 2.4", "Name: d2slides", f"Version: {v}", f"Summary: {pkg['description']}",
+        "Project-URL: Source, https://github.com/mats16/open-declarative-office",
+        *(f"License-File: {n}" for n in licenses), "",
+    ])
+    wheel = f"Wheel-Version: 1.0\nGenerator: d2slides tools/build_wheel.py\nRoot-Is-Purelib: false\nTag: py3-none-{tag}\n"
+    files = [
+        (f"d2slides-{v}.data/scripts/d2slides", binary.read_bytes(), 0o755),
+        *((f"{info}/licenses/{n}", p.read_bytes(), 0o644) for n, p in licenses.items()),
+        (f"{info}/METADATA", metadata.encode(), 0o644),
+        (f"{info}/WHEEL", wheel.encode(), 0o644),
+    ]
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"d2slides-{v}-py3-none-{tag}.whl"
+    record = []
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        def add(name: str, data: bytes, mode: int) -> None:
+            zi = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))  # 同じ入力から同じ wheel にする
+            zi.external_attr, zi.compress_type = (0o100000 | mode) << 16, zipfile.ZIP_DEFLATED
+            z.writestr(zi, data)
+        for name, data, mode in files:
+            add(name, data, mode)
+            digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+            record.append(f"{name},sha256={digest},{len(data)}")
+        add(f"{info}/RECORD", "\n".join([*record, f"{info}/RECORD,,", ""]).encode(), 0o644)
+    return path
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 5: sys.exit(__doc__)
+    print(build(Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4])))

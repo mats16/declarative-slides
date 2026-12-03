@@ -1,0 +1,8 @@
+{
+  "name": "d2docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Compile declarative document JSON into Google Docs (placeholder, not implemented yet)",
+  "repository": { "type": "git", "url": "git+https://github.com/mats16/open-declarative-office.git", "directory": "packages/docs" },
+  "license": "MIT"
+}
