@@ -9,6 +9,12 @@ type Obj = Record<string, any>;
 
 const EMU_PT = 12700;
 export const pt = (d: Obj | undefined): number => (d?.magnitude ? (d.unit === "PT" ? d.magnitude : d.magnitude / EMU_PT) : 0);
+/** Google は楕円の文字を、内接する四角のさらに 0.1 in 内側に置く（build_slides.py の text の注） */
+export function shapeTextFrame(type: string | undefined, b: { x: number; y: number; w: number; h: number }): { x: number; y: number; w: number; h: number } {
+  const k = type === "ELLIPSE" ? Math.SQRT1_2 : 1, inset = 7.2;
+  return { x: b.x + (b.w * (1 - k)) / 2 + inset, y: b.y + (b.h * (1 - k)) / 2 + inset, w: b.w * k - 2 * inset, h: b.h * k - 2 * inset };
+}
+
 const LINE = 1.2; // 行の高さ（字の大きさに対する倍率。measure.ts の specTextH と同じ）
 const MONO = new Set([MONO_DEFAULT, "Cascadia Code", "Fira Code", "JetBrains Mono", "Roboto Mono", "Source Code Pro", "Courier New", "Consolas"]);
 // 行頭に置かない字。Google は小書きのかなと長音も行頭に置かない（parity p19 の Google の画像。Chrome の既定より厳しい）

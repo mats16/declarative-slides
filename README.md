@@ -13,12 +13,13 @@
 
 ## 今の段階
 
-ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す TS に移しているところ。見た目は Python のまま変えず、`fixtures/python/` の見本（Python が出した解いた形・組む要求・presentations.get の形）と同じになることを確かめる。手元の SVG と Google の差を詰めるのは、その次の段階。進め方は [PORTING.md](PORTING.md)。
+ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す TS に移しているところ。解いた形は `fixtures/python/` の見本（Python の出力）と同じになることを確かめる。組む要求と presentations.get の形は、箱を背景と文字の枠のグループにしたので Python と分かれ、期待値は `fixtures/slides/` にある。手元の SVG と Google の差を詰めるのは、その次の段階。進め方は [PORTING.md](PORTING.md)。
 
 ## 使い方
 
 ```sh
-od-slides render deck.json --copyright "© 2026 Example, Inc. All rights reserved." --out render   # p-01.webp …（既定は medium の 800×450、品質 80）
+od-slides lint deck.json --copyright "© 2026 Example, Inc. All rights reserved."   # 点検（JSON・配置。--presentation <URL> で保存したデッキも。docs/lint.md）
+od-slides render deck.json --copyright … --out render              # p-01.webp …（既定は medium の 800×450、品質 80）
 od-slides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
 od-slides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける。書体は使う字だけの WOFF2）
 od-slides template save <テンプレートの URL> --out tpl                # masters・layouts と装飾の画像を保存する

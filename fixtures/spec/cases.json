@@ -8010,14 +8010,13 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "text",
        "id": "a",
        "text": "a",
        "x": 0,
        "y": 0,
        "w": 1.5,
-       "h": 0.8,
-       "align": "left"
+       "h": 0.8
       },
       {
        "type": "label",
@@ -8039,7 +8038,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0].items[2]（arrow）.route: 折れ線（bent）は、両端を id でつなげる部品（card・code・box と、中央寄せの label・stat・塗りか枠線のある text。shape は四角か角丸）に引く",
+  "error": "spec.body[0].items[2]（arrow）.route: 折れ線（bent）は、両端を id でつなげる部品（card・code・box・label・stat と、塗りか枠線のある text。shape は四角か角丸）に引く",
   "warnings": []
  },
  {

@@ -1,4 +1,4 @@
-// slides/v2（色を使い方の名前で書く）: 書き換えても組む要求が Python の見本と同じか、書けない名前を止めるか。
+// slides/v2（色を使い方の名前で書く）: 書き換えても組む要求が期待値（fixtures/slides）と同じか、書けない名前を止めるか。
 import { expect, test } from "bun:test";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,7 +33,7 @@ for (const theme of ["navy", "white", "blue"])
       expect(JSON.stringify(o).match(new RegExp(`"(fill|line|color|bg)": "(${v1only.join("|")})"`))).toBeNull();
     }
     const l = await loadDeck(join(d, "deck.json"), { ...opts, theme });
-    expect(l.requests).toEqual(JSON.parse(readFileSync(join(root, "fixtures/python", theme, "requests.json"), "utf8")));
+    expect(l.requests).toEqual(JSON.parse(readFileSync(join(root, "fixtures/slides", theme, "requests.json"), "utf8")));
   });
 
 test("テーマの CARD が白でなければ、地の WHITE は直さずに v1 のまま残す", async () => {

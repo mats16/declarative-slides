@@ -18,8 +18,12 @@ export interface SpecDeck {
   slides: string[];
   /** JSON のページのファイル名（拡張子なし）→ ページの ID */
   pageNames: Record<string, string>;
-  /** 直前の card・code の箱の文字の枠（矢印をつなぐ先） */
+  /** 最後に戻った部品の、矢印をつなぐ図形の ID */
   anchor: string | null;
+  /** 今の位置（groupSince に渡す） */
+  mark(sid: string): number;
+  /** mark のあとに作った要素を 1 つのグループにする */
+  groupSince(sid: string, m: number): unknown;
   /** 解いた形 */
   resolved: Obj[];
   /** ページの ID → (部品の場所, 文字) */
@@ -30,6 +34,8 @@ export interface SpecDeck {
   readFiles: string[];
   /** ページの ID → そのページを書いた JSON のファイル */
   pageFiles: Record<string, string>;
+  /** 組んでいる部品の場所（Deck が作った図形の ID に結びつける） */
+  at?: string | null;
   warn(msg: string): void;
   page(kw: { title: string; lead?: string; kicker?: string }): string;
   cover(kw: { title: string; kicker: string; sub?: string; variant?: number }): string;
@@ -115,12 +121,37 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
   else yield [body, base, where, file ? stem(where) : null];
 }
 
+/** 解いた形の部品の並び（els）を d に組む。矢印の link を、部品の場所からつなぎ先の ID に直す。
+ * 印のあるカードは、card と、同じ場所に . を付けた続きの部品（.icon・.num・.image・.head・.text）を 1 つのグループにする。 */
+export function drawEls(d: SpecDeck, sid: string, els: Obj[]): void {
+  const made = new Map<string, unknown>(); // 部品の場所 → つなぎ先の ID
+  let card: [string, number] | null = null; // 描いている印のあるカードの場所と、描き始めの位置
+  for (const c of els) {
+    if (card && !c.loc.startsWith(card[0] + ".")) {
+      d.groupSince(sid, card[1]);
+      card = null;
+    }
+    const ckw: Obj = Object.fromEntries(Object.entries(c).filter(([k]) => k !== "call" && k !== "loc"));
+    if (ckw.link) {
+      const [a, sa, z, sz] = ckw.link;
+      ckw.link = [made.get(a), sa, made.get(z), sz];
+    }
+    if (c.call === "card") card = [c.loc, d.mark(sid)];
+    d.at = c.loc;
+    d.anchor = null; // 矢印・表・画像はつなぎ先を入れないので、前の部品の値を残さない
+    (d[c.call as "text"] as (sid: string, kw: Obj) => unknown).call(d, sid, ckw);
+    if (!made.has(c.loc)) made.set(c.loc, d.anchor);
+  }
+  if (card) d.groupSince(sid, card[1]);
+}
+
 /** 1 ページを解いて d に組み、ページの ID を返す。 */
 export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, name: string | null = null): string {
   const kind = isDict(p) ? (has(p, "type") ? p.type : "page") : null;
   if (!has(SPEC_PAGE, kind)) throw new OdError(`${loc}: type「${pyStr(kind)}」はない（ページは ${Object.keys(SPEC_PAGE).join("・")}、部品は ${Object.keys(SPEC_EL).join("・")}）`);
   specCheck(p, SPEC_PAGE[kind]!, `${loc}（${kind}）`);
   const kw: Obj = Object.fromEntries(Object.entries(p).filter(([k]) => !["type", "body", "band", "source", "speakerNotes", "authorNotes"].includes(k)).map(([k, v]) => [k, k === "bg" ? specColor(v) : v]));
+  d.at = loc;
   const sid = (d[kind as "page"] as (kw: Obj) => string).call(d, kw);
   if (name) {
     if (has(d.pageNames, name)) throw new OdError(`${loc}: ページの名前「${name}」が 2 つある（ファイル名をページの名前にする。同じファイルを 2 回並べない）`);
@@ -141,17 +172,9 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
   sp.marks();
   sp.tangles();
   for (const w of sp.warns) d.warn(w);
-  const made = new Map<string, unknown>(); // 部品の場所 → 組んだ図形の ID
-  for (const c of sp.out) {
-    const ckw: Obj = Object.fromEntries(Object.entries(c).filter(([k]) => k !== "call" && k !== "loc"));
-    if (ckw.link) {
-      const [a, sa, z, sz] = ckw.link;
-      ckw.link = [made.get(a), sa, made.get(z), sz];
-    }
-    const r = (d[c.call as "text"] as (sid: string, kw: Obj) => unknown).call(d, sid, ckw);
-    if (!made.has(c.loc)) made.set(c.loc, c.call === "card" || c.call === "code" ? d.anchor : r);
-  }
+  drawEls(d, sid, sp.out);
   if (band) {
+    d.at = `${loc}.band`;
     d.band(sid, b!.text, b!.sub ?? null);
     sp.index.push([`${loc}.band`, b!.text + (b!.sub ?? "")]);
   }
@@ -159,9 +182,11 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
     d.warn(`本文が${band ? "結論バンド" : "出典の行"}に重なる見込み（${loc}.body の下端 ${fixed(bottom)} in > ${fixed(limit)} in）。中身を減らすか、ページを分ける`);
   const src = p.source;
   if (src) {
+    d.at = `${loc}.source`;
     const parts = d.source(sid, specMd(src, SUB, `${loc}.source`)); // 足した先頭も含める
     sp.index.push([`${loc}.source`, specPlain(parts)]);
   }
+  d.at = null;
   if (p.speakerNotes) d.note(sid, p.speakerNotes);
   d.specIndex[sid] = sp.index;
   d.specEsc.push(...sp.esc.map(([l, k]) => [sid, l, k] as [string, string, string]));

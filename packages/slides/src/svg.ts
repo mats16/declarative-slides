@@ -1,7 +1,7 @@
 // presentations.get の形のデッキを、1 ページずつ SVG にする（DOM もファイルもネットも使わない。node でもブラウザでも同じに動く）。
 // 行・ベースライン・字の書体は scene.ts が決め、ここは描くだけ（CLI の画像とブラウザーが同じ行になる）。
 import type { Metrics } from "@od/core/font";
-import { Faces, drawSize, family, layoutText, paragraphs, pt, type Piece } from "./scene.ts";
+import { Faces, drawSize, family, layoutText, paragraphs, pt, shapeTextFrame, type Piece } from "./scene.ts";
 
 export { pt };
 
@@ -24,7 +24,6 @@ export interface SvgOptions {
 }
 
 const EMU_PT = 12700;
-const INSET = 7.2; // 文字の枠の内側の余白（Google は 0.1 in で変えられない）
 const CELL_X = 7.2, CELL_Y = 5.76; // 表のセルの余白。shortcut: 見積もりの値、段階 5 で Google の画像から測り直す
 const KAPPA = 0.5522847498;
 
@@ -218,11 +217,8 @@ function drawShape(ctx: Ctx, e: Obj, m: M): string {
     }
   }
   if (shp.text) {
-    const b = bbox(m, w, h);
-    // Google は楕円の文字を、内接する四角のさらに 0.1 in 内側に置く（build_slides.py の text の注）
-    const k = type === "ELLIPSE" ? Math.SQRT1_2 : 1;
-    const ix = b.x + (b.w * (1 - k)) / 2 + INSET, iy = b.y + (b.h * (1 - k)) / 2 + INSET;
-    out += drawText(ctx, shp.text, ix, iy, b.w * k - 2 * INSET, b.h * k - 2 * INSET, props.contentAlignment);
+    const b = shapeTextFrame(type, bbox(m, w, h));
+    out += drawText(ctx, shp.text, b.x, b.y, b.w, b.h, props.contentAlignment);
   }
   const href = safeHref(ctx, props.link);
   return href ? `<a href="${esc(href)}">${out}</a>` : out;

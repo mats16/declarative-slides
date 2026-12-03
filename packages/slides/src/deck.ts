@@ -80,8 +80,11 @@ export class Deck {
   /** ページへのリンク（要求, ページ番号か {page}）。すべてのページを作ってから付ける */
   links: [Dict, number | { page: string }][] = [];
   nofoot = new Set<string>();
-  /** 角丸・正円の背景と文字の枠を、文字を書き終わってから 1 つにまとめる */
-  roundGroups: [string, string, string][] = [];
+  /** ページごとの、一番上の階層の要素の ID（作った順。グループにした子はグループの ID に置き換える） */
+  top: Record<string, string[]> = {};
+  /** グループの要求。文字を書き終わってから finish で、作った順（子のグループが先）に送る */
+  groups: Dict[] = [];
+  private tableIds = new Set<string>();
   warnings: string[] = [];
   run: string;
   /** JSON のページのファイル名（拡張子なし）→ ページの ID */
@@ -91,7 +94,10 @@ export class Deck {
   resolved: Dict[] = [];
   specIndex: Record<string, [string, string][]> = {};
   specEsc: [string, string, string][] = [];
-  /** 直前の card・code の箱の文字の枠（矢印をつなぐ先） */
+  /** 組んでいる JSON の部品の場所と、図形の ID → その場所。lint の指摘に元の場所を付ける */
+  at: string | null = null;
+  specLocs: Record<string, string> = {};
+  /** 最後に戻った部品の、矢印をつなぐ図形の ID（グループにはつなげないので、箱と同じ大きさの図形）。何も描かなければ null */
   anchor: string | null = null;
 
   name: string;
@@ -103,7 +109,9 @@ export class Deck {
 
   oid(): string {
     this.n += 1;
-    return `${this.run}_${String(this.n).padStart(4, "0")}`;
+    const id = `${this.run}_${String(this.n).padStart(4, "0")}`;
+    if (this.at) this.specLocs[id] = this.at;
+    return id;
   }
 
   warn(msg: string): void {
@@ -142,10 +150,32 @@ export class Deck {
     this.notes[sid] = text;
   }
 
+  /** ページの一番上の階層に要素を足す。 */
+  _add(sid: string, e: string): string {
+    (this.top[sid] ??= []).push(e);
+    return e;
+  }
+
+  /** 今の位置。groupSince に渡す。 */
+  mark(sid: string): number {
+    return (this.top[sid] ??= []).length;
+  }
+
+  /** mark のあとに作った一番上の階層の要素を 1 つのグループにし、その ID を返す。1 つ以下ならまとめずに、その ID（なければ null）を返す。 */
+  groupSince(sid: string, m: number): string | null {
+    const kids = (this.top[sid] ??= []).slice(m);
+    if (kids.length < 2) return kids[0] ?? null;
+    if (kids.some((id) => this.tableIds.has(id))) throw new OdError("表はグループにまとめられない");
+    this.top[sid]!.splice(m);
+    const g = this.oid();
+    this.groups.push({ groupObjects: { groupObjectId: g, childrenObjectIds: kids } });
+    return this._add(sid, g);
+  }
+
   // ---- 図形と文字 ----
   /** Google の 1 図形。 */
   _shape(sid: string, x: Num, y: Num, w: Num, h: Num, fill: Color | null = null, line: Color | null = null, kind = "RECTANGLE", sx = 1, sy = 1, dash = false, weight = 0.75): string {
-    const e = this.oid();
+    const e = this._add(sid, this.oid());
     const outline = line ? { outlineFill: { solidFill: { color: paint(line) } }, weight: pt(weight), ...(dash ? { dashStyle: "DASH" } : {}) } : null;
     const props = { shapeBackgroundFill: fill ? { solidFill: { color: paint(fill) } } : { propertyState: "NOT_RENDERED" }, outline: outline || { propertyState: "NOT_RENDERED" } };
     this.reqs.push(
@@ -155,62 +185,70 @@ export class Deck {
     return e;
   }
 
-  /** 塗りの箱は半径 0.1 in の角丸が既定（四角と円の合成で半径を固定する）。戻りは文字を入れる透明の枠の ID。 */
+  /** 塗りの箱は半径 0.1 in の角丸が既定（四角と円の合成で半径を固定する）。戻りは文字の枠の ID。inner がなければ this.anchor と同じ。
+   * 角丸の部品はグループにつなげないので、箱と同じ大きさの透明の四角を足し、背景と 1 つのグループにする。 */
   box(sid: string, o: BoxOpts): string {
-    const { x, y, w, h, fill = null, line = null, radius = CORNER_RADIUS, inner = 0, dash = false, alt = null, title = null } = o;
+    const { x, y, w, h, inner = 0 } = o;
+    const kind = o.kind || (o.fill ? "ROUND_RECTANGLE" : "RECTANGLE");
+    const inset = inner > 0 && (kind !== "ROUND_RECTANGLE" || o.radius === null);
+    if (inset && (o.alt || o.title)) throw new OdError("alt・title は 1 つの図形で描く箱（四角か Google 規定の角丸）だけに付けられる");
+    const m = this.mark(sid);
+    const [, shape] = this._bg(sid, o);
+    const a = shape ?? this._shape(sid, x, y, w, h);
+    const frame = inner !== 0 && (inset || !shape) ? this._shape(sid, x + inner, y, w - 2 * inner, h) : a;
+    this.groupSince(sid, m);
+    this.anchor = a;
+    return frame;
+  }
+
+  /** 箱の背景だけを描く。戻りは [背景の ID, 背景が図形 1 つならその ID（角丸の部品なら null）]。 */
+  _bg(sid: string, o: BoxOpts): [string, string | null] {
+    const { x, y, w, h, fill = null, line = null, radius = CORNER_RADIUS, dash = false, alt = null, title = null } = o;
     const weight = o.weight || (line === RED ? EMPH_PT : 0.75);
     const kind = o.kind || (fill ? "ROUND_RECTANGLE" : "RECTANGLE");
-    const one = "alt・title は 1 つの図形で描く箱（四角か Google 規定の角丸）だけに付けられる";
-    if (inner > 0 && (kind !== "ROUND_RECTANGLE" || radius === null)) {
-      if (alt || title) throw new OdError(one);
-      const bg = this._shape(sid, x, y, w, h, fill, line, kind, 1, 1, dash, weight);
-      const e = this._shape(sid, x + inner, y, w - 2 * inner, h);
-      this.roundGroups.push([bg, e, this.oid()]);
-      return e;
-    }
+    const one = (e: string): [string, string] => [e, e];
     if (kind !== "ROUND_RECTANGLE" || radius === null) {
       const e = this._shape(sid, x, y, w, h, fill, line, kind, 1, 1, dash, weight);
       if (alt || title) this.reqs.push({ updatePageElementAltText: { objectId: e, title: title || "", description: alt || "" } });
-      return e;
+      return one(e);
     }
-    if (alt || title) throw new OdError(one);
+    if (alt || title) throw new OdError("alt・title は 1 つの図形で描く箱（四角か Google 規定の角丸）だけに付けられる");
     if (!Number.isFinite(radius) || radius < 0 || w <= 0 || h <= 0) throw new OdError("角丸の半径は有限の非負値、幅と高さは正の値にする");
     const r = Math.min(radius, w / 2, h / 2);
-    if (r === 0 || !(fill || line)) return this._shape(sid, x, y, w, h, fill, line, "RECTANGLE", 1, 1, dash, weight);
+    if (r === 0 || !(fill || line)) return one(this._shape(sid, x, y, w, h, fill, line, "RECTANGLE", 1, 1, dash, weight));
 
-    const parts: string[] = [];
+    const m = this.mark(sid);
     /** 塗りだけの角丸。円を先に置き、十字の 2 つの四角で内側の円弧を覆う。 */
-    const solid = (x0: Num, y0: Num, w0: Num, h0: Num, r0: Num, color: Color): string[] => {
-      if (r0 <= 1e-8) return [this._shape(sid, x0, y0, w0, h0, color)];
+    const solid = (x0: Num, y0: Num, w0: Num, h0: Num, r0: Num, color: Color): void => {
+      if (r0 <= 1e-8) {
+        this._shape(sid, x0, y0, w0, h0, color);
+        return;
+      }
       const cs = uniq<[Num, Num]>([[x0 + r0, y0 + r0], [x0 + w0 - r0, y0 + r0], [x0 + r0, y0 + h0 - r0], [x0 + w0 - r0, y0 + h0 - r0]], (c) => c.join(","));
-      const out = cs.map(([cx, cy]) => this._shape(sid, cx - r0, cy - r0, 2 * r0, 2 * r0, color, null, "ELLIPSE"));
+      for (const [cx, cy] of cs) this._shape(sid, cx - r0, cy - r0, 2 * r0, 2 * r0, color, null, "ELLIPSE");
       const rects: Tuple4[] = [[x0 + r0, y0, w0 - 2 * r0, h0], [x0, y0 + r0, w0, h0 - 2 * r0]];
-      return [...out, ...rects.filter(([, , bw, bh]) => bw > 1e-8 && bh > 1e-8).map(([bx, by, bw, bh]) => this._shape(sid, bx, by, bw, bh, color))];
+      for (const [bx, by, bw, bh] of rects) if (bw > 1e-8 && bh > 1e-8) this._shape(sid, bx, by, bw, bh, color);
     };
     const edge = (x1: Num, y1: Num, x2: Num, y2: Num) => {
       if (Math.hypot(x2 - x1, y2 - y1) < 1e-8) return;
-      parts.push(this.arrow(sid, { x1, y1, x2, y2, color: line!, head: false, dash, weight }));
+      this.arrow(sid, { x1, y1, x2, y2, color: line!, head: false, dash, weight });
     };
     // 塗りのない角丸の輪郭: 辺は線、角は Google の円弧（ARC。既定で右上の 1/4 円）を反転して 4 隅に置く
     const ring = () => {
       for (const p of [[x + r, y, x + w - r, y], [x + r, y + h, x + w - r, y + h], [x, y + r, x, y + h - r], [x + w, y + r, x + w, y + h - r]] as Tuple4[]) edge(...p);
       for (const [cx, cy, sx, sy] of [[x + w - r, y + r, 1, 1], [x + r, y + r, -1, 1], [x + w - r, y + h - r, 1, -1], [x + r, y + h - r, -1, -1]] as Tuple4[])
-        parts.push(this._shape(sid, cx - r * sx, cy - r * sy, 2 * r, 2 * r, null, line, "ARC", sx, sy, dash, weight));
+        this._shape(sid, cx - r * sx, cy - r * sy, 2 * r, 2 * r, null, line, "ARC", sx, sy, dash, weight);
     };
     if (fill && line && dash) {
-      parts.push(...solid(x, y, w, h, r, fill));
+      solid(x, y, w, h, r, fill);
       ring();
     } else if (fill) {
       // 枠線は線で引かず、線の色の角丸に、線の太さだけ内側へ縮めた塗りの角丸を重ねる
       const lw = line ? weight / 72 : 0;
-      if (line) parts.push(...solid(x, y, w, h, r, line));
-      parts.push(...solid(x + lw, y + lw, w - 2 * lw, h - 2 * lw, Math.max(r - lw, 0), fill));
+      if (line) solid(x, y, w, h, r, line);
+      solid(x + lw, y + lw, w - 2 * lw, h - 2 * lw, Math.max(r - lw, 0), fill);
     } else ring();
-    const bg = parts.length === 1 ? parts[0]! : this.oid();
-    if (parts.length > 1) this.reqs.push({ groupObjects: { groupObjectId: bg, childrenObjectIds: parts } });
-    const e = this._shape(sid, x + inner, y, w - 2 * inner, h);
-    this.roundGroups.push([bg, e, this.oid()]);
-    return e;
+    return [this.groupSince(sid, m)!, null];
   }
 
   /** parts は文字列か、[文字列, {bold, color, size, link}] の並び。\n は段落、\v は段落の中の改行。 */
@@ -222,11 +260,11 @@ export class Deck {
     let full = parts.map(runText).join("");
     const weight = o.weight || (line === RED ? EMPH_PT : 0.75);
     if (edge) [x, y, w, h] = [x - INSET, y - INSET, w + 2 * INSET, h + 2 * INSET];
-    if (!full) return fill || line ? this.box(sid, { x, y, w, h, fill, line, kind, radius, dash, weight }) : null; // 空の文字は API が受け付けない
+    if (!full) return fill || line ? this.box(sid, { x, y, w, h, fill, line, kind, radius, dash, weight }) : (this.anchor = null); // 空の文字は API が受け付けない
     const vis = parts.filter((p) => strip(runText(p)));
     const smallest = vis.length ? Math.min(...vis.map((p) => (typeof p === "string" ? size : (runSt(p).size ?? size)))) : size;
     const inner = (fill || line) && align !== "CENTER" && kind !== "ELLIPSE" ? Math.max((pad === null ? smallest / 72 : pad) - INSET, 0) : 0;
-    // 正円（と角丸の番号）は塗りだけにし、円と同じ大きさの透明の枠を重ねる。横を円か数字の幅の広いほうに 0.1 in 足した幅まで広げる
+    // 正円（と角丸の番号）の文字の枠は、横を円か数字の幅の広いほうに 0.1 in 足した幅まで広げる
     const ring: Tuple4 | null = kind === "ELLIPSE" || wide ? [x, y, w, h] : null;
     if (ring) {
       const fw = Math.max(w, (emWidth(full) * size) / 72 + 2 * INSET) + 0.1;
@@ -251,13 +289,18 @@ export class Deck {
     if (spacing === null) spacing = estLines(full.replace(/^\n+|\n+$/g, ""), avail, size, mono, allBold(parts, bold)) > 1 ? 125 : 100;
     parts = phraseParts(parts, avail, size, bold, mono) as Part[]; // 文節の切れ目の改行（見込みの行数と同じ位置）
     full = specPlain(parts);
-    let e: string;
-    if (ring && kind !== "ELLIPSE") e = this.box(sid, { x: ring[0], y: ring[1], w: ring[2], h: ring[3], fill, line, kind, radius, inner: -(w - ring[2]) / 2, dash, weight });
-    else if (ring) {
-      const bg = this._shape(sid, ...ring, fill, line, kind!, 1, 1, dash, weight);
-      e = this._shape(sid, x, y, w, h);
-      this.roundGroups.push([bg, e, this.oid()]);
-    } else e = this.box(sid, { x, y, w, h, fill, line, kind, radius, inner, dash, weight });
+    // 背景は箱の座標、文字の枠は文字の座標に置き、1 つのグループにする。つなぎ先は箱と同じ大きさの図形
+    const m = this.mark(sid);
+    let a: string | null = null;
+    if (fill || line) {
+      const [bx, by, bw, bh] = ring ?? [x, y, w, h];
+      a = this._bg(sid, { x: bx, y: by, w: bw, h: bh, fill, line, kind, radius, dash, weight })[1];
+      if (!a && !ring && inner > 0) a = this._shape(sid, x, y, w, h); // 文字の枠より下に置き、文字を直すときに選ばれないようにする
+    }
+    const fi = ring ? 0 : inner; // 正円・番号の丸の文字の枠は、広げた座標のまま
+    const e = this._shape(sid, x + fi, y, w - 2 * fi, h);
+    this.groupSince(sid, m);
+    this.anchor = a ?? e;
     this.reqs.push(
       { updateShapeProperties: { objectId: e, shapeProperties: { contentAlignment: valign }, fields: "contentAlignment" } },
       { insertText: { objectId: e, insertionIndex: 0, text: full } },
@@ -331,9 +374,9 @@ export class Deck {
   code(sid: string, o: { x: Num; y: Num; w: Num; h: Num; lines: string[]; hot?: Num[]; size?: Num; title?: string | null }): string | null {
     const { x, y, w, h, lines, hot = [], size = 11, title = null } = o;
     const top = title === null ? 0 : TERM_BAR;
-    if (title === null) this.anchor = this.box(sid, { x, y, w, h, fill: NAVY });
-    else {
-      this.anchor = this.box(sid, { x, y, w, h, fill: PANEL });
+    const m = this.mark(sid);
+    const a = this.box(sid, { x, y, w, h, fill: title === null ? NAVY : PANEL });
+    if (title !== null) {
       this.box(sid, { x, y: y + top, w, h: h - top, fill: NAVY });
       this._shape(sid, x, y + top, w, CORNER_RADIUS, NAVY); // 地の上の角を四角にして帯につなぐ
       this.text(sid, { x, y, w, h: top, parts: title, size: 9, color: HEAD, bold: true, align: "CENTER", valign: "MIDDLE", fill: PANEL });
@@ -349,6 +392,8 @@ export class Deck {
         this.reqs.push({ updateParagraphStyle: { objectId: e, textRange: { type: "FIXED_RANGE", startIndex: at, endIndex: at + ln.length }, style: { spaceAbove: pt(TERM_GAP) }, fields: "spaceAbove" } });
       at += ln.length + 1;
     });
+    this.groupSince(sid, m);
+    this.anchor = a;
     return e;
   }
 
@@ -361,7 +406,8 @@ export class Deck {
       if (!(truthy(head) || truthy(body) || truthy(items))) throw new OdError("中身を自分で組むカードは h を渡す");
       h = cardH(w, { head, body, items, step, bullets, size, hs: head_size });
     }
-    this.anchor = this.box(sid, { x, y, w, h, fill, line, kind: ({ square: "RECTANGLE", pill: "ROUND_RECTANGLE" } as Record<string, string>)[corner] ?? null, radius: corner === "pill" ? Math.min(w, h) / 2 : CORNER_RADIUS });
+    const m = this.mark(sid);
+    const a = this.box(sid, { x, y, w, h, fill, line, kind: ({ square: "RECTANGLE", pill: "ROUND_RECTANGLE" } as Record<string, string>)[corner] ?? null, radius: corner === "pill" ? Math.min(w, h) / 2 : CORNER_RADIUS });
     const hs = head_size || size;
     const big = head ? Math.max(hs, size) : size;
     const g = cardGrow(big), px = cardPx(big), top = y + cardTop(w, head, hs, big);
@@ -370,13 +416,15 @@ export class Deck {
     if (truthy(items) && step === null) this.text(sid, { x: x + px, y: top, w: w - 2 * px, h: bh, parts: cardItems(items!), size, spacing: 125 });
     (step !== null ? items ?? [] : []).forEach((item, i) => this.text(sid, { x: x + px, y: top + i * step!, w: w - 2 * px, h: step! - 0.08, parts: cardItems([item]), size, spacing: 125 }));
     if (truthy(body)) this.text(sid, { x: x + px, y: top, w: w - 2 * px, h: bh, parts: body!, size, spacing: 125, bullets });
+    this.groupSince(sid, m);
+    this.anchor = a;
     return y + h;
   }
 
   /** 表。戻りは表の下端の見込み（in）。 */
   table(sid: string, o: TableOpts): number {
     const { x, y, widths, rows, size = 11, row_h = 0.36, header = true, first_col = true, zebra = true, align = null, mono_cols = [], fills = [], vlines = null, valign = "middle", borders = "rows" } = o;
-    const t = this.oid(), nr = rows.length, nc = widths.length, nh = Number(header);
+    const t = this._add(sid, this.oid()), nr = rows.length, nc = widths.length, nh = Number(header);
     const grid = tableGrid(rows, nc, true);
     const hs = Array.isArray(row_h) ? [...row_h] : rows.map(() => row_h);
     if (hs.length !== nr) throw new OdError(`row_h の数（${hs.length}）が行の数（${nr}）と違う`);
@@ -389,6 +437,7 @@ export class Deck {
     const fillReq = (at: Dict, color: Color) => cellProps(at, { tableCellBackgroundFill: { solidFill: { color: paint(color) } } }, "tableCellBackgroundFill");
     const lines = borders === "rows" ? [border("ALL", 0), border("INNER_HORIZONTAL", 1), border("BOTTOM", 1)] : borders === "grid" ? [border("ALL", 1)] : borders === "none" ? [border("ALL", 0)] : null;
     if (!lines) throw new OdError(`表の罫線 '${borders}' は書けない（rows・grid・none）`);
+    this.tableIds.add(t);
     this.reqs.push(
       { createTable: { objectId: t, rows: nr, columns: nc, elementProperties: place(sid, x, y, sum(widths), sum(hs)) } },
       ...lines,
@@ -439,7 +488,7 @@ export class Deck {
   arrow(sid: string, o: ArrowOpts): string {
     const { x1, y1, x2, y2, color = SUB, head = true, dash = false, weight = 1.25, link = null, bent = false } = o;
     if (bent && !link) throw new OdError("折れ線（bent）は、両端を図形につないだときだけ引ける");
-    const e = this.oid();
+    const e = this._add(sid, this.oid());
     const props: Dict = { lineFill: { solidFill: { color: paint(color) } }, weight: pt(weight), endArrow: head ? "FILL_ARROW" : "NONE" };
     if (dash) props.dashStyle = "DASH";
     if (link) {
@@ -457,7 +506,7 @@ export class Deck {
   image(sid: string, o: { src: string; x: Num; y: Num; w: Num; h: Num; alt?: string | null }): string {
     const { x, y, w, h, alt = null } = o;
     let src = o.src;
-    const e = this.oid();
+    const e = this._add(sid, this.oid());
     if (src.startsWith("http") && /\.svg($|[?#])/i.test(src)) throw new OdError(`Slides API は SVG の URL を読めない: ${src}。png(<URL>) で PNG の URL にする（../images.md）`);
     if (!src.startsWith("http")) {
       this.images.push(resolve(src));
@@ -551,7 +600,7 @@ export class Deck {
       req.updateTextStyle.style.link = { pageObjectId: target };
       this.reqs.push(req);
     }
-    for (const [bg, e, gid] of this.roundGroups) this.reqs.push({ groupObjects: { groupObjectId: gid, childrenObjectIds: [bg, e] } });
+    this.reqs.push(...this.groups);
     if (this.slides.length) this.reqs.push({ deleteObject: { objectId: this.slides[0] + "_n" } });
   }
 }

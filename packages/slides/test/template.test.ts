@@ -13,6 +13,7 @@ import { type FetchInit, net } from "../src/google/net.ts";
 import { DRIVE, GSLIDES, SLIDES, UPLOAD } from "../src/google/request.ts";
 import { setToken } from "../src/google/auth.ts";
 import { pyJsonDumps } from "../src/google/pyjson.ts";
+import { matchFx } from "./fixtures.ts";
 import {
   BLANK_PPTX, DIVIDER, PAIRS, alias, alignDecor, audit, bgTone, check, decor, fix, measured, pageOk, palette, pick, shift, specimen, styles, template, textW, theme,
   themePairs, tone,
@@ -201,7 +202,7 @@ describe("selftest", () => {
   });
 });
 
-// ---- Python の答えと比べる ----
+// ---- Python の答えと比べる（見本のページは期待値 fixtures/slides/specimen と） ----
 describe("Python と同じ", () => {
   const spec = fx("specimen.json");
   for (const name of ["blue", "navy", "white", "navy+variants"])
@@ -213,8 +214,7 @@ describe("Python と同じ", () => {
         useLayouts(themePages("navy", c.theme));
         d = await specimen("navy", c.theme, c.origin, { run: "r0", today: "2026-01-01" });
       } else d = await specimen(name, theme(name), [], { run: "r0", today: "2026-01-01" });
-      expect(plain({ reqs: d.reqs, notes: d.notes, slides: d.slides, images: d.images, warnings: d.warnings }))
-        .toEqual({ reqs: c.reqs, notes: c.notes, slides: c.slides, images: c.images, warnings: c.warnings });
+      matchFx(`slides/specimen/${name}.json`, { reqs: d.reqs, notes: d.notes, slides: d.slides, images: d.images, warnings: d.warnings });
     });
 
   const masters = fx("masters.json");

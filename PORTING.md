@@ -3,6 +3,7 @@
 Stage 1 of the plan: the TS library must produce **the same output as the Python implementation** in ai-desktools (`skills/build-slides/scripts/`). Appearance changes come later; do not "improve" anything while porting.
 
 - Python source (read only, never edit): `<ai-desktools checkout>/skills/build-slides/scripts/` (`build_slides.py`, `gapi.py`, `notes.py`, `template.py`, `lint.py`, `textlint.py`, `brand.py`).
+- Deck output (requests, `local.json`, meta, specimen pages, page hashes) no longer follows Python: its expected values are `fixtures/slides/` (rewrite with `OD_WRITE_FIXTURES=1 bun test`). The Python files below stay as the record and as inputs.
 - Golden output: `fixtures/python/<theme>/` (`resolved.json`, `requests.json`, `local.json`, `masters.json`, `phrases.json`, `meta.json`), `fixtures/python/text.json`, `fixtures/python/schema.json`. Regenerate with `python3 tools/export_python.py <ai-desktools checkout>`. Do not edit `tools/export_python.py` (other tasks run in parallel). To dump more Python cases, write your own `tools/export_<task>.py` that writes under `fixtures/<task>/`.
 - Do not commit. Do not touch files owned by another task (below). If you need a change in a shared file, write it in your final report instead.
 
@@ -44,3 +45,5 @@ The plan is `<ai-desktools checkout>/docs/plans/2026-12-02-local-slide-rendering
 All rows above are done and match Python on the fixtures: `bun test` runs 296 tests (text 5,058 cases; deck, spec, engine, google, template, render, v2). `packages/slides/src/engine.ts` joins them (`loadDeck`: deck.json → resolved requests, the same as Python for all three themes, with BudouX in JS). `cli.ts` is the `od-slides` command. `spec/v2.ts` and `upgrade.ts` add `slides/v2` (color names by use; read as v1 inside, so requests do not change).
 
 Not done in this stage: lint.py (the presentations.get lint) is still Python only; `compare` (Google vs local) and closing the gaps between SVG and Google come in the next stage.
+
+Later (#7): part of lint.py is in `lint.ts`, split into JSON, layout and Google layers; which rules moved and which stay in Python is in [docs/lint.md](docs/lint.md). `tools/export_lint.py` writes the Python findings to `fixtures/lint/python/`.

@@ -160,6 +160,16 @@ export interface PlanOpts {
   p?: any;
 }
 
+/** build と保存後の lint が、同じレイアウト・テーマ適用後の書体で要求を解く（送信しない）。 */
+export function resolveBuild(deck: BuildDeck, tools: DeckTheme, p: any, theme: Theme | null = null): { themed: string[]; q: any; reqs: Req[] } {
+  if (theme && !(tools.themeDiff && tools.themePages && tools.themeReqs && tools.deckParts)) throw new Error("テーマを当てる build には themeDiff・themePages・themeReqs・deckParts が要る（theme.ts）");
+  const themed = theme ? tools.themeDiff!(theme[0], theme[1], p) : [];
+  const q = themed.length ? { ...p, masters: tools.themePages!(theme![0], theme![1]).masters } : p; // マスターをテーマの値にしたあとの書体
+  const res = tools.resolved(deck, q);
+  const reqs: Req[] = typeof res === "string" ? JSON.parse(res) : res;
+  return { themed, q, reqs };
+}
+
 /** [slides-component-016] build が送るもの（まだ送らない。plan はこれを出すだけ）。変わったページだけを作り直す。ページの ID の末尾に中身のハッシュ（pagesOf）を付け、
  * デッキに同じハッシュのページがあれば残して並べ替えるだけにする。ハッシュのないページ（前のバージョンの build で組んだもの、画面で足したもの）は消して作り直す。
  * force なら、全ページを作り直す。theme があれば、マスターとの違い（themeDiff）を出し、書いたあとの書体で組む。
@@ -172,11 +182,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
     p = await request("GET", `${SLIDES}/${pid}?fields=${PLAN_FIELDS}`);
     CLOCK.lap("GET");
   }
-  if (theme && !(tools.themeDiff && tools.themePages && tools.themeReqs && tools.deckParts)) throw new Error("テーマを当てる build には themeDiff・themePages・themeReqs・deckParts が要る（theme.ts）");
-  const themed = theme ? tools.themeDiff!(theme[0], theme[1], p) : [];
-  const q = themed.length ? { ...p, masters: tools.themePages!(theme![0], theme![1]).masters } : p; // マスターをテーマの値にしたあとの書体
-  const res = tools.resolved(deck, q);
-  const reqs: Req[] = typeof res === "string" ? JSON.parse(res) : res;
+  const { themed, q, reqs } = resolveBuild(deck, tools, p, theme);
   const [owner, digest, links, full] = pagesOf(deck, reqs);
   const olds: string[] = (p.slides ?? []).map((s: any) => s.objectId);
   const have: Record<string, string[]> = {}, keep: Record<string, string> = {};
