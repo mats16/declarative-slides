@@ -47,7 +47,9 @@ od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/
 
 （#6 で行の高さとベースラインを Google の画像に合わせたあとの値。前は parity の medium が中央 2.51%、samples の medium が中央 1.79%。[rendering.md](rendering.md)）
 
-形の差は、ページ番号の枠（Google だけにある placeholder SLIDE_NUMBER）だけだった。要素の位置・大きさ・表の行の高さは、presentations.get では組んだ値のまま（この見本では、Google が描くときに伸ばした表の行も、API の `rowHeight` は伸ばす前の値だった）。そのため表の行の伸び・コネクターの線は画素の差で見る。
+保存した Google の形と、保存した時点の出力の差は、ページ番号の枠（Google だけにある placeholder SLIDE_NUMBER）だけだった。要素の位置・大きさ・表の行の高さは、presentations.get では組んだ値のまま（この見本では、Google が描くときに伸ばした表の行も、API の `rowHeight` は伸ばす前の値だった）。そのため表の行の伸び・コネクターの線は画素の差で見る。
+
+箱の背景と文字を別の図形にしてグループ化した変更（[slides-text-shape-grouping.md](slides-text-shape-grouping.md)）のあとも、Google の参照は変更前のものを残している。図形の追加でページ内の採番も変わるため、現在の構造の期待値には、追加・削除だけでなく、別の図形どうしを対応づけた位置の差も含まれる。これは Google 上で図形が動いたことを示さない。画素の期待値と許容値は変えていない。新しい構造で Google のデッキを組んで参照を取り直す確認は未実施。
 
 主な差（`expected.json` の `notes`）:
 
