@@ -32,7 +32,7 @@ od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/
 
 ## 全見本の期待値
 
-`fixtures/compare/` に、次の見本の Google の画像（small・medium、lossless の PNG）と形（`medium/presentation.json`。画像の一時 URL は消してある）を置いた。`packages/slides/test/compare.test.ts` が Google を呼ばずに全ページを比べ、`fixtures/compare/expected.json` の値と照らす。
+`fixtures/compare/` に、次の見本の Google の画像（small・medium・large、lossless の PNG）と形（`medium/presentation.json`。画像の一時 URL は消してある）を置いた。`packages/slides/test/compare.test.ts` が Google を呼ばずに全ページを比べ、`fixtures/compare/expected.json` の値と照らす。
 
 | 名前 | 組んだもの | テンプレート |
 |---|---|---|
@@ -41,7 +41,7 @@ od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/
 | `parity-white`・`parity-blue` | `fixtures/parity/deck_themes.json`（8 ページ。テーマを書かない） | `template white --from-base`・`template blue --from-base` |
 | `parity-template` | `fixtures/parity/deck_template.json`（表紙・扉 2 つずつと本文 1 ページ） | 装飾のある会社のテンプレート（white）。`template save` で `parity-template/tpl` に保存し、そのテーマのファイル（`white.json`）も置いた |
 
-parity は 2026-12-03 に 20 ページで組み直した（p1〜17 の画像は前と画素まで同じだった）。samples は組み直していない。
+2026-12-03 に、箱の背景と文字の枠をグループにした今の構造（[slides-text-shape-grouping.md](slides-text-shape-grouping.md)）で 5 つとも組み直し、3 つの大きさを取り直した。前の構造と画像が変わったのは、円柱のあるページ（parity p4・p14〜16、white・blue p4）と矢羽根（CHEVRON・HOME_PLATE）のある samples p3 だけだった。前は字をこれらの図形の中に書いていて、Google は字を図形ごとの文字の枠（円柱ならふたの下）に置いていた。今は字を重ねた四角の枠に書くので、手元と同じ位置になる。ほかのページはファイルまで同じ。
 
 - 違う画素の割合が、ページ・大きさごとの期待値 + 0.2% を超えたら落ちる。描画を直して減ったら `OD_UPDATE_COMPARE=1 bun test packages/slides/test/compare.test.ts` で数を書き直す（`notes` は残る）。
 - 形の差は、期待値と同じでなければ落ちる（減っても落ちるので、直したら書き直す）。
@@ -49,31 +49,46 @@ parity は 2026-12-03 に 20 ページで組み直した（p1〜17 の画像は�
 
 測った値（違う画素の割合）:
 
-| 見本 | small | medium |
-|---|---|---|
-| parity（20 ページ） | 0.54–10.44%（中央 3.64%） | 0.60–3.31%（中央 1.95%） |
-| samples（22 ページ） | 0.24–10.57%（中央 2.34%） | 0.30–3.84%（中央 1.67%） |
-| parity-white（8 ページ） | 1.13–7.69%（中央 3.68%） | 0.62–3.07%（中央 2.02%） |
-| parity-blue（8 ページ） | 0.75–5.57%（中央 3.12%） | 0.32–3.25%（中央 1.60%） |
-| parity-template（5 ページ） | 0.42–1.25%（中央 0.55%） | 0.36–1.82%（中央 0.55%） |
+| 見本 | small | medium | large |
+|---|---|---|---|
+| parity（20 ページ） | 0.48–10.62%（中央 3.50%） | 0.60–3.25%（中央 1.74%） | 0.13–0.81%（中央 0.43%） |
+| samples（22 ページ） | 0.24–9.80%（中央 2.35%） | 0.30–3.19%（中央 1.75%） | 0.07–0.77%（中央 0.38%） |
+| parity-white（8 ページ） | 0.95–7.68%（中央 3.55%） | 0.62–3.07%（中央 1.73%） | 0.13–0.55%（中央 0.50%） |
+| parity-blue（8 ページ） | 0.60–5.56%（中央 2.97%） | 0.32–1.64%（中央 1.46%） | 0.14–0.58%（中央 0.44%） |
+| parity-template（5 ページ） | 0.42–1.01%（中央 0.50%） | 0.36–1.60%（中央 0.51%） | 0.09–0.50%（中央 0.15%） |
 
-（parity の中央が前の 2.49% より下がったのは、差の小さいページ（p18〜20）を足したため。p1〜17 の値は変わらない）
+（表の行の伸び・箇条書きの印・円柱のふた・行間の配り方を large に合わせたあとの値。前は parity の large が中央 0.52%、合計 15.0%。small は parity p8・samples p9・p22 だけ 0.2% 以内で増えた）
 
-保存した Google の形と、保存した時点の出力の差は、ページ番号の枠（Google だけにある placeholder SLIDE_NUMBER）だけだった。要素の位置・大きさ・表の行の高さは、presentations.get では組んだ値のまま（この見本では、Google が描くときに伸ばした表の行も、API の `rowHeight` は伸ばす前の値だった）。そのため表の行の伸び・コネクターの線は画素の差で見る。
+## どの大きさで合わせるか
 
-箱の背景と文字を別の図形にしてグループ化した変更（[slides-text-shape-grouping.md](slides-text-shape-grouping.md)）のあとも、Google の参照は変更前のものを残している。図形の追加でページ内の採番も変わるため、現在の構造の期待値には、追加・削除だけでなく、別の図形どうしを対応づけた位置の差も含まれる。これは Google 上で図形が動いたことを示さない。画素の期待値と許容値は変えていない。新しい構造で Google のデッキを組んで参照を取り直す確認は未実施。
+描画の合わせ込みは large（1600×900）で見る。medium（800×450）の差の大半は、手元の描画では直せない Google の縮小の癖だった（2026-12-03、parity・white・blue・template の 41 ページ。許容値はどちらもページの 0.25%）。
+
+| 比べたもの | 違う画素の割合（中央） |
+|---|---|
+| Google medium と手元 medium | 1.82% |
+| Google medium と、Google large を半分に縮めたもの | 1.27% |
+| 手元 medium と、手元 large を半分に縮めたもの | 0.33% |
+| 両方の large を半分に縮めたもの | 0.58% |
+| Google large と手元 large | 0.51% |
+
+- Google の medium は large を素直に縮めた画像ではなく、輪郭を強める処理（シャープ化）が入る。字の縁に暗い縁取りが出るが、字の位置はずれていない。手元をどう直しても、この分は medium の差に残る。
+- large どうしの差（0.51%）と、両方を半分に縮めた差（0.58%）がほぼ同じなので、large にはこの癖がほとんどない。等幅の字が多いページ（parity p8・p17）は、medium では実際より悪く見えた。
+- large の画像は medium の約 1.2 倍の大きさ（PNG がよく縮むため）で、比べる時間は約 3.5 倍（parity 20 ページで 5.5 秒）。
+
+保存した Google の形と今の出力の差は、ページ番号の枠（Google だけにある placeholder SLIDE_NUMBER）だけ（全見本で 53 件。組み直す前の参照では、構造の違いで 2,404 件あった）。要素の位置・大きさ・表の行の高さは、presentations.get では組んだ値のまま（この見本では、Google が描くときに伸ばした表の行も、API の `rowHeight` は伸ばす前の値だった）。そのため表の行の伸び・コネクターの線は画素の差で見る。
 
 主な差（`expected.json` の `notes`）:
 
 - svg（全ページ）: 字の形・太さが 1 画素ほどずれる（ベースラインは #6 で合わせた）。ページ番号を描かない。
-- svg: 表の行を字に合わせて伸ばさない、箇条書きの記号と字下げ、リンクの下線（parity p10、samples p10）。円柱の上面（parity p4・p15）。コネクターの矢印とアイコンの色（parity p17）。予定表の行の名前の縦位置（samples p19）。
-- engine: 箇条書きのセルの行の最小の高さが、Google が描く字の高さより低い（parity p10、samples p10）。
+- svg: リンクの下線（parity p10、samples p10）。コネクターの矢印とアイコンの色（parity p17）。resvg は大きな画像（アイコンの 512 px の PNG）を縮めるときに滑らかにしないので、アイコンの縁が粗い（ブラウザーと Google は滑らか）。
 - google: ページ番号の枠は Google がレイアウトから作り、local.ts は作らない。
 
+- svg: 表の行を字に合わせて伸ばし、箇条書きの印を Google の黒丸の大きさ・位置で描き、円柱のふたを暗くしないようにした。行間で増えた分も行の下に足す（[rendering.md](rendering.md)）。large で測って決めた。
 - svg: 会社のテンプレートの装飾の直角三角形（`RIGHT_TRIANGLE`）を四角に描いていた。#18 で描くようにした。
 - engine: 禁則（小書きのかな・長音）と kern、行に収める余裕（parity p19・p20）は #18 で Google に合わせた（[rendering.md](rendering.md)）。
 
 ## 残ること
 
-- 見本を組み直したり、テーマを替えたりしたら、Google の画像を取り直す（`googleReference(pid, { size, out: "fixtures/compare/<名前>/<size>" })`。small の `presentation.json` は medium と同じなので消す）。
-- `large` の画像は置いていない（medium の 4 倍の大きさ）。必要なときは `--presentation … --size large` で取る。
+- 見本を組み直したり、テーマを替えたりしたら、Google の画像を取り直す（`googleReference(pid, { size, out: "fixtures/compare/<名前>/<size>" })`。small・large の `presentation.json` は medium と同じなので消す）。
+- resvg がアイコン（512 px の PNG）を縮めるときの粗さ。手元の画像と compare にだけ出る（ブラウザーでは出ない）。
+- ガントの見出し行は、空のセルの既定の字の大きさで伸び、バー・節目・今日の線とずれる（samples p15）。保存した Google の画像にも同じずれがあり、SVG だけを直すと両者が離れる。配置計算を両方で直す作業は [#29](https://github.com/mats16/open-declarative-office/issues/29) で扱う。

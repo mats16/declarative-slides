@@ -1,7 +1,7 @@
 // presentations.get の形のデッキを、1 ページずつ SVG にする（DOM もファイルもネットも使わない。node でもブラウザでも同じに動く）。
 // 行・ベースライン・字の書体は scene.ts が決め、ここは描くだけ（CLI の画像とブラウザーが同じ行になる）。
 import type { Metrics } from "@od/core/font";
-import { Faces, drawSize, family, layoutText, paragraphs, pt, shapeTextFrame, type Piece } from "./scene.ts";
+import { Faces, LINE, drawSize, layoutText, paragraphs, pt, shapeTextFrame, size, type Piece } from "./scene.ts";
 
 export { pt };
 
@@ -24,7 +24,8 @@ export interface SvgOptions {
 }
 
 const EMU_PT = 12700;
-const CELL_X = 7.2, CELL_Y = 5.76; // 表のセルの余白。shortcut: 見積もりの値、段階 5 で Google の画像から測り直す
+// 表のセルの余白。上下は Google の large の画像で測った（行の高さ = 字の行の高さ + 14.4 pt）。shortcut: 左右は見積もりのまま。Google の画像で測る
+const CELL_X = 7.2, CELL_Y = 7.2;
 const KAPPA = 0.5522847498;
 
 /** XML に書けない字（\v などの制御文字）を除いてエスケープする */
@@ -111,8 +112,8 @@ function roundRect(W: number, H: number, r: number): Seg[] {
     ["C", k, H, 0, H - k, 0, H - r], ["L", 0, r], ["C", 0, k, k, 0, r, 0], ["Z"]];
 }
 
-/** 図形の輪郭。[塗りと線の path, 塗りだけの path（ARC の扇形）, 少し暗くする面（FOLDED_CORNER の折り返し・CAN のふた）] */
-function outline(type: string, W: number, H: number): { body: Seg[]; fillOnly?: Seg[]; shade?: Seg[]; strokeOnly?: boolean } | null {
+/** 図形の輪郭。[塗りと線の path, 塗りだけの path（ARC の扇形）, 少し暗くする面（FOLDED_CORNER の折り返し）, 線だけの path（CAN のふた）] */
+function outline(type: string, W: number, H: number): { body: Seg[]; fillOnly?: Seg[]; shade?: Seg[]; edge?: Seg[]; strokeOnly?: boolean } | null {
   const s = Math.min(W, H);
   switch (type) {
     case "RECTANGLE": case "TEXT_BOX": case "FLOW_CHART_PROCESS":
@@ -132,7 +133,7 @@ function outline(type: string, W: number, H: number): { body: Seg[]; fillOnly?: 
       const ry = s * 0.25 / 2, kx = (W / 2) * KAPPA, ky = ry * KAPPA;
       const body: Seg[] = [["M", 0, ry], ["L", 0, H - ry], ["C", 0, H - ry + ky, W / 2 - kx, H, W / 2, H], ["C", W / 2 + kx, H, W, H - ry + ky, W, H - ry], ["L", W, ry],
         ["C", W, ry - ky, W / 2 + kx, 0, W / 2, 0], ["C", W / 2 - kx, 0, 0, ry - ky, 0, ry], ["Z"]];
-      return { body, shade: ellipse(W / 2, ry, W / 2, ry) };
+      return { body, edge: ellipse(W / 2, ry, W / 2, ry) }; // Google はふたを暗くせず、線だけを引く（large の画像で見た）
     }
     case "ARC": { // 既定（OOXML arc: 270° から 0°）で右上の 1/4 円。輪郭は弧だけ、塗りは扇形
       const rx = W / 2, ry = H / 2;
@@ -184,10 +185,9 @@ function drawText(ctx: Ctx, text: Obj | undefined, x: number, y: number, w: numb
     const [lx, anchor] = al === "CENTER" ? [left + (x + w - left) / 2, "middle"] : al === "END" ? [x + w, "end"] : [left, "start"];
     let bul = "";
     if (l.first && l.para.bullet) { // 箇条書きの 1 行目は、印が indentFirstLine、文字が indentStart
+      // Google の黒丸は直径が字の 0.44 倍、中心が indentFirstLine から字の 0.32 倍左、ベースラインから 0.3 倍上（large の画像で測った）
       const st = l.para.runs[0]?.st ?? {};
-      const [fam, , wt] = ctx.faces.glyph("●", family(st), 400);
-      ctx.opts.fonts?.add(`${fam}:${wt}`);
-      bul = `<text x="${num(x + pt(ps.indentFirstLine))}" y="${num(by)}" font-family="'${esc(fam)}'" font-size="${num(l.big * 0.7)}"${wt !== 400 ? ` font-weight="${wt}"` : ""} fill="${ctx.color(st.foregroundColor?.opaqueColor) ?? dflt}">●</text>`;
+      bul = `<circle cx="${num(x + pt(ps.indentFirstLine) - l.big * 0.32)}" cy="${num(by - l.big * 0.3)}" r="${num(l.big * 0.22)}" fill="${ctx.color(st.foregroundColor?.opaqueColor) ?? dflt}"/>`;
     }
     // data-od-w は engine が決めた行の幅。ブラウザーの幅と比べる（compare の drift）
     return `${bul}<text x="${num(lx)}" y="${num(by)}" text-anchor="${anchor}" xml:space="preserve"${l.pieces.some((q) => q.text.trim()) ? ` data-od-w="${num(l.w)}"` : ""}>${l.pieces.map((q) => tspan(ctx, q, dflt)).join("")}</text>`;
@@ -214,6 +214,7 @@ function drawShape(ctx: Ctx, e: Obj, m: M): string {
     } else if (f || stroke) {
       out += `<path d="${d(geo.body, n)}"${fillAttr(f)}${stroke ?? ""}/>`;
       if (geo.shade && f) out += `<path d="${d(geo.shade, n)}" fill="#000000" fill-opacity="0.15"${stroke ?? ""}/>`;
+      if (geo.edge && stroke) out += `<path d="${d(geo.edge, n)}" fill="none"${stroke}/>`;
     }
   }
   if (shp.text) {
@@ -312,11 +313,11 @@ function drawTable(ctx: Ctx, e: Obj, m: M): string {
     for (let i = r1; i < r1 + rs; i++) for (let j = c; j < c + cs; j++) if (i !== r1 || j !== c) covered.add(`${i},${j}`);
     cells.push({ r: r1, c, rs, cs, cell });
   }));
-  // 行の高さ: Google の値（rowHeight）があればそれ、なければ中の文字の高さ（local.json は持たない）
+  // 行の高さ: Google は描くときに行を字に合わせて伸ばし、API の rowHeight は伸ばす前の値のまま返す。どちらも最小の高さとして扱う
   const rh = Array.from({ length: nr }, (_, i) => pt(t.tableRows?.[i]?.rowHeight) || pt(t.tableRows?.[i]?.tableRowProperties?.minRowHeight));
-  const need = (x: (typeof cells)[number]): number => layoutText(ctx.faces, x.cell.text, cw.slice(x.c, x.c + x.cs).reduce((a, b) => a + b, 0) - 2 * CELL_X).height + 2 * CELL_Y;
+  // 字のないセルも、Google は既定の大きさ（14 pt）の 1 行として数える
+  const need = (x: (typeof cells)[number]): number => (layoutText(ctx.faces, x.cell.text, cw.slice(x.c, x.c + x.cs).reduce((a, b) => a + b, 0) - 2 * CELL_X).height || size({}) * LINE) + 2 * CELL_Y;
   for (const x of [...cells].sort((a, b) => a.rs - b.rs)) {
-    if (pt(t.tableRows?.[x.r]?.rowHeight)) continue;
     const have = rh.slice(x.r, x.r + x.rs).reduce((a, b) => a + b, 0);
     rh[x.r + x.rs - 1]! += Math.max(need(x) - have, 0);
   }

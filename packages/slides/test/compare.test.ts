@@ -240,7 +240,7 @@ try {
   console.warn(`compare の描くテストを飛ばす: ${(e as Error).message}`);
 }
 // notes の cause: svg は手元の SVG、google は Google の挙動への合わせ込み、engine は共通の engine
-type Page = { small: number; medium: number; structure: string[]; notes?: { cause: string; note: string }[] };
+type Page = { small: number; medium: number; large: number; structure: string[]; notes?: { cause: string; note: string }[] };
 const expected: { tolerance: number; [deck: string]: unknown } = JSON.parse(readFileSync(EXPECTED, "utf8"));
 // 見本の名前 → 組む deck.json と、テーマ・テンプレート（fixtures/compare/<名前> に Google の画像）
 const TPL = join(ROOT, "fixtures/compare/parity-template/tpl");
@@ -311,14 +311,15 @@ describe.skipIf(!fonts.length)("compare のテーマ", () => {
 
 describe.skipIf(!fonts.length)("全見本を保存した Google の画像と比べる", () => {
   test("期待値は既定の許容値で測った", () => expect(expected.tolerance).toBe(TOLERANCE));
-  for (const name of Object.keys(SOURCES)) for (const size of ["small", "medium"] as const) {
+  // large は Google の縮小のシャープ化が入らず、描画の差を見る基準（docs/compare.md）
+  for (const name of Object.keys(SOURCES)) for (const size of ["small", "medium", "large"] as const) {
     test(`${name} の ${size}: ページごとの差が期待値を超えない`, async () => {
       const p = await load(name), dir = join(ROOT, "fixtures/compare", name);
       const ref = { ...readReference(join(dir, size)), presentation: readReference(join(dir, "medium")).presentation };
       const got = await compare(p, ref, { fonts, resolveImage: await imageResolver(p, p.images) });
       const want = ((expected[name] ??= {}) as Record<string, Page>);
       for (const r of got) {
-        const w = (want[r.page] ??= { small: 1, medium: 1, structure: [] });
+        const w = (want[r.page] ??= { small: 1, medium: 1, large: 1, structure: [] });
         const structure = r.structure.map((f) => `${f.cause} ${f.kind} ${f.what}`);
         if (UPDATE) Object.assign(w, { [size]: r.pixels.local, structure });
         expect({ page: r.page, structure }).toEqual({ page: r.page, structure: w.structure });
