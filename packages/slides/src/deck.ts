@@ -52,7 +52,7 @@ export function newRun(): string {
   return `r${lastRun}`;
 }
 
-export type BoxOpts = { x: Num; y: Num; w: Num; h: Num; fill?: Color | null; line?: Color | null; kind?: string | null; radius?: Num | null; dash?: boolean; weight?: Num | null; alt?: string | null; title?: string | null };
+export type BoxOpts = { x: Num; y: Num; w: Num; h: Num; fill?: Color | null; line?: Color | null; kind?: string | null; radius?: Num | null; inner?: Num; dash?: boolean; weight?: Num | null; alt?: string | null; title?: string | null };
 export type TextOpts = {
   x: Num; y: Num; w: Num; h: Num; parts: Parts; size?: Num; color?: Color; bold?: boolean; align?: string; valign?: string; spacing?: Num | null; fill?: Color | null; line?: Color | null;
   bullets?: boolean; kind?: string | null; fit?: boolean; radius?: Num | null; edge?: boolean; pad?: Num | null; gap?: Num; dash?: boolean; weight?: Num | null; mono?: boolean; wide?: boolean;
@@ -84,6 +84,7 @@ export class Deck {
   top: Record<string, string[]> = {};
   /** グループの要求。文字を書き終わってから finish で、作った順（子のグループが先）に送る */
   groups: Dict[] = [];
+  private tableIds = new Set<string>();
   warnings: string[] = [];
   run: string;
   /** JSON のページのファイル名（拡張子なし）→ ページの ID */
@@ -93,6 +94,9 @@ export class Deck {
   resolved: Dict[] = [];
   specIndex: Record<string, [string, string][]> = {};
   specEsc: [string, string, string][] = [];
+  /** 組んでいる JSON の部品の場所と、図形の ID → その場所。lint の指摘に元の場所を付ける */
+  at: string | null = null;
+  specLocs: Record<string, string> = {};
   /** 最後に戻った部品の、矢印をつなぐ図形の ID（グループにはつなげないので、箱と同じ大きさの図形）。何も描かなければ null */
   anchor: string | null = null;
 
@@ -105,7 +109,9 @@ export class Deck {
 
   oid(): string {
     this.n += 1;
-    return `${this.run}_${String(this.n).padStart(4, "0")}`;
+    const id = `${this.run}_${String(this.n).padStart(4, "0")}`;
+    if (this.at) this.specLocs[id] = this.at;
+    return id;
   }
 
   warn(msg: string): void {
@@ -157,11 +163,10 @@ export class Deck {
 
   /** mark のあとに作った一番上の階層の要素を 1 つのグループにし、その ID を返す。1 つ以下ならまとめずに、その ID（なければ null）を返す。 */
   groupSince(sid: string, m: number): string | null {
-    const kids = (this.top[sid] ??= []).splice(m);
-    if (kids.length < 2) {
-      this.top[sid]!.push(...kids);
-      return kids[0] ?? null;
-    }
+    const kids = (this.top[sid] ??= []).slice(m);
+    if (kids.length < 2) return kids[0] ?? null;
+    if (kids.some((id) => this.tableIds.has(id))) throw new OdError("表はグループにまとめられない");
+    this.top[sid]!.splice(m);
     const g = this.oid();
     this.groups.push({ groupObjects: { groupObjectId: g, childrenObjectIds: kids } });
     return this._add(sid, g);
@@ -180,14 +185,20 @@ export class Deck {
     return e;
   }
 
-  /** 塗りの箱は半径 0.1 in の角丸が既定（四角と円の合成で半径を固定する）。戻りは矢印をつなぐ図形の ID（this.anchor と同じ）。
+  /** 塗りの箱は半径 0.1 in の角丸が既定（四角と円の合成で半径を固定する）。戻りは文字の枠の ID。inner がなければ this.anchor と同じ。
    * 角丸の部品はグループにつなげないので、箱と同じ大きさの透明の四角を足し、背景と 1 つのグループにする。 */
   box(sid: string, o: BoxOpts): string {
+    const { x, y, w, h, inner = 0 } = o;
+    const kind = o.kind || (o.fill ? "ROUND_RECTANGLE" : "RECTANGLE");
+    const inset = inner > 0 && (kind !== "ROUND_RECTANGLE" || o.radius === null);
+    if (inset && (o.alt || o.title)) throw new OdError("alt・title は 1 つの図形で描く箱（四角か Google 規定の角丸）だけに付けられる");
     const m = this.mark(sid);
     const [, shape] = this._bg(sid, o);
-    const a = shape ?? this._shape(sid, o.x, o.y, o.w, o.h);
+    const a = shape ?? this._shape(sid, x, y, w, h);
+    const frame = inner !== 0 && (inset || !shape) ? this._shape(sid, x + inner, y, w - 2 * inner, h) : a;
     this.groupSince(sid, m);
-    return (this.anchor = a);
+    this.anchor = a;
+    return frame;
   }
 
   /** 箱の背景だけを描く。戻りは [背景の ID, 背景が図形 1 つならその ID（角丸の部品なら null）]。 */
@@ -426,6 +437,7 @@ export class Deck {
     const fillReq = (at: Dict, color: Color) => cellProps(at, { tableCellBackgroundFill: { solidFill: { color: paint(color) } } }, "tableCellBackgroundFill");
     const lines = borders === "rows" ? [border("ALL", 0), border("INNER_HORIZONTAL", 1), border("BOTTOM", 1)] : borders === "grid" ? [border("ALL", 1)] : borders === "none" ? [border("ALL", 0)] : null;
     if (!lines) throw new OdError(`表の罫線 '${borders}' は書けない（rows・grid・none）`);
+    this.tableIds.add(t);
     this.reqs.push(
       { createTable: { objectId: t, rows: nr, columns: nc, elementProperties: place(sid, x, y, sum(widths), sum(hs)) } },
       ...lines,

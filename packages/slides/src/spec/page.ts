@@ -36,7 +36,7 @@ const quotePlus = (s: string): string => encodeURIComponent(s).replace(/[!'()*]/
 
 /** Deck のメソッドの引数（raw に書けるもの。self・sid・title と、box の alt を除く。inspect.signature の順）。 */
 export const DECK_PARAMS: Record<string, string[]> = {
-  box: ["x", "y", "w", "h", "fill", "line", "kind", "radius", "dash", "weight"],
+  box: ["x", "y", "w", "h", "fill", "line", "kind", "radius", "inner", "dash", "weight"],
   text: ["x", "y", "w", "h", "parts", "size", "color", "bold", "align", "valign", "spacing", "fill", "line", "bullets", "kind", "fit", "radius", "edge", "pad", "gap", "dash", "weight", "mono", "wide"],
   num: ["n", "cx", "cy", "size", "fill", "shape"],
   label: ["v", "x", "y", "w", "h", "fill", "color", "size", "bold", "align", "radius", "pad", "mono"],

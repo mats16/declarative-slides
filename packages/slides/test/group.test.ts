@@ -92,6 +92,51 @@ describe("Deck", () => {
     expect(d.reqs.some((r) => r.groupObjects)).toBe(false);
   });
 
+  for (const [opts, applied] of [
+    [{ kind: "RECTANGLE", inner: 0 }, 0],
+    [{ kind: "RECTANGLE", inner: 0.2 }, 0.2],
+    [{ kind: "RECTANGLE", inner: -0.1 }, 0],
+    [{ radius: null, inner: 0.2 }, 0.2],
+    [{ radius: 0, inner: 0.2 }, 0],
+    [{ inner: 0.2 }, 0.2],
+    [{ inner: -0.1 }, -0.1],
+  ] as const)
+    test(`box の従来の inner を保ち、つなぎ先は箱全体（${JSON.stringify(opts)}）`, () => {
+      let frame = "", anchor = "";
+      const d = deck((d, sid) => {
+        frame = d.box(sid, { x: 1, y: 1, w: 3, h: 1, fill: "F0F0F0", ...opts });
+        anchor = d.anchor!;
+      });
+      const g = shapes(d.reqs);
+      expect(g.at.get(frame)).toEqual([1 + applied, 1, 3 - 2 * applied, 1]);
+      expect(g.at.get(anchor)).toEqual([1, 1, 3, 1]);
+      expect(g.top(frame)).toBe(g.top(anchor));
+    });
+
+  test("inner のある箱の alt は従来どおり拒否し、図形を残さない", () => {
+    const d = new Deck("t"), sid = d.slide(), n = d.reqs.length;
+    expect(() => d.box(sid, { x: 1, y: 1, w: 3, h: 1, kind: "RECTANGLE", inner: 0.2, alt: "箱" })).toThrow("alt・title");
+    expect(d.reqs).toHaveLength(n);
+  });
+
+  test("表を含むグループは要求を積まずに拒否し、単独の表はそのままにする", () => {
+    const d = new Deck("t"), sid = d.slide(), m = d.mark(sid);
+    d.box(sid, { x: 1, y: 1, w: 3, h: 1, kind: "RECTANGLE" });
+    const tableMark = d.mark(sid);
+    d.table(sid, { x: 1, y: 2, widths: [3], rows: [["表"]] });
+    const before = [...d.top[sid]!];
+    expect(d.groupSince(sid, tableMark)).toBe(before[1]!);
+    expect(() => d.groupSince(sid, m)).toThrow("表はグループにまとめられない");
+    expect(d.top[sid]).toEqual(before);
+    expect(d.groups).toEqual([]);
+    const retry = d.mark(sid);
+    d.box(sid, { x: 1, y: 3, w: 3, h: 1, fill: "F0F0F0" });
+    const group = d.groupSince(sid, retry);
+    d.finish();
+    expect(d.reqs.filter((r) => r.groupObjects).every((r) => !r.groupObjects.childrenObjectIds.includes(before[1]!))).toBe(true);
+    expect(group).toBeTruthy();
+  });
+
   test("正円と番号の丸: 背景は円の座標、文字の枠は広げた座標。2 桁でも折り返しの警告がない", () => {
     let e = "", anchor = null as string | null;
     const d = deck((d, s) => {
@@ -141,9 +186,9 @@ describe("Deck", () => {
 });
 
 describe("spec", () => {
-  const load = async (body: unknown[]) => {
+  const load = async (body: unknown[], apiVersion = "slides/v1") => {
     const dir = mkdtempSync(join(tmpdir(), "od-group-"));
-    writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "t", body }));
+    writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion, kind: "page", title: "t", body }));
     const l = await loadDeck(join(dir, "p.json"), { copyright: "© Example", company: "Example", run: "r0", assetsDirs: [join(root, "fixtures/assets")] });
     return { reqs: l.requests, g: shapes(l.requests), warnings: l.deck.warnings };
   };
@@ -151,6 +196,14 @@ describe("spec", () => {
     const p = r.updateLineProperties?.lineProperties;
     return p?.startConnection ? [[p.startConnection.connectedObjectId, p.endConnection.connectedObjectId] as [string, string]] : [];
   });
+
+  for (const version of ["slides/v1", "slides/v2"])
+    for (const inner of [0, 0.2])
+      test(`${version} の box.raw.inner（${inner}）を読み込める`, async () => {
+        const { reqs, g } = await load([{ type: "box", w: 3, h: 1, raw: { inner } }], version);
+        const frames = reqs.filter((r) => r.createShape && g.at.get(r.createShape.objectId)?.[2] === 3 - 2 * inner);
+        expect(frames.length).toBeGreaterThan(0);
+      });
 
   for (const [mark, v] of [["icon", "tabler:database"], ["num", 1], ["image", "asset:gcp/bigquery.png"]] as const)
     test(`印のあるカード（${mark}）: 背景・印・見出し・本文が 1 つのグループに入り、矢印はカードのつなぎ先につなぐ`, async () => {

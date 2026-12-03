@@ -45,3 +45,5 @@ The plan is `<ai-desktools checkout>/docs/plans/2026-12-02-local-slide-rendering
 All rows above are done and match Python on the fixtures: `bun test` runs 296 tests (text 5,058 cases; deck, spec, engine, google, template, render, v2). `packages/slides/src/engine.ts` joins them (`loadDeck`: deck.json → resolved requests, the same as Python for all three themes, with BudouX in JS). `cli.ts` is the `od-slides` command. `spec/v2.ts` and `upgrade.ts` add `slides/v2` (color names by use; read as v1 inside, so requests do not change).
 
 Not done in this stage: lint.py (the presentations.get lint) is still Python only; `compare` (Google vs local) and closing the gaps between SVG and Google come in the next stage.
+
+Later (#7): part of lint.py is in `lint.ts`, split into JSON, layout and Google layers; which rules moved and which stay in Python is in [docs/lint.md](docs/lint.md). `tools/export_lint.py` writes the Python findings to `fixtures/lint/python/`.
