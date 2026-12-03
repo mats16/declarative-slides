@@ -14,7 +14,7 @@ od-slides compare fixtures/parity/deck.json --google fixtures/compare/parity/med
 od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ```
 
-標準出力はページごとの `pixels`（違う画素の割合。`local` は resvg、`browser` は Chrome）と `structure`（形の差）。`--out` には、Google・手元・（ブラウザー）・差（Google を薄くして、違う画素を赤）を横に並べた `compare-p-NN.webp` を書く。参照画像の `p-NN.webp` と名前を分けるので、同じフォルダを渡しても参照を上書きしない。
+標準出力はページごとの `pixels`（違う画素の割合。`local` は resvg、`browser` は Chrome）と `structure`（形の差）。`--browser` を付けると、Chrome が描いた行の幅と engine が決めた行の幅の差がいちばん大きい行も `drift`（pt）に出す。`--out` には、Google・手元・（ブラウザー）・差（Google を薄くして、違う画素を赤）を横に並べた `compare-p-NN.webp` を書く。参照画像の `p-NN.webp` と名前を分けるので、同じフォルダを渡しても参照を上書きしない。
 
 ライブラリからは `googleReference(pid, { size, out })` か `readReference(dir)` で比べる相手を作り、`compare(presentationOf(loaded), ref, { fonts, resolveImage })` に渡す。`build` → `googleReference` → `compare` が Google を呼ぶ流れ、`readReference` → `compare` が Google を呼ばない流れ。
 
@@ -42,14 +42,16 @@ od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/
 
 | 見本 | small | medium |
 |---|---|---|
-| parity（17 ページ） | 1.06–10.30%（中央 4.67%） | 0.61–3.38%（中央 2.51%） |
-| samples（22 ページ） | 0.26–10.66%（中央 2.42%） | 0.33–3.96%（中央 1.92%） |
+| parity（17 ページ） | 1.04–10.44%（中央 4.42%） | 0.60–3.31%（中央 2.49%） |
+| samples（22 ページ） | 0.24–10.57%（中央 2.34%） | 0.30–3.84%（中央 1.67%） |
+
+（#6 で行の高さとベースラインを Google の画像に合わせたあとの値。前は parity の medium が中央 2.51%、samples の medium が中央 1.79%。[rendering.md](rendering.md)）
 
 形の差は、ページ番号の枠（Google だけにある placeholder SLIDE_NUMBER）だけだった。要素の位置・大きさ・表の行の高さは、presentations.get では組んだ値のまま（この見本では、Google が描くときに伸ばした表の行も、API の `rowHeight` は伸ばす前の値だった）。そのため表の行の伸び・コネクターの線は画素の差で見る。
 
 主な差（`expected.json` の `notes`）:
 
-- svg（全ページ）: 字の形・太さ・ベースラインが 1 画素ほどずれる。ページ番号を描かない。
+- svg（全ページ）: 字の形・太さが 1 画素ほどずれる（ベースラインは #6 で合わせた）。ページ番号を描かない。
 - svg: 表の行を字に合わせて伸ばさない、箇条書きの記号と字下げ、リンクの下線（parity p10、samples p10）。円柱の上面（parity p4・p15）。コネクターの矢印とアイコンの色（parity p17）。予定表の行の名前の縦位置（samples p19）。
 - engine: 箇条書きのセルの行の最小の高さが、Google が描く字の高さより低い（parity p10、samples p10）。
 - google: ページ番号の枠は Google がレイアウトから作り、local.ts は作らない。

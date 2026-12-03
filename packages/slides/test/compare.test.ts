@@ -339,7 +339,15 @@ describe.skipIf(!fonts.length || !existsSync(CHROME))("headless ブラウザー"
     const [r] = await compare(p, readReference(join(ROOT, "fixtures/compare/parity/medium"), [8]), { fonts, resolveImage: await imageResolver(p, p.images), browser: CHROME, out });
     expect(r!.pixels.browser!).toBeGreaterThanOrEqual(0);
     expect(r!.pixels.browser!).toBeLessThanOrEqual(1);
+    expect(Math.abs(r!.drift!.pt)).toBeLessThan(3); // engine は字詰め（kern）を数えないので、少し広い
     const shot = await imagePixels(new Uint8Array(readFileSync(r!.image!)));
     expect([shot.width, shot.height]).toEqual([800 * 4 + 8 * 3, 450]); // Google・手元・ブラウザー・差
+  }, 120_000);
+  test("ブラウザーは続く約物（「）、」）を詰めず、engine の行の幅と同じ", async () => {
+    const text = { textElements: [{ paragraphMarker: { style: {} } }, { textRun: { content: "（見込み）、（実績）。「計画」・（目標）", style: { fontSize: { magnitude: 20, unit: "PT" } } } }] };
+    const p = { slides: [{ pageElements: [box("t", 20, 20, 900, 60, { shape: { shapeType: "TEXT_BOX", text } })] }] };
+    const data = await rasterize(toSvg(p, 0), { fonts, size: "small" });
+    const [r] = await compare(p, { images: [{ page: 1, data }] }, { fonts, browser: CHROME });
+    expect(Math.abs(r!.drift!.pt)).toBeLessThan(0.5); // 詰めると 10 pt（約物 1 つで字の半分）ずれる
   }, 120_000);
 });

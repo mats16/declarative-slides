@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { OdError } from "@od/core/errors";
-import { checkFonts, imagePixels, pixelsToWebp, rasterPixels, sizeSvg, type FontFile, type Pixels, type Size } from "./raster.ts";
+import { checkFonts, fontMetrics, imagePixels, pixelsToWebp, rasterPixels, sizeSvg, type FontFile, type Pixels, type Size } from "./raster.ts";
 import { ap, mat, mul, pt, toSvg, type M, type Presentation, type ResolveImage } from "./svg.ts";
 import { DRIVE, request, SLIDES } from "./google/request.ts";
 import { thumbnails, type Thumb } from "./google/thumbs.ts";
@@ -29,6 +29,8 @@ export type PageReport = {
   /** 違う画素の割合（許容値の距離の中に同じ色がない画素）。local は手元の SVG、browser は headless ブラウザーが描いた同じ SVG */
   pixels: { local: number; browser?: number };
   structure: Finding[];
+  /** ブラウザーが描いた行の幅と、engine が決めた行の幅の差がいちばん大きい行（pt）。browser を渡したとき */
+  drift?: { pt: number; text: string };
   /** 並べた画像（Google・手元・ブラウザー・差）。out を渡したとき */
   image?: string;
 };
@@ -230,13 +232,26 @@ function sideBySide(g: Pixels, shots: Pixels[], mask: Uint8Array): Pixels {
 /** headless の Chrome で、SVG を w × h のページとして撮る。書体は data: の URL で読ませる（file:// の書体は Chrome が止める） */
 async function browserPixels(chrome: string, dir: string, svg: string, [w, h]: [number, number]): Promise<Pixels> {
   const html = join(dir, "page.html"), png = join(dir, "page.png");
-  writeFileSync(html, `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>html,body{margin:0;overflow:hidden}svg{display:block}</style>${sizeSvg(svg, [w, h])}`);
+  writeFileSync(html, `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>html,body{margin:0;overflow:hidden}svg{display:block;text-spacing-trim:space-all}</style>${sizeSvg(svg, [w, h])}`);
   rmSync(png, { force: true });
   await promisify(execFile)(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", `--user-data-dir=${join(dir, "profile")}`,
     "--force-device-scale-factor=1", "--virtual-time-budget=5000", `--window-size=${w},${h}`, `--screenshot=${png}`, pathToFileURL(html).href], { timeout: 60_000 });
   const p = await imagePixels(new Uint8Array(readFileSync(png)));
   if (p.width !== w || p.height !== h) throw new OdError(`ブラウザーの画像の大きさが違う（${p.width}×${p.height}、${w}×${h} のはず）`);
   return p;
+}
+
+/** headless の Chrome で SVG の行（data-od-w のある text）の幅を測り、engine の幅との差がいちばん大きい行を返す */
+async function browserDrift(chrome: string, dir: string, svg: string): Promise<{ pt: number; text: string }> {
+  const html = join(dir, "drift.html");
+  const js = `document.fonts.ready.then(()=>{const r=[...document.querySelectorAll("text[data-od-w]")].map(t=>[t.textContent,t.getComputedTextLength()-Number(t.dataset.odW)]);const p=document.createElement("pre");p.id="od-drift";p.textContent=JSON.stringify(r);document.body.append(p)})`;
+  writeFileSync(html, `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>svg{text-spacing-trim:space-all}</style>${svg}<script>${js}</script>`);
+  const { stdout } = await promisify(execFile)(chrome, ["--headless=new", "--disable-gpu", "--no-first-run", `--user-data-dir=${join(dir, "profile")}`, "--virtual-time-budget=5000", "--dump-dom", pathToFileURL(html).href], { timeout: 60_000, maxBuffer: 64 << 20 });
+  const m = /<pre id="od-drift">([^<]*)<\/pre>/.exec(stdout);
+  if (!m) throw new OdError("ブラウザーで行の幅を測れなかった");
+  const rows: [string, number][] = JSON.parse(m[1]!.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, "\u00a0").replace(/&amp;/g, "&"));
+  const [text, d] = rows.reduce((a, r) => (Math.abs(r[1]) > Math.abs(a[1]) ? r : a), ["", 0] as [string, number]);
+  return { pt: Math.round(d * 100) / 100, text };
 }
 
 /** deck（presentationOf の手元の JSON）を ref の Google の画像と比べる。画像ごとにその幅・高さで手元を描く。
@@ -249,7 +264,7 @@ export async function compare(deck: Presentation, ref: Reference, o: { fonts: Fo
   if (gs && gs.length !== n) throw new OdError(`ページの数が違う（Google ${gs.length}、手元 ${n}）。同じ deck.json で組んだデッキと比べる`);
   const svgs = ref.images.map((r) => {
     const fonts = new Set<string>();
-    const svg = toSvg(deck, r.page - 1, { resolveImage: o.resolveImage, warnings: o.warnings, fonts });
+    const svg = toSvg(deck, r.page - 1, { resolveImage: o.resolveImage, warnings: o.warnings, fonts, metrics: fontMetrics(o.fonts) });
     checkFonts(fonts, o.fonts); // 描く前に、すべてのページの書体を見る
     return svg;
   });
@@ -270,6 +285,7 @@ export async function compare(deck: Presentation, ref: Reference, o: { fonts: Fo
       if (o.browser) {
         const b = await browserPixels(o.browser, dir, svgs[k]!, size);
         rep.pixels.browser = ratio(mismatch(g, b, rx, ry));
+        rep.drift = await browserDrift(o.browser, dir, svgs[k]!);
         shots.push(b);
       }
       if (o.out !== undefined) {
