@@ -253,11 +253,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const [, tpl, folder, name, file] = a.pos as [string, string, string, string, string];
       if (!/^\d{8}_/.test(name)) throw new OdError("Drive 上の名前は YYYYMMDD_ で始める: " + name);
       const { own, l } = await remote(a, fileId(tpl), file, DECK_FIELDS); // テンプレートのテーマで組む（複製は同じ目印を持つ）
-      await checkIcons(Object.values(l.deck.icons).flatMap((names) => [...names]));
+      const checkedIcons = await checkIcons(Object.values(l.deck.icons).flatMap((names) => [...names]));
       deckThemeTools.needBrand(); // 複製する前に止める
       const pid = (await request("POST", `${DRIVE}/files/${fileId(tpl)}/copy?supportsAllDrives=true&fields=id`, { name, parents: [folderId(folder)] })).id as string;
       try {
-        return out(await build(pid, l.deck as never, deckThemeTools, { force: true, theme: own })); // 複製したばかりなので、画面での修正もコメントもない
+        return out(await build(pid, l.deck as never, deckThemeTools, { force: true, theme: own, checkedIcons })); // 複製したばかりなので、画面での修正もコメントもない
       } catch (e) {
         await trash(pid);
         console.error(`組めなかったので、作った複製 ${pid} をゴミ箱に移した`);

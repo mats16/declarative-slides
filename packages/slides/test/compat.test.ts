@@ -146,6 +146,39 @@ test("checkIcons: ない名前は止め、確かめられない名前は警告�
   expect(() => readFileSync(iconsOk.file)).toThrow(); // 確かめられなかった名前は覚えない
 });
 
+test("new: 複製前に確認できなかったアイコンは同じ実行では取り直さず、次の実行で取り直す", async () => {
+  const file = join(dir, "new-once.json");
+  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "一度だけ確かめる", body: [{ type: "list", icon: "tabler:database", items: ["本文"] }] }));
+  const deck = themePages("navy", readTheme(join(BUILTIN_THEMES, "navy.json")));
+  let heads = 0, copies = 0, batches = 0, trashed = 0;
+  const warnings: string[] = [];
+  net.err = (s) => void warnings.push(s);
+  net.fetch = async (url, init) => {
+    if (init.method === "HEAD") return new Response(null, { status: ++heads === 1 ? 503 : 404 });
+    if (init.method === "GET" && url.startsWith(SLIDES)) return Response.json({ ...deck, slides: [] });
+    if (url.includes("/copy?")) { copies++; return Response.json({ id: "created" }); }
+    if (url.endsWith(":batchUpdate")) { batches++; return Response.json({}); }
+    if (url.includes("/revisions?")) return Response.json({ revisions: [{ id: "rev" }] });
+    if (init.method === "PATCH") {
+      if (JSON.parse(String(init.body)).trashed) trashed++;
+      return Response.json({});
+    }
+    if (url.startsWith("https://wsrv.nl/")) return new Response(null, { status: 200 });
+    throw new Error(`知らない呼び出し: ${init.method} ${url}`);
+  };
+  setToken("test");
+  iconsOk.file = join(dir, "icons_once");
+  console.log = () => {};
+  const command = () => main(["new", "pid", "folder", "20261203_test", file, "--copyright", "© Example", "--company", "Example"]);
+  await command();
+  expect({ heads, copies, trashed }).toEqual({ heads: 1, copies: 1, trashed: 0 });
+  expect(batches).toBeGreaterThan(0);
+  expect(warnings.filter((s) => s.includes("アイコンの名前を確かめられなかった")).length).toBe(1);
+  expect(() => readFileSync(iconsOk.file)).toThrow(); // 回線の失敗を成功のキャッシュに残さない
+  await expect(command()).rejects.toThrow("アイコンがない: tabler:database");
+  expect({ heads, copies, trashed }).toEqual({ heads: 2, copies: 1, trashed: 0 });
+});
+
 test("react-icons の名前: 理由と Iconify の名前の候補を返して止める", () => {
   expect(() => renderIcon("TbDatabase", "000000")).toThrow('react-icons のアイコン（TbDatabase）は組めない。Iconify の名前（"tabler:database"）に書き換え、https://icon-sets.iconify.design/ で同じ図柄か確かめる');
   expect(() => renderIcon("TbSquareNumber1", "000000")).toThrow('"tabler:square-number-1"');

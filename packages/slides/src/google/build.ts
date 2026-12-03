@@ -159,6 +159,7 @@ export interface PlanOpts {
   theme?: Theme | null;
   only?: Set<string> | null;
   p?: any;
+  checkedIcons?: ReadonlySet<string>; // 同じ実行の複製前に確かめた名前（回線の失敗も含む）
 }
 
 /** build と保存後の lint が、同じレイアウト・テーマ適用後の書体で要求を解く（送信しない）。 */
@@ -258,7 +259,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
       cur.splice(k, 0, x);
     }
   });
-  await checkIcons(deck.slides.filter((s) => !(s in keep)).flatMap((s) => [...(deck.icons?.[s] ?? [])]));
+  await checkIcons(deck.slides.filter((s) => !(s in keep)).flatMap((s) => [...(deck.icons?.[s] ?? [])]), o.checkedIcons);
   CLOCK.lap("差分を出す");
   return { p, themed, font: tools.deckFont(q), ids, keep, frozen: new Set([...frozen].filter((s) => s in keep)), body, old, moves,
     rebuilt: deck.slides.flatMap((s, i) => (s in keep ? [] : [i + 1])) };
@@ -286,14 +287,15 @@ export const iconsOk = { file: join(tempDir(), `slides_iconify_ok_${user()}`) };
 
 /** [slides-component-004] Iconify のアイコンの名前があるかを、名前ごとに 1 回だけ HEAD で確かめる（間違いは、組むときに Slides API の「画像を取れない」としか出ない）。
  * 404 なら止める。ほかの失敗（回線・5xx）は警告だけにして組む（Slides API が取れなければ、そこで止まる）。 */
-export async function checkIcons(names: Iterable<string>): Promise<void> {
+export async function checkIcons(names: Iterable<string>, checked?: ReadonlySet<string>): Promise<Set<string>> {
+  const unique = new Set(names);
   let ok: Set<string>;
   try {
     ok = new Set(readFileSync(iconsOk.file, "utf8").split(/\s+/));
   } catch {
     ok = new Set();
   }
-  const todo = [...new Set(names)].filter((n) => !ok.has(n)).sort();
+  const todo = [...unique].filter((n) => !ok.has(n) && !checked?.has(n)).sort();
   const one = async (name: string) => {
     let status: number | string;
     try {
@@ -309,6 +311,7 @@ export async function checkIcons(names: Iterable<string>): Promise<void> {
     } else net.err(`警告: アイコンの名前を確かめられなかった: ${name}（${status}）。組むときに Slides API が取れなければ止まる`);
   };
   for (let i = 0; i < todo.length; i += 8) await Promise.all(todo.slice(i, i + 8).map(one)); // 8 本ずつ
+  return unique;
 }
 
 export interface BuildOpts extends PlanOpts {
@@ -373,7 +376,7 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
       if (!expected) throw new OdError("Slides のリビジョンを取得できないため、書き込まずに止める");
       await guard(pid, () => revision(pid), STAMP, GUARD_SRC, { workspace: o.workspace });
     }
-    x = await buildPlan(pid, deck, tools, { force, theme, only, p });
+    x = await buildPlan(pid, deck, tools, { force, theme, only, p, checkedIcons: o.checkedIcons });
     ({ ids, keep, old } = x);
     let body = x.body;
     const { moves } = x;
