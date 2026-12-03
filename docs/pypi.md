@@ -122,7 +122,8 @@ PyPI の最初の版は、正式な版（今の `0.1.0-rc.1` の次なら `0.1.0
 
 ## やらないこと・残ること
 
-- Windows・Intel の Mac・musl（Alpine）・AVX2 のない x64（`-baseline`）。バイナリ自体を出していないので、使う人が出てから、バイナリと一緒に足す。
+- Windows・Intel の Mac・musl（Alpine）。バイナリ自体を出していないので、使う人が出てから、バイナリと一緒に足す。
+- x64 は [Bun 1.4 の CPU 要件](https://bun.sh/docs/installation#cpu-requirements) と同じく SSE4.2（Nehalem 以降）が必要。AVX2 は不要で、`-baseline` は同じバイナリの別名になっている。wheel の `x86_64` タグでは命令セットを区別できないので、pip・uv がインストールできても、SSE4.2 のない CPU・仮想マシンでは実行できない。
 - `python -m od_slides`。Python から呼ぶ人が出てから足す。
 - 書体：render と html は、書体がキャッシュになければ Google Fonts から取る。ネットワークが閉じた環境では、いまと同じく `--fonts` で渡す。
 - Google の認証：`auth.ts` は gcloud なしで動くが、認証情報の JSON を作る案内（`LOGIN`）は gcloud を前提にしている。Python しかない環境で Google Slides に上げるなら、`GOOGLE_OAUTH_ACCESS_TOKEN` で渡すしかない。gcloud のない環境での入手手段は、別の issue にする。ローカルの SVG・WebP・HTML には関わらない。
