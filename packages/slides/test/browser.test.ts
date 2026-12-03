@@ -43,6 +43,25 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
   const miss = await web.compileDeck(JSON.parse(readFileSync(deck, "utf8")), o);
   expect(miss.presentation).toBeNull();
   expect(miss.diagnostics).toMatchObject([{ rule: "json/spec", severity: "error", file: "/cover.json", path: "" }]);
+
+  const source = "/od-source/page.json";
+  for (const compile of [web.compileDeck, compileDeck]) for (const ref of ["/od-source/chapters/../page.json", "/od-source//./page.json"]) {
+    const input = { name: "パスの正規化", pages: [ref] };
+    const page = { apiVersion: "slides/v1", kind: "page", title: "あ".repeat(80), body: [] };
+    const c = await compile(input, { ...B, files: { [source]: JSON.stringify(page) } });
+    expect(c.presentation!.slides![0]).toMatchObject({ odFile: source, odPath: "" });
+    expect(c.diagnostics).toMatchObject([{ file: source, path: "/title", where: `${ref}.title` }]);
+    for (const text of [null, "{", "null", JSON.stringify({ ...page, body: "配列でない" })]) {
+      const bad = await compile(input, { ...B, files: text === null ? {} : { [source]: text } });
+      expect(bad.presentation).toBeNull();
+      expect(bad.diagnostics).toMatchObject([{ file: source }]);
+      expect(bad.diagnostics[0]!.where).toStartWith(ref);
+      expect(bad.diagnostics[0]!.message).toStartWith(ref);
+    }
+    const component = { apiVersion: "slides/v1", kind: "component", type: "text", text: "部品" };
+    const array = await compile([ref], { ...B, files: { [source]: JSON.stringify(component) } });
+    expect(array.presentation!.slides![0]).toMatchObject({ odFile: source, odPath: "" });
+  }
 }), 120_000);
 
 const at = (o: unknown, ptr: string): any => ptr.split("/").slice(1).reduce((x: any, k) => x[k.replace(/~1/g, "/").replace(/~0/g, "~")], o);

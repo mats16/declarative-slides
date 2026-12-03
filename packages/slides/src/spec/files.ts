@@ -1,5 +1,5 @@
 // JSON のページのファイルを読んで、ページごとに Deck を呼ぶ（build_slides.py の spec_files・spec_page・spec_where と Deck.spec を写した）。
-import { basename, cwd, dirname, isAbsolute, join, relative } from "#host";
+import { basename, cwd, dirname, isAbsolute, join, relative, resolve } from "#host";
 import { OdError } from "@od/core/errors";
 import { chars } from "@od/core/py";
 import type { Part, Parts } from "@od/core/text";
@@ -88,22 +88,23 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
   base = base || cwd();
   if (typeof src === "string") {
     const path = isAbsolute(src) ? src : join(base, src);
+    const fileIdentity = resolve(path);
     where = where || src;
     let text: string;
     try {
       text = readText(path);
     } catch (e) {
-      throw new FileInputError(`${where}: 読めない（${osError(e as NodeJS.ErrnoException, path)}）`, sourceFile ?? path, where);
+      throw new FileInputError(`${where}: 読めない（${osError(e as NodeJS.ErrnoException, path)}）`, sourceFile ?? fileIdentity, where);
     }
     let o: unknown;
     try {
       o = parseJson(text);
     } catch (e) {
-      if (e instanceof JsonError) throw new FileInputError(`${where}: 読めない（${e.message}）`, sourceFile ?? path, where);
+      if (e instanceof JsonError) throw new FileInputError(`${where}: 読めない（${e.message}）`, sourceFile ?? fileIdentity, where);
       throw e;
     }
     if (read !== null) read.push(path);
-    yield* specFiles(o, dirname(path), where, true, read, source, path);
+    yield* specFiles(o, dirname(path), where, true, read, source, fileIdentity);
     return;
   }
   where = where || "spec";
