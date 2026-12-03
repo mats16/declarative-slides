@@ -8,7 +8,7 @@ import { serializedRebuild } from "./rebuild.ts";
 import { OdError } from "@od/core/errors";
 import { loadDeck, presentationOf, type Loaded, type LoadOpts } from "./engine.ts";
 import { ApiError } from "./google/auth.ts";
-import { build, chosen, cmdPlan, pagesOf, resolveBuild, PLAN_FIELDS } from "./google/build.ts";
+import { build, checkIcons, chosen, cmdPlan, pagesOf, resolveBuild, PLAN_FIELDS } from "./google/build.ts";
 import { fileId, folderId, trash } from "./google/drive.ts";
 import { DECK_FIELDS } from "./google/notes.ts";
 import { CLOCK, DRIVE, request, SLIDES } from "./google/request.ts";
@@ -178,10 +178,10 @@ async function remote(a: Args, pid: string, file: string, fields: string) {
   const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
   const { mark, o } = targetOpts(a, p, file);
   const t = loadTheme(mark, o.themeFiles);
-  // shortcut: テーマのファイルがないデッキ（ほかの人のテーマ）は、Python はデッキが持つ値で組む。ここではまだ止める
-  if (t === null) throw new OdError(`デッキのテーマ ${mark ?? "（目印なし）"} のファイルがない。--theme-file で渡す`);
-  const l = await loadDeck(file, o);
-  return { p, mark, own: [mark!, t] as [string, Dict], l, o };
+  // テーマのファイルがないデッキ（ほかの人のテーマ）は、デッキが持つ値で組み、マスターは書き換えない
+  const l = await loadDeck(file, t ? o : { ...o, deck: { masters: p.masters, layouts: p.layouts } });
+  await checkIcons(l.deck.icons);
+  return { p, mark, own: t ? ([mark!, t] as [string, Dict]) : null, l, o };
 }
 
 function only(a: Args, l: Loaded, mark: string | null, o: LoadOpts): Set<string> | null {

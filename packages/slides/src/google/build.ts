@@ -1,14 +1,14 @@
 // 変わったページだけを組む build（build_slides.py の pages_of・build_plan・build・chosen・cmd_plan・notes_changed と、手元の画像の記録）。
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { OdError } from "@od/core/errors";
 import { ApiError } from "./auth.ts";
 import { carry, del, guard, stamp } from "./drive.ts";
 import { net } from "./net.ts";
 import { DECK_FIELDS, PAGE_KEY, STAMP, noteReqs, noteText, notesOf, pageKey, revision } from "./notes.ts";
 import { pyJsonDumps } from "./pyjson.ts";
-import { CLOCK, SLIDES, batch, request } from "./request.ts";
+import { CLOCK, SLIDES, batch, request, tempDir, user } from "./request.ts";
 
 export type Req = Record<string, any>;
 
@@ -277,6 +277,36 @@ export async function warm(body: string, get?: (u: string) => Promise<unknown>):
   const f = get ?? fetchOne;
   for (let i = 0; i < urls.length; i += 8) await Promise.all(urls.slice(i, i + 8).map((u) => f(u).catch(() => undefined))); // 8 本ずつ
   return urls;
+}
+
+/** あると確かめた Iconify の名前（1 行に 1 つ）。Python の ICONS_OK と同じファイルを分け合い、組み直すたびに問い合わせない */
+export const iconsOk = { file: join(tempDir(), `slides_iconify_ok_${user()}`) };
+
+/** [slides-component-004] Iconify のアイコンの名前があるかを、名前ごとに 1 回だけ HEAD で確かめる（間違いは、組むときに Slides API の「画像を取れない」としか出ない）。
+ * 404 なら止める。ほかの失敗（回線・5xx）は警告だけにして組む（Slides API が取れなければ、そこで止まる）。 */
+export async function checkIcons(names: Iterable<string>): Promise<void> {
+  let ok: Set<string>;
+  try {
+    ok = new Set(readFileSync(iconsOk.file, "utf8").split(/\s+/));
+  } catch {
+    ok = new Set();
+  }
+  const todo = [...new Set(names)].filter((n) => !ok.has(n)).sort();
+  const one = async (name: string) => {
+    let status: number | string;
+    try {
+      status = (await net.fetch("https://api.iconify.design/" + name.replace(":", "/") + ".svg", { method: "HEAD", headers: { "User-Agent": "slides.py" }, timeout: 15, signal: AbortSignal.timeout(15_000) })).status; // 既定の User-Agent は 403
+    } catch (e) {
+      status = (e as Error).message;
+    }
+    if (status === 404) throw new OdError(`アイコンがない: ${name}。名前は https://icon-sets.iconify.design/ で探す`);
+    if (typeof status === "number" && status < 400) {
+      try {
+        appendFileSync(iconsOk.file, name + "\n");
+      } catch { /* 書けなければ、次の回も問い合わせるだけ */ }
+    } else net.err(`警告: アイコンの名前を確かめられなかった: ${name}（${status}）。組むときに Slides API が取れなければ止まる`);
+  };
+  for (let i = 0; i < todo.length; i += 8) await Promise.all(todo.slice(i, i + 8).map(one)); // 8 本ずつ
 }
 
 export interface BuildOpts extends PlanOpts {

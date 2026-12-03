@@ -184,6 +184,6 @@ bun packages/slides/src/cli.ts serve /tmp/parity/deck.json --port 8765 "${B[@]}"
 - 比べたテーマは navy だけ。white・blue は `fixtures/python/` の値での一致だけ。
 - 手元の SVG と Google の画像の差は、この確認では測っていない。#5 の compare で測った（[compare.md](compare.md)）。詰めるのは #6。
 - `build` は deck.json のテーマの名前の切り替えを受け付けず、`new` で作り直すよう案内する（Python と同じ）。
-- テーマのファイルがないデッキ（ほかの人のテーマ）は、TS は止まる（`cli.ts` の `remote` の shortcut。Python はデッキが持つ値で組む）。
+- テーマのファイルがないデッキ（ほかの人のテーマ）は、#11 から Python と同じくデッキが持つ値で組み、マスターは書き換えない。疑似 API のテスト（`compat.test.ts`）だけで確かめた。
 - 「組み終えたあと、目印を書く前の共同編集」で止まる場面（`組んでいる間に共同編集されたため…`）は、疑似 API のテストだけで確かめた。
 - 画面での修正は API の batchUpdate で代用した。人がブラウザーで直したときの Drive のリビジョンの進み方は見ていない。
