@@ -24,7 +24,12 @@ jobs:
       - name: タグと版が同じか
         if: startsWith(github.ref, 'refs/tags/')
         run: test "v$(jq -r .version packages/slides/package.json)" = "$GITHUB_REF_NAME"
-      - run: bun test
+      - name: Chrome の回帰も含めてテスト
+        env:
+          OD_CHROME: /usr/bin/google-chrome
+        run: |
+          test -x "$OD_CHROME"
+          bun test
       - run: bunx tsc --noEmit -p .
       - name: npm の tarball を組み、空のフォルダに入れて Node・npx・bunx で動かす
         run: bun run build:npm && node tools/smoke_node.mjs dist/release
