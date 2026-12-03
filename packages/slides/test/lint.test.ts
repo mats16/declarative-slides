@@ -1,14 +1,20 @@
 // lint（#7）。Python の lint.py の指摘（fixtures/lint/python。tools/export_lint.py が書く）と、移した規則ごとに文まで同じかを見る。
 // 見本は正常（fixtures/python/<テーマ>/local.json）と異常（fixtures/lint/cases.json・chapters.json）。TS は字幅の見積もり（metrics なし）で比べる。
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { main } from "../src/cli.ts";
+import { setToken } from "../src/google/auth.ts";
+import { net } from "../src/google/net.ts";
+import { deckThemeTools } from "../src/google/tools.ts";
+import { fetchFonts } from "../src/raster.ts";
 import { join } from "node:path";
 import { toSvg } from "../src/svg.ts";
 import { compile } from "../src/compile.ts";
 import { makeDeck } from "../src/deck.ts";
-import { deckContext, resolved, useBrand } from "../src/theme.ts";
+import { deckContext, loadTheme, resolved, useBrand } from "../src/theme.ts";
 import { structureDiff } from "../src/compare.ts";
-import { pagesOf } from "../src/google/build.ts";
+import { pagesOf, resolveBuild } from "../src/google/build.ts";
 import { loadDeck, presentationOf } from "../src/engine.ts";
 import { toHtml } from "../src/html.ts";
 import { lint, locate, RULES, type Diagnostic, type Rule } from "../src/lint.ts";
@@ -167,3 +173,55 @@ test("楕円の内接する文字領域で行を決め、実際に描く下端�
   rect.shape.shapeType = "RECTANGLE";
   expect((await lint({ slides: [{ objectId: "page", pageElements: [rect] }] })).filter((d) => d.rule === "layout/text-overflow")).toEqual([]);
 });
+
+
+test("CLI の Google lint は保存先のテーマ・レイアウトで照合し、並べ替えと全文置換のあとも元の場所を返す", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "od-lint-target-"));
+  const originalFetch = net.fetch, print = console.log, exitCode = process.exitCode;
+  try {
+    const file = join(dir, "deck.json"), fonts = join(ROOT, "tmp/fonts");
+    await fetchFonts(fonts);
+    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
+    for (const [name, title, text] of [["first", "前のページ", "元の本文"], ["second", "後のページ", "別の本文"]])
+      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v1", kind: "page", type: "page", title, body: [{ type: "text", text }] }));
+    for (const [theme, legacy] of [["blue", false], ["navy", true]] as const) {
+      const l = await loadDeck(file, { ...OPTS, theme, run: "saved" });
+      const target = structuredClone(l.pages);
+      const blank = target.layouts.find((x: any) => x.layoutProperties.displayName === "Content E - Blank");
+      expect(blank).toBeDefined();
+      blank.objectId = "copied_blank";
+      const { reqs } = resolveBuild(l.deck as never, deckThemeTools, target, [theme, loadTheme(theme)!]);
+      const [, hashes, , withNotes] = pagesOf(l.deck as never, reqs);
+      const [, localHashes] = pagesOf(l.deck as never, l.requests as never);
+      expect(hashes[l.deck.slides[0]!]).not.toBe(localHashes[l.deck.slides[0]!]);
+      const google = presentationOf({ ...l, pages: target, requests: reqs });
+      google.slides.forEach((s: any) => { s.objectId += `h${(legacy ? withNotes : hashes)[s.objectId]}`; });
+      const changed = google.slides[0].pageElements.find((e: any) => l.deck.specLocs[e.objectId] === "first.json.body[0]");
+      expect(changed).toBeDefined();
+      changed.shape.text.textElements.find((t: any) => t.textRun).textRun.content = "要確認 全面的に書き換えた文章\n";
+      google.slides.reverse();
+      const calls: string[] = [], logs: string[] = [];
+      net.fetch = async (url, init) => {
+        calls.push(url);
+        expect(init.method).toBe("GET");
+        return Response.json(google);
+      };
+      setToken("test");
+      console.log = (s: string) => { logs.push(s); };
+      await main(["lint", file, "--presentation", "target_deck", "--fonts", fonts, "--copyright", "© Example", "--company", "Example"]);
+      console.log = print;
+      expect(calls).toEqual(["https://slides.googleapis.com/v1/presentations/target_deck"]);
+      const ds: Diagnostic[] = JSON.parse(logs.join("\n")).diagnostics;
+      const edits = ds.filter((d) => d.rule === "google/edited-text");
+      expect(edits.map((d) => [d.page, d.objectId, d.sourcePage, d.where])).toEqual([[2, changed.objectId, 1, "first.json.body[0]"]]);
+      expect(edits[0]!.sourceObjectId).toBeTruthy();
+      expect(ds.find((d) => d.rule === "json/tbd" && d.objectId === changed.objectId)?.where).toBe("first.json.body[0]");
+    }
+  } finally {
+    console.log = print;
+    process.exitCode = exitCode;
+    net.fetch = originalFetch;
+    setToken(null);
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 120_000);

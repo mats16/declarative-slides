@@ -19,17 +19,17 @@ od-slides lint deck.json --copyright … --presentation <Google Slides の URL> 
 
 - `layout` は SVG や Google の画像でなく、行と位置のデータを見る。手元と Google の画像が同じでも（`compare` で差が出なくても）、両方に共通の崩れ（塗りの箱から字がはみ出す、上の文字が下の文字に重なる）を見つける。
 - 行は、CLI では描くときと同じ書体のファイルの字幅で決める（`render`・`html` と同じ。書体は `--fonts` のフォルダに取ってくる）。`lint()` に `metrics` を渡さなければ、Python と同じ字幅の見積もりで決める（Python との照合のテストはこちら）。
-- `google` の層の「直した文字」は、build がページの ID に付ける中身のハッシュ（`pagesOf`）で手元のページと対応づけ、要素は ID の番号の差で対応づける。後から採番するフッターなどは、対応のない同じ種類・位置・大きさの相手が双方で一意なら結ぶ（`compare` と同じ `geometry.ts`）。
+- `google` の層の「直した文字」は、build がページの ID に付ける中身のハッシュ（`pagesOf`）で手元のページと対応づけ、ハッシュは build と同じく保存先のレイアウト ID・テーマ適用後の書体で解いた要求から計算する。JSON にテーマがなければ保存先から受け継ぐ。要素は ID の番号の差で対応づける。後から採番するフッターなどは、対応のない同じ種類・位置・大きさの相手が双方で一意なら結ぶ（`compare` と同じ `geometry.ts`）。
 
 ## 指摘の形
 
 ```ts
-type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity: "error" | "warn"; page: number; message: string; objectId?: string; where?: string; estimate?: boolean };
+type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity: "error" | "warn"; page: number; message: string; objectId?: string; sourceObjectId?: string; sourcePage?: number; where?: string; estimate?: boolean };
 ```
 
 - `page` は 1 から。デッキ全体の指摘は 0。
 - `message` は Python の指摘から頭の「p3: 」を除いた文（「p3 の見出し: 」は「見出し: 」）。
-- `where` は元の JSON の場所（`diagram.json.body[1].items[0]`）。Deck が組んだ図形の ID から引き（`Deck.specLocs`）、図形のない指摘は引用した文から引く（`specWhere`）。Google のデッキは前の回に組んだ ID なので、文から引く。
+- `where` は元の JSON の場所（`diagram.json.body[1].items[0]`）。Deck が組んだ図形の ID から引き（`Deck.specLocs`）、図形のない指摘は引用した文から引く（`specWhere`）。Google のデッキは、照合した手元の要素の `sourceObjectId` と `sourcePage` から引く。`objectId` と `page` は Google 側のまま保つので、全文を置換したり、保存先でページを並べ替えたりしても元の場所を返す。
 - `estimate` は字幅と行の高さの見込みから出したもの。Google の画像で確かめる。
 
 ## 決まりの ID

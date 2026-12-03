@@ -87,6 +87,9 @@ export type Diagnostic = {
   /** Python の指摘から「p3: 」を除いた文 */
   message: string;
   objectId?: string;
+  /** Google の要素に対応した、手元の要素とページ（Google の ID・ページ番号は上に保つ） */
+  sourceObjectId?: string;
+  sourcePage?: number;
   /** 元の JSON の場所（loadDeck の deck が分かるとき） */
   where?: string;
   estimate?: boolean;
@@ -476,7 +479,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
     hit("json/head-claims", 0, `${claims.length} 枚（${claims.map((k) => `p${k}`).join(", ")}）。名詞句にし、言い切りは判断を頼むページと数字の結論のページの 2〜3 枚に絞る（deck-content-041、deck-writing）`);
   if (footSecret.length)
     hit("json/confidential", 0, `フッター: ${footSecret.length} ページ（p${footSecret[0]}〜p${footSecret.at(-1)}）。社内向けなら意図どおり、顧客向けなら外す`);
-  if (o.local) out.push(...googleLayer(p, o.local));
+  if (o.local) googleLayer(p, o.local, out);
   return out;
 }
 
@@ -484,14 +487,17 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
 const textOf = (e: Dict): string => cells(e).map(([t]) => paras(t).map(ptext).join("\n")).join("\t");
 
 /** 保存したデッキ g の、組んだ形にないもの: 画面で足したページ・要素、直した文字、build の使わないレイアウトとプレースホルダー、テーマの目印 */
-function googleLayer(g: Dict, local: { deck: Dict; hashes: Record<string, string[]> }): Diagnostic[] {
-  const out: Diagnostic[] = [];
+function googleLayer(g: Dict, local: { deck: Dict; hashes: Record<string, string[]> }, out: Diagnostic[]): void {
+  const sourcePages = new Map<number, number>();
+  const sourceIds = new Map<string, string>();
   const hit = (rule: RuleId, page: number, message: string, objectId?: string) =>
     out.push({ rule, layer: "google", severity: RULES[rule].severity, page, message, ...(objectId ? { objectId } : {}) });
   if (!deckMark(g)) hit("google/theme-mark", 0, "マスターにテーマの目印がない（書体・等幅・著作権表示を既定の値で見た）。template でテーマに合わせ直す");
   // 同じ中身のページは ID の末尾のハッシュが同じ。要素は、ページの ID の番号からの差で対応づける（compare の boxes と同じ）
-  const byHash = new Map<string, Dict>();
-  for (const s of local.deck.slides ?? []) for (const h of local.hashes[s.objectId] ?? []) byHash.set(h, s);
+  const byHash = new Map<string, [Dict, number]>();
+  (local.deck.slides ?? []).forEach((s: Dict, k: number) => {
+    for (const h of local.hashes[s.objectId] ?? []) byHash.set(h, [s, k + 1]);
+  });
   const layouts = new Map<string, Dict>((g.layouts ?? []).map((l: Dict) => [l.objectId, l]));
   (g.slides ?? []).forEach((s: Dict, k: number) => {
     const i = k + 1, h = PAGE_HASH.exec(s.objectId ?? "")?.[1];
@@ -508,26 +514,35 @@ function googleLayer(g: Dict, local: { deck: Dict; hashes: Record<string, string
       if (ph && ph !== "SLIDE_NUMBER" && hasText(e)) hit("google/placeholder", i, `${ph} のプレースホルダーの文字「${cut(shapeText(e), 20)}」。大きさと書体をレイアウトから受け継ぐので、大きさの点検から外れる`, e.objectId);
       else if (!ph && !(e.objectId ?? "").startsWith(`${run}_`)) hit("google/added-element", i, `build が作っていない要素（画面で足したもの）${hasText(e) ? `「${cut(shapeText(e), 20)}」` : ""}。JSON に書かなければ、このページを組み直すと消える`, e.objectId);
     }
-    const want = byHash.get(h);
-    if (!want) return;
+    const match = byHash.get(h);
+    if (!match) return;
+    const [want, sourcePage] = match;
+    sourcePages.set(i, sourcePage);
     const actual = elementBoxes(s), a = elementBoxes(want);
     const tx = (g.pageSize ? mag(g.pageSize.width) : PAGE_W) / 12700 * 0.0025;
     const ty = (g.pageSize ? mag(g.pageSize.height) : PAGE_H) / 12700 * 0.0025;
     matchBoxes(actual, a, tx, ty);
     for (const [key, { e }] of actual) {
       const l = a.get(key)?.e;
+      if (l) sourceIds.set(e.objectId, l.objectId);
       if (l && (e.shape || e.table) && textOf(e) !== textOf(l))
         hit("google/edited-text", i, `JSON と違う文字「${cut(strip(textOf(e).replace(/\s+/gu, " ")), 20)}」（JSON は「${cut(strip(textOf(l).replace(/\s+/gu, " ")), 20)}」）。画面で直したなら JSON にも書く`, e.objectId);
     }
   });
-  return out;
+  for (const d of out) {
+    if (d.rule === "json/build") continue; // 組む警告は、もともと手元のページ番号
+    d.sourcePage = sourcePages.get(d.page) ?? 0;
+    const id = d.objectId && sourceIds.get(d.objectId);
+    if (id) d.sourceObjectId = id;
+  }
 }
 
 /** 指摘に元の JSON の場所を付ける。図形の ID（組んだ Deck が覚えている）で引き、なければ引用した文で引く（spec_where） */
 export function locate(ds: Diagnostic[], deck: { slides: string[]; specIndex: Record<string, [string, string][]>; specLocs: Record<string, string> }): Diagnostic[] {
   const byText = specWhere(deck);
   return ds.map((d) => {
-    const at = (d.objectId && deck.specLocs[d.objectId]) || (d.page ? byText(`p${d.page}: ${d.message}`).replace(/^（|）$/g, "") : "");
+    const sourceId = d.sourceObjectId ?? d.objectId, sourcePage = d.sourcePage ?? d.page;
+    const at = d.where || (sourceId && deck.specLocs[sourceId]) || (sourcePage ? byText(`p${sourcePage}: ${d.message}`).replace(/^（|）$/g, "") : "");
     return at ? { ...d, where: at } : d;
   });
 }

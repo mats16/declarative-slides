@@ -8,7 +8,7 @@ import { serializedRebuild } from "./rebuild.ts";
 import { OdError } from "@od/core/errors";
 import { loadDeck, presentationOf, type Loaded, type LoadOpts } from "./engine.ts";
 import { ApiError } from "./google/auth.ts";
-import { build, chosen, cmdPlan, pagesOf, PLAN_FIELDS } from "./google/build.ts";
+import { build, chosen, cmdPlan, pagesOf, resolveBuild, PLAN_FIELDS } from "./google/build.ts";
 import { fileId, folderId, trash } from "./google/drive.ts";
 import { DECK_FIELDS } from "./google/notes.ts";
 import { CLOCK, DRIVE, request, SLIDES } from "./google/request.ts";
@@ -144,11 +144,12 @@ const deckFonts = (a: Args, l: Loaded, p: Presentation, selection?: number[]) =>
 };
 
 /** 描くのと同じ書体の字幅で行を決めて点検し、元の JSON の場所を付ける。google を渡すと、保存したデッキを点検する */
-async function deckLint(a: Args, l: Loaded, p: Presentation, google?: Dict, fonts?: FontFile[]): Promise<Diagnostic[]> {
+async function deckLint(a: Args, l: Loaded, p: Presentation, google?: Dict, fonts?: FontFile[], targetTheme?: [string, Dict]): Promise<Diagnostic[]> {
   const metrics = (fonts ?? await deckFonts(a, l, p)).map((f) => readFont(f.data, f.family, f.weight));
   let local;
   if (google) {
-    const [, h, , withNotes] = pagesOf(l.deck as never, l.requests as never);
+    const { reqs } = resolveBuild(l.deck as never, deckThemeTools, google, targetTheme);
+    const [, h, , withNotes] = pagesOf(l.deck as never, reqs);
     local = { deck: p, hashes: Object.fromEntries(l.deck.slides.map((s) => [s, [h[s]!, withNotes[s]!]])) };
   }
   return locate(await lint(google ?? p, { copyright: loadOpts(a).copyright, metrics, warnings: l.deck.warnings, local }), l.deck);
@@ -170,7 +171,7 @@ function targetOpts(a: Args, p: Dict, file: string) {
 
 /** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
 async function remote(a: Args, pid: string, file: string, fields: string) {
-  const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
+  const p = await request("GET", `${SLIDES}/${pid}${fields ? `?fields=${fields}` : ""}`);
   const { mark, o } = targetOpts(a, p, file);
   const t = loadTheme(mark, o.themeFiles);
   // shortcut: テーマのファイルがないデッキ（ほかの人のテーマ）は、Python はデッキが持つ値で組む。ここではまだ止める
@@ -205,9 +206,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       if (a.bools.has("--v2")) return out(a.bools.has("--brief") ? briefV2(specBrief()) : schemaV2(specSchema()));
       return out(a.bools.has("--brief") ? specBrief() : specSchema());
     case "lint": {
-      const [l, p] = await local(a);
+      need(a, 2);
       const pid = one(a, "--presentation");
-      const ds = await deckLint(a, l, p, pid ? await request("GET", `${SLIDES}/${fileId(pid)}`) : undefined);
+      const target = pid ? await remote(a, fileId(pid), a.pos[1]!, "") : undefined;
+      const [l, p] = target ? [target.l, presentationOf(target.l)] : await local(a);
+      const ds = await deckLint(a, l, p, target?.p, undefined, target?.own);
       out({ file: a.pos[1], slides: l.deck.slides.length, diagnostics: ds });
       if (ds.some((d) => d.severity === "error")) process.exitCode = 1;
       return;
