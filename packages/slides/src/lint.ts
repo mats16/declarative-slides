@@ -1,0 +1,533 @@
+// 組んだデッキ（presentations.get の形）の点検。ai-desktools の lint.py・textlint.py のうち、docs/lint.md の表で TS に移した規則を写した。
+// 規則は 3 層に分ける: json（JSON の文と組み方で決まる）、layout（scene の行と位置で決まる。描く形式によらない）、google（保存したデッキの状態）。
+// 手元のデッキ（localJson）には json・layout を、Google のデッキには 3 層ともかける。結果はデータ（Diagnostic）で返し、CLI と viewer が同じものを見せる。
+import { CLASSIFICATION, COPYRIGHT_PT, FONT, JA, MONO_DEFAULT, themeMono } from "@od/core/brand";
+import { contrast } from "@od/core/color";
+import type { Metrics } from "@od/core/font";
+import { chars, strip } from "@od/core/py";
+import { useFont } from "@od/core/text";
+import { BAND_BOTTOM, EMU, INSET, LAYOUT_MARK, Y_BODY_NOLEAD, Y_FOOT, Y_LEAD } from "./consts.ts";
+import { PAGE_HASH } from "./google/build.ts";
+import { compile } from "./compile.ts";
+import { flatten, mag, noteText, paras, ptext } from "./google/notes.ts";
+import { boxes as elementBoxes, matchBoxes } from "./geometry.ts";
+import { Faces, layoutText, shapeTextFrame } from "./scene.ts";
+import { specWhere } from "./spec/files.ts";
+import { cells, hexof, solid } from "./template.ts";
+import { deckFont, deckMark, isBlank, markValues, type Dict } from "./theme.ts";
+
+export type Layer = "json" | "layout" | "google";
+export type Rule = {
+  layer: Layer;
+  /** error は Python の要修正（HARD）。lint は 1 で終わる */
+  severity: "error" | "warn";
+  /** Python の lint.py の指摘の名前（[名前] の中）。TS にしかない規則にはない */
+  python?: string;
+  /** ai-desktools の決まりの ID（lint.py が書いているもの） */
+  cite?: string;
+  /** 字幅と行の高さの見積もりから出す（Google の画像で確定する） */
+  estimate?: boolean;
+};
+
+/** 決まりの台帳。ID はこのリポジトリが持ち、一度出したら変えない（docs/lint.md）。 */
+export const RULES = {
+  "json/emoji": { layer: "json", severity: "error", python: "絵文字" },
+  "json/long-dash": { layer: "json", severity: "error", python: "長いダッシュ" },
+  "json/leftover": { layer: "json", severity: "error", python: "置き換え忘れ" },
+  "json/stub-page": { layer: "json", severity: "error", python: "差し替えの仮ページ" },
+  "json/empty-phrase": { layer: "json", severity: "warn", python: "空疎な言い回し" },
+  "json/hype": { layer: "json", severity: "warn", python: "あおり" },
+  "json/caps-label": { layer: "json", severity: "warn", python: "英語の大文字ラベル" },
+  "json/ja-latin-space": { layer: "json", severity: "warn", python: "和欧間のスペース抜け" },
+  "json/punct-space": { layer: "json", severity: "warn", python: "約物の前後のスペース" },
+  "json/tbd": { layer: "json", severity: "warn", python: "要確認・TBD" },
+  "json/confidential": { layer: "json", severity: "warn", python: "社外秘の表示" },
+  "json/desu-masu": { layer: "json", severity: "warn", python: "スライドに です・ます" },
+  "json/head-period": { layer: "json", severity: "error", python: "見出しの句点" },
+  "json/head-polite": { layer: "json", severity: "error", python: "見出しが「ください・します」で終わる" },
+  "json/head-claims": { layer: "json", severity: "warn", python: "言い切りの見出しが多い", cite: "deck-lint-023" },
+  "json/bullet-period": { layer: "json", severity: "warn", python: "箇条書きの句点の混在" },
+  "json/no-source": { layer: "json", severity: "warn", python: "数字に出典の行がない" },
+  "json/source-link": { layer: "json", severity: "warn", python: "出典の行にリンクがない", cite: "slides-lint-015" },
+  "json/feed-link": { layer: "json", severity: "warn", python: "人の読むページでないリンク", cite: "deck-lint-029" },
+  "json/open-bracket": { layer: "json", severity: "warn", python: "手の改行のあとの行頭に全角の開き括弧", cite: "slides-lint-007" },
+  "json/number-unit": { layer: "json", severity: "warn", python: "大きな数字に単位がない", cite: "slides-lint-006" },
+  "json/font": { layer: "json", severity: "error", python: `書体が ${FONT} でない` },
+  "json/mono-ja": { layer: "json", severity: "error", python: `等幅の ${MONO_DEFAULT} に和文` },
+  "json/no-cover": { layer: "json", severity: "warn", python: "1 枚目が表紙（濃紺の地）でない", cite: "slides-lint-018" },
+  "json/no-divider": { layer: "json", severity: "warn", python: "12 枚を超えるのに章の扉がない", cite: "slides-lint-003" },
+  "json/short-chapter": { layer: "json", severity: "warn", python: "扉のあとが 1 枚だけの章", cite: "slides-lint-003" },
+  "json/build": { layer: "json", severity: "warn" },
+  "layout/min-size": { layer: "layout", severity: "warn", python: "11pt 未満の文字", cite: "slides-lint-001" },
+  "layout/copyright-size": { layer: "layout", severity: "error", python: `${COPYRIGHT_PT}pt 未満の著作権フッター` },
+  "layout/contrast": { layer: "layout", severity: "warn" },
+  "layout/pad": { layer: "layout", severity: "warn", python: "塗りの箱の端と文字の間が 1 字分より狭い", cite: "slides-lint-014" },
+  "layout/arrow-mid": { layer: "layout", severity: "warn", python: "横向きの矢印が、両側の箱の上下の中央にない", cite: "slides-lint-016" },
+  "layout/axis-near": { layer: "layout", severity: "warn", python: "箱の列の間の矢印が、上か下の箱に近い", cite: "slides-lint-034" },
+  "layout/text-over": { layer: "layout", severity: "warn", python: "文字が枠の下からはみ出し、下の文字に重なる見込み", cite: "slides-lint-025", estimate: true },
+  "layout/body-lines": { layer: "layout", severity: "warn", python: "本文が 8 行を超える見込み", estimate: true },
+  "layout/two-lines": { layer: "layout", severity: "warn", python: "見出しかリードが 2 行の見込み", estimate: true },
+  "layout/text-overflow": { layer: "layout", severity: "warn", estimate: true },
+  "layout/off-page": { layer: "layout", severity: "warn" },
+  "google/added-page": { layer: "google", severity: "warn" },
+  "google/added-element": { layer: "google", severity: "warn" },
+  "google/edited-text": { layer: "google", severity: "warn" },
+  "google/placeholder": { layer: "google", severity: "warn" },
+  "google/layout": { layer: "google", severity: "warn" },
+  "google/theme-mark": { layer: "google", severity: "warn" },
+} as const satisfies Record<string, Rule>;
+export type RuleId = keyof typeof RULES;
+
+export type Diagnostic = {
+  rule: RuleId;
+  layer: Layer;
+  severity: "error" | "warn";
+  /** ページの番号（1 から）。デッキ全体の指摘は 0 */
+  page: number;
+  /** Python の指摘から「p3: 」を除いた文 */
+  message: string;
+  objectId?: string;
+  /** 元の JSON の場所（loadDeck の deck が分かるとき） */
+  where?: string;
+  estimate?: boolean;
+};
+
+export type LintOpts = {
+  /** デッキのテーマに copyright がないときの著作権表示（組むときの --copyright） */
+  copyright?: string;
+  /** 行を決める書体の字幅（描くときと同じもの）。なければ字幅の見積もり（Python と同じ） */
+  metrics?: Metrics[];
+  /** p が Google のデッキなら、同じ JSON から組んだ手元のデッキと、そのページの ID → build が付ける中身のハッシュ（pagesOf の 2 つ）。
+   * google の層をかけ、同じハッシュのページで画面で直した文字を見つける */
+  local?: { deck: Dict; hashes: Record<string, string[]> };
+  /** 組むときの警告（Deck.warnings） */
+  warnings?: string[];
+};
+
+// ---- textlint.py の表記の決まり ----
+const URL = /https?:\/\/\S+/gu;
+const TEXT_RULES: [RuleId, RegExp][] = [
+  ["json/emoji", /[\u{1F300}-\u{1FAFF}☀-⛿✅✨❌⭐\u{FE0F}]/u],
+  ["json/long-dash", /[—―](?!$)|(?<!^)[—―]/u],
+  ["json/leftover", /TODO|FIXME|XXX|lorem|ipsum|〇〇|○○|ここに.{0,6}(入|書)|\[insert/iu],
+  ["json/stub-page", /差し替え：/u],
+];
+const WARN_RULES: [RuleId, RegExp][] = [
+  ["json/empty-phrase", /(を|の)(実現|加速|最適化|効率化|高度化|強化|推進|促進|変革|最大化)(する|します|。|$)|革新的|次世代の|シームレス|ゲームチェンジ|新たな価値|可能性を広げ|解き放|圧倒的|劇的に|飛躍的/u],
+  ["json/hype", /乗り遅れ|取り残さ|このままでは|待ったなし|手遅れ/u],
+  ["json/caps-label", /^(?![0-9A-F]{6}$)[A-Z][A-Z0-9 &/\-]{3,}$/u],
+  ["json/ja-latin-space", new RegExp(`[${JA}][A-Za-z0-9]|[A-Za-z0-9][${JA}]`, "u")],
+  ["json/punct-space", / [、。，．）」』]|[（「『] /u],
+  ["json/tbd", /要確認|TBD/u],
+  ["json/confidential", /Internal Only|Internal Use|Confidential|社外秘|社内限り/iu],
+  ["json/desu-masu", /(です|ます|でした|ました|ません|ください)(。|$|」)/u],
+];
+const CONFIDENTIAL = WARN_RULES.find(([k]) => k === "json/confidential")![1];
+// Python の \b・\d は Unicode の語と数字で見る（和文の前後に境目はない）
+const W = "[\\p{L}\\p{N}_]";
+const NUM = new RegExp(`\\p{Nd}[\\p{Nd},.]*\\s?(%|％|倍|億|万|兆|円|ドル|USD|ms|TB|GB|PB|K(?!${W})|M(?!${W}))|[$＄]\\s?\\p{Nd}`, "u");
+const FEED = /\.(rss|atom)(?=[?#]|$)|\/(rss|atom|feeds?)(\.xml)?(?=[/?#]|$)|[?&](feed|format)=(rss|atom)/iu;
+const POLITE_END = /(ください|します|しましょう)$/u;
+const CLAIM_END = /[るうくすつむぶぐただい]$/u;
+const COPYRIGHT_FOOTER = /^©\s*\p{Nd}{4}\s+.+?\s+All rights reserved\.(?:\s*｜\s*(?:Internal Only|Confidential))?\s*$/iu;
+const SOURCE_HEAD = /^(出典|Sources?)[：:]/iu;
+const SOURCE_IN = new RegExp(`(?<!${W})Sources?\\s*[：:]`, "iu");
+
+const MIN_PT = 11, FIG_MIN_PT = MIN_PT - 2, BIG_NUM_PT = 28, DIVIDER_MIN = 12, CLAIM_MAX = 3;
+const THIN = 0.05 * EMU, AXIS_GAP = 0.2 * EMU;
+const BODY_TOP = Y_BODY_NOLEAD * EMU, BODY_BOTTOM = BAND_BOTTOM * EMU, FOOT_TOP = (Y_FOOT - 0.13) * EMU;
+const PAGE_W = 12192000, PAGE_H = 6858000;
+
+const cut = (s: string, n: number): string => chars(s).slice(0, n).join("");
+const f2 = (v: number): string => v.toFixed(2);
+const size = (st: Dict): number | undefined => st.fontSize?.magnitude;
+type Box = number[];
+
+function schemeOf(p: Dict, mid: string | undefined): Record<string, string> {
+  const m = (p.masters ?? []).find((m: Dict) => m.objectId === mid) ?? (p.masters ?? [{}])[0] ?? {};
+  return Object.fromEntries((m.pageProperties?.colorScheme?.colors ?? []).map((c: Dict) => [c.type, hexof({ rgbColor: c.color }, {})]));
+}
+
+function pageFill(p: Dict, s: Dict, scheme: Record<string, string>): Dict | null {
+  const sp = s.slideProperties ?? {};
+  const pages = [s, ...(p.layouts ?? []).filter((x: Dict) => x.objectId === sp.layoutObjectId), ...(p.masters ?? []).filter((x: Dict) => x.objectId === sp.masterObjectId)];
+  for (const pg of pages) {
+    const f = pg.pageProperties?.pageBackgroundFill;
+    if (solid(f, scheme)) return f.solidFill.color;
+  }
+  return null;
+}
+
+/** 表紙・扉か（lint.py の is_dark）。地の色の値でなくテーマの枠（DARK1）とレイアウトの目印で見る */
+function isDark(p: Dict, s: Dict, scheme: Record<string, string>): boolean {
+  const lay = (p.layouts ?? []).find((x: Dict) => x.objectId === s.slideProperties?.layoutObjectId) ?? {};
+  if ((lay.pageElements ?? []).some((e: Dict) => LAYOUT_MARK.test(e.description ?? ""))) return true;
+  const c = pageFill(p, s, scheme) ?? {};
+  return "themeColor" in c ? c.themeColor === "DARK1" : (hexof(c, scheme) ?? "FFFFFF") === (scheme.DARK1 ?? "1B3139");
+}
+
+/** グループの中の線（角丸の囲みを組む辺と弧）の ID */
+function* groupLines(els: Dict[], inside = false): Generator<string> {
+  for (const e of els) {
+    if (e.elementGroup) yield* groupLines(e.elementGroup.children ?? [], true);
+    else if (inside && e.line) yield e.objectId;
+  }
+}
+
+/** 要素の ID → 入っているグループの ID の並び（外から内） */
+function* ancestry(els: Dict[], up: string[] = []): Generator<[string, string[]]> {
+  for (const e of els) {
+    if (e.elementGroup) yield* ancestry(e.elementGroup.children ?? [], [...up, e.objectId]);
+    else yield [e.objectId, up];
+  }
+}
+
+const shapeText = (e: Dict): string => strip(paras(e.shape?.text).map(ptext).join(""));
+const hasText = (e: Dict): boolean => !!e.shape && shapeText(e) !== "";
+const isMono = (sh: Dict, mono: string): boolean => {
+  const rs = paras(sh.text).flatMap((x) => x[1]).filter(([c]) => strip(c));
+  return rs.length > 0 && rs.every(([, st]) => st.fontFamily === mono);
+};
+const centerIn = (b: Box, box: Box): boolean => {
+  const cx = b[0]! + b[2]! / 2, cy = b[1]! + b[3]! / 2;
+  return box[0]! <= cx && cx <= box[0]! + box[2]! && box[1]! <= cy && cy <= box[1]! + box[3]!;
+};
+
+/** 1 回の lint で使う、scene の行（字幅は書体のファイルか見積もり） */
+class Lines {
+  faces: Faces;
+  constructor(metrics: Metrics[]) { this.faces = new Faces(metrics); }
+  /** 図形の文字の行の数と高さ（EMU）。大きさの分からない字（プレースホルダーの継承）があれば null */
+  of(sh: Dict, width: number): { n: number; h: number } | null {
+    const ps = paras(sh.text);
+    if (!ps.length || ps.some((x) => x[1].some(([c, st]) => c && size(st) === undefined))) return null;
+    const avail = shapeTextFrame(sh.shapeType, { x: 0, y: 0, w: width / 12700, h: 0 }).w;
+    if (avail <= 0) return null;
+    const { lines, height } = layoutText(this.faces, sh.text, avail);
+    return { n: lines.length, h: (height / 72) * EMU };
+  }
+  /** 文字の下端の見込み（EMU）。上下の中央・下のそろえも見る（lint.py の text_bottom） */
+  bottom(sh: Dict, b: Box): number | null {
+    const t = this.of(sh, b[2]!);
+    if (!t) return null;
+    const a = sh.shapeProperties?.contentAlignment;
+    const f = shapeTextFrame(sh.shapeType, { x: b[0]! / 12700, y: b[1]! / 12700, w: b[2]! / 12700, h: b[3]! / 12700 });
+    const y = f.y * 12700, h = f.h * 12700;
+    return a === "MIDDLE" ? y + (h + t.h) / 2 : a === "BOTTOM" ? y + h : y + t.h;
+  }
+}
+
+/** 2 つの箱をつなぐ横の線の高さが、どちらかの箱の上下の中央からずれている（lint.py の off_center_arrows） */
+function offCenterArrows(lines: Box[], boxes: Box[]): string[] {
+  const pairs = new Map<string, [number, number][]>(), gap = 0.3 * EMU, tol = 0.02 * EMU;
+  for (const [x, y, w, h] of lines as [number, number, number, number][]) {
+    if (h > 0) continue;
+    const inside = boxes.filter((b) => b[1]! < y && y < b[1]! + b[3]!);
+    const left = inside.filter((b) => 0 <= x - (b[0]! + b[2]!) && x - (b[0]! + b[2]!) <= gap);
+    const right = inside.filter((b) => 0 <= b[0]! - (x + w) && b[0]! - (x + w) <= gap);
+    if (left.length && right.length) {
+      const k = JSON.stringify([left[0], right[0]]);
+      pairs.set(k, [...(pairs.get(k) ?? []), [Math.max(...[left[0]!, right[0]!].map((b) => Math.abs(y - (b[1]! + b[3]! / 2)))), y]]);
+    }
+  }
+  return [...pairs.values()].filter((ys) => ys.length === 1).flat().filter(([d]) => d > tol).map(([d, y]) => `${f2(d / EMU)} in ずれている（y=${f2(y / EMU)} in）`);
+}
+
+/** 箱の列の間を通る長い横の矢印が、上か下の箱に近い（lint.py の axis_near） */
+function axisNear(arrows: Box[], boxes: Box[]): string[] {
+  const out: string[] = [];
+  for (const [x, y, w, h] of arrows as [number, number, number, number][]) {
+    if (h || w < 2 * EMU) continue;
+    const near = (b: Box) => Math.min(x + w, b[0]! + b[2]!) - Math.max(x, b[0]!) >= b[2]! / 2;
+    const above = boxes.filter((b) => near(b) && b[1]! + b[3]! <= y).map((b) => y - (b[1]! + b[3]!));
+    const below = boxes.filter((b) => near(b) && b[1]! >= y).map((b) => b[1]! - y);
+    if (!above.length || !below.length) continue;
+    const g = Math.min(Math.min(...above), Math.min(...below));
+    if (0.01 * EMU < g && g < AXIS_GAP)
+      out.push(`${f2(y / EMU)} in の矢印が、上の箱から ${f2(Math.min(...above) / EMU)} in・下の箱から ${f2(Math.min(...below) / EMU)} in。上下の箱の真ん中に引く`);
+  }
+  return out;
+}
+
+/** 塗りの箱に左か右に寄せた文字と、箱の端の間が 1 字分より狭い（lint.py の tight_pad） */
+function tightPad(sh: Dict, b: Box, box: Box | null): string | null {
+  const ps = paras(sh.text).filter((x) => strip(ptext(x)));
+  const al = (ps[0]?.[0].alignment as string | undefined) ?? "START";
+  if (!box || !ps.length || !["START", "END"].includes(al)) return null;
+  let sz = Math.min(...ps.flatMap((x) => x[1].filter(([c]) => strip(c)).map(([, st]) => size(st) || 99)));
+  if (sz === 99 || !Number.isFinite(sz)) sz = 0;
+  const gap = al === "START" ? b[0]! + INSET * EMU - box[0]! : box[0]! + box[2]! - (b[0]! + b[2]! - INSET * EMU);
+  const need = (sz / 72) * EMU;
+  return sz && 0 <= gap && gap < need - 0.01 * EMU ? `${f2(gap / EMU)} in（${sz}pt の 1 字は ${f2(need / EMU)} in）「${cut(ptext(ps[0]!), 20)}」` : null;
+}
+
+/** lint.py の scan: 当たった所の前後 12 字（URL を除いた文で、コードポイントで数える） */
+function scan(text: string, rules: [RuleId, RegExp][]): [RuleId, string][] {
+  const t = strip(text.replace(URL, ""));
+  const out: [RuleId, string][] = [];
+  for (const [k, rx] of rules) {
+    const m = rx.exec(t);
+    if (!m) continue;
+    const a = chars(t.slice(0, m.index)).length, z = a + chars(m[0]).length;
+    out.push([k, `「${strip(chars(t).slice(Math.max(0, a - 12), z + 12).join(""))}」`]);
+  }
+  return out;
+}
+
+/** p（presentations.get の形）を点検する。字幅の見積もりはデッキの書体の共有の設定を使うので、組むのと同じく 1 つずつ（compile） */
+export const lint = (p: Dict, o: LintOpts = {}): Promise<Diagnostic[]> => compile(async () => lintIn(p, o));
+
+function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  const hit = (rule: RuleId, page: number, message: string, objectId?: string) => {
+    const r: Rule = RULES[rule];
+    out.push({ rule, layer: r.layer, severity: r.severity, page, message, ...(objectId ? { objectId } : {}), ...(r.estimate ? { estimate: true } : {}) });
+  };
+  for (const w of o.warnings ?? []) {
+    const m = /^\[p(\d+)\] ([^]*)$/u.exec(w);
+    hit("json/build", m ? Number(m[1]) : 0, m ? m[2]! : w);
+  }
+  const reuse = String(p.title ?? "").includes("差し替え用"); // 社内資料の差し替え用は元の大きさのまま
+  const font = deckFont(p), t = markValues(p), mono = themeMono(t);
+  const copyright = strip(typeof t.copyright === "string" ? t.copyright : (o.copyright ?? ""));
+  const crights = new Set([copyright, copyright.replace(CLASSIFICATION, "")].filter(Boolean));
+  useFont(font); // 字幅の見積もりはデッキの書体のもの（metrics がないとき）
+  const L = new Lines(o.metrics ?? []);
+  const dark: boolean[] = [], claims: number[] = [], footSecret: number[] = [];
+  const pageW = p.pageSize ? mag(p.pageSize.width) : PAGE_W, pageH = p.pageSize ? mag(p.pageSize.height) : PAGE_H;
+
+  (p.slides ?? []).forEach((s: Dict, k: number) => {
+    const i = k + 1;
+    const scheme = schemeOf(p, s.slideProperties?.masterObjectId);
+    const bg = hexof(pageFill(p, s, scheme), scheme) ?? "FFFFFF";
+    dark.push(isDark(p, s, scheme));
+    const els: [Dict, Box][] = [...elementBoxes(s).values()].map(({ e, x, y, w, h }) => [e, [x, y, w, h].map((v) => v * 12700)]);
+    const ups = new Map(ancestry(s.pageElements ?? []));
+    const parts = new Set(groupLines(s.pageElements ?? []));
+    const gbox = new Map<string, number[]>();
+    for (const [e, b] of els) {
+      const g = ups.get(e.objectId);
+      if (!g?.length) continue;
+      const [x0, y0, x1, y1] = gbox.get(g.at(-1)!) ?? [b[0]!, b[1]!, b[0]! + b[2]!, b[1]! + b[3]!];
+      gbox.set(g.at(-1)!, [Math.min(x0!, b[0]!), Math.min(y0!, b[1]!), Math.max(x1!, b[0]! + b[2]!), Math.max(y1!, b[1]! + b[3]!)]);
+    }
+    const outer = (oid: string | null): Box | null => {
+      const g = oid ? ups.get(oid) : undefined;
+      if (!g?.length) return null;
+      const t = gbox.get(g.at(-1)!)!;
+      return [t[0]!, t[1]!, t[2]! - t[0]!, t[3]! - t[1]!];
+    };
+    const shapes: [Box, string | null, string | null][] = [], lines: Box[] = [], arrows: Box[] = [], boxes: Box[] = [];
+    const pairs = new Map<string, [string, string, number, string[]]>();
+    let best: [number, Dict | null, Box | null] = [0, null, null], top: [number, Dict | null, Box | null] = [0, null, null], hasSrc = false;
+    const nums: string[] = [];
+    for (const [e, b] of els) {
+      const sh: Dict = e.shape ?? {};
+      if (parts.has(e.objectId)) continue;
+      if (e.line || (sh.shapeType === "RECTANGLE" && !sh.text && Math.min(b[2]!, b[3]!) < THIN)) {
+        lines.push([b[0]!, b[1]!, b[2]! >= THIN ? b[2]! : 0, b[3]! >= THIN ? b[3]! : 0]);
+        const lp = e.line?.lineProperties ?? {};
+        if (!((lp.startArrow ?? "NONE") === "NONE" && (lp.endArrow ?? "NONE") === "NONE") && e.line) arrows.push(lines.at(-1)!);
+        continue;
+      }
+      if (!e.shape && !e.table) { // 画像など。上に重ねた文字の地は分からない
+        shapes.push([b, "IMAGE", null]);
+        continue;
+      }
+      const texts = cells(e, scheme);
+      const own = e.shape ? texts[0]![1] : null;
+      if (e.shape && ["RECTANGLE", "ROUND_RECTANGLE"].includes(sh.shapeType) && b[3]! > 0) boxes.push(b);
+      const cx = b[0]! + b[2]! / 2, cy = b[1]! + b[3]! / 2;
+      let under: string | null = bg, ub: Box | null = null, uid: string | null = null;
+      for (const [ob, of, oi] of shapes) // 下に重なっている最後の塗り
+        if (of && ob[0]! <= cx && cx <= ob[0]! + ob[2]! && ob[1]! <= cy && cy <= ob[1]! + ob[3]!)
+          [under, ub, uid] = of === "IMAGE" ? [null, null, null] : [of, ob, oi];
+      const up = ups.get(e.objectId);
+      const framed = !!(up?.length && uid && (ups.get(uid) ?? []).includes(up.at(-1)!)); // 下の塗りと同じグループの文字（角丸の札）
+      const footer = b[1]! >= FOOT_TOP;
+      if (e.shape && !footer && !reuse) {
+        const m = tightPad(e.shape, b, own ? b : (outer(uid) ?? ub));
+        if (m) hit("layout/pad", i, m, e.objectId);
+      }
+      if (e.shape) {
+        const ps = paras(sh.text);
+        if (!isMono(sh, mono) && ps.some((x) => SOURCE_HEAD.test(strip(ptext(x)))) && !ps.some((x) => x[1].some(([, st]) => "link" in st)))
+          hit("json/source-link", i, `「${cut(shapeText(e), 30)}」`, e.objectId);
+      }
+      const urls = new Set(texts.flatMap(([text]) => paras(text).flatMap((x) => x[1].filter(([, st]) => "link" in st).map(([, st]) => String((st.link as Dict).url ?? "")))));
+      for (const u of urls) if (FEED.test(u)) hit("json/feed-link", i, `${cut(u, 80)}。フィードやデータでなく、人の読むページにつなぐ`, e.objectId);
+      for (const [text, f] of texts) {
+        const items = paras(text).filter((x) => x[0].bullet && strip(ptext(x))).map((x) => strip(ptext(x)));
+        if (new Set(items.map((x) => x.endsWith("。"))).size > 1) hit("json/bullet-period", i, `「${cut(items[0]!, 20)}」から ${items.length} 項目。文なら全部に「。」、語なら全部なし`, e.objectId);
+        for (const para of paras(text)) {
+          const pt = ptext(para), st0 = strip(pt);
+          if (!st0) continue;
+          const copyrightFooter = footer && (COPYRIGHT_FOOTER.test(st0) || crights.has(st0.replace(CLASSIFICATION, "")));
+          if (footer && CONFIDENTIAL.test(pt)) footSecret.push(i);
+          const monoPara = para[1].filter(([c]) => strip(c)).every(([, st]) => st.fontFamily === mono);
+          if (!copyrightFooter)
+            for (const [k, m] of scan(pt, [...TEXT_RULES, ...WARN_RULES].filter(([k]) => !(footer && k === "json/confidential") && !(monoPara && k === "json/caps-label"))))
+              hit(k, i, m, e.objectId);
+          const raw = para[1].filter(([, st]) => st.fontFamily !== mono).map(([c]) => c).join("");
+          const ob = /\v\s*[（「『]/u.exec(raw);
+          if (ob) {
+            const a = chars(raw.slice(0, ob.index)).length, z = a + chars(ob[0]).length, rc = chars(raw);
+            hit("json/open-bracket", i, `「${rc.slice(Math.max(0, a - 12), z + 12).join("").replaceAll("\v", "⏎")}」。括弧の前で改行せず、括弧の後か句読点で改行する`, e.objectId);
+          }
+          if (!dark.at(-1) && /^[\p{Nd}.,]+$/u.test(st0) && Math.max(...para[1].map(([, st]) => size(st) ?? 0)) >= BIG_NUM_PT)
+            hit("json/number-unit", i, `「${st0}」。単位と何の数かを数字と同じ枠に書く（例: 16 モデル）`, e.objectId);
+          if (pt.includes("出典") || SOURCE_IN.test(pt)) hasSrc = true;
+          else if (!footer && !monoPara && NUM.test(pt)) nums.push(pt);
+          for (const [c, st] of para[1]) {
+            const txt = strip(c), sz = size(st);
+            if (!txt) continue;
+            if (st.fontFamily === mono) {
+              if (/[^\x00-\x7e]/u.test(txt)) hit("json/mono-ja", i, (mono !== MONO_DEFAULT ? mono : "") + `「${cut(txt, 20)}」`, e.objectId);
+            } else if (st.fontFamily !== undefined && st.fontFamily !== font)
+              hit("json/font", i, `${st.fontFamily}` + (font !== FONT ? `（このデッキはテンプレートの ${font}）` : "") + `「${cut(txt, 20)}」`, e.objectId);
+            if (sz === undefined) continue; // プレースホルダーから継承（ページ番号など）
+            const minimum = copyrightFooter ? COPYRIGHT_PT : e.shape && (f || framed) ? FIG_MIN_PT : MIN_PT;
+            if (sz < minimum && !reuse) hit(copyrightFooter ? "layout/copyright-size" : "layout/min-size", i, `${sz}pt「${cut(txt, 20)}」`, e.objectId);
+            const col = hexof(st.foregroundColor as Dict, scheme), ground = f ?? under;
+            if (col && ground) {
+              const need = sz >= 18 || (sz >= 11 && st.bold) ? 3 : 4.5, key = `${col}/${ground}/${need}`;
+              const v = pairs.get(key) ?? pairs.set(key, [col, ground, need, []]).get(key)!;
+              v[3].push(txt);
+            }
+            if (sz > best[0] && !/^[\p{Nd}\s.]+$/u.test(txt)) best = [sz, e, b];
+            if (0.3 * EMU <= b[1]! && b[1]! <= 1.3 * EMU && sz >= 20 && sz > top[0]) top = [sz, e, b];
+          }
+        }
+      }
+      if (e.shape) shapes.push([b, own, e.objectId]);
+    }
+    for (const [fg, ground, need, ts] of pairs.values()) {
+      const c = contrast(fg, ground);
+      if (c < need) hit("layout/contrast", i, `${fg} / ${ground}  ${f2(c)}（基準 ${need}）  ${ts.length} か所  例:「${cut(ts[0]!, 20)}」`);
+    }
+    if (top[1]) best = top;
+    if (best[1]) {
+      const [, e, b] = best as [number, Dict, Box];
+      const ps = cells(e).flatMap(([text]) => paras(text)).filter((x) => strip(ptext(x)));
+      const ts = ps.map(ptext), head = ts.join("").replace(/\s+$/u, ""), shown = cut(ts.join(" / "), 30);
+      if (head.includes("。")) hit("json/head-period", i, `「${shown}」`, e.objectId);
+      if (POLITE_END.test(head)) hit("json/head-polite", i, `「${shown}」。頼みごとはリードか本文で言う`, e.objectId);
+      if (!dark.at(-1) && head.includes("、") && CLAIM_END.test(head) && !/\p{Nd}+ つ$/u.test(head)) claims.push(i);
+      // 見出しの行は scene で数える（Python は字幅の和を枠の幅で割る）
+      const n = e.shape ? L.of(e.shape, b[2]!)?.n ?? 1 : 1;
+      if (top[1] && n > 1) hit("layout/two-lines", i, `見出し: 「${shown}」`, e.objectId);
+    }
+    for (const [e, b] of els) // リード（上端 1.20 in）
+      if (e.shape && e !== best[1] && Math.abs(b[1]! / EMU - Y_LEAD) < 0.12) {
+        const lead = shapeText(e);
+        if ((L.of(e.shape, b[2]!)?.n ?? 0) > 1) hit("layout/two-lines", i, `リード: 「${cut(lead, 30)}」`, e.objectId);
+      }
+    if (!dark.at(-1) && !reuse) {
+      const cardsOn = els.filter(([e, b]) => e.shape && b[2]! >= 1.0 * EMU && b[3]! >= 0.4 * EMU && solid(e.shape.shapeProperties?.shapeBackgroundFill, scheme)).map(([, b]) => b);
+      for (const m of axisNear(arrows, cardsOn)) hit("layout/axis-near", i, m);
+    }
+    for (const m of offCenterArrows(lines, boxes)) hit("layout/arrow-mid", i, m);
+    // 文字が枠の下からはみ出して下の文字に届く（lint.py の text_over）。下にそろえた文字は上に伸びるので見ない
+    const ts = els.filter(([e]) => hasText(e));
+    for (const [e, b] of ts) {
+      const bot = L.bottom(e.shape, b);
+      if (e.shape.shapeProperties?.contentAlignment === "BOTTOM" || bot === null || bot <= b[1]! + b[3]! - (INSET - 0.02) * EMU) continue;
+      const below = ts.find(([e2, b2]) => e2 !== e && b2[1]! > b[1]! + b[3]! / 2 && b2[0]! < b[0]! + b[2]! && b[0]! < b2[0]! + b2[2]! && b2[1]! + (INSET + 0.02) * EMU < bot);
+      if (below)
+        hit("layout/text-over", i, `「${cut(ptext(paras(e.shape.text)[0]!), 20)}」が「${cut(ptext(paras(below[0].shape.text)[0]!), 20)}」に ${f2((bot - below[1][1]!) / EMU - INSET)} in 重なる。`
+          + "言い方を縮めるか、枠を広げる（見込みなので画像で確かめる）", e.objectId);
+    }
+    for (const [e, b] of els) { // 本文の領域の文字の枠の行数（見出し・出典・フッター・表・コードは数えない）
+      const sh = e.shape;
+      if (!sh || e === best[1] || b[1]! < BODY_TOP || b[1]! >= BODY_BOTTOM || isMono(sh, mono)) continue;
+      const text = strip(paras(sh.text).map(ptext).join("\n"));
+      if (!text || SOURCE_HEAD.test(text)) continue;
+      const n = L.of(sh, b[2]!)?.n;
+      if (n !== undefined && n > 8) hit("layout/body-lines", i, `${n} 行の見込み「${cut(paras(sh.text).map(ptext).join(" / "), 30)}」`, e.objectId);
+    }
+    // 塗りの箱（自分か、下の塗り）から文字がはみ出す。両方の描画が同じに崩れても、ここで見つける。
+    // 行の箱は字の見た目より上下に広い（札や番号の丸は行の箱が 0.04 in ほど出る）ので、枠の内側の余白（0.1 in）を超えたものだけ
+    for (const [e, b] of ts) {
+      const own = solid(e.shape.shapeProperties?.shapeBackgroundFill, scheme);
+      const box = own ? b : shapes.filter(([ob, of]) => of && of !== "IMAGE" && ob !== b && centerIn(b, ob)).map(([ob]) => ob).at(-1);
+      const bot = L.bottom(e.shape, b);
+      if (!box || bot === null || e.shape.shapeProperties?.contentAlignment === "BOTTOM") continue;
+      const over = bot - (box[1]! + box[3]!);
+      if (over > INSET * EMU) hit("layout/text-overflow", i, `「${cut(shapeText(e), 20)}」が塗りの箱の下から ${f2(over / EMU)} in はみ出す見込み。言い方を縮めるか、箱を広げる`, e.objectId);
+    }
+    for (const [e, b] of els) {
+      const tol = 0.01 * EMU;
+      if (b[0]! < -tol || b[1]! < -tol || b[0]! + b[2]! > pageW + tol || b[1]! + b[3]! > pageH + tol)
+        hit("layout/off-page", i, `${e.table ? "表" : e.line ? "線" : e.image ? "画像" : "図形"}がページからはみ出す（${f2(b[0]! / EMU)}, ${f2(b[1]! / EMU)} in から ${f2(b[2]! / EMU)} × ${f2(b[3]! / EMU)} in）`, e.objectId);
+    }
+    if (nums.length && !hasSrc) hit("json/no-source", i, `「${cut(nums[0]!, 30)}」`);
+    for (const line of noteText(s).split("\n"))
+      if (strip(line)) for (const [k, m] of scan(line, TEXT_RULES)) hit(k, i, `ノート: ${m}`);
+  });
+
+  if (dark.length && !dark[0] && !reuse) hit("json/no-cover", 1, "1 枚目が濃紺の地でない。表紙を付ける（定例の資料も）");
+  const divs = dark.flatMap((d, k) => (d && k > 0 ? [k + 1] : []));
+  if (dark.length > DIVIDER_MIN && !divs.length) hit("json/no-divider", 0, `${dark.length} 枚。テーマの切り替わりに扉を置く（意味のある単位で、挟みすぎない）`);
+  divs.forEach((a, j) => {
+    const b = divs[j + 1] ?? dark.length + 1;
+    if (b - a <= 2) hit("json/short-chapter", a, `扉のあとが ${b - a === 2 ? `p${a + 1} だけ` : "1 枚もない"}。前後の章とまとめる`);
+  });
+  if (claims.length > CLAIM_MAX)
+    hit("json/head-claims", 0, `${claims.length} 枚（${claims.map((k) => `p${k}`).join(", ")}）。名詞句にし、言い切りは判断を頼むページと数字の結論のページの 2〜3 枚に絞る（deck-content-041、deck-writing）`);
+  if (footSecret.length)
+    hit("json/confidential", 0, `フッター: ${footSecret.length} ページ（p${footSecret[0]}〜p${footSecret.at(-1)}）。社内向けなら意図どおり、顧客向けなら外す`);
+  if (o.local) out.push(...googleLayer(p, o.local));
+  return out;
+}
+
+// ---- Google 固有（保存したデッキの状態） ----
+const textOf = (e: Dict): string => cells(e).map(([t]) => paras(t).map(ptext).join("\n")).join("\t");
+
+/** 保存したデッキ g の、組んだ形にないもの: 画面で足したページ・要素、直した文字、build の使わないレイアウトとプレースホルダー、テーマの目印 */
+function googleLayer(g: Dict, local: { deck: Dict; hashes: Record<string, string[]> }): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  const hit = (rule: RuleId, page: number, message: string, objectId?: string) =>
+    out.push({ rule, layer: "google", severity: RULES[rule].severity, page, message, ...(objectId ? { objectId } : {}) });
+  if (!deckMark(g)) hit("google/theme-mark", 0, "マスターにテーマの目印がない（書体・等幅・著作権表示を既定の値で見た）。template でテーマに合わせ直す");
+  // 同じ中身のページは ID の末尾のハッシュが同じ。要素は、ページの ID の番号からの差で対応づける（compare の boxes と同じ）
+  const byHash = new Map<string, Dict>();
+  for (const s of local.deck.slides ?? []) for (const h of local.hashes[s.objectId] ?? []) byHash.set(h, s);
+  const layouts = new Map<string, Dict>((g.layouts ?? []).map((l: Dict) => [l.objectId, l]));
+  (g.slides ?? []).forEach((s: Dict, k: number) => {
+    const i = k + 1, h = PAGE_HASH.exec(s.objectId ?? "")?.[1];
+    if (!h) {
+      hit("google/added-page", i, "build が組んだページでない（画面で足したか、前の版の build のページ）。次の build で消して組み直すので、残すなら JSON に書く");
+      return;
+    }
+    const lay = layouts.get(s.slideProperties?.layoutObjectId);
+    if (lay && !isBlank(lay) && !(lay.pageElements ?? []).some((e: Dict) => LAYOUT_MARK.test(e.description ?? "")))
+      hit("google/layout", i, `レイアウト「${lay.layoutProperties?.displayName ?? lay.objectId}」は build が使うもの（Blank と表紙・扉の目印のあるもの）でない`);
+    const run = /^(.*)_\d+/.exec(s.objectId)?.[1] ?? "";
+    for (const [e] of flatten(s.pageElements ?? [])) {
+      const ph = e.shape?.placeholder?.type;
+      if (ph && ph !== "SLIDE_NUMBER" && hasText(e)) hit("google/placeholder", i, `${ph} のプレースホルダーの文字「${cut(shapeText(e), 20)}」。大きさと書体をレイアウトから受け継ぐので、大きさの点検から外れる`, e.objectId);
+      else if (!ph && !(e.objectId ?? "").startsWith(`${run}_`)) hit("google/added-element", i, `build が作っていない要素（画面で足したもの）${hasText(e) ? `「${cut(shapeText(e), 20)}」` : ""}。JSON に書かなければ、このページを組み直すと消える`, e.objectId);
+    }
+    const want = byHash.get(h);
+    if (!want) return;
+    const actual = elementBoxes(s), a = elementBoxes(want);
+    const tx = (g.pageSize ? mag(g.pageSize.width) : PAGE_W) / 12700 * 0.0025;
+    const ty = (g.pageSize ? mag(g.pageSize.height) : PAGE_H) / 12700 * 0.0025;
+    matchBoxes(actual, a, tx, ty);
+    for (const [key, { e }] of actual) {
+      const l = a.get(key)?.e;
+      if (l && (e.shape || e.table) && textOf(e) !== textOf(l))
+        hit("google/edited-text", i, `JSON と違う文字「${cut(strip(textOf(e).replace(/\s+/gu, " ")), 20)}」（JSON は「${cut(strip(textOf(l).replace(/\s+/gu, " ")), 20)}」）。画面で直したなら JSON にも書く`, e.objectId);
+    }
+  });
+  return out;
+}
+
+/** 指摘に元の JSON の場所を付ける。図形の ID（組んだ Deck が覚えている）で引き、なければ引用した文で引く（spec_where） */
+export function locate(ds: Diagnostic[], deck: { slides: string[]; specIndex: Record<string, [string, string][]>; specLocs: Record<string, string> }): Diagnostic[] {
+  const byText = specWhere(deck);
+  return ds.map((d) => {
+    const at = (d.objectId && deck.specLocs[d.objectId]) || (d.page ? byText(`p${d.page}: ${d.message}`).replace(/^（|）$/g, "") : "");
+    return at ? { ...d, where: at } : d;
+  });
+}

@@ -8,7 +8,7 @@ import { serializedRebuild } from "./rebuild.ts";
 import { OdError } from "@od/core/errors";
 import { loadDeck, presentationOf, type Loaded, type LoadOpts } from "./engine.ts";
 import { ApiError } from "./google/auth.ts";
-import { build, chosen, cmdPlan, PLAN_FIELDS } from "./google/build.ts";
+import { build, chosen, cmdPlan, pagesOf, PLAN_FIELDS } from "./google/build.ts";
 import { fileId, folderId, trash } from "./google/drive.ts";
 import { DECK_FIELDS } from "./google/notes.ts";
 import { CLOCK, DRIVE, request, SLIDES } from "./google/request.ts";
@@ -18,7 +18,9 @@ import { compare, googleReference, readReference } from "./compare.ts";
 import { deckThemeTools } from "./google/tools.ts";
 import { toHtml } from "./html.ts";
 import { audit, template } from "./template.ts";
-import { fetchFonts, renderImages, SIZES, type Size } from "./raster.ts";
+import { fetchFonts, renderImages, SIZES, type FontFile, type Size } from "./raster.ts";
+import { lint, locate, type Diagnostic } from "./lint.ts";
+import { readFont } from "@od/core/font";
 import { specFiles } from "./spec/files.ts";
 import { specBrief, specSchema, specUpgrade } from "./spec/schema.ts";
 import { briefV2, schemaV2 } from "./spec/v2.ts";
@@ -29,7 +31,8 @@ import { deckFont, deckTheme, loadTheme, state as themeState, themePath, useBran
 const USAGE = `usage: od-slides <コマンド> [引数]
   手元（Google を呼ばない）:
     schema [--brief] [--v2]                   JSON のページの書く形（JSON Schema か早見表。--v2 は色を使い方の名前で書く slides/v2）
-    lint <deck.json>                          形を確かめ、組むときの警告を出す
+    lint <deck.json> [--presentation <デッキ>]   JSON・配置の点検と組むときの警告（docs/lint.md）。--presentation は保存したデッキに
+                                                 Google 固有の点検も足す。要修正（error）があれば 1 で終わる
     requests <deck.json>                      Google Slides の batchUpdate の要求
     render <deck.json> [--size large|medium|small] [--pages 3,5] (--out <フォルダ> | --base64)
     html <deck.json> [--out <フォルダ>]       JSON・JS・書体を埋め込んだ index.html を 1 つ書く
@@ -140,6 +143,17 @@ const deckFonts = (a: Args, l: Loaded, p: Presentation, selection?: number[]) =>
   return fetchFonts(fontsDir(a), [...new Set([deckFont(l.pages), themeState.mono, ...[...used].map((f) => f.slice(0, f.lastIndexOf(":")))])]);
 };
 
+/** 描くのと同じ書体の字幅で行を決めて点検し、元の JSON の場所を付ける。google を渡すと、保存したデッキを点検する */
+async function deckLint(a: Args, l: Loaded, p: Presentation, google?: Dict, fonts?: FontFile[]): Promise<Diagnostic[]> {
+  const metrics = (fonts ?? await deckFonts(a, l, p)).map((f) => readFont(f.data, f.family, f.weight));
+  let local;
+  if (google) {
+    const [, h, , withNotes] = pagesOf(l.deck as never, l.requests as never);
+    local = { deck: p, hashes: Object.fromEntries(l.deck.slides.map((s) => [s, [h[s]!, withNotes[s]!]])) };
+  }
+  return locate(await lint(google ?? p, { copyright: loadOpts(a).copyright, metrics, warnings: l.deck.warnings, local }), l.deck);
+}
+
 async function local(a: Args): Promise<[Loaded, Presentation]> {
   need(a, 2);
   const l = await loadDeck(a.pos[1]!, loadOpts(a));
@@ -191,8 +205,12 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       if (a.bools.has("--v2")) return out(a.bools.has("--brief") ? briefV2(specBrief()) : schemaV2(specSchema()));
       return out(a.bools.has("--brief") ? specBrief() : specSchema());
     case "lint": {
-      const [l] = await local(a);
-      return out({ file: a.pos[1], slides: l.deck.slides.length, warnings: l.deck.warnings });
+      const [l, p] = await local(a);
+      const pid = one(a, "--presentation");
+      const ds = await deckLint(a, l, p, pid ? await request("GET", `${SLIDES}/${fileId(pid)}`) : undefined);
+      out({ file: a.pos[1], slides: l.deck.slides.length, diagnostics: ds });
+      if (ds.some((d) => d.severity === "error")) process.exitCode = 1;
+      return;
     }
     case "requests":
       return out((await local(a))[0].requests);
@@ -207,7 +225,8 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const dir = one(a, "--out") ?? ".";
       mkdirSync(dir, { recursive: true });
       const f = join(dir, "index.html");
-      writeFileSync(f, toHtml(p, { fonts: await deckFonts(a, l, p), resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name }));
+      const fonts = await deckFonts(a, l, p);
+      writeFileSync(f, toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name, diagnostics: await deckLint(a, l, p, undefined, fonts) }));
       return out(f);
     }
     case "serve":
@@ -298,7 +317,7 @@ async function serve(a: Args): Promise<void> {
       const p = presentationOf(l) as Presentation;
       const fonts = await deckFonts(a, l, p);
       // 描き直しを知らせる小さなスクリプトを、CSP のハッシュに載せずに足せないので、別の URL（/events）を読むだけの script を外のファイルにする
-      page = toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name }).replace("</body>", '<script src="/reload.js"></script></body>').replace("script-src ", "script-src 'self' ").replace("default-src 'none'", "default-src 'none'; connect-src 'self'");
+      page = toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name, diagnostics: await deckLint(a, l, p, undefined, fonts) }).replace("</body>", '<script src="/reload.js"></script></body>').replace("script-src ", "script-src 'self' ").replace("default-src 'none'", "default-src 'none'; connect-src 'self'");
       error = "";
     } catch (e) {
       error = (e as Error).message;

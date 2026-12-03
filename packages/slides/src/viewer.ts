@@ -1,6 +1,7 @@
 // browser が作った SVG を並べて見せる（ページ送り、画面に合わせた拡大縮小、全画面、ノート）。配置は決めない。
 // 厳しい CSP（script-src 'self'）で動くように、eval も new Function もインラインのハンドラーも使わない。見た目は CSSOM（el.style）で書き、style 属性の文字列を書かない。
 import type { FontInput, Presentation, Renderer } from "./browser.ts";
+import type { Diagnostic } from "./lint.ts";
 
 export type Viewer = { show(i: number): void; next(): void; prev(): void; update(deck: Presentation): void; readonly page: number; destroy(): void };
 
@@ -26,9 +27,9 @@ export function missingFonts(required: string[], faces: Iterable<Pick<FontFace, 
   });
 }
 
-/** root の中にビューアーを作る。fonts は FontFace で登録する（@font-face で読んである書体は渡さなくてよい） */
-export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer: Renderer; start?: number; fonts?: FontInput[] }): Viewer {
-  let cur = deck, page = 0, notesOpen = false;
+/** root の中にビューアーを作る。fonts は FontFace で登録する（@font-face で読んである書体は渡さなくてよい）。diagnostics は lint の結果（CLI と同じデータ） */
+export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer: Renderer; start?: number; fonts?: FontInput[]; diagnostics?: Diagnostic[] }): Viewer {
+  let cur = deck, page = 0, notesOpen = false, checksOpen = false;
   const fonts = o.fonts ?? o.renderer.fonts;
   const loaded = Promise.all(fonts.map((f) => {
     const face = new FontFace(f.family, f.data instanceof Uint8Array ? f.data.slice().buffer : f.data, { weight: String(f.weight ?? 400) });
@@ -50,11 +51,14 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   };
   const counter = el("span", { minWidth: "64px", textAlign: "center" });
   const notes = el("aside", { display: "none", maxHeight: "30%", overflow: "auto", padding: "8px 16px", background: "#2d2e30", whiteSpace: "pre-wrap" });
+  const checks = el("aside", { display: "none", maxHeight: "30%", overflow: "auto", padding: "8px 16px", background: "#2d2e30", whiteSpace: "pre-wrap" });
+  const toggleChecks = (): void => { checksOpen = !checksOpen; checks.style.display = checksOpen ? "block" : "none"; };
+  const checkBtn = btn("点検", "lint の指摘（L）", toggleChecks);
   bar.append(btn("◀", "前のページ（←）", () => show(page - 1)), counter, btn("▶", "次のページ（→）", () => show(page + 1)),
-    btn("ノート", "ノート（N）", () => { notesOpen = !notesOpen; notes.style.display = notesOpen ? "block" : "none"; }),
+    btn("ノート", "ノート（N）", () => { notesOpen = !notesOpen; notes.style.display = notesOpen ? "block" : "none"; }), checkBtn,
     btn("全画面", "全画面（F）", () => void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.())));
   stage.append(mark);
-  root.replaceChildren(stage, bar, notes);
+  root.replaceChildren(stage, bar, notes, checks);
 
   function show(i: number): void {
     const n = o.renderer.pageCount(cur);
@@ -71,6 +75,9 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     stage.prepend(svg);
     counter.textContent = `${page + 1} / ${n}`;
     notes.textContent = r.notes || "（ノートなし）";
+    const ds = (o.diagnostics ?? []).filter((d) => d.page === page + 1 || d.page === 0); // デッキ全体の指摘はどのページにも出す
+    checkBtn.textContent = `点検 ${ds.length}`;
+    checks.textContent = ds.map((d) => `${d.severity === "error" ? "要修正" : "要確認"} [${d.rule}] ${d.page ? "" : "デッキ: "}${d.message}${d.where ? `（${d.where}）` : ""}`).join("\n") || "（指摘なし）";
     if (location.hash !== `#p${page + 1}`) history.replaceState(null, "", `#p${page + 1}`);
     // 書体が使えていなければ印を出す（黙って代わりの書体で描かない。計画の「書体をそろえる」）
     void loaded.then(() => document.fonts.ready).then(() => {
@@ -86,6 +93,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     else if (e.key === "End") show(Infinity);
     else if (e.key === "f" || e.key === "F") void (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen?.());
     else if (e.key === "n" || e.key === "N") { notesOpen = !notesOpen; notes.style.display = notesOpen ? "block" : "none"; }
+    else if (e.key === "l" || e.key === "L") toggleChecks();
     else return;
     e.preventDefault();
   };

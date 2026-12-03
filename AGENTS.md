@@ -5,7 +5,7 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 ## Layout
 
 - `packages/core` (`@od/core`, private): glyph width tables, Japanese line breaking, BudouX, color contrast, Python-compatible rounding, font file metrics (`font.ts`) and WOFF2 subsetting (`subset.ts`, Node only).
-- `packages/slides` (`od-slides`): `spec/` (JSON validation and resolution), `deck.ts` and `theme.ts` (Slides requests), `engine.ts` (`loadDeck`), `compile.ts` (exclusive use of shared settings), `scene.ts` (lines, baselines and fonts of text, shared by every local output; docs/rendering.md), `svg.ts`, `raster.ts`, `html.ts` (local rendering), `compare.ts` (local vs Google images, docs/compare.md), `google/` (Slides API), `template.ts`, `cli.ts`.
+- `packages/slides` (`od-slides`): `spec/` (JSON validation and resolution), `deck.ts` and `theme.ts` (Slides requests), `engine.ts` (`loadDeck`), `compile.ts` (exclusive use of shared settings), `scene.ts` (lines, baselines and fonts of text, shared by every local output; docs/rendering.md), `svg.ts`, `raster.ts`, `html.ts` (local rendering), `lint.ts` (JSON, layout and Google checks, docs/lint.md), `compare.ts` (local vs Google images, docs/compare.md), `google/` (Slides API), `template.ts`, `cli.ts`.
 - `fixtures/python/`: golden output from the Python implementation. Tests compare against it by value.
 - Remaining work and its order is tracked in issue #12. One issue per PR.
 

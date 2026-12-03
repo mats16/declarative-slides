@@ -1,0 +1,2834 @@
+{
+ "title": "lint の見本",
+ "pageSize": {
+  "width": {
+   "magnitude": 12192000,
+   "unit": "EMU"
+  },
+  "height": {
+   "magnitude": 6858000,
+   "unit": "EMU"
+  }
+ },
+ "masters": [
+  {
+   "objectId": "m",
+   "pageProperties": {
+    "colorScheme": {
+     "colors": [
+      {
+       "type": "DARK1",
+       "color": {
+        "red": 0.10588235294117647,
+        "green": 0.19215686274509805,
+        "blue": 0.2235294117647059
+       }
+      },
+      {
+       "type": "LIGHT1",
+       "color": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      },
+      {
+       "type": "ACCENT1",
+       "color": {
+        "red": 0.18823529411764706,
+        "green": 0.24705882352941178,
+        "blue": 0.2784313725490196
+       }
+      },
+      {
+       "type": "ACCENT2",
+       "color": {
+        "red": 0.0,
+        "green": 0.6627450980392157,
+        "blue": 0.4470588235294118
+       }
+      },
+      {
+       "type": "ACCENT4",
+       "color": {
+        "red": 1.0,
+        "green": 0.6705882352941176,
+        "blue": 0.0
+       }
+      },
+      {
+       "type": "ACCENT5",
+       "color": {
+        "red": 0.3803921568627451,
+        "green": 0.5294117647058824,
+        "blue": 0.5803921568627451
+       }
+      },
+      {
+       "type": "HYPERLINK",
+       "color": {
+        "red": 1.0,
+        "green": 0.21176470588235294,
+        "blue": 0.12941176470588237
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "layouts": [],
+ "slides": [
+  {
+   "objectId": "s0",
+   "pageElements": [
+    {
+     "objectId": "e1",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "見出しに句点を書いた。\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e2",
+     "size": {
+      "width": {
+       "magnitude": 1706880.0,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "TODO ここに書く\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e3",
+     "size": {
+      "width": {
+       "magnitude": 1706880.0,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 2743200,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "売上が 40% 伸びた\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n0"
+     },
+     "pageElements": [
+      {
+       "objectId": "n0",
+       "size": {
+        "width": {
+         "magnitude": 1706880.0,
+         "unit": "EMU"
+        },
+        "height": {
+         "magnitude": 548640.0,
+         "unit": "EMU"
+        }
+       },
+       "transform": {
+        "scaleX": 1,
+        "scaleY": 1,
+        "translateX": 548640.0,
+        "translateY": 1828800,
+        "unit": "EMU"
+       },
+       "shape": {
+        "shapeType": "TEXT_BOX",
+        "text": {
+         "textElements": [
+          {
+           "paragraphMarker": {
+            "style": {}
+           }
+          },
+          {
+           "textRun": {
+            "content": "TODO ノートの残り\n",
+            "style": {
+             "fontFamily": "Noto Sans JP",
+             "fontSize": {
+              "magnitude": 12,
+              "unit": "PT"
+             }
+            }
+           }
+          }
+         ]
+        },
+        "shapeProperties": {}
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "objectId": "s1",
+   "pageElements": [
+    {
+     "objectId": "e4",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "確かめてください\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e5",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 914400,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {},
+          "bullet": {
+           "listId": "b"
+          }
+         }
+        },
+        {
+         "textRun": {
+          "content": "項目です。\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {},
+          "bullet": {
+           "listId": "b"
+          }
+         }
+        },
+        {
+         "textRun": {
+          "content": "項目\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e6",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 274320.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 6108192.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "出典：社内の集計\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 11,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n1"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s2",
+   "pageElements": [
+    {
+     "objectId": "e7",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "見出し\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e8",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 274320.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 6108192.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "出典：フィード\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 11,
+            "unit": "PT"
+           },
+           "link": {
+            "url": "https://status.example.com/rss/ec2.rss"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e9",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "手で改行した\u000b（括弧の前）\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e10",
+     "size": {
+      "width": {
+       "magnitude": 2743200,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 914400,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 2743200,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "97\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 40,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n2"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s3",
+   "pageElements": [
+    {
+     "objectId": "e11",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "見出し\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e12",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "Arial の文字\n",
+          "style": {
+           "fontFamily": "Arial",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e13",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 2377440.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "# 名前\n",
+          "style": {
+           "fontFamily": "Cascadia Mono",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e14",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 2926080.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "できた✅\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e15",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 3474720.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "A — B\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e16",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 4023360.0000000005,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "効果を最大化する\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e17",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 4572000,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "取り込み1 日\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e18",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 5120640.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "これ 、それ\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n3"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s4",
+   "pageElements": [
+    {
+     "objectId": "e19",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "見出し\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e20",
+     "size": {
+      "width": {
+       "magnitude": 1706880.0,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "小さい字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 9,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e21",
+     "size": {
+      "width": {
+       "magnitude": 3657600,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 2743200,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "塗りの中の小さい字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 8,
+            "unit": "PT"
+           },
+           "foregroundColor": {
+            "opaqueColor": {
+             "rgbColor": {
+              "red": 1.0,
+              "green": 1.0,
+              "blue": 1.0
+             }
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {
+       "shapeBackgroundFill": {
+        "solidFill": {
+         "color": {
+          "themeColor": "DARK1"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "objectId": "e22",
+     "size": {
+      "width": {
+       "magnitude": 8229600,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 274320.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 6473952.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "© Example\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 8,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e23",
+     "size": {
+      "width": {
+       "magnitude": 3200400.0,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 274320.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 8686800.0,
+      "translateY": 6473952.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "資料名｜Internal Only\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 9,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n4"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s5",
+   "pageElements": [
+    {
+     "objectId": "e24",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "見出し\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e25",
+     "size": {
+      "width": {
+       "magnitude": 3657600,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "赤の上の細字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 11,
+            "unit": "PT"
+           },
+           "foregroundColor": {
+            "opaqueColor": {
+             "rgbColor": {
+              "red": 1.0,
+              "green": 1.0,
+              "blue": 1.0
+             }
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {
+       "shapeBackgroundFill": {
+        "solidFill": {
+         "color": {
+          "rgbColor": {
+           "red": 1.0,
+           "green": 0.21176470588235294,
+           "blue": 0.12941176470588237
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "objectId": "e26",
+     "size": {
+      "width": {
+       "magnitude": 3657600,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 2743200,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "淡い文字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           },
+           "foregroundColor": {
+            "opaqueColor": {
+             "themeColor": "ACCENT5"
+            }
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n5"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s6",
+   "pageElements": [
+    {
+     "objectId": "e27",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "見出し\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "r28",
+     "size": {
+      "width": {
+       "magnitude": 1371600.0,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 420624.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "RECTANGLE",
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "r29",
+     "size": {
+      "width": {
+       "magnitude": 1828800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 420624.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 3291840.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "RECTANGLE",
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "l30",
+     "line": {
+      "lineProperties": {
+       "endArrow": "FILL_ARROW"
+      }
+     },
+     "size": {
+      "width": {
+       "magnitude": 3000000.0,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 3000000.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 0.408432,
+      "translateX": 1993392.0000000002,
+      "translateY": 2112264.0,
+      "unit": "EMU"
+     }
+    },
+    {
+     "objectId": "r31",
+     "size": {
+      "width": {
+       "magnitude": 3657600,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 3200400.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "RECTANGLE",
+      "shapeProperties": {
+       "shapeBackgroundFill": {
+        "solidFill": {
+         "color": {
+          "themeColor": "DARK1"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "objectId": "r32",
+     "size": {
+      "width": {
+       "magnitude": 3657600,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 4572000,
+      "translateY": 3200400.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "RECTANGLE",
+      "shapeProperties": {
+       "shapeBackgroundFill": {
+        "solidFill": {
+         "color": {
+          "themeColor": "DARK1"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "objectId": "l33",
+     "line": {
+      "lineProperties": {
+       "endArrow": "FILL_ARROW"
+      }
+     },
+     "size": {
+      "width": {
+       "magnitude": 3000000.0,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 3000000.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 2.56032,
+      "translateX": 548640.0,
+      "translateY": 3840480.0,
+      "unit": "EMU"
+     }
+    },
+    {
+     "objectId": "r34",
+     "size": {
+      "width": {
+       "magnitude": 3657600,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 3931920.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "RECTANGLE",
+      "shapeProperties": {
+       "shapeBackgroundFill": {
+        "solidFill": {
+         "color": {
+          "themeColor": "DARK1"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "objectId": "r35",
+     "size": {
+      "width": {
+       "magnitude": 3657600,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 548640.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 4572000,
+      "translateY": 3931920.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "RECTANGLE",
+      "shapeProperties": {
+       "shapeBackgroundFill": {
+        "solidFill": {
+         "color": {
+          "themeColor": "DARK1"
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n6"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s7",
+   "pageElements": [
+    {
+     "objectId": "e36",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "見出し\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e37",
+     "size": {
+      "width": {
+       "magnitude": 1706880.0,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 365760.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "あああああああああああああああ\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e38",
+     "size": {
+      "width": {
+       "magnitude": 2743200,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 365760.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 2148840.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n7"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s8",
+   "pageElements": [
+    {
+     "objectId": "e39",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "ああああああああああああああああああああああああああああああああああああああああ\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e40",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 365760.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1097280.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "いいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいいい\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "e41",
+     "size": {
+      "width": {
+       "magnitude": 5486400,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 2743200,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文の行\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文の行\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文の行\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文の行\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文の行\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文の行\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文の行\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文の行\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文の行\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n8"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s9",
+   "pageElements": [
+    {
+     "objectId": "e42",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "見出し\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    },
+    {
+     "objectId": "r43",
+     "size": {
+      "width": {
+       "magnitude": 1828800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 914400,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 11430000.0,
+      "translateY": 1828800,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "RECTANGLE",
+      "shapeProperties": {
+       "shapeBackgroundFill": {
+        "solidFill": {
+         "color": {
+          "themeColor": "DARK1"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "objectId": "e44",
+     "size": {
+      "width": {
+       "magnitude": 2743200,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 2743200,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "塗りの箱からはみ出す字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "塗りの箱からはみ出す字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "塗りの箱からはみ出す字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "塗りの箱からはみ出す字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "塗りの箱からはみ出す字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        },
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "塗りの箱からはみ出す字\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 12,
+            "unit": "PT"
+           }
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {
+       "shapeBackgroundFill": {
+        "solidFill": {
+         "color": {
+          "rgbColor": {
+           "red": 1.0,
+           "green": 1.0,
+           "blue": 1.0
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n9"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s10",
+   "pageElements": [
+    {
+     "objectId": "e45",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "問い合わせが、3 割減っている\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n10"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s11",
+   "pageElements": [
+    {
+     "objectId": "e46",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "夜間の処理が、半分になった\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n11"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s12",
+   "pageElements": [
+    {
+     "objectId": "e47",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "移行は、12 月に終える\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n12"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s13",
+   "pageElements": [
+    {
+     "objectId": "e48",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "費用は、1 割下がる\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n13"
+     },
+     "pageElements": []
+    }
+   }
+  }
+ ]
+}

@@ -8,7 +8,8 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { OdError } from "@od/core/errors";
 import { checkFonts, fontMetrics, imagePixels, pixelsToWebp, rasterPixels, sizeSvg, type FontFile, type Pixels, type Size } from "./raster.ts";
-import { ap, mat, mul, pt, toSvg, type M, type Presentation, type ResolveImage } from "./svg.ts";
+import { pt, toSvg, type Presentation, type ResolveImage } from "./svg.ts";
+import { boxes, matchBoxes, type Box } from "./geometry.ts";
 import { DRIVE, request, SLIDES } from "./google/request.ts";
 import { thumbnails, type Thumb } from "./google/thumbs.ts";
 
@@ -114,60 +115,13 @@ export function readReference(dir: string, pages?: number[]): Reference {
 }
 
 // ---- 形 ----
-type Box = { x: number; y: number; w: number; h: number; kind: string; e: Obj };
-
-/** ページの要素の外接矩形（pt）。生成した ID はページの ID からの採番差を残す */
-function boxes(slide: Obj): Map<string, Box> {
-  const sid: string = slide.objectId ?? "", pageId = /^(.*)_(\d+)(?:k[0-9a-z]*)?(?:h[0-9a-f]+)?$/.exec(sid), run = pageId?.[1];
-  const out = new Map<string, Box>();
-  const walk = (e: Obj, parent: M) => {
-    const m = mul(parent, mat(e.transform ?? (e.elementGroup ? undefined : { scaleX: 1, scaleY: 1 })));
-    if (e.elementGroup) return (e.elementGroup.children ?? []).forEach((c: Obj) => walk(c, m));
-    let w = pt(e.size?.width), h = pt(e.size?.height);
-    if (e.table) { // 表の大きさは列の幅と行の高さ（Google は字に合わせて伸ばした高さを返す）
-      w = (e.table.tableColumns ?? []).reduce((s: number, c: Obj) => s + pt(c.columnWidth), 0);
-      h = (e.table.tableRows ?? []).reduce((s: number, r: Obj) => s + pt(r.rowHeight ?? r.tableRowProperties?.minRowHeight), 0);
-    }
-    const xs: number[] = [], ys: number[] = [];
-    for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h]] as const) {
-      const [px, py] = ap(m, x, y);
-      xs.push(px);
-      ys.push(py);
-    }
-    const x = Math.min(...xs), y = Math.min(...ys);
-    const kind = e.table ? "table" : e.line ? "line" : e.image ? "image" : e.shape?.placeholder ? `placeholder ${e.shape.placeholder.type}` : e.shape ? e.shape.shapeType : "element";
-    out.set(e.objectId ?? "", { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y, kind, e });
-  };
-  for (const e of slide.pageElements ?? []) walk(e, [1, 0, 0, 1, 0, 0]);
-  if (!run) return out;
-  const sequence = (id: string) => {
-    if (!id.startsWith(`${run}_`)) return null;
-    const m = /^(\d+)(?:i[0-9a-f]+)?$/.exec(id.slice(run.length + 1));
-    return m ? Number(m[1]) : null;
-  };
-  return new Map([...out].map(([id, box]) => {
-    const n = sequence(id);
-    return [id === `${sid}_n` ? "#slide_n" : n === null ? id : `#${n - Number(pageId![2])}`, box];
-  }));
-}
-
 const f1 = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
 
 /** Google と手元の 1 ページの形の差。tol はページの幅・高さに対する割合 */
 export function structureDiff(google: Obj, local: Obj, page: [number, number], tol = TOLERANCE): Finding[] {
   const [W, H] = page, tx = W * tol, ty = H * tol;
   const g = boxes(google), l = boxes(local), out: Finding[] = [];
-  // フッターなど後から採番する要素は、一意に同じ形だと分かるものだけ対応づける
-  const unmatched = (a: Map<string, Box>, b: Map<string, Box>) => [...a].filter(([id]) => /^#\d+$/.test(id) && !b.has(id));
-  const gu = unmatched(g, l), lu = unmatched(l, g);
-  const same = (a: Box, b: Box) => a.kind === b.kind && Math.abs(a.x - b.x) <= tx && Math.abs(a.y - b.y) <= ty && Math.abs(a.w - b.w) <= tx && Math.abs(a.h - b.h) <= ty;
-  for (const [id, b] of gu) {
-    const matches = lu.filter(([, a]) => same(a, b));
-    if (matches.length !== 1 || gu.filter(([, c]) => same(c, matches[0]![1])).length !== 1) continue;
-    const [localId, a] = matches[0]!;
-    l.delete(localId);
-    l.set(id, a);
-  }
+  matchBoxes(g, l, tx, ty);
   const off = (b: Box) => b.x < -tx || b.y < -ty || b.x + b.w > W + tx || b.y + b.h > H + ty;
   for (const [id, b] of g) {
     const a = l.get(id);
