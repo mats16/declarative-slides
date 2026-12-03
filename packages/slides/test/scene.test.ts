@@ -103,7 +103,7 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
     expect(warnings).toEqual(["字「😀」（U+1F600）を描ける書体がない（Cascadia Mono）"]);
   });
 
-  test("違う太さの書体に代えるときも、計測・本文・箇条書きの印は選んだ太さで描く", async () => {
+  test("違う太さの書体に代えるときも、計測・本文は選んだ太さで描き、箇条書きの印は書体を使わない", async () => {
     const available = fonts.filter((f) => f.family === "Noto Sans JP" ? f.weight === 400 : f.weight === 700);
     const p = { slides: [{ pageElements: [box("t", 300, textOf([["ls 一覧", { fontFamily: "Cascadia Mono", bold: true }]]))] }] };
     const used = new Set<string>();
@@ -112,15 +112,12 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
     expect(svg).toContain(`font-family="'Noto Sans JP'" font-size="14" font-weight="400"`);
     expect(() => checkFonts(used, available)).not.toThrow();
     expect((await renderImages(p, { fonts: available, size: "small" })).length).toBe(1);
-    const metrics: Metrics[] = [
-      { family: "Body", weight: 400, upem: 1000, ascent: 800, descent: 200, lineGap: 0, widths: { A: 500 } },
-      { family: "Marks", weight: 700, upem: 1000, ascent: 900, descent: 100, lineGap: 0, widths: { "●": 1000 } },
-    ];
+    const metrics: Metrics[] = [{ family: "Body", weight: 400, upem: 1000, ascent: 800, descent: 200, lineGap: 0, widths: { A: 500 } }];
     const bullet = { textElements: [{ paragraphMarker: { style: {}, bullet: {} } }, { textRun: { content: "A", style: { fontFamily: "Body" } } }] };
     const marks = new Set<string>();
     const bul = toSvg({ slides: [{ pageElements: [box("b", 200, bullet)] }] }, 0, { metrics, fonts: marks });
-    expect([...marks].sort()).toEqual(["Body:400", "Marks:700"]);
-    expect(bul).toContain(`font-family="'Marks'" font-size="9.8" font-weight="700"`);
+    expect([...marks]).toEqual(["Body:400"]);
+    expect(bul).toContain(`r="3.08"`); // 字の 0.44 倍の直径（14 pt）
   });
 
   test("CLI は保存したテンプレートの装飾だけにある書体もキャッシュから HTML に埋め込む", async () => {

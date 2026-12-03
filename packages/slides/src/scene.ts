@@ -15,7 +15,7 @@ export function shapeTextFrame(type: string | undefined, b: { x: number; y: numb
   return { x: b.x + (b.w * (1 - k)) / 2 + inset, y: b.y + (b.h * (1 - k)) / 2 + inset, w: b.w * k - 2 * inset, h: b.h * k - 2 * inset };
 }
 
-const LINE = 1.2; // 行の高さ（字の大きさに対する倍率。measure.ts の specTextH と同じ）
+export const LINE = 1.2; // 行の高さ（字の大きさに対する倍率。measure.ts の specTextH と同じ）
 const MONO = new Set([MONO_DEFAULT, "Cascadia Code", "Fira Code", "JetBrains Mono", "Roboto Mono", "Source Code Pro", "Courier New", "Consolas"]);
 // 行頭に置かない字。Google は小書きのかなと長音も行頭に置かない（parity p19 の Google の画像。Chrome の既定より厳しい）
 const NO_START = new Set(NO_HEAD);
@@ -170,9 +170,9 @@ export function layoutText(faces: Faces, text: Obj | undefined, w: number): { li
       const lead = pieces.length ? pieces.reduce((a, q) => (size(q.st) > size(a.st) ? q : a)) : null;
       const big = lead ? size(lead.st) : sz0;
       const lh = big * LINE * sp;
-      // ベースライン: 書体の ascent・descent の箱を行の高さに縮めて置き、字の大きさの 2% 上げる（Google の画像で測った。parity・samples の medium で差がいちばん小さい）
+      // ベースライン: 書体の ascent・descent の箱を字の大きさ × 1.2 に縮めて置き、字の大きさの 2% 上げる。行間で増えた分は行の下に足す（Google の large の画像で測った）
       const [asc, desc] = faces.vertical(lead?.family ?? family(p.runs[0]?.st ?? {}), lead?.weight ?? 400);
-      lines.push({ pieces, w: pieces.reduce((a, q) => a + q.w, 0), big, top: cy, height: lh, base: cy + big * (LINE * asc / (asc + desc) - 0.02) + (lh - big * LINE) / 2, indent: j === 0 && !p.bullet ? first : indent, first: j === 0, para: p });
+      lines.push({ pieces, w: pieces.reduce((a, q) => a + q.w, 0), big, top: cy, height: lh, base: cy + big * (LINE * asc / (asc + desc) - 0.02), indent: j === 0 && !p.bullet ? first : indent, first: j === 0, para: p });
       cy += lh;
     });
     cy += pt(ps.spaceBelow);
