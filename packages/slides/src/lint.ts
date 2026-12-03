@@ -7,7 +7,7 @@ import type { Metrics } from "@od/core/font";
 import { chars, pyRound, strip } from "@od/core/py";
 import { useFont } from "@od/core/text";
 import { EMU, INSET, LAYOUT_MARK } from "./consts.ts";
-import { BUILTIN, COVER_TITLE_GAP, footerFrames, LEAD_AT, SECTION_TITLE_GAP, TITLE_GAP, layoutDefs, snap, type LayoutDefs } from "./layouts.ts";
+import { BUILTIN, COVER_TITLE_GAP, FOOTER, footerFrames, LEAD_AT, SECTION_TITLE_GAP, TITLE_GAP, layoutDefs, snap, type LayoutDefs } from "./layouts.ts";
 import { PAGE_HASH } from "./google/build.ts";
 import { compile } from "./compile.ts";
 import { flatten, mag, noteText, PAGE_KEY, pageKey, paras, ptext } from "./google/notes.ts";
@@ -315,7 +315,9 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       defs = layoutDefs({}); // 目印の値が読めなければ組み込みの値
     }
   }
-  const feet = Object.entries(footerFrames(defs.footer));
+  const [copyrightX, copyrightY] = footerFrames(defs.footer).copyright;
+  // 版面の目印がない古いデッキだけは、Python と同じ既定のフッター行で見る。
+  const legacyFooter = !o.layoutDefs && t.footer === undefined && t.pageLayouts === undefined;
   const matched = o.local ? localPages(p, o.local) : new Map<number, [Dict, number]>();
   /** k 枚目の版面（手元のデッキはページの ID、Google のデッキは対応づけた手元のページの ID で引く） */
   const layoutOf = (s: Dict, k: number) => {
@@ -385,10 +387,11 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       let warnedImage = false;
       const up = ups.get(e.objectId);
       const framed = !!(up?.length && uid && (ups.get(uid) ?? []).includes(up.at(-1)!)); // 下の塗りと同じグループの文字（角丸の札）
-      const footer = sh.placeholder?.type === "SLIDE_NUMBER" || feet.some(([kind, [x, y, w, h]]) =>
-        Math.abs(b[1]! / EMU - y) < 0.02 && b[3]! / EMU <= h + 0.03
-        && (kind === "copyright" ? b[0]! / EMU < x + w && x < (b[0]! + b[2]!) / EMU
-          : Math.abs(b[0]! / EMU - x) < 0.02 && Math.abs(b[2]! / EMU - w) < 0.02));
+      const notice = shapeText(e);
+      const copyrightShape = Math.abs(b[0]! / EMU - copyrightX) < 0.02 && Math.abs(b[1]! / EMU - copyrightY) < 0.02
+        && (COPYRIGHT_FOOTER.test(notice) || crights.has(notice.replace(CLASSIFICATION, "")));
+      const footer = sh.placeholder?.type === "SLIDE_NUMBER" || copyrightShape
+        || (legacyFooter && b[1]! >= (FOOTER.copyright.y - 0.13) * EMU);
       if (e.shape && !footer && !reuse) {
         const m = tightPad(e.shape, b, own ? b : (outer(uid) ?? ub));
         if (m) hit("layout/pad", i, m, e.objectId);

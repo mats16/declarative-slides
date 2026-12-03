@@ -132,6 +132,23 @@ describe("版面とフッター", () => {
     expect((await lint(p, { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs })).filter((d) => d.rule === "json/no-source")).toHaveLength(1);
   });
 
+  test("lint: 著作権表示と同じ行のキッカーにも出典と社外秘の点検をかける", async () => {
+    for (const copyright of [{ x: 8.5, y: 0.4, w: 3 }, { x: 0.6, y: 0.4, w: 12.13 }]) {
+      const l = await load([{ type: "page", kicker: "Revenue up 45%｜Internal Only", title: "業績", body: [{ type: "text", text: "本文" }] }], { footer: { copyright } });
+      const p = presentationOf(l), opts = { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs };
+      const google = structuredClone(p), sid = p.slides[0].objectId, hash = "0123456789abcdef";
+      google.slides[0].objectId = `remoteh${hash}`;
+      for (const ds of [await lint(p, opts), await lint(p), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: [hash] } } })]) {
+        expect(ds.filter((d) => d.rule === "json/no-source")).toHaveLength(1);
+        expect(ds.filter((d) => d.rule === "json/confidential" && d.page === 1)).toHaveLength(1);
+        expect(ds.filter((d) => d.rule === "layout/copyright-size")).toEqual([]);
+      }
+    }
+    const notice = "Example Corporation";
+    const l = await load([PAGE], { footer: { copyright: { x: 8.5, y: 0.4, w: 3 } } }, { copyright: notice });
+    expect((await lint(presentationOf(l), { copyright: notice, pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs })).filter((d) => d.rule === "layout/min-size")).toEqual([]);
+  });
+
   test("警告: フッターの copyright と pageNumber の重なり、版面の本文・領域がフッターの行に重なる", async () => {
     const l = await load([PAGE], { footer: { copyright: { w: 11.5 } }, pageLayouts: { tall: { extends: "page", body: { h: 5.6 }, areas: { a: { x: 0, y: 6, w: 2, h: 1.4 } } } } });
     expect(l.deck.warnings).toEqual(["[p0] テーマの footer の copyright と pageNumber が重なる", "[p0] テーマの版面 tall の body が、フッターの行（7.08 in から 0.28 in）に重なる",
@@ -178,6 +195,21 @@ describe("版面とフッター", () => {
         expect(load([page], bad)).rejects.toThrow("title.x から右端まで文字の幅がない");
         expect(load([page], { pageLayouts: { [family]: { title: { x: 12, w: 1.333 } } } })).rejects.toThrow("文字の枠がページの右端を越える");
       }
+    }
+  });
+
+  test("会社名と話す人の継承幅は、それぞれの x からページの右端までに収める", async () => {
+    const pattern = { cover: [{ layout: "Title Slide", w: 12.5, tone: "dark" }] };
+    for (const blocks of [{}, { company: { x: 7 }, speaker: { x: 12 } }]) {
+      const l = await load([{ ...COVER, speaker: "山田" }], { ...pattern, pageLayouts: { cover: { title: { x: 0.1 }, ...blocks } } });
+      close(at(l.requests, "表紙"), [0, 2.7, 13]);
+      for (const text of ["Example", "山田"]) {
+        const [x, , w] = at(l.requests, text);
+        close([x + w], [13.333]);
+      }
+    }
+    for (const field of ["company", "speaker"]) {
+      expect(load([{ ...COVER, speaker: "山田" }], { ...pattern, pageLayouts: { cover: { title: { x: 0.1 }, [field]: { x: 12, w: 1.333 } } } })).rejects.toThrow("文字の枠がページの右端を越える");
     }
   });
 

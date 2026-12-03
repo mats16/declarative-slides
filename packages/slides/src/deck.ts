@@ -10,7 +10,7 @@ import {
   ALIGN, BAND_PAD_X, BG, CARD, CARD_DOWN, CORNER_RADIUS, CORNERS, EMPH_PT, HEAD, INSET, NAVY, NUM, NUM_SHAPES, ON_RED, PANEL, RED, RED_ON_NAVY,
   RED_TEXT, RULE, SHAPES, SITE, SUB, SUB_ON_NAVY, TERM_BAR, TERM_GAP, TERM_LIGHTS, TONES, VALIGN, W, X,
 } from "./consts.ts";
-import { BUILTIN, COVER_TITLE_GAP, footerFrames, LEAD_AT, PAGE_W, pageLayoutOf, SECTION_SUB_GAP, SECTION_TITLE_GAP, snap, TITLE_GAP, type LayoutDefs, type PageLayout } from "./layouts.ts";
+import { BUILTIN, COVER_TITLE_GAP, footerFrames, LEAD_AT, PAGE_W, pageLayoutOf, SECTION_SUB_GAP, SECTION_TITLE_GAP, snap, TITLE_GAP, type Block, type LayoutDefs, type PageLayout } from "./layouts.ts";
 import { allBold, bandH, cardGrow, cardH, cardItems, cardPx, cardTop, cellParts, numW, specPlain, tableGrid, tableH, type Cell } from "./measure.ts";
 import { emu, hexOf, monoReqs, numberStyle, numInk, paint, place, pt, runStyle, state, type Dict } from "./theme.ts";
 import type { SpecSources } from "./spec/files.ts";
@@ -19,6 +19,16 @@ import { imageRatio } from "./spec/page.ts";
 type Num = number;
 type Color = string;
 type Tuple4 = [Num, Num, Num, Num];
+
+/** 幅の継承先はタイトルと x が違うことがあるので、それぞれの枠の右端で制限する。 */
+function blockWidth(b: Block, fallback: number, where: string, field: string): number {
+  const w = b.w !== undefined ? b.w + 2 * INSET : Math.min(fallback, PAGE_W - (b.x - INSET));
+  if (w <= 2 * INSET)
+    throw new OdError(`${where}: ${field}.x から右端まで文字の幅がない。${field}.x を左に戻すか ${field}.w を書く`);
+  if (b.x - INSET + w > PAGE_W + 0.01)
+    throw new OdError(`${where}: 文字の枠がページの右端を越える。${field}.x か ${field}.w を小さくする`);
+  return w;
+}
 
 /** Python の真偽（空の並び・空の文字・0・None は偽）。 */
 const truthy = (v: unknown): boolean => !(v === null || v === undefined || v === false || v === 0 || v === "" || (Array.isArray(v) && v.length === 0));
@@ -220,11 +230,7 @@ export class Deck {
       if (tone === "dark") this.dark.add(s);
     }
     const fallback = Math.min(pw || W + 2 * INSET, PAGE_W - (X - INSET));
-    const tw = l.title.w !== undefined ? l.title.w + 2 * INSET : fallback - (l.title.x - X);
-    if (tw <= 2 * INSET)
-      throw new OdError(`${kind === "cover" ? "表紙" : "扉"}のタイトル（版面 ${name ?? kind} の title）: title.x から右端まで文字の幅がない。title.x を左に戻すか title.w を書く`);
-    if (l.title.x - INSET + tw > PAGE_W + 0.01)
-      throw new OdError(`${kind === "cover" ? "表紙" : "扉"}のタイトル（版面 ${name ?? kind} の title）: 文字の枠がページの右端を越える。title.x か title.w を小さくする`);
+    const tw = blockWidth(l.title, fallback - (l.title.x - X), `${kind === "cover" ? "表紙" : "扉"}のタイトル（版面 ${name ?? kind} の title）`, "title");
     if (l.title.w !== undefined && pw && l.title.x + l.title.w + INSET > X - INSET + pw + 0.01)
       this.warn(`${kind === "cover" ? "表紙" : "扉"}のタイトル（版面 ${name ?? kind} の title）が、テンプレートの置き物に重なる見込み（右端 ${snap(l.title.x + l.title.w + INSET)} in > パターンの幅の右端 ${snap(X - INSET + pw)} in）`);
     return [s, tw, TONES[tone]!, l];
@@ -651,9 +657,9 @@ export class Deck {
     const lines = title.split("\n").length;
     this.fieldText(s, "title", { x: t.x - INSET, y: ty, w: tw, h: 0.62 * lines, parts: title, size: 34, color: head, bold: true, spacing: 110 });
     if (sub) this.fieldText(s, "sub", { x: t.x - INSET, y: ty + 0.62 * lines + 0.23, w: tw, h: 0.4, parts: sub, size: 13, color: accent, bold: true });
-    const at = (b: PageLayout["company"]) => ({ x: b!.x - INSET, y: b!.y, w: b!.w !== undefined ? b!.w + 2 * INSET : tw }); // 幅を書かなければタイトルの幅
-    if (speaker) this.fieldText(s, "speaker", { ...at(l.speaker), h: 0.3, parts: speaker, size: 12, color: head });
-    if (state.company) this.text(s, { ...at(l.company), h: 0.3, parts: state.company, size: 11, color: foot });
+    const at = (b: Block, field: "company" | "speaker") => ({ x: b.x - INSET, y: b.y, w: blockWidth(b, tw, `表紙の${field === "company" ? "会社名" : "話す人"}`, field) });
+    if (speaker) this.fieldText(s, "speaker", { ...at(l.speaker!, "speaker"), h: 0.3, parts: speaker, size: 12, color: head });
+    if (state.company) this.text(s, { ...at(l.company!, "company"), h: 0.3, parts: state.company, size: 11, color: foot });
     return s;
   }
 
