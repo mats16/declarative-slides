@@ -1,0 +1,140 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行の端で折り返しが変わる段落",
+ "kicker": "text",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "行は英字・英字の太字・和英混植・和英混植の太字。列の箱の幅は、1 行目の幅（kern あり）の −0.15%・−0.5%・−1.0%",
+     "x": 0,
+     "y": 0,
+     "w": 12.1,
+     "size": 10,
+     "color": "SUB"
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep WAVE data",
+     "x": 0,
+     "y": 0.3,
+     "w": 3.1158,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep WAVE data",
+     "x": 4.1,
+     "y": 0.3,
+     "w": 3.1061,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep WAVE data",
+     "x": 8.2,
+     "y": 0.3,
+     "w": 3.0921,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep WAVE data",
+     "x": 0,
+     "y": 1.3,
+     "w": 3.2674,
+     "size": 12,
+     "fill": "PANEL",
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep WAVE data",
+     "x": 4.1,
+     "y": 1.3,
+     "w": 3.2571,
+     "size": 12,
+     "fill": "PANEL",
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep WAVE data",
+     "x": 8.2,
+     "y": 1.3,
+     "w": 3.2424,
+     "size": 12,
+     "fill": "PANEL",
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "AWS の Tableau アプリケーションプラットフォーム",
+     "x": 0,
+     "y": 2.3,
+     "w": 1.7362,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "AWS の Tableau アプリケーションプラットフォーム",
+     "x": 4.1,
+     "y": 2.3,
+     "w": 1.7313,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "AWS の Tableau アプリケーションプラットフォーム",
+     "x": 8.2,
+     "y": 2.3,
+     "w": 1.7243,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "AWS の Tableau アプリケーションプラットフォーム",
+     "x": 0,
+     "y": 3.55,
+     "w": 1.7873,
+     "size": 12,
+     "fill": "PANEL",
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "AWS の Tableau アプリケーションプラットフォーム",
+     "x": 4.1,
+     "y": 3.55,
+     "w": 1.7822,
+     "size": 12,
+     "fill": "PANEL",
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "AWS の Tableau アプリケーションプラットフォーム",
+     "x": 8.2,
+     "y": 3.55,
+     "w": 1.7749,
+     "size": 12,
+     "fill": "PANEL",
+     "bold": true
+    }
+   ]
+  }
+ ],
+ "authorNotes": [
+  "scene.ts が数える kern（GPOS）と、行に収める余裕（FIT）を Google の折り返しで確かめる見本（#18）。Google は 1 行目の幅が箱を 0.5 pt 超えても収め、1.0 pt 超えると送る（英字の −0.5% は約 1.0 pt、和英混植の −0.5% は約 0.5 pt）"
+ ]
+}

@@ -34,9 +34,10 @@ describe("行を決める（書体なし）", () => {
     expect(lines("あいうえお。かき", 50)).toEqual(["あいうえ", "お。かき"]);
     expect(lines("あいうえお」かき", 50)).toEqual(["あいうえ", "お」かき"]);
   });
-  test("開き括弧を行末に置かない。小書きのかなと長音は行頭に置ける", () => {
+  test("開き括弧を行末に置かない。小書きのかなと長音も行頭に置かない（Google と同じ）", () => {
     expect(lines("あいうえ「おか", 50)).toEqual(["あいうえ", "「おか"]);
-    expect(lines("あいうえおーか", 50)).toEqual(["あいうえお", "ーか"]);
+    expect(lines("あいうえおーか", 50)).toEqual(["あいうえ", "おーか"]);
+    expect(lines("あいうえおっか", 50)).toEqual(["あいうえ", "おっか"]);
   });
   test("英数字の語は切らず、行より長い語だけ字で切る", () => {
     expect(lines("ab Lakehouse", 60)).toEqual(["ab ", "Lakehouse"]);
@@ -158,12 +159,12 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
       expect(readFileSync(join(dir, "render/p-03.webp")).length).toBeGreaterThan(0);
       await main(["compare", file, "--pages", "3", "--google", join(ROOT, "fixtures/compare/parity/medium"), "--out", join(dir, "compare"), ...flags]);
       expect(JSON.parse(logs.at(-1)!).map((r: { page: number }) => r.page)).toEqual([3]);
-      await expect(main(["render", file, "--pages", "999,1000", ...flags])).rejects.toThrow("ページ 999, 1000 はない（17 ページ）");
+      await expect(main(["render", file, "--pages", "999,1000", ...flags])).rejects.toThrow("ページ 999, 1000 はない（20 ページ）");
       const refs = join(dir, "refs");
       mkdirSync(refs);
       const png = readFileSync(join(ROOT, "fixtures/compare/parity/medium/p-03.png"));
       for (const page of [999, 1000]) writeFileSync(join(refs, `p-${page}.png`), png);
-      await expect(main(["compare", file, "--google", refs, ...flags])).rejects.toThrow("ページ 999, 1000 は手元のデッキにない（17 ページ）");
+      await expect(main(["compare", file, "--google", refs, ...flags])).rejects.toThrow("ページ 999, 1000 は手元のデッキにない（20 ページ）");
       await expect(main(["render", file, "--pages", "1", ...flags])).rejects.toThrow("Unavailable Cover Face");
       await expect(main(["html", file, "--out", join(dir, "html"), ...flags])).rejects.toThrow("Unavailable Cover Face");
     } finally {
@@ -180,6 +181,17 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
       ["parity", 5, ["長い項目は折り返し、2 行目は文字の左端にそろえる。英語の語 Unity Catalog は切らない"]],
       ["samples", 3, ["太字、赤の太字、大きな文字、外のリンク、構成図のページへのリンク。uv run は地の文の書体のまま", "段落の中の改行"]],
       ["samples", 7, ["いまのデータベースと、運用・スケール・リリースの課題は。長い項目は", "2 行に折り返し、2 行目は文字の左端にそろえる"]],
+      // 禁則（#18）。小書きのかな・長音も行頭に置かない
+      ["parity", 19, ["アプリケーション", "プラットフォー", "ム。次の文"]],
+      ["parity", 19, ["マテリアライズド", "ビュー、ストリーミング"]],
+      ["parity", 19, ["ワークスペー", "ス「本番環", "境」の設定"]],
+      ["parity", 19, ["ワークスペース", "「本番環境」の設", "定"]],
+      ["parity", 19, ["データウェア", "ハウスの", "チェックポイ", "ント"]],
+      ["parity", 19, ["サーバーレ", "スコン", "ピューティ", "ング"]],
+      ["parity", 19, ["アプリケーションプラット", "フォーム。次の文"]],
+      // kern と行に収める余裕（#18）。列ごとに 1 行目の幅（kern あり）の −0.15%・−0.5%・−1.0%
+      ["parity", 20, ["Tableau, AWS, and Azure keep WAVE", "data", "Tableau, AWS, and Azure keep", "WAVE data", "Tableau, AWS, and Azure keep", "WAVE data"]],
+      ["parity", 20, ["AWS の Tableau ア", "プリケーションプ", "ラットフォーム", "AWS の Tableau ア", "プリケーションプ", "ラットフォーム", "AWS の Tableau", "アプリケーション", "プラットフォーム"]],
     ];
     for (const [name, page, lines] of want) {
       const [p] = await load(name);

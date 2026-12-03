@@ -242,10 +242,20 @@ try {
 // notes の cause: svg は手元の SVG、google は Google の挙動への合わせ込み、engine は共通の engine
 type Page = { small: number; medium: number; structure: string[]; notes?: { cause: string; note: string }[] };
 const expected: { tolerance: number; [deck: string]: unknown } = JSON.parse(readFileSync(EXPECTED, "utf8"));
+// 見本の名前 → 組む deck.json と、テーマ・テンプレート（fixtures/compare/<名前> に Google の画像）
+const TPL = join(ROOT, "fixtures/compare/parity-template/tpl");
+const SOURCES: Record<string, [string, object]> = {
+  parity: ["parity/deck.json", {}],
+  samples: ["samples/deck.json", {}],
+  "parity-white": ["parity/deck_themes.json", { theme: "white" }],
+  "parity-blue": ["parity/deck_themes.json", { theme: "blue" }],
+  "parity-template": ["parity/deck_template.json", { template: TPL, themeFiles: [join(TPL, "white.json")] }],
+};
 const decks: Record<string, Presentation & { images: string[] }> = {};
 const load = async (name: string) => {
   if (!decks[name]) {
-    const l = await loadDeck(join(ROOT, "fixtures", name, "deck.json"), { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures/assets")] });
+    const [file, more] = SOURCES[name]!;
+    const l = await loadDeck(join(ROOT, "fixtures", file), { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures/assets")], ...more });
     const p = presentationOf(l) as Presentation;
     decks[name] = Object.assign(p, { images: l.deck.images });
   }
@@ -301,7 +311,7 @@ describe.skipIf(!fonts.length)("compare のテーマ", () => {
 
 describe.skipIf(!fonts.length)("全見本を保存した Google の画像と比べる", () => {
   test("期待値は既定の許容値で測った", () => expect(expected.tolerance).toBe(TOLERANCE));
-  for (const name of ["parity", "samples"]) for (const size of ["small", "medium"] as const) {
+  for (const name of Object.keys(SOURCES)) for (const size of ["small", "medium"] as const) {
     test(`${name} の ${size}: ページごとの差が期待値を超えない`, async () => {
       const p = await load(name), dir = join(ROOT, "fixtures/compare", name);
       const ref = { ...readReference(join(dir, size)), presentation: readReference(join(dir, "medium")).presentation };
@@ -339,7 +349,7 @@ describe.skipIf(!fonts.length || !existsSync(CHROME))("headless ブラウザー"
     const [r] = await compare(p, readReference(join(ROOT, "fixtures/compare/parity/medium"), [8]), { fonts, resolveImage: await imageResolver(p, p.images), browser: CHROME, out });
     expect(r!.pixels.browser!).toBeGreaterThanOrEqual(0);
     expect(r!.pixels.browser!).toBeLessThanOrEqual(1);
-    expect(Math.abs(r!.drift!.pt)).toBeLessThan(3); // engine は字詰め（kern）を数えないので、少し広い
+    expect(Math.abs(r!.drift!.pt)).toBeLessThan(0.5); // engine も kern を数える
     const shot = await imagePixels(new Uint8Array(readFileSync(r!.image!)));
     expect([shot.width, shot.height]).toEqual([800 * 4 + 8 * 3, 450]); // Google・手元・ブラウザー・差
   }, 120_000);
