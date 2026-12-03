@@ -2,8 +2,7 @@
 // od-slides の CLI。JSON のページを解いて、手元に描く（SVG・WebP・index.html）か、Google Slides に組む。
 import { existsSync, readFileSync, watch, writeFileSync, mkdirSync } from "node:fs";
 import { createServer } from "node:http";
-import { homedir } from "node:os";
-import { dirname, extname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { version } from "../package.json";
 import { serializedRebuild } from "./rebuild.ts";
 import { OdError } from "@od/core/errors";
@@ -17,17 +16,17 @@ import { saveTemplate } from "./google/pages.ts";
 import { thumbnails } from "./google/thumbs.ts";
 import { compare, googleReference, readReference } from "./compare.ts";
 import { deckThemeTools } from "./google/tools.ts";
-import { toHtml } from "./html.ts";
+import { deckFonts as fontsFor, FONTS_DIR, htmlSlides, imageResolver } from "./html.ts";
 import { audit, template } from "./template.ts";
-import { fetchFonts, renderImages, SIZES, type FontFile, type Size } from "./raster.ts";
+import { renderImages, SIZES, type FontFile, type Size } from "./raster.ts";
 import { lint, locate, type Diagnostic } from "./lint.ts";
 import { readFont } from "@od/core/font";
 import { specFiles } from "./spec/files.ts";
 import { specBrief, specSchema, specUpgrade } from "./spec/schema.ts";
 import { briefV2, schemaV2 } from "./spec/v2.ts";
 import { upgradeDeckV2, upgradeThemeV2 } from "./upgrade.ts";
-import { toSvg, type Presentation, type ResolveImage } from "./svg.ts";
-import { deckFont, deckTheme, loadTheme, state as themeState, themePath, useBrand, type Dict } from "./theme.ts";
+import type { Presentation } from "./svg.ts";
+import { deckTheme, loadTheme, themePath, useBrand, type Dict } from "./theme.ts";
 
 const USAGE = `usage: od-slides <コマンド> [引数]
   od-slides --version                         版（リリースのタグと npm の版と同じ）
@@ -105,45 +104,8 @@ const need = (a: Args, n: number): void => {
   if (a.pos.length < n) throw new OdError(USAGE);
 };
 
-const MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml" };
-
-/** 描くページの画像（手元の画像の @IMG<番号> と、URL）を data: の URL にする。URL は取ってくる（取れなければ描かない）。 */
-export async function imageResolver(p: Presentation, images: string[]): Promise<ResolveImage> {
-  const refs = new Set<string>();
-  const walk = (o: unknown) => {
-    if (Array.isArray(o)) o.forEach(walk);
-    else if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) (k === "contentUrl" || k === "sourceUrl") && typeof v === "string" ? refs.add(v) : walk(v);
-  };
-  walk([p.slides, p.masters, p.layouts]);
-  const map = new Map<string, string>();
-  await Promise.all([...refs].map(async (ref) => {
-    const m = /^@IMG(\d+)$/.exec(ref);
-    try {
-      if (m) {
-        const f = images[Number(m[1])]!;
-        map.set(ref, `data:${MIME[extname(f).toLowerCase()] ?? "image/png"};base64,${readFileSync(f).toString("base64")}`);
-      } else if (/^https?:\/\//.test(ref)) {
-        const r = await fetch(ref);
-        if (r.ok) map.set(ref, `data:${r.headers.get("content-type")?.split(";")[0] ?? "image/png"};base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`);
-      }
-    } catch {
-      // 取れない画像は描かない（svg が警告を出す）
-    }
-  }));
-  return (u) => map.get(u) ?? null;
-}
-
-const fontsDir = (a: Args) => one(a, "--fonts") ?? join(homedir(), ".cache", "od-slides", "fonts");
-/** 本文・等幅に加え、テンプレートの装飾も描く書体をそろえる */
-const deckFonts = (a: Args, l: Loaded, p: Presentation, selection?: number[]) => {
-  const used = new Set<string>();
-  const n = p.slides?.length ?? 0;
-  for (const page of selection ?? Array.from({ length: n }, (_, i) => i + 1)) {
-    // 範囲外の番号は描画側がまとめて検証するので、書体を探す段階では読まない
-    if (Number.isInteger(page) && page >= 1 && page <= n) toSvg(p, page - 1, { fonts: used });
-  }
-  return fetchFonts(fontsDir(a), [...new Set([deckFont(l.pages), themeState.mono, ...[...used].map((f) => f.slice(0, f.lastIndexOf(":")))])]);
-};
+const fontsDir = (a: Args) => one(a, "--fonts") ?? FONTS_DIR;
+const deckFonts = (a: Args, l: Loaded, p: Presentation, selection?: number[]) => fontsFor(fontsDir(a), l, p, selection);
 
 /** 描くのと同じ書体の字幅で行を決めて点検し、元の JSON の場所を付ける。google を渡すと、保存したデッキを点検する */
 async function deckLint(a: Args, l: Loaded, p: Presentation, google?: Dict, fonts?: FontFile[], targetTheme?: [string, Dict]): Promise<Diagnostic[]> {
@@ -233,12 +195,12 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       return out(r);
     }
     case "html": {
-      const [l, p] = await local(a);
+      need(a, 2);
       const dir = one(a, "--out") ?? ".";
+      const html = await htmlSlides(a.pos[1]!, { ...loadOpts(a), fontsDir: fontsDir(a) });
       mkdirSync(dir, { recursive: true });
       const f = join(dir, "index.html");
-      const fonts = await deckFonts(a, l, p);
-      writeFileSync(f, toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name, diagnostics: await deckLint(a, l, p, undefined, fonts) }));
+      writeFileSync(f, html);
       return out(f);
     }
     case "serve":
@@ -326,11 +288,8 @@ async function serve(a: Args): Promise<void> {
   const clients = new Set<import("node:http").ServerResponse>();
   const make = serializedRebuild(async () => {
     try {
-      const l = await loadDeck(file, loadOpts(a));
-      const p = presentationOf(l) as Presentation;
-      const fonts = await deckFonts(a, l, p);
       // 描き直しを知らせる小さなスクリプトを、CSP のハッシュに載せずに足せないので、別の URL（/events）を読むだけの script を外のファイルにする
-      page = toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: l.deck.name, diagnostics: await deckLint(a, l, p, undefined, fonts) }).replace("</body>", '<script src="/reload.js"></script></body>').replace("script-src ", "script-src 'self' ").replace("default-src 'none'", "default-src 'none'; connect-src 'self'");
+      page = (await htmlSlides(file, { ...loadOpts(a), fontsDir: fontsDir(a) })).replace("</body>", '<script src="/reload.js"></script></body>').replace("script-src ", "script-src 'self' ").replace("default-src 'none'", "default-src 'none'; connect-src 'self'");
       error = "";
     } catch (e) {
       error = (e as Error).message;

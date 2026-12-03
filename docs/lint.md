@@ -7,7 +7,7 @@ od-slides lint deck.json --copyright …                                   # jso
 od-slides lint deck.json --copyright … --presentation <Google Slides の URL>   # 保存したデッキに 3 層をかける
 ```
 
-要修正（`severity: "error"`）が 1 つでもあれば 1 で終わる（Python の lint.py と同じ）。`html`・`serve` の `index.html` は、同じ結果をページごとに「点検」の欄に出す（L キー）。
+要修正（`severity: "error"`）が 1 つでもあれば 1 で終わる（Python の lint.py と同じ）。`html`・`serve` の `index.html` は、同じ結果をページごとに「点検」の欄に出す（⋮ のメニューか C キー）。
 
 ## 3 つの層
 
