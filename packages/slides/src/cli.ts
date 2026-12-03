@@ -132,7 +132,11 @@ const fontsDir = (a: Args) => one(a, "--fonts") ?? join(homedir(), ".cache", "od
 /** 本文・等幅に加え、テンプレートの装飾も描く書体をそろえる */
 const deckFonts = (a: Args, l: Loaded, p: Presentation, selection?: number[]) => {
   const used = new Set<string>();
-  for (const page of selection ?? Array.from({ length: p.slides?.length ?? 0 }, (_, i) => i + 1)) toSvg(p, page - 1, { fonts: used });
+  const n = p.slides?.length ?? 0;
+  for (const page of selection ?? Array.from({ length: n }, (_, i) => i + 1)) {
+    // 範囲外の番号は描画側がまとめて検証するので、書体を探す段階では読まない
+    if (Number.isInteger(page) && page >= 1 && page <= n) toSvg(p, page - 1, { fonts: used });
+  }
   return fetchFonts(fontsDir(a), [...new Set([deckFont(l.pages), themeState.mono, ...[...used].map((f) => f.slice(0, f.lastIndexOf(":")))])]);
 };
 
