@@ -23,7 +23,7 @@ const deck = join(work, "deck.json");
 const theme = join(work, "navy.json");
 cpSync(join(ROOT, "fixtures", "parity"), work, { recursive: true });
 
-/** od-slides を同じプロセスで動かし、標準出力の JSON を返す（net.fetch の差し替えが効く）。 */
+/** d2slides を同じプロセスで動かし、標準出力の JSON を返す（net.fetch の差し替えが効く）。 */
 async function cli(...args: string[]): Promise<any> {
   const logs: unknown[] = [], log = console.log;
   console.log = (s: unknown) => { logs.push(s); };

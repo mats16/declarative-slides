@@ -4,10 +4,10 @@
 
 | パッケージ | 中身 |
 |---|---|
-| `od-slides` | JSON のページ（`slides/v1`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `od-slides` |
+| `d2slides` | JSON のページ（`slides/v1`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `d2slides` |
 | `@od/core` | 公開しない共通の部分（字幅の表、和文の改行、BudouX、色のコントラスト、Python と同じ丸め方） |
 
-`od-docs`（Google Docs）は、あとで足す。
+`d2docs`（Google Docs）は、あとで足す。今は名前を押さえる仮の版（`packages/docs`、0.0.0）だけを npm に出す。
 
 手元の描画は、書体のファイルの字幅で行を決めてから描く（CLI・ブラウザー・`index.html` で同じ行）。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
 
@@ -18,31 +18,31 @@ ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す
 ## 使い方
 
 ```sh
-od-slides lint deck.json --copyright "© 2026 Example, Inc. All rights reserved."   # 点検（JSON・配置。--presentation <URL> で保存したデッキも。docs/lint.md）
-od-slides render deck.json --copyright … --out render              # p-01.webp …（既定は medium の 800×450、品質 80）
-od-slides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
-od-slides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける。書体は使う字だけの WOFF2）
-od-slides template save <テンプレートの URL> --out tpl                # masters・layouts と装飾の画像を保存する
-od-slides render deck.json --copyright … --template tpl --out render  # 保存したテンプレートで、表紙・扉の装飾まで手元で描く
-od-slides serve deck.json --copyright …                            # JSON を直すたびに描き直す
-od-slides build <Google Slides の URL> deck.json --copyright …     # 変わったページだけを組む
-od-slides thumbnails <Google Slides の URL> --size large --lossless --out img
-od-slides compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
-od-slides compare deck.json --google cmp/google/medium --copyright … --out cmp             # 保存した画像で比べ直す（Google を呼ばない）
-od-slides schema --brief --v2                                      # 色を使い方の名前で書く slides/v2 の早見表
+d2slides lint deck.json --copyright "© 2026 Example, Inc. All rights reserved."   # 点検（JSON・配置。--presentation <URL> で保存したデッキも。docs/lint.md）
+d2slides render deck.json --copyright … --out render              # p-01.webp …（既定は medium の 800×450、品質 80）
+d2slides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
+d2slides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける。書体は使う字だけの WOFF2）
+d2slides template save <テンプレートの URL> --out tpl                # masters・layouts と装飾の画像を保存する
+d2slides render deck.json --copyright … --template tpl --out render  # 保存したテンプレートで、表紙・扉の装飾まで手元で描く
+d2slides serve deck.json --copyright …                            # JSON を直すたびに描き直す
+d2slides build <Google Slides の URL> deck.json --copyright …     # 変わったページだけを組む
+d2slides thumbnails <Google Slides の URL> --size large --lossless --out img
+d2slides compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
+d2slides compare deck.json --google cmp/google/medium --copyright … --out cmp             # 保存した画像で比べ直す（Google を呼ばない）
+d2slides schema --brief --v2                                      # 色を使い方の名前で書く slides/v2 の早見表
 ```
 
 ライブラリからは、JSON のファイルのパスか JSON の値をそのまま渡すと、1 つで開ける `index.html` の中身が返る（書体・画像・lint の結果を埋め込む。値で渡したときは、中のパスと `assetsDirs` をカレントディレクトリから解く）。
 
 ```ts
-import { htmlSlides } from "od-slides";
+import { htmlSlides } from "d2slides";
 const html = await htmlSlides("deck.json", { copyright: "© 2026 Example, Inc." });
 const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "見出し", body: [] });
 ```
 
 ビューアーは、ページの左下に重ねた操作（前へ・ページ番号・次へ・⋮ のメニュー）を、マウスがその上にあるときだけ見せる。キーは ← →・Home・End（ページ）、N（ノート）、L（レーザーポインター）、Shift+L（ペン。ペンの間はパネルにペンと消しゴムが出て、ペンを押すと赤・黒・青・緑から色を選べる）、E（書いた線を消す。ページを替えても消える）、C（点検）、F（全画面）、Esc（レーザー・ペンを止める）。`#p12` でそのページを開く。
 
-全部のコマンドは `od-slides` を引数なしで動かすと出る。Google のトークンは `GOOGLE_OAUTH_ACCESS_TOKEN`、なければ `GOOGLE_APPLICATION_CREDENTIALS` か gcloud の ADC から取る。
+全部のコマンドは `d2slides` を引数なしで動かすと出る。Google のトークンは `GOOGLE_OAUTH_ACCESS_TOKEN`、なければ `GOOGLE_APPLICATION_CREDENTIALS` か gcloud の ADC から取る。
 
 ## 開発
 
@@ -55,7 +55,7 @@ bun install
 bun test
 bunx tsc --noEmit -p .
 python3 tools/export_python.py <ai-desktools の checkout>   # Python の見本を作り直す（export_spec.py・export_google.py・export_template.py も同じ）
-bun run build:bin   # 単体バイナリ dist/od-slides（Node も Bun も要らない）。sh tools/smoke_bin.sh dist/od-slides で動かす
+bun run build:bin   # 単体バイナリ dist/d2slides（Node も Bun も要らない）。sh tools/smoke_bin.sh dist/d2slides で動かす
 bun run build:npm   # 公開する npm パッケージ dist/npm（依存と @od/core をまとめた JS、型、wasm・テーマ）
 bun run test:node   # dist/npm を pack した tarball を空のフォルダに入れ、Node・npx・bunx で動かす
 OD_LIVE_FOLDER=<Drive のフォルダの ID> bun test packages/slides/test/live.test.ts   # 本物の Google で組む（渡したときだけ。docs/live-check.md）

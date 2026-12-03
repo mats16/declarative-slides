@@ -24,10 +24,17 @@ jobs:
         run: |
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tgz' --pattern SHA256SUMS --dir rel
           cd rel && sha256sum --check --ignore-missing SHA256SUMS
-          test "v$(tar -xOzf od-slides-*.tgz package/package.json | jq -r .version)" = "$TAG"
+          test "v$(tar -xOzf d2slides-*.tgz package/package.json | jq -r .version)" = "$TAG"
       - name: npm publish（版に - があれば next のタグで出す）
         env:
           TAG: ${{ github.event.release.tag_name }}
           # 初回だけ。Trusted Publisher を登録したら、次の版を出す前にこの行と secret の NPM_TOKEN を消す
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish ./rel/od-slides-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
+        run: npm publish ./rel/d2slides-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
+      - uses: actions/checkout@v5
+        with:
+          path: src
+      - name: d2docs の仮の版（名前を押さえるだけ。npm にあれば出さない）
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm view d2docs version >/dev/null 2>&1 || npm publish ./src/packages/docs --access public --provenance

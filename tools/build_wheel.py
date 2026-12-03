@@ -2,7 +2,7 @@
 """単体バイナリを、OS・CPU ごとの wheel に詰める（docs/pypi.md）。
 
 usage: python3 tools/build_wheel.py <バイナリ> <target> <package.json の版> <出力先>
-  バイナリは <名前>.data/scripts/od-slides に置く（pip・uv が venv の bin/ に入れる）。Python の起動用スクリプトは書かない。
+  バイナリは <名前>.data/scripts/d2slides に置く（pip・uv が venv の bin/ に入れる）。Python の起動用スクリプトは書かない。
   許諾は、リポジトリ直下の LICENSE と、バイナリと同じフォルダの THIRD_PARTY_LICENSES.md（licenses.ts の --binary 版）を入れる。
   組んだ wheel のパスを出す。
 """
@@ -31,23 +31,23 @@ def build(binary: Path, target: str, version: str, out: Path) -> Path:
     for p in [binary, *licenses.values()]:
         if not p.is_file(): sys.exit(f"{p} がない")
     v, tag = pep440(version), TAGS[target]
-    info = f"od_slides-{v}.dist-info"
+    info = f"d2slides-{v}.dist-info"
     pkg = json.loads((root / "packages/slides/package.json").read_text())
     # shortcut: License-Expression は書かない。同梱物の SPDX の式を決める前提（docs/pypi.md）が済んだら足す
     metadata = "\n".join([
-        "Metadata-Version: 2.4", "Name: od-slides", f"Version: {v}", f"Summary: {pkg['description']}",
+        "Metadata-Version: 2.4", "Name: d2slides", f"Version: {v}", f"Summary: {pkg['description']}",
         "Project-URL: Source, https://github.com/mats16/open-declarative-office",
         *(f"License-File: {n}" for n in licenses), "",
     ])
-    wheel = f"Wheel-Version: 1.0\nGenerator: od-slides tools/build_wheel.py\nRoot-Is-Purelib: false\nTag: py3-none-{tag}\n"
+    wheel = f"Wheel-Version: 1.0\nGenerator: d2slides tools/build_wheel.py\nRoot-Is-Purelib: false\nTag: py3-none-{tag}\n"
     files = [
-        (f"od_slides-{v}.data/scripts/od-slides", binary.read_bytes(), 0o755),
+        (f"d2slides-{v}.data/scripts/d2slides", binary.read_bytes(), 0o755),
         *((f"{info}/licenses/{n}", p.read_bytes(), 0o644) for n, p in licenses.items()),
         (f"{info}/METADATA", metadata.encode(), 0o644),
         (f"{info}/WHEEL", wheel.encode(), 0o644),
     ]
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"od_slides-{v}-py3-none-{tag}.whl"
+    path = out / f"d2slides-{v}-py3-none-{tag}.whl"
     record = []
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         def add(name: str, data: bytes, mode: int) -> None:

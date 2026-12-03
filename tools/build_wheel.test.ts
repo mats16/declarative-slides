@@ -15,32 +15,32 @@ function run(...args: string[]) {
 
 test("バイナリを .data/scripts に実行の権限で置き、RECORD に sha256 と大きさを書く", () => {
   const d = mkdtempSync(join(tmpdir(), "od-wheel-"));
-  const binary = join(d, "od-slides-linux-x64"), bytes = "\x7fELF fake";
+  const binary = join(d, "d2slides-linux-x64"), bytes = "\x7fELF fake";
   writeFileSync(binary, bytes);
   writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), "# 同梱した依存の許諾\n");
   const r = run(script, binary, "linux-x64", "1.2.3-beta.4", join(d, "out"));
   expect(r.stderr.toString()).toBe("");
   const wheel = r.stdout.toString().trim();
-  expect(wheel.endsWith("/od_slides-1.2.3b4-py3-none-manylinux_2_28_x86_64.whl")).toBe(true);
+  expect(wheel.endsWith("/d2slides-1.2.3b4-py3-none-manylinux_2_28_x86_64.whl")).toBe(true);
   const files: Record<string, [number, string | null]> = JSON.parse(run("-c", read, wheel).stdout.toString());
   expect(Object.keys(files)).toEqual([
-    "od_slides-1.2.3b4.data/scripts/od-slides",
-    "od_slides-1.2.3b4.dist-info/licenses/LICENSE",
-    "od_slides-1.2.3b4.dist-info/licenses/THIRD_PARTY_LICENSES.md",
-    "od_slides-1.2.3b4.dist-info/METADATA",
-    "od_slides-1.2.3b4.dist-info/WHEEL",
-    "od_slides-1.2.3b4.dist-info/RECORD",
+    "d2slides-1.2.3b4.data/scripts/d2slides",
+    "d2slides-1.2.3b4.dist-info/licenses/LICENSE",
+    "d2slides-1.2.3b4.dist-info/licenses/THIRD_PARTY_LICENSES.md",
+    "d2slides-1.2.3b4.dist-info/METADATA",
+    "d2slides-1.2.3b4.dist-info/WHEEL",
+    "d2slides-1.2.3b4.dist-info/RECORD",
   ]);
-  expect(files["od_slides-1.2.3b4.data/scripts/od-slides"]![0]).toBe(0o100755);
-  expect(files["od_slides-1.2.3b4.dist-info/WHEEL"]![1]).toContain("Tag: py3-none-manylinux_2_28_x86_64\n");
-  expect(files["od_slides-1.2.3b4.dist-info/METADATA"]![1]).toContain("Version: 1.2.3b4\n");
+  expect(files["d2slides-1.2.3b4.data/scripts/d2slides"]![0]).toBe(0o100755);
+  expect(files["d2slides-1.2.3b4.dist-info/WHEEL"]![1]).toContain("Tag: py3-none-manylinux_2_28_x86_64\n");
+  expect(files["d2slides-1.2.3b4.dist-info/METADATA"]![1]).toContain("Version: 1.2.3b4\n");
   const digest = createHash("sha256").update(bytes).digest("base64url");
-  expect(files["od_slides-1.2.3b4.dist-info/RECORD"]![1]).toContain(`od_slides-1.2.3b4.data/scripts/od-slides,sha256=${digest},${bytes.length}\n`);
+  expect(files["d2slides-1.2.3b4.dist-info/RECORD"]![1]).toContain(`d2slides-1.2.3b4.data/scripts/d2slides,sha256=${digest},${bytes.length}\n`);
 });
 
 test("表にない target と、書き換えられない版では止める", () => {
   const d = mkdtempSync(join(tmpdir(), "od-wheel-"));
-  const binary = join(d, "od-slides");
+  const binary = join(d, "d2slides");
   writeFileSync(binary, "");
   writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), "");
   expect(run(script, binary, "windows-x64", "1.0.0", d).stderr.toString()).toContain("target windows-x64");
@@ -50,7 +50,7 @@ test("表にない target と、書き換えられない版では止める", () 
 function inspect(target: string, commands: Record<string, string>) {
   const d = mkdtempSync(join(tmpdir(), "od-wheel-check-"));
   try {
-    const binary = join(d, "od-slides");
+    const binary = join(d, "d2slides");
     writeFileSync(binary, "not a binary");
     writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), "");
     const built = run(script, binary, target, "1.0.0", d);
