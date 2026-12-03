@@ -16,7 +16,7 @@ export type FontFile = { family: string; weight: number; data: Uint8Array };
 export type ImageEntry = { page: number; mimeType: "image/webp"; data: string };
 
 /** wasm の段の名前・大きさ・実行環境を例外に付けて投げ直す。元の例外（スタック）は cause に残す。
- * Bun 1.2.20（Linux x86_64）で 1 度だけ出た WebAssembly の範囲外アクセス（#3）は再現できていないので、次に出たときにどの段かを分かるようにする。 */
+ * Bun 1.2.20（Linux x86_64）では、新しいプロセスの最初の new Resvg が範囲外アクセスで時々落ちた（#3）。Bun 1.4.5 に上げて消えたかは CI の繰り返しでしか確かめられないので、次に出たときにどの段かを分かるようにする。 */
 async function stage<T>(name: string, info: string, fn: () => T | Promise<T>): Promise<T> {
   try {
     return await fn();

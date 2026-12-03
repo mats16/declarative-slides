@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export async function bundleViewer(): Promise<string> {
-  if (Bun.version !== "1.2.20") throw new Error("ビューアーの生成とテストには Bun 1.2.20 を使う（.bun-version）。");
+  if (Bun.version !== "1.4.5") throw new Error("ビューアーの生成とテストには Bun 1.4.5 を使う（.bun-version）。");
   const r = await Bun.build({ entrypoints: [join(import.meta.dir, "../src/html-entry.ts")], target: "browser", format: "iife", minify: true });
   if (!r.success) throw new Error(r.logs.map(String).join("\n"));
   return `// 生成したファイル。直さずに tools/gen_viewer.ts を回す\nexport const VIEWER_JS = ${JSON.stringify(await r.outputs[0]!.text())};\n`;
