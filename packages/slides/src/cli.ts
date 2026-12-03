@@ -26,7 +26,7 @@ import { specBrief, specSchema, specUpgrade } from "./spec/schema.ts";
 import { briefV2, schemaV2 } from "./spec/v2.ts";
 import { upgradeDeckV2, upgradeThemeV2 } from "./upgrade.ts";
 import type { Presentation } from "./svg.ts";
-import { deckTheme, loadTheme, themePath, useBrand, type Dict } from "./theme.ts";
+import { deckTheme, loadTheme, useBrand, wsTheme, type Dict } from "./theme.ts";
 
 const USAGE = `usage: od-slides <コマンド> [引数]
   od-slides --version                         版（リリースのタグと npm の版と同じ）
@@ -159,7 +159,7 @@ function only(a: Args, l: Loaded, mark: string | null, o: LoadOpts): Set<string>
       }
     },
     specNames: (f) => [...specFiles(resolve(f), null, null, true)].map((x) => x[3]),
-    themePath: (m) => (m ? themePath(m, o.themeFiles) : null),
+    themePath: (m) => (m ? wsTheme(m, o.themeFiles) ?? null : null), // 組み込みのテーマはファイルでないので、渡したファイルとそろわない
   });
 }
 

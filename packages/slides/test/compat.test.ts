@@ -11,7 +11,8 @@ import { DRIVE, SLIDES } from "../src/google/request.ts";
 import { main } from "../src/cli.ts";
 import { renderIcon } from "../src/deck.ts";
 import { loadDeck } from "../src/engine.ts";
-import { BUILTIN_THEMES, readTheme, themeDiff, themePages } from "../src/theme.ts";
+import { readTheme, themeDiff, themePages } from "../src/theme.ts";
+import { BUILTIN_THEMES } from "../src/assets.ts";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
 const PAGE = join(ROOT, "fixtures/samples/list.json"); // Iconify のアイコンを使うページ

@@ -1,5 +1,5 @@
 // 公開する npm パッケージを dist/npm に組む（bun tools/build_npm.ts）。npm publish はこのフォルダか、npm pack の tarball から行う。
-// 依存（非公開の @od/core も）はまとめて JS に入れ、wasm・テーマ・白紙の pptx は隣のファイルにする。入れたものの許諾は THIRD_PARTY_LICENSES.md に書く。
+// 依存（非公開の @od/core も）はまとめて JS に入れ、wasm・白紙の pptx は隣のファイルにする（組み込みのテーマは JS に入る）。入れたものの許諾は THIRD_PARTY_LICENSES.md に書く。
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeLicenses } from "./licenses.ts";
@@ -42,7 +42,7 @@ writeLicenses(join(out, "THIRD_PARTY_LICENSES.md"));
 
 cpSync(join(root, "README.md"), join(out, "README.md"));
 const entry = (n: string) => ({ types: `./types/slides/src/${n}.d.ts`, default: `./${n}.js` });
-const { private: _, dependencies: __, bin: ___, exports: ____, ...meta } = pkg;
+const { private: _, dependencies: __, bin: ___, exports: ____, imports: _____, ...meta } = pkg; // imports（#host）はまとめるときに解いてある
 writeFileSync(join(out, "package.json"), JSON.stringify({
   ...meta,
   engines: { node: ">=20" },

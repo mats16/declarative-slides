@@ -51,6 +51,29 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 - ブラウザーの実際の幅: SVG の行に engine の幅（`data-od-w`）を書き、`compare --browser` が Chrome の幅との差がいちばん大きい行を `drift` に出す。parity では 0.04 pt 以下、samples では書式が混ざる 1 行（p3）だけ Chrome が 0.97 pt 狭い（kern を入れる前は、どちらも 0.6〜2.3 pt 狭かった）。
 - Chrome は既定で続く約物（「）、」「）。」）を字の半分詰める（`text-spacing-trim`）。Google は詰めないので、ビューアーと compare のページでは詰めを止める。止めないと、約物が続く行で 6 pt ずれた。
 
+## アプリに組み込む（webview）
+
+アプリは `od-slides/browser` と `od-slides/viewer` だけを読む。CLI の `index.html` と同じ `createRenderer`・`mountViewer` で描く。ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
+
+```ts
+import { compileDeck, createRenderer } from "od-slides/browser";
+import { mountViewer } from "od-slides/viewer";
+
+const files = { "img/logo.png": bytes };  // ページの JSON・手元の画像・テーマ・テンプレート・asset。ホストのファイルは読まない
+const c = await compileDeck(deckJson, { copyright: "© …", theme: "navy", files });
+const renderer = createRenderer({ fonts, resolveImage: (ref) => (ref.startsWith("/") ? `app-asset://${ref}` : null) });
+const viewer = mountViewer(root, c.presentation!, { renderer, diagnostics: c.diagnostics, onDiagnostics: (page, ds) => … });
+// JSON を直したら組み直して渡す。中身の変わらないページは描き直さない
+const next = await compileDeck(edited, { … });
+if (next.presentation) viewer.update(next.presentation, next.diagnostics);
+```
+
+- `compileDeck` は組めない JSON で例外を投げず、`presentation: null` と `json/spec` の指摘を返す。組むときの警告は `json/build`。どちらも元の JSON の場所（`path` は JSON Pointer、`file` はページを読んだパス。仮想ファイルは正規化したキー、ディスクは読込時の絶対パス）を持つ。
+- ブラウザーでは `files` に渡したものしか読まない（相対のパスは `/` から解く）。`#host`（`package.json` の `imports`）が、まとめるときに `host.ts` を `host-browser.ts` に替える。
+- ID はページごとに振り直す（3 ページ目は `p3`、その要素は `p3_1`…）。ほかのページを直しても ID と SVG は変わらず、`createRenderer` は同じ中身のページを描き直さずに前の結果を返す。`viewer.update` は、見ているページの SVG が同じなら差し替えない。
+- SVG のページと要素は `data-od-id` と `data-od-path`（元の JSON の JSON Pointer）を持ち、ファイルから読んだページは `data-od-file` も持つ。手元の画像の参照は `@IMG<番号>` でなくそのパスなので、`resolveImage` はパスから独自の scheme の URL を返せる。返した URL は CSP の `img-src` に足す。
+- 描いてから分かること（描けなかったもの、使えない書体、行の幅の差）は、`onDiagnostics` に `layout/render`・`layout/font-missing`・`layout/width-drift` の指摘として渡す。
+
 ## 禁則・kern・行に収める余裕（#18）
 
 parity p19・p20 を Google で組み、手元と行を比べて決めた。

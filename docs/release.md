@@ -12,7 +12,7 @@
 | `SHA256SUMS` | 上の全部の SHA-256 |
 | `THIRD_PARTY_LICENSES.md` | 単体バイナリに同梱した依存と Bun の許諾（npm の tarball 内にも依存の許諾を入れる） |
 
-npm の tarball は依存を持たない。非公開の `@od/core` も、pptxgenjs・resvg・jSquash・BudouX も JS にまとめ、wasm・組み込みのテーマ・白紙の pptx は隣のファイルにする。まとめた依存の許諾は `THIRD_PARTY_LICENSES.md` に書く。入口は `od-slides`（Node）、`od-slides/browser`、`od-slides/viewer` と CLI の `od-slides`。型の宣言も入れる。組むのは `tools/build_npm.ts`、`packages/slides/package.json` の名前・版・説明・repository を写す。
+npm の tarball は依存を持たない。非公開の `@od/core` も、pptxgenjs・resvg・jSquash・BudouX も JS にまとめ、wasm・白紙の pptx は隣のファイルにする（組み込みのテーマは JS に入る）。まとめた依存の許諾は `THIRD_PARTY_LICENSES.md` に書く。入口は `od-slides`（Node）、`od-slides/browser`、`od-slides/viewer` と CLI の `od-slides`。型の宣言も入れる。組むのは `tools/build_npm.ts`、`packages/slides/package.json` の名前・版・説明・repository を写す。
 
 Windows は、使う人が出てから足す。
 

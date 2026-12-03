@@ -195,7 +195,8 @@ function drawText(ctx: Ctx, text: Obj | undefined, x: number, y: number, w: numb
 }
 
 // ---- 要素 ----
-const idAttr = (e: Obj): string => (typeof e.objectId === "string" ? ` data-od-id="${esc(e.objectId)}"` : "");
+// data-od-path は元の JSON の場所（compileDeck の odPath）。アプリが SVG の要素から JSON に戻るため
+const idAttr = (e: Obj): string => (typeof e.objectId === "string" ? ` data-od-id="${esc(e.objectId)}"` : "") + (typeof e.odPath === "string" ? ` data-od-path="${esc(e.odPath)}"` : "");
 
 function drawShape(ctx: Ctx, e: Obj, m: M): string {
   const w = pt(e.size?.width), h = pt(e.size?.height);
@@ -377,14 +378,18 @@ function background(ctx: Ctx, pages: (Obj | undefined)[]): string {
   return `<rect width="100%" height="100%" fill="#ffffff"/>`;
 }
 
+/** 描画とキャッシュで、実際に使う下地の並びをそろえる。 */
+export function pageBases(deck: Presentation, opts: Pick<SvgOptions, "masters" | "layouts">): { masters: Obj[]; layouts: Obj[] } {
+  return { masters: deck.masters?.length ? deck.masters : opts.masters ?? [], layouts: deck.layouts?.length ? deck.layouts : opts.layouts ?? [] };
+}
+
 /** ページ i（0 から）の SVG。viewBox は pt（既定 960 × 540） */
 export function toSvg(deck: Presentation, pageIndex: number, opts: SvgOptions = {}): string {
   const slides = deck.slides ?? [];
   const slide = slides[pageIndex];
   if (!slide) throw new RangeError(`ページ ${pageIndex + 1} はない（${slides.length} ページ）`);
   const ctx = new Ctx(slides, opts);
-  const layouts = deck.layouts?.length ? deck.layouts : opts.layouts ?? [];
-  const masters = deck.masters?.length ? deck.masters : opts.masters ?? [];
+  const { layouts, masters } = pageBases(deck, opts);
   const sp = slide.slideProperties ?? {};
   const layout = layouts.find((l) => l.objectId === sp.layoutObjectId);
   const master = masters.find((x) => x.objectId === (sp.masterObjectId ?? layout?.layoutProperties?.masterObjectId)) ?? masters[0];
@@ -393,7 +398,7 @@ export function toSvg(deck: Presentation, pageIndex: number, opts: SvgOptions = 
   // マスターとレイアウトの、プレースホルダーでない要素も下に描く（会社のロゴなど）
   const under = [master, layout].flatMap((pg) => (pg?.pageElements ?? []).filter((e: Obj) => !e.shape?.placeholder));
   const body = [...under, ...(slide.pageElements ?? [])].map((e: Obj) => drawElement(ctx, e, ID)).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(vw)} ${num(vh)}" width="${num(vw)}" height="${num(vh)}"${idAttr(slide)}>${background(ctx, [slide, layout, master])}${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${num(vw)} ${num(vh)}" width="${num(vw)}" height="${num(vh)}"${idAttr(slide)}${typeof slide.odFile === "string" ? ` data-od-file="${esc(slide.odFile)}"` : ""}>${background(ctx, [slide, layout, master])}${body}</svg>`;
 }
 
 /** ページのノートの文字（なければ空） */

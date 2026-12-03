@@ -13,6 +13,9 @@
     "./browser": "./src/browser.ts",
     "./viewer": "./src/viewer.ts"
   },
+  "imports": {
+    "#host": { "browser": "./src/host-browser.ts", "default": "./src/host.ts" }
+  },
   "dependencies": {
     "@jsquash/webp": "^1.5.0",
     "@od/core": "workspace:*",

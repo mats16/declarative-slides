@@ -215,8 +215,8 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
   test("htmlSlides はファイルのパスでも JSON の値でも、同じ index.html を作る", async () => {
     const file = join(ROOT, "fixtures/parity/arch_dark.json");
     const o = { ...B, run: "r0", fontsDir: join(ROOT, "tmp/fonts") };
-    // 指摘の場所だけは、パスならファイル名、値なら spec で示す
-    const strip = (h: string): string => h.replace(/"where":"[^"]*"/g, "");
+    // 指摘の場所とページのファイルだけは、パスならファイル名、値なら spec で示す（値ならファイルはない）
+    const strip = (h: string): string => h.replace(/"where":"[^"]*"/g, "").replace(/,"(?:file|odFile)":"[^"]*"/g, "");
     const byPath = await htmlSlides(file, o), byValue = await htmlSlides(JSON.parse(readFileSync(file, "utf8")), o);
     expect(byPath).toContain(`"where":"${file}`);
     expect(byValue).toContain('"where":"spec.');
@@ -232,6 +232,29 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
     ]);
     expect(html).toContain("font-family:'Cascadia Mono'");
     expect(html).not.toContain("font-family:'Courier New'");
+  }, 120_000);
+
+  test("HTML は渡した画像を優先して埋め込み、別の呼び出しやディスクの画像と混ざらない", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "od-html-files-"));
+    try {
+      const png = readFileSync(join(ROOT, "fixtures/assets/gcp/bigquery.png"));
+      const only = join(dir, "virtual.png"), override = join(dir, "override.png"), disk = join(dir, "disk.png");
+      writeFileSync(override, "ディスクの別の中身");
+      writeFileSync(disk, png);
+      const input = { title: "画像", body: [only, override, disk].map((src) => ({ type: "image", src, w: 1 })) };
+      const o = { ...B, fontsDir: join(ROOT, "tmp/fonts") };
+      const [html] = await Promise.all([
+        htmlSlides(input, { ...o, files: { [only]: png, [override]: png } }),
+        loadDeck({ title: "別の呼び出し", body: [] }, { ...B, files: { [only]: "別の中身" } }),
+      ]);
+      const data = JSON.parse(/<script type="application\/json" id="od-data">([^]*?)<\/script>/.exec(html)![1]!);
+      for (const path of [only, override, disk]) expect(data.images[path]).toBe(`data:image/png;base64,${png.toString("base64")}`);
+      const resolve = await imageResolver(data.deck, [disk]);
+      expect(resolve(only)).toBeNull();
+      expect(resolve(disk)).toBe(data.images[disk]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }, 120_000);
 
   test("index.html には使う字だけの WOFF2 を埋め込み、絞る前と同じに描く", async () => {

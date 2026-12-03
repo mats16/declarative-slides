@@ -18,7 +18,8 @@ import {
   BLANK_PPTX, DIVIDER, PAIRS, alias, alignDecor, audit, bgTone, check, decor, fix, measured, pageOk, palette, pick, shift, specimen, styles, template, textW, theme,
   themePairs, tone,
 } from "../src/template.ts";
-import { BUILTIN_THEMES, THEME_MARK, deckParts, readTheme, state, themeDiff, themeNames, themePages, themeReqs, useBrand, useLayouts, type Dict } from "../src/theme.ts";
+import { THEME_MARK, deckParts, readTheme, state, themeDiff, themeNames, themePages, themeReqs, useBrand, useLayouts, type Dict } from "../src/theme.ts";
+import { BUILTIN_THEMES } from "../src/assets.ts";
 
 const fx = (f: string) => JSON.parse(readFileSync(new URL(`../../../fixtures/template/${f}`, import.meta.url), "utf8"));
 const plain = (o: unknown) => JSON.parse(JSON.stringify(o));
