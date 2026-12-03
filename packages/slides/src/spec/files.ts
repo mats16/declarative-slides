@@ -30,6 +30,8 @@ export interface SpecDeck {
   readFiles: string[];
   /** ページの ID → そのページを書いた JSON のファイル */
   pageFiles: Record<string, string>;
+  /** 組んでいる部品の場所（Deck が作った図形の ID に結びつける） */
+  at?: string | null;
   warn(msg: string): void;
   page(kw: { title: string; lead?: string; kicker?: string }): string;
   cover(kw: { title: string; kicker: string; sub?: string; variant?: number }): string;
@@ -121,6 +123,7 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
   if (!has(SPEC_PAGE, kind)) throw new OdError(`${loc}: type「${pyStr(kind)}」はない（ページは ${Object.keys(SPEC_PAGE).join("・")}、部品は ${Object.keys(SPEC_EL).join("・")}）`);
   specCheck(p, SPEC_PAGE[kind]!, `${loc}（${kind}）`);
   const kw: Obj = Object.fromEntries(Object.entries(p).filter(([k]) => !["type", "body", "band", "source", "speakerNotes", "authorNotes"].includes(k)).map(([k, v]) => [k, k === "bg" ? specColor(v) : v]));
+  d.at = loc;
   const sid = (d[kind as "page"] as (kw: Obj) => string).call(d, kw);
   if (name) {
     if (has(d.pageNames, name)) throw new OdError(`${loc}: ページの名前「${name}」が 2 つある（ファイル名をページの名前にする。同じファイルを 2 回並べない）`);
@@ -148,10 +151,12 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
       const [a, sa, z, sz] = ckw.link;
       ckw.link = [made.get(a), sa, made.get(z), sz];
     }
+    d.at = c.loc;
     const r = (d[c.call as "text"] as (sid: string, kw: Obj) => unknown).call(d, sid, ckw);
     if (!made.has(c.loc)) made.set(c.loc, c.call === "card" || c.call === "code" ? d.anchor : r);
   }
   if (band) {
+    d.at = `${loc}.band`;
     d.band(sid, b!.text, b!.sub ?? null);
     sp.index.push([`${loc}.band`, b!.text + (b!.sub ?? "")]);
   }
@@ -159,9 +164,11 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
     d.warn(`本文が${band ? "結論バンド" : "出典の行"}に重なる見込み（${loc}.body の下端 ${fixed(bottom)} in > ${fixed(limit)} in）。中身を減らすか、ページを分ける`);
   const src = p.source;
   if (src) {
+    d.at = `${loc}.source`;
     const parts = d.source(sid, specMd(src, SUB, `${loc}.source`)); // 足した先頭も含める
     sp.index.push([`${loc}.source`, specPlain(parts)]);
   }
+  d.at = null;
   if (p.speakerNotes) d.note(sid, p.speakerNotes);
   d.specIndex[sid] = sp.index;
   d.specEsc.push(...sp.esc.map(([l, k]) => [sid, l, k] as [string, string, string]));

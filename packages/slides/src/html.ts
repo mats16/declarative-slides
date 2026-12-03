@@ -5,6 +5,7 @@ import { pickWidths, readFont } from "@od/core/font";
 import { sfntTables, subsetTables, toWoff2 } from "@od/core/subset";
 import { esc, type Presentation, type ResolveImage } from "./svg.ts";
 import type { FontFile } from "./raster.ts";
+import type { Diagnostic } from "./lint.ts";
 import { VIEWER_JS } from "./viewer.gen.ts";
 
 const SUBSET = /^Noto (Sans|Serif)( |$)/;
@@ -22,8 +23,8 @@ function imageRefs(o: unknown, out = new Set<string>()): Set<string> {
   return out;
 }
 
-/** fonts はページで使う書体のファイル（fetchFonts の結果）。resolveImage は、画像の参照を data: の URL（か https の URL）にする */
-export function toHtml(deck: Presentation, opts: { fonts: FontFile[]; resolveImage?: ResolveImage; title?: string }): string {
+/** fonts はページで使う書体のファイル（fetchFonts の結果）。resolveImage は、画像の参照を data: の URL（か https の URL）にする。diagnostics は lint の結果（viewer がページごとに見せる） */
+export function toHtml(deck: Presentation, opts: { fonts: FontFile[]; resolveImage?: ResolveImage; title?: string; diagnostics?: Diagnostic[] }): string {
   const images: Record<string, string> = {};
   for (const ref of imageRefs([deck.slides, deck.masters, deck.layouts])) {
     const u = opts.resolveImage?.(ref);
@@ -42,7 +43,7 @@ export function toHtml(deck: Presentation, opts: { fonts: FontFile[]; resolveIma
     return `@font-face{font-family:'${f.family.replace(/['\\]/g, "")}';font-weight:${f.weight};src:url(data:font/woff2;base64,${src}) format('woff2')}`;
   }).join("") + "html,body{margin:0;height:100%}#od-root{height:100%}";
   const js = VIEWER_JS.replace(/<\/script/gi, "<\\/script");
-  const data = JSON.stringify({ deck, images, metrics }).replace(/</g, "\\u003c"); // </script> で JSON が切れないように
+  const data = JSON.stringify({ deck, images, metrics, diagnostics: opts.diagnostics ?? [] }).replace(/</g, "\\u003c"); // </script> で JSON が切れないように
   const csp = [`default-src 'none'`, `script-src ${sha(js)}`, `style-src ${sha(css)}`, `font-src data:`, `img-src data: ${[...origins].join(" ")}`.trim()].join("; ");
   return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">

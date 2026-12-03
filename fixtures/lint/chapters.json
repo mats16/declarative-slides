@@ -1,0 +1,363 @@
+{
+ "title": "lint の見本",
+ "pageSize": {
+  "width": {
+   "magnitude": 12192000,
+   "unit": "EMU"
+  },
+  "height": {
+   "magnitude": 6858000,
+   "unit": "EMU"
+  }
+ },
+ "masters": [
+  {
+   "objectId": "m",
+   "pageProperties": {
+    "colorScheme": {
+     "colors": [
+      {
+       "type": "DARK1",
+       "color": {
+        "red": 0.10588235294117647,
+        "green": 0.19215686274509805,
+        "blue": 0.2235294117647059
+       }
+      },
+      {
+       "type": "LIGHT1",
+       "color": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      },
+      {
+       "type": "ACCENT1",
+       "color": {
+        "red": 0.18823529411764706,
+        "green": 0.24705882352941178,
+        "blue": 0.2784313725490196
+       }
+      },
+      {
+       "type": "ACCENT2",
+       "color": {
+        "red": 0.0,
+        "green": 0.6627450980392157,
+        "blue": 0.4470588235294118
+       }
+      },
+      {
+       "type": "ACCENT4",
+       "color": {
+        "red": 1.0,
+        "green": 0.6705882352941176,
+        "blue": 0.0
+       }
+      },
+      {
+       "type": "ACCENT5",
+       "color": {
+        "red": 0.3803921568627451,
+        "green": 0.5294117647058824,
+        "blue": 0.5803921568627451
+       }
+      },
+      {
+       "type": "HYPERLINK",
+       "color": {
+        "red": 1.0,
+        "green": 0.21176470588235294,
+        "blue": 0.12941176470588237
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "layouts": [],
+ "slides": [
+  {
+   "objectId": "s0",
+   "pageElements": [
+    {
+     "objectId": "e50",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "表紙\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "themeColor": "DARK1"
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n0"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s1",
+   "pageElements": [
+    {
+     "objectId": "e51",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "第 1 章\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "themeColor": "DARK1"
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n1"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s2",
+   "pageElements": [
+    {
+     "objectId": "e52",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "本文\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "rgbColor": {
+        "red": 0.9764705882352941,
+        "green": 0.9686274509803922,
+        "blue": 0.9568627450980393
+       }
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n2"
+     },
+     "pageElements": []
+    }
+   }
+  },
+  {
+   "objectId": "s3",
+   "pageElements": [
+    {
+     "objectId": "e53",
+     "size": {
+      "width": {
+       "magnitude": 10972800,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200.0,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640.0,
+      "translateY": 566928.0,
+      "unit": "EMU"
+     },
+     "shape": {
+      "shapeType": "TEXT_BOX",
+      "text": {
+       "textElements": [
+        {
+         "paragraphMarker": {
+          "style": {}
+         }
+        },
+        {
+         "textRun": {
+          "content": "第 2 章\n",
+          "style": {
+           "fontFamily": "Noto Sans JP",
+           "fontSize": {
+            "magnitude": 24,
+            "unit": "PT"
+           },
+           "bold": true
+          }
+         }
+        }
+       ]
+      },
+      "shapeProperties": {}
+     }
+    }
+   ],
+   "pageProperties": {
+    "pageBackgroundFill": {
+     "solidFill": {
+      "color": {
+       "themeColor": "DARK1"
+      }
+     }
+    }
+   },
+   "slideProperties": {
+    "masterObjectId": "m",
+    "notesPage": {
+     "notesProperties": {
+      "speakerNotesObjectId": "n3"
+     },
+     "pageElements": []
+    }
+   }
+  }
+ ]
+}

@@ -91,6 +91,9 @@ export class Deck {
   resolved: Dict[] = [];
   specIndex: Record<string, [string, string][]> = {};
   specEsc: [string, string, string][] = [];
+  /** 組んでいる JSON の部品の場所（specPage が呼ぶ前に書く）と、図形の ID → その場所。lint の指摘に元の場所を付ける */
+  at: string | null = null;
+  specLocs: Record<string, string> = {};
   /** 直前の card・code の箱の文字の枠（矢印をつなぐ先） */
   anchor: string | null = null;
 
@@ -103,7 +106,9 @@ export class Deck {
 
   oid(): string {
     this.n += 1;
-    return `${this.run}_${String(this.n).padStart(4, "0")}`;
+    const id = `${this.run}_${String(this.n).padStart(4, "0")}`;
+    if (this.at) this.specLocs[id] = this.at;
+    return id;
   }
 
   warn(msg: string): void {
