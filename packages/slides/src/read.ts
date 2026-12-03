@@ -7,9 +7,11 @@ let files = new Map<string, string | Uint8Array>();
 
 export class FileInputError extends OdError {
   readonly file: string;
-  constructor(message: string, file: string) {
+  readonly where: string;
+  constructor(message: string, file: string, where = file) {
     super(message);
     this.file = file;
+    this.where = where;
   }
 }
 

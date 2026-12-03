@@ -42,11 +42,73 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
   // 渡していないファイルはホストから読まず、形の誤りとして返す
   const miss = await web.compileDeck(JSON.parse(readFileSync(deck, "utf8")), o);
   expect(miss.presentation).toBeNull();
-  expect(miss.diagnostics).toMatchObject([{ rule: "json/spec", severity: "error", file: "cover.json", path: "" }]);
+  expect(miss.diagnostics).toMatchObject([{ rule: "json/spec", severity: "error", file: "/cover.json", path: "" }]);
 }), 120_000);
 
 const at = (o: unknown, ptr: string): any => ptr.split("/").slice(1).reduce((x: any, k) => x[k.replace(/~1/g, "/").replace(/~0/g, "~")], o);
 const find = (els: any[], path: string): any => els.flatMap((e) => [e, ...(e.elementGroup?.children ?? [])]).find((e) => e.odPath === path);
+
+test("ページ・表紙・章扉の文字は各フィールドを指し、ページと本文の場所も保つ", async () => {
+  const pages = [
+    { title: "見出し", kicker: "小見出し", lead: "リード", body: [{ type: "text", text: "本文" }] },
+    { type: "cover", title: "表紙", kicker: "小見出し", sub: "副題" },
+    { type: "divider", title: "章扉", num: "01", sub: "副題" },
+  ];
+  const c = await compileDeck(pages, B), renderer = createRenderer();
+  for (const [i, input] of pages.entries()) {
+    const page = c.presentation!.slides![i]!;
+    expect(page.odPath).toBe(`/${i}`);
+    const svg = renderer.renderPage(c.presentation!, i).svg;
+    for (const key of ["title", "lead", "kicker", "sub", "num"].filter((k) => Object.hasOwn(input, k))) {
+      const path = `/${i}/${key}`, e = find(page.pageElements, path);
+      expect(e).toBeDefined();
+      const text = e.shape.text.textElements.map((t: any) => t.textRun?.content ?? "").join("").trimEnd();
+      expect(text).toBe(at(input, `/${key}`));
+      expect(svg).toContain(`data-od-path="${path}"`);
+    }
+  }
+  expect(find(c.presentation!.slides![0]!.pageElements, "/0/body/0")).toBeDefined();
+});
+
+test("入れ子のデッキは、読めない場合も表示名とは別に解決済みのファイルを返す", async () => {
+  const root = "chapters/intro/deck.json", file = "chapters/intro/page.json";
+  const deck = JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "入れ子", pages: ["page.json"] });
+  const page = { apiVersion: "slides/v1", kind: "page", title: "あ".repeat(80), body: [] };
+  const c = await compileDeck(root, { ...B, files: { [root]: deck, [file]: JSON.stringify(page) } });
+  expect(c.presentation!.slides![0]).toMatchObject({ odFile: resolve(file), odPath: "" });
+  expect(createRenderer().renderPage(c.presentation!, 0).svg).toContain(`data-od-file="${resolve(file)}"`);
+  expect(c.diagnostics).toMatchObject([{ file: resolve(file), path: "/title" }]);
+  for (const text of [null, "{", "null", JSON.stringify({ ...page, body: "配列でない" })]) {
+    const bad = await compileDeck(root, { ...B, files: { [root]: deck, ...(text === null ? {} : { [file]: text }) } });
+    expect(bad.presentation).toBeNull();
+    expect(bad.diagnostics).toMatchObject([{ file: resolve(file), path: text?.includes("配列でない") ? "/body" : "" }]);
+    expect(bad.diagnostics[0]!.message).toStartWith("page.json");
+    expect(bad.diagnostics[0]!.where).toStartWith("page.json");
+  }
+});
+
+test("別の入れ子のデッキに同名の部品があっても、各ページの元の JSON を保つ", async () => {
+  const table = { type: "table", w: 1, rows: [["同じ長いセル".repeat(8)]] };
+  const a = { apiVersion: "slides/v1", kind: "component", type: "row", items: [table] };
+  const b = { apiVersion: "slides/v1", kind: "component", ...table };
+  const files = Object.fromEntries([["a", a], ["b", b]].flatMap(([dir, component]) => [
+    [`${dir}/deck.json`, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: dir, pages: ["component.json"] })],
+    [`${dir}/component.json`, JSON.stringify(component)],
+  ]));
+  const c = await compileDeck({ name: "同名の部品", pages: ["a/deck.json", "b/deck.json"] }, { ...B, files });
+  for (const [i, input] of [a, b].entries()) {
+    const page = c.presentation!.slides![i]!;
+    expect(page.odFile).toBe(resolve(`${i === 0 ? "a" : "b"}/component.json`));
+    for (const e of page.pageElements.flatMap((e: any) => [e, ...(e.elementGroup?.children ?? [])])) {
+      if (typeof e.odPath === "string") expect(at(input, e.odPath)).toBeDefined();
+    }
+  }
+  expect(find(c.presentation!.slides![0]!.pageElements, "/items/0")).toBeDefined();
+  expect(c.diagnostics.filter((d) => d.message.startsWith("表のセル"))).toMatchObject([
+    { file: resolve("a/component.json"), path: "/items/0" },
+    { file: resolve("b/component.json"), path: "" },
+  ]);
+});
 
 test("先頭の JSON・参照したページ・テーマ・テンプレートが壊れていても、診断を返して次の入力を組める", async () => {
   for (const text of ["{", "null", "42", '"文字列"']) {
@@ -108,7 +170,7 @@ test("読めないファイルの名前は、JSON を読める前でも文字か
     const root = await compileDeck(file, { ...B, files });
     expect(root.diagnostics).toMatchObject([{ rule: "json/spec", file: resolve(file), path: "" }]);
     const child = await compileDeck({ name: "参照", pages: [file] }, { ...B, files });
-    expect(child.diagnostics).toMatchObject([{ rule: "json/spec", file, path: "" }]);
+    expect(child.diagnostics).toMatchObject([{ rule: "json/spec", file: resolve(file), path: "" }]);
   }
   const template = await compileDeck({ title: "本文", body: [] }, { ...B, template: "保存（改）", files: { "保存（改）/pages.json": "{" } });
   expect(template.diagnostics).toMatchObject([{ file: "保存（改）/pages.json", path: "" }]);

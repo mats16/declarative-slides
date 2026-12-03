@@ -13,7 +13,7 @@ import { asciiDigits, copyFloats, fixed, PY_SPACE, pyRepr, pyStr } from "./py.ts
 import { API_V2, fromV2 } from "./v2.ts";
 import { has, isDict, SPEC_DECK, SPEC_EL, SPEC_PAGE, specCheck, type Obj } from "./schema.ts";
 
-export type SpecSources = Record<string, { json: Obj; component: boolean; file: boolean }>;
+export type SpecSources = Record<string, { json: Obj; component: boolean; file?: string }>;
 export class SpecSourceError extends OdError {
   readonly sources: SpecSources;
   constructor(error: OdError, sources: SpecSources) {
@@ -43,8 +43,8 @@ export interface SpecDeck {
   readFiles: string[];
   /** ページの ID → そのページを書いた JSON のファイル */
   pageFiles: Record<string, string>;
-  /** 展開前の JSON。部品のラッパーや合成した text を元の場所へ戻す */
-  specSources?: SpecSources;
+  /** ページごとの展開前の JSON。同じ表示名の参照も別の入力として保つ */
+  specSources?: Record<string, SpecSources>;
   /** 組んでいる部品の場所（Deck が作った図形の ID に結びつける） */
   at?: string | null;
   warn(msg: string, where?: string | null): void;
@@ -84,7 +84,7 @@ function osError(e: NodeJS.ErrnoException, path: string): string {
 }
 
 /** src（ファイルのパス、dict、そのどちらかの並び）から (ページ, 画像のパスの起点, 場所, 名前) を順に出す。 */
-export function* specFiles(src: unknown, base: string | null = null, where: string | null = null, file = false, read: string[] | null = null, source?: (loc: string, value: SpecSources[string]) => void): Generator<SpecFile> {
+export function* specFiles(src: unknown, base: string | null = null, where: string | null = null, file = false, read: string[] | null = null, source?: (loc: string, value: SpecSources[string]) => void, sourceFile?: string): Generator<SpecFile> {
   base = base || cwd();
   if (typeof src === "string") {
     const path = isAbsolute(src) ? src : join(base, src);
@@ -93,17 +93,17 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
     try {
       text = readText(path);
     } catch (e) {
-      throw new FileInputError(`${where}: 読めない（${osError(e as NodeJS.ErrnoException, path)}）`, where);
+      throw new FileInputError(`${where}: 読めない（${osError(e as NodeJS.ErrnoException, path)}）`, sourceFile ?? path, where);
     }
     let o: unknown;
     try {
       o = parseJson(text);
     } catch (e) {
-      if (e instanceof JsonError) throw new FileInputError(`${where}: 読めない（${e.message}）`, where);
+      if (e instanceof JsonError) throw new FileInputError(`${where}: 読めない（${e.message}）`, sourceFile ?? path, where);
       throw e;
     }
     if (read !== null) read.push(path);
-    yield* specFiles(o, dirname(path), where, true, read, source);
+    yield* specFiles(o, dirname(path), where, true, read, source, path);
     return;
   }
   where = where || "spec";
@@ -113,9 +113,9 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
   }
   if (!isDict(src)) {
     const message = `${where}: ファイルの先頭は {"apiVersion": "${API_VERSION}", "kind": "deck"・"page"・"component", …}`;
-    throw file ? new FileInputError(message, where) : new OdError(message);
+    throw file ? new FileInputError(message, sourceFile ?? where, where) : new OdError(message);
   }
-  source?.(where, { json: src, component: src.kind === "component" || (!has(src, "kind") && has(SPEC_EL, src.type)), file });
+  source?.(where, { json: src, component: src.kind === "component" || (!has(src, "kind") && has(SPEC_EL, src.type)), file: sourceFile });
   let kind: unknown;
   if (file || has(src, "apiVersion") || has(src, "kind")) {
     const v = src.apiVersion ?? null;
@@ -213,10 +213,12 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
 /** Deck.spec: JSON で書いたページ（ファイルのパス、dict、その並び、deck.json、部品 1 つ）を解いて組み、ページの ID の並びを返す。 */
 export function specDeck(d: SpecDeck, src: unknown): string[] {
   const out: string[] = [];
-  const sources = d.specSources ??= {};
+  let sources: SpecSources = {};
+  const pageSources = d.specSources ??= {};
   try {
-    for (const [p, base, loc, name] of specFiles(src, null, null, false, d.readFiles, (loc, value) => { sources[loc] = value; })) {
+    for (const [p, base, loc, name] of specFiles(src, null, null, false, d.readFiles, (loc, value) => { sources = { [loc]: value }; })) {
       const sid = specPage(d, p, base, loc, name);
+      pageSources[sid] = sources;
       out.push(sid);
       const f = join(base, basename(loc));
       if (d.readFiles.length && f === d.readFiles.at(-1)) d.pageFiles[sid] = relative(cwd(), f); // ページを書いたファイル

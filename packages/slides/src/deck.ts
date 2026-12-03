@@ -106,7 +106,7 @@ export class Deck {
   /** 組んでいる JSON の部品の場所と、図形の ID → その場所。lint の指摘に元の場所を付ける */
   at: string | null = null;
   specLocs: Record<string, string> = {};
-  specSources: SpecSources = {};
+  specSources: Record<string, SpecSources> = {};
   /** 最後に戻った部品の、矢印をつなぐ図形の ID（グループにはつなげないので、箱と同じ大きさの図形）。何も描かなければ null */
   anchor: string | null = null;
 
@@ -538,16 +538,26 @@ export class Deck {
   }
 
   // ---- 1 枚の型 ----
+  private fieldText(sid: string, field: string, o: TextOpts): string | null {
+    const at = this.at;
+    this.at = at ? `${at}.${field}` : null;
+    try {
+      return this.text(sid, o);
+    } finally {
+      this.at = at;
+    }
+  }
+
   page({ title, lead = null, kicker = null }: { title: string; lead?: string | null; kicker?: string | null }): string {
     const sid = this.slide();
-    if (kicker) this.text(sid, { x: X - INSET, y: Y_KICK, w: W + 2 * INSET, h: 0.26, parts: kicker, size: 11, color: RED_TEXT, bold: true });
+    if (kicker) this.fieldText(sid, "kicker", { x: X - INSET, y: Y_KICK, w: W + 2 * INSET, h: 0.26, parts: kicker, size: 11, color: RED_TEXT, bold: true });
     let sz = 24; // 1 行に収まらなければ 18pt まで縮め、警告する
     while ((emWidth(title, false, true) * sz) / 72 > W && sz > 18) sz -= 0.5;
     if (sz < 24) this.warn(`見出しを ${sz}pt に縮めた「${title}」`, this.at ? `${this.at}.title` : null);
-    this.text(sid, { x: X - INSET, y: Y_TITLE, w: W + 2 * INSET, h: 0.5, parts: title, size: sz, color: HEAD, bold: true });
+    this.fieldText(sid, "title", { x: X - INSET, y: Y_TITLE, w: W + 2 * INSET, h: 0.5, parts: title, size: sz, color: HEAD, bold: true });
     if (lead) {
       if (estLines(lead, W, 12) > 1) this.warn(`リードが 2 行の見込み「${lead}」`, this.at ? `${this.at}.lead` : null);
-      this.text(sid, { x: X - INSET, y: Y_LEAD, w: W + 2 * INSET, h: 0.34, parts: lead, size: 12 });
+      this.fieldText(sid, "lead", { x: X - INSET, y: Y_LEAD, w: W + 2 * INSET, h: 0.34, parts: lead, size: 12 });
     }
     return sid;
   }
@@ -555,10 +565,10 @@ export class Deck {
   /** 表紙: 小見出し → タイトル（2 行まで）→ 副題、左下に社名。 */
   cover({ title, kicker, sub = null, variant = 1 }: { title: string; kicker: string; sub?: string | null; variant?: number }): string {
     const [s, tw, [head, accent, , foot]] = this.variant("cover", variant);
-    this.text(s, { x: X - INSET, y: 2.3, w: tw, h: 0.3, parts: kicker, size: 11, color: accent, bold: true });
+    this.fieldText(s, "kicker", { x: X - INSET, y: 2.3, w: tw, h: 0.3, parts: kicker, size: 11, color: accent, bold: true });
     const lines = title.split("\n").length;
-    this.text(s, { x: X - INSET, y: 2.7, w: tw, h: 0.62 * lines, parts: title, size: 34, color: head, bold: true, spacing: 110 });
-    if (sub) this.text(s, { x: X - INSET, y: 2.7 + 0.62 * lines + 0.23, w: tw, h: 0.4, parts: sub, size: 13, color: accent, bold: true });
+    this.fieldText(s, "title", { x: X - INSET, y: 2.7, w: tw, h: 0.62 * lines, parts: title, size: 34, color: head, bold: true, spacing: 110 });
+    if (sub) this.fieldText(s, "sub", { x: X - INSET, y: 2.7 + 0.62 * lines + 0.23, w: tw, h: 0.4, parts: sub, size: 13, color: accent, bold: true });
     if (state.company) this.text(s, { x: X - INSET, y: 6.7, w: tw, h: 0.3, parts: state.company, size: 11, color: foot });
     return s;
   }
@@ -566,9 +576,9 @@ export class Deck {
   /** 章の扉: 章番号（飾り）→ 章タイトル → 副題。 */
   divider({ num, title, sub = null, variant = 1 }: { num: string; title: string; sub?: string | null; variant?: number }): string {
     const [s, tw, [head, accent, decor]] = this.variant("section", variant);
-    this.text(s, { x: X - INSET, y: 1.9, w: tw, h: 1.4, parts: num, size: 88, color: decor, bold: true });
-    this.text(s, { x: X - INSET, y: 3.45, w: tw, h: 0.6, parts: title, size: 30, color: head, bold: true });
-    if (sub) this.text(s, { x: X - INSET, y: 4.2, w: tw, h: 0.4, parts: sub, size: 12.5, color: accent, bold: true });
+    this.fieldText(s, "num", { x: X - INSET, y: 1.9, w: tw, h: 1.4, parts: num, size: 88, color: decor, bold: true });
+    this.fieldText(s, "title", { x: X - INSET, y: 3.45, w: tw, h: 0.6, parts: title, size: 30, color: head, bold: true });
+    if (sub) this.fieldText(s, "sub", { x: X - INSET, y: 4.2, w: tw, h: 0.4, parts: sub, size: 12.5, color: accent, bold: true });
     return s;
   }
 

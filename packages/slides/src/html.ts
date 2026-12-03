@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { extname, join } from "node:path";
+import { extname, join, resolve } from "node:path";
 import { pickWidths, readFont } from "@od/core/font";
 import { sfntTables, subsetTables, toWoff2 } from "@od/core/subset";
 import { localDeck } from "./browser.ts";
@@ -68,14 +68,16 @@ const MIME: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg"
 
 /** 描くページの画像（手元の画像の @IMG<番号> か、localDeck の形ではそのパスと、URL）を data: の URL にする。URL は取ってくる（取れなければ描かない）。
  * 手元のファイルは images（組んだデッキの画像）にあるものだけを読む */
-export async function imageResolver(p: Presentation, images: string[]): Promise<ResolveImage> {
+export async function imageResolver(p: Presentation, images: string[], files: LoadOpts["files"] = {}): Promise<ResolveImage> {
   const map = new Map<string, string>();
+  const supplied = new Map(Object.entries(files).map(([path, data]) => [resolve(path), data]));
   await Promise.all([...imageRefs([p.slides, p.masters, p.layouts])].map(async (ref) => {
     const m = /^@IMG(\d+)$/.exec(ref);
     const f = m ? images[Number(m[1])] : images.includes(ref) ? ref : undefined;
     try {
       if (f) {
-        map.set(ref, `data:${MIME[extname(f).toLowerCase()] ?? "image/png"};base64,${readFileSync(f).toString("base64")}`);
+        const data = supplied.get(resolve(f)) ?? readFileSync(f);
+        map.set(ref, `data:${MIME[extname(f).toLowerCase()] ?? "image/png"};base64,${Buffer.from(data).toString("base64")}`);
       } else if (/^https?:\/\//.test(ref)) {
         const r = await fetch(ref);
         if (r.ok) map.set(ref, `data:${r.headers.get("content-type")?.split(";")[0] ?? "image/png"};base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}`);
@@ -109,5 +111,5 @@ export async function htmlSlides(input: DeckInput, o: Partial<LoadOpts> & { font
   const fonts = await deckFonts(o.fontsDir ?? FONTS_DIR, l, p0);
   const metrics = fonts.map((f) => readFont(f.data, f.family, f.weight));
   const { presentation: p, diagnostics } = localDeck(l, locate(await lint(p0, { copyright: opts.copyright, metrics, warnings: l.deck.warnings }), l.deck));
-  return toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images), title: o.title ?? l.deck.name, diagnostics });
+  return toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images, o.files), title: o.title ?? l.deck.name, diagnostics });
 }

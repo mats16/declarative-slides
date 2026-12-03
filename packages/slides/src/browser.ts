@@ -32,7 +32,7 @@ function sourceOf(loc: string, sources: SpecSources = {}): { path: string; file?
   const m = LOC.exec(source?.file ? `spec${loc.slice(root!.length)}` : loc);
   if (!m) return null;
   const path = (m[2]! + (m[3] ?? "")).replace(/\.([^.[]+)|\[(\d+)\]/g, (_, k?: string, i?: string) => `/${k === undefined ? i : k.replace(/~/g, "~0").replace(/\//g, "~1")}`);
-  const s = source?.file ? { path, file: root! } : m[1] ? { path, file: m[1] } : { path };
+  const s = source?.file ? { path, file: source.file } : m[1] ? { path, file: m[1] } : { path };
   if (!root || !source) return s;
   const base = source.file ? { path: "" } : sourceOf(root)!;
   let suffix = path.slice(base.path.length);
@@ -61,7 +61,7 @@ export async function compileDeck(input: DeckInput, o: CompileOptions): Promise<
     return localDeck(l);
   } catch (e) {
     const message = e instanceof OdError ? e.message : `組めない（${e instanceof Error ? e.message : String(e)}）`;
-    if (e instanceof FileInputError) return { presentation: null, diagnostics: [{ rule: "json/spec", layer: "json", severity: "error", page: 0, message, where: e.file, file: e.file, path: "" }] };
+    if (e instanceof FileInputError) return { presentation: null, diagnostics: [{ rule: "json/spec", layer: "json", severity: "error", page: 0, message, where: e.where, file: e.file, path: "" }] };
     return { presentation: null, diagnostics: [withSource({ rule: "json/spec", layer: "json", severity: "error", page: 0, message }, e instanceof SpecSourceError ? e.sources : undefined)] };
   }
 }
@@ -74,11 +74,12 @@ export function localDeck(l: Loaded, diagnostics?: Diagnostic[]): Compiled & { p
   // 元の JSON の場所を付けてから、ID をページごとに振り直す（ページの中の、重なりの順）
   const ids = new Map<string, string>();
   p.slides?.forEach((s, k) => {
+    const sources = deck.specSources[s.objectId];
     let n = 0;
     const walk = (e: Record<string, any>, root = false): void => {
       if (typeof e.objectId === "string") {
         ids.set(e.objectId, root ? `p${k + 1}` : `p${k + 1}_${++n}`);
-        const at = deck.specLocs[e.objectId], src = at ? sourceOf(at, deck.specSources) : null;
+        const at = deck.specLocs[e.objectId], src = at ? sourceOf(at, sources) : null;
         if (src) e.odPath = src.path;
         if (root && src?.file) e.odFile = src.file;
       }
@@ -97,6 +98,7 @@ export function localDeck(l: Loaded, diagnostics?: Diagnostic[]): Compiled & { p
   return { presentation: out, diagnostics: ds.map((d) => {
     const emitted = d.rule === "json/build" ? deck.warningSources[warning++] : undefined;
     const where = (emitted?.page === d.page && emitted.message === d.message ? emitted.where : null) ?? d.where;
-    return withSource({ ...d, ...(where ? { where } : {}), ...(d.objectId && ids.has(d.objectId) ? { objectId: ids.get(d.objectId)! } : {}) }, deck.specSources);
+    const sid = deck.slides[(d.sourcePage ?? d.page) - 1];
+    return withSource({ ...d, ...(where ? { where } : {}), ...(d.objectId && ids.has(d.objectId) ? { objectId: ids.get(d.objectId)! } : {}) }, sid ? deck.specSources[sid] : undefined);
   }) };
 }
