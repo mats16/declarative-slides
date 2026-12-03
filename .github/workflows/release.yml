@@ -81,6 +81,8 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - name: uvx で動かす
         run: test "$(uvx --no-index --from dist/release/d2slides-*.whl d2slides --version)" = "$(jq -r .version packages/slides/package.json)"
+      - name: PyPI が受け付ける METADATA か
+        run: uvx twine check --strict dist/release/d2slides-*.whl
       - uses: actions/upload-artifact@v6
         with:
           name: bin-${{ matrix.target }}

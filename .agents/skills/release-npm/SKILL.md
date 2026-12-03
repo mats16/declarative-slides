@@ -38,7 +38,7 @@ gh run list --workflow publish.yml --event release --branch "$release_tag" --com
 - リリースの `tagName` と run の `headBranch`・`headSha` が対象と一致することを確かめる。PR・main の CI や別の版の結果を根拠にしない。API エラーや空の一覧だけで成功・未実行と断定しない。
 - タグがあり、対象のリリース自体がまだない: 対象の `release.yml` が進行中か、失敗・キャンセルなどで下書き作成前に止まったかを調べる。失敗なら `gh run view <対象の databaseId> --log-failed` で読む。タグなし・公開待ちとは区別する。
 - 対象タグの下書きがある: 手順 3 の中身の確認・公開待ち。
-- 対象タグが公開済み: 対応する `publish.yml` を調べる。`waiting` なら environment `npm` の承認待ち、失敗ならその run のログを読む。初回は secret `NPM_TOKEN` の登録漏れも確かめる。
+- 対象タグが公開済み: 対応する `publish.yml` を調べる。`waiting` なら environment `npm` の承認待ち、失敗ならその run のログを読む。初回は secret `NPM_TOKEN` の登録漏れも確かめる。`pypi` のジョブは変数 `PYPI_PUBLISH` が `true` のときだけ走る（skipped は正常）。`waiting` なら environment `testpypi`・`pypi` の承認待ち。
 
 ## 手順
 
@@ -50,7 +50,7 @@ gh run list --workflow publish.yml --event release --branch "$release_tag" --com
    ```
    `release.yml` がタグと版を比べ、テスト・型・tarball・3 つのバイナリを確かめて、下書きのリリースを作る。
 3. 下書きの中身（`d2slides-<版>.tgz`・バイナリ・`SHA256SUMS`）を確かめ、GitHub で Publish する。公開は人がする。
-4. `publish.yml` が tarball を `SHA256SUMS` と版で確かめて `npm publish` する。結果は https://www.npmjs.com/package/d2slides で見る。
+4. `publish.yml` が tarball を `SHA256SUMS` と版で確かめて `npm publish` する。結果は https://www.npmjs.com/package/d2slides で見る。`PYPI_PUBLISH` が入っていれば、同じ run の `pypi` が wheel を TestPyPI（prerelease）か PyPI に出し、`pypi-install` が 3 つの runner で入れて確かめる（docs/release.md）。
 
 ## してはいけないこと
 

@@ -1,13 +1,13 @@
 # リリース（#8）
 
-同じタグから、単体バイナリ（GitHub Releases）と npm の `d2slides` を出す。バイナリはスキルにも git にも入れない。
+同じタグから、単体バイナリ（GitHub Releases）と npm の `d2slides`、PyPI の `d2slides`（wheel）を出す。バイナリはスキルにも git にも入れない。
 
 ## 出すもの
 
 | ファイル | 中身 |
 |---|---|
 | `d2slides-darwin-arm64`・`-linux-x64`・`-linux-arm64` | `bun build --compile` の単体バイナリ（Node も Bun も要らない。darwin-arm64 で約 94 MB） |
-| `d2slides-<版>-py3-none-<タグ>.whl`（3 つ） | 単体バイナリを OS・CPU ごとの wheel に詰めたもの。版は PEP 440（`0.1.0-rc.1` → `0.1.0rc1`）。PyPI にはまだ出さない（[pypi.md](pypi.md)） |
+| `d2slides-<版>-py3-none-<タグ>.whl`（3 つ） | 単体バイナリを OS・CPU ごとの wheel に詰めたもの。版は PEP 440（`0.1.0-rc.1` → `0.1.0rc1`）。prerelease は TestPyPI、正式な版は PyPI に出す（変数 `PYPI_PUBLISH` を入れるまでは出さない。[pypi.md](pypi.md)） |
 | `d2slides-<版>.tgz` | npm に出す tarball（`dist/npm` を `npm pack` したもの） |
 | `slides-v1.schema.json`・`slides-v2.schema.json` | `d2slides schema`・`schema --v2` の JSON Schema |
 | `SHA256SUMS` | 上の全部の SHA-256 |
@@ -27,6 +27,7 @@ bun run build:bin && sh tools/smoke_bin.sh dist/d2slides   # 手元の OS・CPU 
 bun tools/licenses.ts dist/THIRD_PARTY_LICENSES.md --binary
 python3 tools/build_wheel.py dist/d2slides darwin-arm64 "$(jq -r .version packages/slides/package.json)" dist
 sh tools/check_wheel.sh dist/d2slides-*.whl && uvx --no-index --from dist/d2slides-*.whl d2slides --version
+uvx twine check --strict dist/d2slides-*.whl   # PyPI が受け付ける METADATA か（twine を取るのでネットワークが要る）
 ```
 
 どちらの点検もレジストリに繋がない（tarball は依存を持たないので `npm install --offline` で入る）。render は書体を `~/.cache/d2slides/fonts` から読み、なければ Google Fonts から取る。
@@ -34,9 +35,10 @@ sh tools/check_wheel.sh dist/d2slides-*.whl && uvx --no-index --from dist/d2slid
 ## 出す手順
 
 1. `packages/slides/package.json` の `version` を上げて main に入れる。
-2. `v<版>` のタグを付けて push する。`.github/workflows/release.yml` が、Bun 1.4.5 でテスト・型・npm の tarball の点検をし、3 つの OS・CPU の runner でバイナリを組んで動かす。同じジョブで wheel に詰め、タグを点検し、pip で入れたものと uvx でも動かす（Linux はタグと同じ下限の manylinux のコンテナでも動かす）。タグと版が違えば止まる。
+2. `v<版>` のタグを付けて push する。`.github/workflows/release.yml` が、Bun 1.4.5 でテスト・型・npm の tarball の点検をし、3 つの OS・CPU の runner でバイナリを組んで動かす。同じジョブで wheel に詰め、タグと `twine check --strict` で点検し、pip で入れたものと uvx でも動かす（Linux はタグと同じ下限の manylinux のコンテナでも動かす）。タグと版が違えば止まる。
 3. 全部通ると、成果物と `SHA256SUMS` を付けた下書きのリリースができる。版に `-` があれば（`1.0.0-rc.1`）GitHub でも prerelease にする。中身を確かめて公開する。
 4. 公開すると `.github/workflows/publish.yml` が、リリースの tarball を `SHA256SUMS` と版で確かめてから `npm publish` する。版に `-` があれば（`1.0.0-rc.1`）dist-tag を `next` にする。
+5. 同じ `publish.yml` の `pypi` のジョブが、npm とは別に（片方が落ちてももう片方は止まらない）wheel を出す。リリースの wheel がちょうど 3 つで、名前・WHEEL のタグ・METADATA の版がタグを PEP 440 にした版（`v1.0.0-rc.1` → `1.0.0rc1`）と合い、`SHA256SUMS` に wheel ごとの行があって値が合うことを `tools/check_release_wheels.py` で確かめる。GitHub の prerelease の印と版（`-` の有無）が食い違えば止める。prerelease は TestPyPI、正式な版は PyPI に Trusted Publishing で出す。続く `pypi-install` が、3 つの OS・CPU の runner で、出した版を `uvx` と空の venv の `pip` で索引から入れ、`--version` を確かめる。
 
 PR と main への push でも、`release.yml` の点検とバイナリの組み立てまでは回る（リリースは作らない）。
 
@@ -51,6 +53,17 @@ Trusted Publishing は、npm にパッケージがあってから登録する。
 5. 次の版を出す前に、npm のトークンと GitHub の secret `NPM_TOKEN` を消し、`publish.yml` の `NODE_AUTH_TOKEN` の行を外して main に入れる。その状態で次の版を出し、OIDC で公開できることを確かめる。必要なら `d2slides` の Publishing access を「Require 2FA and disallow tokens」にする。
 
 その後は、リリースの公開で npm に出る（トークンを置かない）。GitHub の environment `npm` に承認者を付ければ、出す前に止められる。
+
+### 初回だけ（PyPI・TestPyPI 側の設定）
+
+PyPI と TestPyPI は、パッケージがまだなくても pending publisher を登録でき、初回からトークンが要らない。ただし pending publisher は名前を押さえない。最初に上げるまでに他の人が `d2slides` を取れば失敗するので、登録したら間を空けずに出す。
+
+1. 前提を済ませる：同梱物の許諾（#38）を済ませ、wheel 用の `License-Expression` を `tools/build_wheel.py` に書く（[pypi.md](pypi.md)）。済むまで、次からの手順に進まない。
+2. https://pypi.org/simple/d2slides/ と https://test.pypi.org/simple/d2slides/ が 404 で、名前が空いていることを確かめる。
+3. GitHub に environment `testpypi` と `pypi` を作る（`pypi` には承認者を付けるとよい）。
+4. test.pypi.org と pypi.org の Your projects → Publishing → Add a new pending publisher で、GitHub・`mats16`・`open-declarative-office`・workflow `publish.yml`・environment（TestPyPI は `testpypi`、PyPI は `pypi`）を、権限のある人がブラウザーで登録する。プロジェクト名は `d2slides`。
+5. リポジトリの変数（Settings → Secrets and variables → Actions → Variables）`PYPI_PUBLISH` を `true` にする。
+6. 先に rc を出し、TestPyPI に上がって `pypi-install` が 3 つとも通ることを確かめる。手元でも `uvx --default-index https://test.pypi.org/simple/ --from d2slides==<版> d2slides --version` で入れられる。それから正式な版を出す（PyPI の最初の版になる）。
 
 `d2docs`（`packages/docs`）は `private: true` の未実装の雛形で、npm には公開しない。機能を実装してから、公開手順と Trusted Publisher を設定する。
 

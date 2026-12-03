@@ -15,6 +15,15 @@
 
 ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す TS に移しているところ。解いた形は `fixtures/python/` の見本（Python の出力）と同じになることを確かめる。組む要求と presentations.get の形は、箱を背景と文字の枠のグループにしたので Python と分かれ、期待値は `fixtures/slides/` にある。手元の SVG と Google の差を詰めるのは、その次の段階。進め方は [PORTING.md](PORTING.md)。
 
+## 入れ方
+
+```sh
+uvx d2slides --version            # uv がある環境（PyPI の wheel。中身は Node も Bun も要らない単体バイナリ）
+pip install d2slides              # pip しかない環境（pipx run d2slides でもよい）
+```
+
+PyPI の wheel は macOS arm64・Linux x64・arm64（glibc）向け。rc は TestPyPI に出す（`uvx --default-index https://test.pypi.org/simple/ --from d2slides==<版> d2slides`）。単体バイナリは GitHub Releases にもある。PyPI への公開は、同梱物の許諾の作業（#38）が済んでから始める（[docs/release.md](docs/release.md)）。
+
 ## 使い方
 
 ```sh
