@@ -1,4 +1,4 @@
-// deck.json から組む要求まで（ページを解く → Deck → resolved）を通して、Python の見本と比べる。文節も JS の BudouX で分ける。
+// deck.json から組む要求まで（ページを解く → Deck → resolved）を通して、期待値（fixtures/slides）と比べる。文節も JS の BudouX で分ける。
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,7 +9,7 @@ import { specimen, theme } from "../src/template.ts";
 import { useBrand } from "../src/theme.ts";
 
 const root = join(import.meta.dir, "../../..");
-const read = (theme: string, f: string) => JSON.parse(readFileSync(join(root, "fixtures/python", theme, f), "utf8"));
+const read = (theme: string, f: string) => JSON.parse(readFileSync(join(root, "fixtures/slides", theme, f), "utf8"));
 
 for (const theme of ["navy", "white", "blue"])
   test(`deck.json → requests（${theme}）`, async () => {

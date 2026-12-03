@@ -36,7 +36,7 @@ const quotePlus = (s: string): string => encodeURIComponent(s).replace(/[!'()*]/
 
 /** Deck のメソッドの引数（raw に書けるもの。self・sid・title と、box の alt を除く。inspect.signature の順）。 */
 export const DECK_PARAMS: Record<string, string[]> = {
-  box: ["x", "y", "w", "h", "fill", "line", "kind", "radius", "inner", "dash", "weight"],
+  box: ["x", "y", "w", "h", "fill", "line", "kind", "radius", "dash", "weight"],
   text: ["x", "y", "w", "h", "parts", "size", "color", "bold", "align", "valign", "spacing", "fill", "line", "bullets", "kind", "fit", "radius", "edge", "pad", "gap", "dash", "weight", "mono", "wide"],
   num: ["n", "cx", "cy", "size", "fill", "shape"],
   label: ["v", "x", "y", "w", "h", "fill", "color", "size", "bold", "align", "radius", "pad", "mono"],
@@ -957,10 +957,8 @@ export class SpecPage {
       if (this.ids.has(i)) throw new OdError(`${loc}: id「${i}」が 2 つある`);
       this.ids.set(i, [x, y, w, h]);
       this.idLoc.set(i, loc);
-      const center = (e.align ?? (kind === "label" ? "center" : "left")) === "center";
-      const shrink = ["text", "label", "stat"].includes(kind) && !center && (kind === "stat" || e.pad === undefined || e.pad === null || e.pad > INSET);
       if ((CONNECT as readonly string[]).includes(kind) && (kind !== "text" || truth(e.fill) || truth(e.line))
-        && (!(OUTLINE as readonly string[]).includes(kind) || ["rectangle", "round_rectangle"].includes(e.shape ?? "rectangle")) && !shrink) this.anchors.set(i, loc);
+        && (!(OUTLINE as readonly string[]).includes(kind) || ["rectangle", "round_rectangle"].includes(e.shape ?? "rectangle"))) this.anchors.set(i, loc);
     }
     const fill = e.fill ?? null;
     const ground = fill || (kind === "text" ? this.bg : null); // 文字の下の地
@@ -1116,7 +1114,7 @@ export class SpecPage {
     if (off) a = b = null; // ずらした線は図形につながない
     if ((bent || sided) && !(a && b))
       throw new OdError(`${loc}（arrow）${sided ? "" : ".route"}: ${sided ? "辺を書いた矢印" : "折れ線（bent）"}は、`
-        + "両端を id でつなげる部品（card・code・box と、中央寄せの label・stat・塗りか枠線のある text。shape は四角か角丸）に引く");
+        + "両端を id でつなげる部品（card・code・box・label・stat と、塗りか枠線のある text。shape は四角か角丸）に引く");
     const pa = (aw || ah) && !boxed ? ARROW_PAD : 0, pb = (bw || bh) && !boxed ? ARROW_PAD : 0;
     let sites: [string, string] | null = null;
     let x1: number, y1: number, x2: number, y2: number;

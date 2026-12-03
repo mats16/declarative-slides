@@ -52,10 +52,12 @@ class FakeDeck implements SpecDeck {
     return (sid: string, kw: Obj): string => {
       this.calls.push([call, sid, kw]);
       const id = this.oid();
-      if (call === "card" || call === "code") this.anchor = this.oid();
+      this.anchor = call === "card" || call === "code" ? this.oid() : id;
       return id;
     };
   }
+  mark = (): number => this.calls.length;
+  groupSince = (): null => null;
   text = this.el("text");
   label = this.el("label");
   card = this.el("card");
