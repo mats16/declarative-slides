@@ -2,7 +2,7 @@
 // node tools/smoke_node.mjs [フォルダ]。フォルダを渡すと、tarball をそこに残す（リリースで上げるもの）。依存を持たないので、レジストリに繋がなくても入る。
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +20,10 @@ try {
   for (const ext of [/^index_bg-.*\.wasm$/, /^webp_enc_simd-.*\.wasm$/, /^webp_dec-.*\.wasm$/, /^blank-.*\.pptx$/, /^navy-.*\.json$/]) assert.ok(files.some((f) => ext.test(f)), `${ext} が tarball にない`);
   console.log(`${packed.filename}: ${files.length} ファイル、${(packed.size / 1e6).toFixed(1)} MB（展開 ${(packed.unpackedSize / 1e6).toFixed(1)} MB）`);
   const tgz = join(dest, packed.filename);
+  // npm は rel/名前.tgz を GitHub の略記と解釈するので、Actions と同じ ./rel/ で通す。
+  mkdirSync(join(d, "rel"));
+  copyFileSync(tgz, join(d, "rel", packed.filename));
+  run("npm", ["publish", `./rel/${packed.filename}`, "--dry-run", "--offline", "--ignore-scripts", "--access", "public", "--provenance", "--tag", "next"]);
   writeFileSync(join(d, "package.json"), JSON.stringify({ name: "smoke", private: true, type: "module" }));
   run("npm", ["install", tgz, "--offline", "--no-audit", "--no-fund", "--ignore-scripts"]);
   const notices = readFileSync(join(d, "node_modules/od-slides/THIRD_PARTY_LICENSES.md"), "utf8");

@@ -30,4 +30,4 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
           # 初回だけ。Trusted Publisher を登録したら、次の版を出す前にこの行と secret の NPM_TOKEN を消す
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish rel/od-slides-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
+        run: npm publish ./rel/od-slides-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"

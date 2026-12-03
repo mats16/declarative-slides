@@ -83,4 +83,4 @@ jobs:
       - name: 下書きのリリース（中身を確かめてから公開する。公開すると publish.yml が npm に出す）
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+        run: gh release create "$GITHUB_REF_NAME" dist/release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes --title "$GITHUB_REF_NAME" --prerelease=${{ contains(github.ref_name, '-') }}
