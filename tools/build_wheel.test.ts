@@ -133,6 +133,31 @@ test("公開の前に、wheel 3 つの名前・版・SHA256SUMS と prerelease �
   }
 });
 
+test("公開の environment に入るのは opt-in が小文字の true のときだけ", () => {
+  const workflow = readFileSync(join(import.meta.dir, "../.github/workflows/publish.yml"), "utf8");
+  const gate = workflow.split("  pypi-gate:\n")[1]!.split("  pypi:\n")[0]!;
+  const body = gate.split("        run: |\n")[1]!;
+  expect(gate).not.toContain("    environment:");
+  expect(workflow.split("  pypi:\n")[1]).toContain("    needs: pypi-gate\n    if: needs.pypi-gate.outputs.enabled == 'true'");
+  const d = mkdtempSync(join(tmpdir(), "od-publish-gate-"));
+  try {
+    for (const value of [undefined, "", "false", "TRUE", "True", "true"]) {
+      const output = join(d, "output");
+      writeFileSync(output, "");
+      const env: NodeJS.ProcessEnv = { ...process.env, GITHUB_OUTPUT: output };
+      delete env.PYPI_PUBLISH;
+      if (value !== undefined) env.PYPI_PUBLISH = value;
+      const result = Bun.spawnSync(["bash", "-e", "-o", "pipefail", "-c", body], {
+        env, stdout: "pipe", stderr: "pipe",
+      });
+      expect(result.exitCode).toBe(0);
+      expect(readFileSync(output, "utf8")).toBe(value === "true" ? "enabled=true\n" : "");
+    }
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+});
+
 test("公開 workflow は wheel の検証に失敗したら、出力や後続処理へ進まない", () => {
   const workflow = readFileSync(join(import.meta.dir, "../.github/workflows/publish.yml"), "utf8");
   const body = workflow.split("  pypi:\n")[1]!.match(/          gh release download[^]*?(?=      - uses: pypa\/)/)![0];

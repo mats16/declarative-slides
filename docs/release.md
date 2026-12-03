@@ -59,11 +59,20 @@ Trusted Publishing は、npm にパッケージがあってから登録する。
 PyPI と TestPyPI は、パッケージがまだなくても pending publisher を登録でき、初回からトークンが要らない。ただし pending publisher は名前を押さえない。最初に上げるまでに他の人が `d2slides` を取れば失敗するので、登録したら間を空けずに出す。
 
 1. 前提を済ませる：同梱物の許諾（#38）を済ませ、wheel 用の `License-Expression` を `tools/build_wheel.py` に書く（[pypi.md](pypi.md)）。済むまで、次からの手順に進まない。
-2. https://pypi.org/simple/d2slides/ と https://test.pypi.org/simple/d2slides/ が 404 で、名前が空いていることを確かめる。
+2. https://pypi.org/simple/d2slides/ と https://test.pypi.org/simple/d2slides/ で既存の配布物を下調べする。404 でも、予約名や類似名などの制限で登録できないことがある。手順 4 の pending publisher 登録で名前の受理を確かめる（登録しても名前は予約されない）。
 3. GitHub に environment `testpypi` と `pypi` を作る（`pypi` には承認者を付けるとよい）。
 4. test.pypi.org と pypi.org の Your projects → Publishing → Add a new pending publisher で、GitHub・`mats16`・`open-declarative-office`・workflow `publish.yml`・environment（TestPyPI は `testpypi`、PyPI は `pypi`）を、権限のある人がブラウザーで登録する。プロジェクト名は `d2slides`。
-5. リポジトリの変数（Settings → Secrets and variables → Actions → Variables）`PYPI_PUBLISH` を `true` にする。
+5. リポジトリの変数（Settings → Secrets and variables → Actions → Variables）`PYPI_PUBLISH` を小文字の `true` にする。`pypi-gate` が shell で大文字小文字を区別して比べ、合うときだけ `pypi` が environment に入る。
 6. 先に rc を出し、TestPyPI に上がって `pypi-install` が 3 つとも通ることを確かめる。手元でも `uvx --default-index https://test.pypi.org/simple/ --from d2slides==<版> d2slides --version` で入れられる。それから正式な版を出す（PyPI の最初の版になる）。
+
+### wheel が一部だけ公開された場合
+
+PyPI・TestPyPI は同じファイル名を上書きできない。単にジョブを再実行すると、既に出た wheel で止まる。
+
+1. 対象リリースの wheel 3 つと `SHA256SUMS` を空のフォルダへ取り、`python3 tools/check_release_wheels.py <フォルダ> <タグ> <true|false>` で確かめる（最後は GitHub の prerelease の印）。
+2. 対象の索引の版別 JSON（PyPI は `https://pypi.org/pypi/d2slides/<PEP440の版>/json`、TestPyPI はホストを `test.pypi.org` にする）の `urls` で、公開済みの `filename` と `digests.sha256` を `SHA256SUMS` と照合する。違えば復旧を止めて調べる。同じ版の差し替えはせず、修正は新しい版で出す。
+3. 公開済みのファイルと SHA が一致していれば、未公開の wheel **だけ**を別の空フォルダへコピーする。対象プロジェクトのアップロード権限を持つ人が、`uvx twine upload --repository-url <URL> <未公開フォルダ>/*.whl` で残りを出す。URL は TestPyPI が `https://test.pypi.org/legacy/`、PyPI が `https://upload.pypi.org/legacy/`。これはローカルからの手動復旧なので、GitHub の Trusted Publisher では認証できず、対象索引の API トークンなどの認証が別途必要。
+4. 版別 JSON に 3 つとも同じ SHA で揃ったことを再確認する。`pypi-install` は失敗した `pypi` に依存してスキップされるので、workflow と同じ `uvx`・空の venv の `pip` の点検を 3 つの OS・CPU で行い、対象タグの版が動くことを確認して復旧を記録する。
 
 `d2docs`（`packages/docs`）は `private: true` の未実装の雛形で、npm には公開しない。機能を実装してから、公開手順と Trusted Publisher を設定する。
 

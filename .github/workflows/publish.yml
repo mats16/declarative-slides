@@ -32,9 +32,25 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish ./rel/d2slides-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
 
-  pypi:
+  pypi-gate:
     # 同梱物の許諾（#38）と License-Expression を済ませ、Trusted Publisher を登録してから、リポジトリの変数 PYPI_PUBLISH を true にする
-    if: vars.PYPI_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    permissions: {}
+    outputs:
+      enabled: ${{ steps.gate.outputs.enabled }}
+    steps:
+      - id: gate
+        env:
+          PYPI_PUBLISH: ${{ vars.PYPI_PUBLISH }}
+        # Actions の文字列比較は大文字小文字を区別しないので、environment に入る前に shell で比べる
+        run: |
+          if [ "$PYPI_PUBLISH" = true ]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+          fi
+
+  pypi:
+    needs: pypi-gate
+    if: needs.pypi-gate.outputs.enabled == 'true'
     runs-on: ubuntu-24.04
     environment: ${{ github.event.release.prerelease && 'testpypi' || 'pypi' }}
     outputs:
