@@ -52,7 +52,7 @@ Trusted Publishing は、npm にパッケージがあってから登録する。
 
 その後は、リリースの公開で npm に出る（トークンを置かない）。GitHub の environment `npm` に承認者を付ければ、出す前に止められる。
 
-`d2docs` は実装ができるまで、名前を押さえる仮の版（`packages/docs` の 0.0.0）だけを出す。`publish.yml` が、npm にまだなければ d2slides のあとに出す。Trusted Publisher は d2docs にも同じ設定で登録する。
+`d2docs`（`packages/docs`）は `private: true` の未実装の雛形で、npm には公開しない。機能を実装してから、公開手順と Trusted Publisher を設定する。
 
 ## macOS でのダウンロード
 

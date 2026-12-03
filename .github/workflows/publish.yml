@@ -31,10 +31,3 @@ jobs:
           # 初回だけ。Trusted Publisher を登録したら、次の版を出す前にこの行と secret の NPM_TOKEN を消す
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish ./rel/d2slides-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
-      - uses: actions/checkout@v5
-        with:
-          path: src
-      - name: d2docs の仮の版（名前を押さえるだけ。npm にあれば出さない）
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm view d2docs version >/dev/null 2>&1 || npm publish ./src/packages/docs --access public --provenance
