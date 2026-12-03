@@ -17,5 +17,5 @@
     "@types/bun": "latest",
     "typescript": "^5.8.0"
   },
-  "packageManager": "bun@1.2.20"
+  "packageManager": "bun@1.4.5"
 }

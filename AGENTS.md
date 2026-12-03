@@ -12,7 +12,7 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 
 ## Commands
 
-Use Bun 1.2.20 (`.bun-version`). Other versions change the generated viewer.
+Use Bun 1.4.5 (`.bun-version`). Other versions change the generated viewer.
 
 ```sh
 bun install

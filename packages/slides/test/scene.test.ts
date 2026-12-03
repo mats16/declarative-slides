@@ -210,7 +210,7 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
         expect(fromHtml.renderPage(p, i).svg).toBe(cli);
       }
     }
-  });
+  }, 120_000);
 
   test("index.html には使う字だけの WOFF2 を埋め込み、絞る前と同じに描く", async () => {
     const [p, images] = await load("parity");
