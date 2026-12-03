@@ -355,14 +355,15 @@ export function usePages(p: Dict): void {
   useFont(deckFont(p));
 }
 
-export type ContextOpts = { themeFiles?: string[]; title?: string };
+export type ContextOpts = { themeFiles?: string[]; title?: string; pages?: Pick<Pages, "masters" | "layouts"> };
 
 /** 組む・見るデッキのテーマを決める（Google を読まない。テーマはファイルから）。戻り: [テーマの名前, テーマの表, masters・layouts]。 */
 export function deckContext(name = "navy", o: ContextOpts = {}): [string, Theme, Pages] {
   const t = loadTheme(name, o.themeFiles);
   if (t === null)
     throw new OdError(`テーマ ${name} のファイルがない（${themeNames(o.themeFiles).join(", ")}。ワークスペースの themes/slides/${name}.json に書くか、build_slides.py theme <テンプレートの URL> で写す）`);
-  const p: Pages = { title: o.title ?? "", ...themePages(name, t) };
+  // pages は保存したテンプレートの masters・layouts（手元で装飾まで描く）。なければテーマから作る
+  const p: Pages = { title: o.title ?? "", ...(o.pages ?? themePages(name, t)) };
   usePages(p);
   useTheme(t);
   return [name, t, p];

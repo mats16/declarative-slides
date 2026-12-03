@@ -82,12 +82,10 @@ describe("html", () => {
     expect(await bundleViewer()).toBe(readFileSync(join(import.meta.dir, "../src/viewer.gen.ts"), "utf8"));
     expect(VIEWER_JS).not.toMatch(/\beval\(|new Function/);
   });
-  test("1 つのファイルに JSON、JS、書体を埋め込み、CSP をハッシュで書く", () => {
-    const font: FontFile = { family: "Noto Sans JP", weight: 400, data: new Uint8Array([0, 1, 0, 0]) };
-    const html = toHtml({ ...deck, title: "</title><script>x</script>" }, { fonts: [font], resolveImage });
+  test("1 つのファイルに JSON と JS を埋め込み、CSP をハッシュで書く", () => {
+    const html = toHtml({ ...deck, title: "</title><script>x</script>" }, { fonts: [], resolveImage });
     expect(html).toContain("script-src 'sha256-");
     expect(html).not.toContain("unsafe-inline");
-    expect(html).toContain("@font-face{font-family:'Noto Sans JP';font-weight:400;src:url(data:font/ttf;base64,AAEAAA==)");
     expect(html.match(/<script/g)!.length).toBe(2); // JSON と JS だけ
     expect(html).not.toContain("<script>x</script>");
     const json = /<script type="application\/json" id="od-data">([^]*?)<\/script>/.exec(html)![1]!;

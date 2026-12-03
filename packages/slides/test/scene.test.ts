@@ -1,0 +1,228 @@
+// 行を engine（scene.ts）で決め、CLI・ブラウザー・Google で同じ行にする（#6）。書体のファイルの字幅、使う字だけの WOFF2、保存したテンプレート。
+import { describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { readFont, type Metrics } from "@od/core/font";
+import { subsetTables, toSfnt } from "@od/core/subset";
+import { createRenderer } from "../src/browser.ts";
+import { imageResolver, main } from "../src/cli.ts";
+import { loadDeck, presentationOf } from "../src/engine.ts";
+import { setToken } from "../src/google/auth.ts";
+import { net } from "../src/google/net.ts";
+import { saveTemplate } from "../src/google/pages.ts";
+import { toHtml } from "../src/html.ts";
+import { checkFonts, fetchFonts, fontMetrics, rasterPixels, renderImages, type FontFile } from "../src/raster.ts";
+import { Faces, layoutText } from "../src/scene.ts";
+import { toSvg, type Presentation } from "../src/svg.ts";
+import { loadTheme, themePages } from "../src/theme.ts";
+
+const ROOT = join(import.meta.dir, "..", "..", "..");
+const B = { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures/assets")] };
+const pt = (v: number) => ({ magnitude: v, unit: "PT" });
+const textOf = (runs: [string, object?][], ps: object = {}) => ({ textElements: [{ paragraphMarker: { style: ps } }, ...runs.map(([content, style]) => ({ textRun: { content, style: style ?? {} } }))] });
+const box = (id: string, w: number, text: object, more: object = {}) => ({ objectId: id, size: { width: pt(w), height: pt(100) }, transform: { scaleX: 1, scaleY: 1, unit: "PT" }, shape: { shapeType: "TEXT_BOX", text }, ...more });
+/** SVG の行（engine が幅を書いた text）の文字 */
+const svgLines = (svg: string): string[] => [...svg.matchAll(/<text [^>]*data-od-w[^>]*>([^]*?)<\/text>/g)]
+  .map((m) => m[1]!.replace(/<[^>]+>/g, "").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))));
+
+describe("行を決める（書体なし）", () => {
+  const faces = new Faces([]);
+  const lines = (s: string, w: number) => layoutText(faces, textOf([[s, { fontSize: pt(10) }]]), w).lines.map((l) => l.pieces.map((q) => q.text).join(""));
+  test("行頭に句読点・閉じ括弧を置かず、前の字と一緒に送る", () => {
+    // 10 pt の和文は 1 字 10 pt。50 pt の行に 5 字。6 字目の「。」を行頭に置かない
+    expect(lines("あいうえお。かき", 50)).toEqual(["あいうえ", "お。かき"]);
+    expect(lines("あいうえお」かき", 50)).toEqual(["あいうえ", "お」かき"]);
+  });
+  test("開き括弧を行末に置かない。小書きのかなと長音は行頭に置ける", () => {
+    expect(lines("あいうえ「おか", 50)).toEqual(["あいうえ", "「おか"]);
+    expect(lines("あいうえおーか", 50)).toEqual(["あいうえお", "ーか"]);
+  });
+  test("英数字の語は切らず、行より長い語だけ字で切る", () => {
+    expect(lines("ab Lakehouse", 60)).toEqual(["ab ", "Lakehouse"]);
+    expect(lines("Lakehouse", 20).join("")).toBe("Lakehouse");
+    expect(lines("Lakehouse", 20).length).toBeGreaterThan(1);
+  });
+});
+
+let fonts: FontFile[] = [];
+try {
+  fonts = await fetchFonts(join(ROOT, "tmp/fonts"), ["Noto Sans JP", "Cascadia Mono"]);
+} catch (e) {
+  console.warn(`書体を使うテストを飛ばす: ${(e as Error).message}`);
+}
+const decks: Record<string, [Presentation, string[]]> = {};
+const load = async (name: string) => {
+  if (!decks[name]) {
+    const l = await loadDeck(join(ROOT, "fixtures", name, "deck.json"), B);
+    decks[name] = [presentationOf(l) as Presentation, l.deck.images];
+  }
+  return decks[name]!;
+};
+
+describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
+  test("同じ書体のバッファーでも名前・太さは登録ごとに保ち、ブラウザーと同じ行になる", () => {
+    const shared = [400, 700].map((weight) => ({ ...fonts[0]!, weight }));
+    const aliases = ["Noto Sans JP", "Alias"].map((family) => ({ ...fonts[0]!, family }));
+    expect(fontMetrics(shared).map((m) => m.weight)).toEqual([400, 700]);
+    expect(fontMetrics(aliases).map((m) => m.family)).toEqual(["Noto Sans JP", "Alias"]);
+    const p = { slides: [{ pageElements: [box("t", 118.4, textOf([["W".repeat(20), { fontFamily: "Noto Sans JP", fontSize: pt(20), bold: true }]]))] }] };
+    expect(toSvg(p, 0, { metrics: fontMetrics(shared) })).toBe(createRenderer({ fonts: shared }).renderPage(p, 0).svg);
+  });
+
+  test("cmap（format 4・12）と hmtx と hhea を読む", () => {
+    const jp = readFont(fonts[0]!.data, "Noto Sans JP", 400), mono = readFont(fonts.find((f) => f.family === "Cascadia Mono")!.data, "Cascadia Mono", 400);
+    expect([jp.upem, jp.ascent, jp.descent]).toEqual([1000, 1160, 288]);
+    expect([jp.widths["あ"], jp.widths["A"], jp.widths[" "]]).toEqual([1000, 608, 224]);
+    expect(mono.widths["A"]! / mono.upem).toBeCloseTo(0.586, 3); // MONO_EM と同じ
+    expect(mono.widths["あ"]).toBeUndefined();
+  });
+
+  test("等幅の書体にない和文は、字を持つ書体を名指しして描く。どの書体にもない字は警告する", () => {
+    const warnings: string[] = [], used = new Set<string>();
+    const p = { slides: [{ pageElements: [box("t", 300, textOf([["ls 一覧 😀", { fontFamily: "Cascadia Mono" }]]))] }] };
+    const svg = toSvg(p, 0, { metrics: fontMetrics(fonts), warnings, fonts: used });
+    expect(svg).toContain(`font-family="'Noto Sans JP'" font-size="14" font-weight="400"`);
+    expect([...used].sort()).toEqual(["Cascadia Mono:400", "Noto Sans JP:400"]);
+    expect(warnings).toEqual(["字「😀」（U+1F600）を描ける書体がない（Cascadia Mono）"]);
+  });
+
+  test("違う太さの書体に代えるときも、計測・本文・箇条書きの印は選んだ太さで描く", async () => {
+    const available = fonts.filter((f) => f.family === "Noto Sans JP" ? f.weight === 400 : f.weight === 700);
+    const p = { slides: [{ pageElements: [box("t", 300, textOf([["ls 一覧", { fontFamily: "Cascadia Mono", bold: true }]]))] }] };
+    const used = new Set<string>();
+    const svg = toSvg(p, 0, { metrics: fontMetrics(available), fonts: used });
+    expect([...used].sort()).toEqual(["Cascadia Mono:700", "Noto Sans JP:400"]);
+    expect(svg).toContain(`font-family="'Noto Sans JP'" font-size="14" font-weight="400"`);
+    expect(() => checkFonts(used, available)).not.toThrow();
+    expect((await renderImages(p, { fonts: available, size: "small" })).length).toBe(1);
+    const metrics: Metrics[] = [
+      { family: "Body", weight: 400, upem: 1000, ascent: 800, descent: 200, lineGap: 0, widths: { A: 500 } },
+      { family: "Marks", weight: 700, upem: 1000, ascent: 900, descent: 100, lineGap: 0, widths: { "●": 1000 } },
+    ];
+    const bullet = { textElements: [{ paragraphMarker: { style: {}, bullet: {} } }, { textRun: { content: "A", style: { fontFamily: "Body" } } }] };
+    const marks = new Set<string>();
+    const bul = toSvg({ slides: [{ pageElements: [box("b", 200, bullet)] }] }, 0, { metrics, fonts: marks });
+    expect([...marks].sort()).toEqual(["Body:400", "Marks:700"]);
+    expect(bul).toContain(`font-family="'Marks'" font-size="9.8" font-weight="700"`);
+  });
+
+  test("CLI は保存したテンプレートの装飾だけにある書体もキャッシュから HTML に埋め込む", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "od-tpl-font-")), print = console.log;
+    try {
+      const cache = join(dir, "fonts");
+      mkdirSync(cache);
+      for (const f of [...fonts, ...fonts.filter((f) => f.family === "Noto Sans JP").map((f) => ({ ...f, family: "Template Face" }))])
+        writeFileSync(join(cache, `${f.family.replace(/[^A-Za-z0-9]/g, "")}-${f.weight}.ttf`), f.data);
+      const pages = themePages("navy", loadTheme("navy")!);
+      pages.masters[0]!.pageElements.push(box("brand", 200, textOf([["Brand", { fontFamily: "Template Face" }]])));
+      writeFileSync(join(dir, "pages.json"), JSON.stringify(pages));
+      console.log = () => {};
+      await main(["html", join(ROOT, "fixtures/parity/deck.json"), "--template", dir, "--fonts", cache, "--out", join(dir, "view"), "--copyright", B.copyright, "--assets", B.assetsDirs[0]!]);
+      const html = readFileSync(join(dir, "view/index.html"), "utf8");
+      const data = JSON.parse(/<script type="application\/json" id="od-data">([^]*?)<\/script>/.exec(html)![1]!);
+      expect(data.metrics.filter((m: { family: string }) => m.family === "Template Face").map((m: { weight: number }) => m.weight)).toEqual([400, 700]);
+      expect(html).toContain("@font-face{font-family:'Template Face'");
+    } finally {
+      console.log = print;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 120_000);
+
+  test("固定した見本の行が Google の画像の行と同じ（fixtures/compare の medium を目で確かめた行）", async () => {
+    const want: [string, number, string[]][] = [
+      ["parity", 3, ["長い文は箱の幅で折り返す。", "英数字の語 Lakehouse は切らない"]],
+      ["parity", 5, ["地の文に 太字 と 赤の太字 を交ぜ、一部を 16pt にし、外のリンク と 表のページ を置く。", "段落の中の改行のあとも同じ段落"]],
+      ["parity", 5, ["長い項目は折り返し、2 行目は文字の左端にそろえる。英語の語 Unity Catalog は切らない"]],
+      ["samples", 3, ["太字、赤の太字、大きな文字、外のリンク、構成図のページへのリンク。uv run は地の文の書体のまま", "段落の中の改行"]],
+      ["samples", 7, ["いまのデータベースと、運用・スケール・リリースの課題は。長い項目は", "2 行に折り返し、2 行目は文字の左端にそろえる"]],
+    ];
+    for (const [name, page, lines] of want) {
+      const [p] = await load(name);
+      const got = svgLines(toSvg(p, page - 1, { metrics: fontMetrics(fonts) })).map((s) => s.trimEnd());
+      const at = got.indexOf(lines[0]!);
+      expect({ name, page, lines: got.slice(at, at + lines.length) }).toEqual({ name, page, lines });
+    }
+  });
+
+  test("CLI の画像とブラウザー（createRenderer に書体を渡す・index.html の字幅）が同じ SVG を描く", async () => {
+    for (const name of ["parity", "samples"]) {
+      const [p] = await load(name);
+      const html = toHtml(p, { fonts });
+      const data = JSON.parse(/<script type="application\/json" id="od-data">([^]*?)<\/script>/.exec(html)![1]!);
+      const fromFiles = createRenderer({ fonts }), fromHtml = createRenderer({ metrics: data.metrics });
+      for (let i = 0; i < p.slides!.length; i++) {
+        const cli = toSvg(p, i, { metrics: fontMetrics(fonts) });
+        expect(fromFiles.renderPage(p, i).svg).toBe(cli);
+        expect(fromHtml.renderPage(p, i).svg).toBe(cli);
+      }
+    }
+  });
+
+  test("index.html には使う字だけの WOFF2 を埋め込み、絞る前と同じに描く", async () => {
+    const [p, images] = await load("parity");
+    const html = toHtml(p, { fonts, resolveImage: await imageResolver(p, images) });
+    const faces = [...html.matchAll(/src:url\(data:font\/woff2;base64,([^)]+)\) format\('woff2'\)/g)].map((m) => Buffer.from(m[1]!, "base64"));
+    expect(faces.length).toBe(fonts.length);
+    for (const f of faces) expect(f.subarray(0, 4).toString("latin1")).toBe("wOF2");
+    const packed = fonts.map((f, i) => ({ ...f, data: faces[i]! }));
+    const draft = createRenderer({ fonts: packed }).renderPage(p, 0);
+    expect(draft.svg).toContain("<svg");
+    expect(draft.warnings.some((w) => w.includes("WOFF・WOFF2 は metrics を渡す"))).toBe(true);
+    const measured = createRenderer({ fonts: packed, metrics: fontMetrics(fonts) }).renderPage(p, 0);
+    expect(measured.svg).toBe(toSvg(p, 0, { metrics: fontMetrics(fonts) }));
+    expect(measured.warnings.some((w) => w.includes("字幅がない"))).toBe(false);
+    const before = fonts.reduce((a, f) => a + f.data.length, 0), after = faces.reduce((a, f) => a + f.length, 0);
+    expect(after).toBeLessThan(before / 15); // parity は 11.6 MB → 0.56 MB（Noto Sans JP は字を絞り、Cascadia Mono は丸ごと）
+    // 字形を絞った書体（WOFF2 の中身と同じ表）で描いても、画素は変わらない
+    const used = new Set([...JSON.stringify(p), "●"]);
+    const small = fonts.map((f) => ({ ...f, data: toSfnt(subsetTables(f.data, used)!) }));
+    for (const i of [0, 2, 4, 7, 9]) {
+      const svg = toSvg(p, i, { metrics: fontMetrics(fonts), resolveImage: await imageResolver(p, images) });
+      const [a, b] = await Promise.all([rasterPixels(svg, { size: [800, 450], fonts }), rasterPixels(svg, { size: [800, 450], fonts: small })]);
+      expect({ page: i + 1, same: Buffer.compare(Buffer.from(a.rgba), Buffer.from(b.rgba)) === 0 }).toEqual({ page: i + 1, same: true });
+    }
+  }, 120_000);
+});
+
+describe("保存したテンプレートで組む", () => {
+  test("template save が masters・layouts と装飾の画像を保存し、--template で表紙の装飾まで描く", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "od-tpl-")), real = { ...net };
+    const png = new Uint8Array(readFileSync(join(ROOT, "fixtures/assets/gcp/bigquery.png")));
+    const pages = themePages("navy", { ...loadTheme("navy")!, cover: [{ layout: "Title", tone: "dark" }] }); // 表紙のパターンを 1 つ持つ会社のテンプレート
+    const cover = pages.layouts.find((l) => l.objectId === "theme_cover1")!;
+    cover.objectId = "g_cover"; // Google のレイアウトの ID
+    cover.pageElements.push({ objectId: "deco", size: { width: pt(200), height: pt(100) }, transform: { scaleX: 1, scaleY: 1, translateX: 700, translateY: 20, unit: "PT" },
+      image: { contentUrl: "https://image.invalid/deco?token=secret" } });
+    try {
+      setToken("test");
+      net.fetch = async (url) => {
+        if (url.startsWith("https://image.invalid/")) return new Response(png.slice().buffer, { headers: { "content-type": "image/png" } });
+        expect(url).toContain("fields=presentationId,revisionId,pageSize,masters,layouts");
+        return Response.json({ presentationId: "tpl", revisionId: "A", ...pages });
+      };
+      const file = await saveTemplate("tpl", dir);
+      const saved = readFileSync(file, "utf8");
+      expect(saved).not.toContain("image.invalid"); // 一時 URL は残さない
+      expect(saved).toContain('"contentUrl": "img-1.png"');
+      expect(new Uint8Array(readFileSync(join(dir, "img-1.png")))).toEqual(png);
+
+      const l = await loadDeck(join(ROOT, "fixtures/parity/deck.json"), { ...B, template: dir });
+      const p = presentationOf(l) as Presentation;
+      expect(p.slides![0]!.slideProperties.layoutObjectId).toBe("g_cover");
+      const svg = toSvg(p, 0, { resolveImage: await imageResolver(p, l.deck.images) });
+      expect(svg).toContain(`<image x="700" y="20" width="200" height="100" preserveAspectRatio="xMidYMid meet" href="data:image/png;base64,${Buffer.from(png).toString("base64")}"/>`);
+      expect(toSvg(p, 2, { resolveImage: await imageResolver(p, l.deck.images) })).not.toContain("<image x=\"700\""); // 表紙のレイアウトだけ
+
+      await expect(loadDeck(join(ROOT, "fixtures/parity/deck.json"), { ...B, template: dir, theme: "white" })).rejects.toThrow("テンプレートのテーマは navy");
+      const bad = JSON.parse(saved);
+      bad.layouts[0].pageElements.push({ image: { contentUrl: "../../secret.png" } });
+      await Bun.write(file, JSON.stringify(bad));
+      await expect(loadDeck(join(ROOT, "fixtures/parity/deck.json"), { ...B, template: dir })).rejects.toThrow("フォルダの中の img-N.png");
+    } finally {
+      Object.assign(net, real);
+      setToken(null);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

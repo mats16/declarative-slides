@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { FONT, MONO_DEFAULT } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
+import { readFont, type Metrics } from "@od/core/font";
 import { toSvg, type Presentation, type ResolveImage } from "./svg.ts";
 import { RESVG_WASM, WEBP_DEC_WASM, WEBP_WASM } from "./assets.ts";
 
@@ -70,6 +71,13 @@ export function checkFonts(need: Iterable<string>, fonts: FontFile[]): void {
   const missing = [...need].filter((k) => !have.has(k));
   if (missing.length) throw new OdError(`書体のファイルがない: ${missing.join("、")}（fetchFonts で取ってくるか、fonts に渡す。代わりの書体では描かない）`);
 }
+
+const read = new WeakMap<Uint8Array, Metrics>();
+/** 書体のファイルの字幅（scene が行を決める）。同じファイルは 1 度だけ読む */
+export const fontMetrics = (fonts: FontFile[]): Metrics[] => fonts.map((f) => {
+  if (!read.has(f.data)) read.set(f.data, readFont(f.data, f.family, f.weight));
+  return { ...read.get(f.data)!, family: f.family, weight: f.weight };
+});
 
 /** 外側の svg の width・height を描く大きさにする（200 × 113 のように 16:9 から少し外れる大きさも、そのまま埋める） */
 export const sizeSvg = (svg: string, [w, h]: [number, number]): string => svg.replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, `<svg$1 width="${w}" height="${h}" preserveAspectRatio="none"`);
@@ -143,7 +151,7 @@ export async function renderImages(deck: Presentation, opts: { size?: Size; page
   if (bad.length) throw new OdError(`ページ ${bad.join(", ")} はない（${n} ページ）`);
   const svgs = pages.map((p) => {
     const fonts = new Set<string>();
-    const svg = toSvg(deck, p - 1, { resolveImage: opts.resolveImage, warnings: opts.warnings, fonts });
+    const svg = toSvg(deck, p - 1, { resolveImage: opts.resolveImage, warnings: opts.warnings, fonts, metrics: fontMetrics(opts.fonts) });
     checkFonts(fonts, opts.fonts); // 描く前に、すべてのページの書体を見る
     return svg;
   });

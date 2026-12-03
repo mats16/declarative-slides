@@ -9,6 +9,8 @@
 
 `od-docs`（Google Docs）は、あとで足す。
 
+手元の描画は、書体のファイルの字幅で行を決めてから描く（CLI・ブラウザー・`index.html` で同じ行）。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
+
 ## 今の段階
 
 ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す TS に移しているところ。見た目は Python のまま変えず、`fixtures/python/` の見本（Python が出した解いた形・組む要求・presentations.get の形）と同じになることを確かめる。手元の SVG と Google の差を詰めるのは、その次の段階。進め方は [PORTING.md](PORTING.md)。
@@ -18,7 +20,9 @@ ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す
 ```sh
 od-slides render deck.json --copyright "© 2026 Example, Inc. All rights reserved." --out render   # p-01.webp …（既定は medium の 800×450、品質 80）
 od-slides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
-od-slides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける）
+od-slides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける。書体は使う字だけの WOFF2）
+od-slides template save <テンプレートの URL> --out tpl                # masters・layouts と装飾の画像を保存する
+od-slides render deck.json --copyright … --template tpl --out render  # 保存したテンプレートで、表紙・扉の装飾まで手元で描く
 od-slides serve deck.json --copyright …                            # JSON を直すたびに描き直す
 od-slides build <Google Slides の URL> deck.json --copyright …     # 変わったページだけを組む
 od-slides thumbnails <Google Slides の URL> --size large --lossless --out img

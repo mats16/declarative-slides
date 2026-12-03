@@ -1,0 +1,65 @@
+# 行の決定と描画データを共通にする（#6）
+
+手元の描画（CLI の画像・ブラウザー・`index.html`・`compare`）は、どれも同じ行・ベースライン・書体で描く。行は書体のファイルの字幅で 1 か所（`packages/slides/src/scene.ts`）が決め、形式ごとに折り返さない。
+
+## 構成
+
+```
+design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJson）  →  scene（scene.ts）  →  encoder（svg.ts）
+        └─ Google への要求（Python と同じ）                                        行・ベースライン・字の書体と幅      SVG
+```
+
+- design: JSON のページを配置し、Google への要求と、それを presentations.get の形にしたもの（`presentationOf`）を作る。要素の位置・大きさ、和文の文節で入れる改行（`\v`）、矢印の札の置き場所などはここで決まり、Google と手元の両方が同じ値を使う。
+- scene: presentations.get の形の文字から、行・ベースライン・字ごとの書体と幅を決める（`layoutText`）。表の行の高さも同じ行で決める。
+- encoder: scene の結果を SVG に書くだけ。CLI は resvg で画像にし、ブラウザー（`createRenderer`・`index.html`）は同じ SVG を描く。
+
+決めたこと:
+
+- Google への要求は変えない（Python と同じ出力。AGENTS.md）。Google は要求の改行（`\v`）のほかを自分で折り返すので、scene は Google と同じ字幅（Google Fonts の同じ書体）と同じ折り返しの決まりで行を決め、Google と同じ行にする。すべての行を明示の改行で送る形は、Python との一致を外すので取らない。
+- デザインの選び方は今のテーマの選び方（`deck.json` の `theme`、テンプレートの目印）のまま。デッキに `design` の ID は足さず、schema も変えない。scene は内部の型で、JSON に書かない。デザインを足すときは、design の層が presentations.get の形を作れば、形式ごとの描画は書かなくてよい。
+
+## 書体
+
+- 字幅・ascent・descent は渡した書体のファイル（`fetchFonts` が取る Google Fonts の TTF）から読む（`@od/core/font` の `readFont`。cmap の format 4・12、hmtx、hhea）。Noto Sans JP は upem 1000、ascent 1160、descent 288。今までの字幅の見積もり（`ASCII_EM`）は、この書体の値を 2 桁に丸めたもの。
+- 書体（書体の名前と太さ）がなければ止める（`checkFonts`。ブラウザーでは「書体がない」の印）。代わりの書体では描かない。
+- 字がその書体になければ、渡したほかの書体で字を持つものを名指しして描く（例: Cascadia Mono の中の和文は Noto Sans JP）。同じ太さを優先し、なければ選んだ書体の太さで計測・描画する。resvg・ブラウザーが勝手に選ぶ書体に任せない。どの書体にもない字（絵文字など）は警告を出す。
+- 書体を渡さないとき（`createRenderer()` を書体なしで使う下書き）は、字幅の見積もりで行を決める。ブラウザーに WOFF・WOFF2 を渡す場合は、元の TTF・OTF から読んだ `metrics` も渡す。省くと警告を出し、見積もりで描く。
+
+## 行の高さとベースライン
+
+行の高さは字の大きさ × 1.2 × 行間。ベースラインは、書体の ascent・descent の箱を行の高さに縮めて置き、字の大きさの 2% 上げた位置（Noto Sans JP では行の上から字の大きさの 0.94 倍）。`fixtures/compare` の Google の画像と比べて、違う画素がいちばん少ない値を選んだ（medium の 39 ページの合計）。
+
+| 行の高さ / ベースライン（行の上から） | 0.90 | 0.94 | 0.98 |
+|---|---|---|---|
+| 1.15 | 0.817 | 0.799 | 0.836 |
+| 1.20 | 0.821 | **0.799** | 0.831（今までの値） |
+| 1.25 | 0.831 | 0.812 | 0.838 |
+| 1.30 | 0.844 | 0.826 | 0.849 |
+
+## 3 つの経路の行
+
+- CLI とブラウザー: 同じ scene と同じ字幅なので、同じ SVG になる。`index.html` は使う字の字幅だけを JSON に埋め込み、ブラウザーの中でも同じ行を決める（`scene.test.ts` が parity・samples の全ページで、CLI・書体を渡した `createRenderer`・`index.html` の字幅の 3 つが同じ SVG を描くことを見る）。
+- Google: parity・samples で手元が折り返す段落（parity p3・p5、samples p3・p7）を Google の画像と目で比べ、同じ行だった。`scene.test.ts` がその行を固定する。
+- ブラウザーの実際の幅: SVG の行に engine の幅（`data-od-w`）を書き、`compare --browser` が Chrome の幅との差がいちばん大きい行を `drift` に出す。parity・samples では Chrome が 0.6〜2.3 pt 狭い（行の幅の 0.3% ほど）。engine は字詰め（GPOS の kern）を数えないため（scene.ts の shortcut）。
+- Chrome は既定で続く約物（「）、」「）。」）を字の半分詰める（`text-spacing-trim`）。Google は詰めないので、ビューアーと compare のページでは詰めを止める。止めないと、約物が続く行で 6 pt ずれた。
+
+まだ見ていないこと: 行頭・行末の禁則で行を送る段落は、見本の Google の画像にない（scene.ts の shortcut）。live の見本に足したら Google に合わせる。
+
+## index.html の書体
+
+使う字（デッキの JSON の字と箇条書きの印）だけの WOFF2 を埋め込む（`@od/core/subset`）。字形の番号は変えず、使わない字形の中身だけを空にする。GSUB の置き換えの先（縦書き・異体字・合字）と複合の字形の部品は残す。表は変換せず、まとめて Brotli で縮める（node の `zlib`）。
+
+| 見本 | 書体（TTF） | 埋め込んだ WOFF2 | index.html |
+|---|---|---|---|
+| parity（17 ページ、464 字） | Noto Sans JP 5,570 KB・5,565 KB、Cascadia Mono 384 KB・386 KB | 154 KB・157 KB・124 KB・124 KB | 17.4 MB → 1.91 MB |
+| samples（22 ページ、483 字） | 同じ | 157 KB・160 KB・124 KB・124 KB | 1.87 MB |
+
+- 絞る前後の描画: Chrome で parity の 17 ページを、書体を丸ごと埋め込んだものと絞ったもので撮り、画素がすべて同じだった（2026-12-03、Chrome 158、macOS）。resvg でも同じ画素になることを `scene.test.ts` が見る。
+- 利用許諾: Noto Sans JP・Noto Sans Mono は SIL OFL 1.1。Noto Sans JP の予約名は「Source」で、書体の名前（Noto Sans JP）に含まないので、名前を保ったまま字を絞れる。Cascadia Mono も OFL だが、Microsoft は「Cascadia Code」を予約名にしているので、字を絞らず中身を変えないまま WOFF2 にする（形式を変えるだけなら名前を保てる。OFL-FAQ）。字を絞るのは名前が Noto Sans・Noto Serif の書体だけ（html.ts の shortcut）。ほかのテーマの書体は、許諾を読んでから足す。
+- 太さ: 書体は名前と太さ（400・700）ごとに 1 つずつ埋め込み、SVG の `font-weight` と同じ組を使う。
+
+## テンプレートの装飾
+
+`od-slides template save <テンプレート> --out <フォルダ>`（`saveTemplate`）が、Google のテンプレートの masters・layouts を `pages.json` に、装飾の画像を `img-N.png` などに保存する。画像の一時 URL は残さない。`--template <フォルダ>`（`LoadOpts.template`）を付けて組むと、そのテンプレートの masters・layouts と ID で組み、表紙・扉のレイアウトの写真や図形も手元で描く。テンプレートにテーマの目印があれば、そのテーマで組む（違うテーマを指定すると止める）。`pages.json` の画像はフォルダの中の `img-N.png`・`jpg`・`gif` しか読まない。
+
+組み込みのテーマ（navy・white・blue）は白紙の pptx から作るので装飾がなく、`--template` なしで同じに描ける。会社のテンプレートの表紙・扉の Google の画像との比べは、そのテンプレートで live の見本を組んだときに `fixtures/compare` に足す。
