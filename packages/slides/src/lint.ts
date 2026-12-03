@@ -325,7 +325,9 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
     return defs!.pageLayouts[o.pageLayouts?.[id] ?? "page"] ?? defs!.pageLayouts.page ?? BUILTIN.page!;
   };
   const copyright = strip(typeof t.copyright === "string" ? t.copyright : (o.copyright ?? ""));
-  const crights = new Set([copyright, copyright.replace(CLASSIFICATION, "")].filter(Boolean));
+  // 著作権が空でも機密区分だけのフッターを生成するので、空文字も残す。
+  const crights = new Set([copyright, copyright.replace(CLASSIFICATION, "")]);
+  const isCopyright = (text: string): boolean => !!text && (COPYRIGHT_FOOTER.test(text) || crights.has(text.replace(CLASSIFICATION, "")));
   useFont(font); // 字幅の見積もりはデッキの書体のもの（metrics がないとき）
   const L = new Lines(o.metrics ?? []);
   const dark: boolean[] = [], claims: number[] = [], footSecret: number[] = [];
@@ -389,7 +391,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       const framed = !!(up?.length && uid && (ups.get(uid) ?? []).includes(up.at(-1)!)); // 下の塗りと同じグループの文字（角丸の札）
       const notice = shapeText(e);
       const copyrightShape = Math.abs(b[0]! / EMU - copyrightX) < 0.02 && Math.abs(b[1]! / EMU - copyrightY) < 0.02
-        && (COPYRIGHT_FOOTER.test(notice) || crights.has(notice.replace(CLASSIFICATION, "")));
+        && isCopyright(notice);
       const footer = sh.placeholder?.type === "SLIDE_NUMBER" || copyrightShape
         || (legacyFooter && b[1]! >= (FOOTER.copyright.y - 0.13) * EMU);
       if (e.shape && !footer && !reuse) {
@@ -409,7 +411,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
         for (const para of paras(text)) {
           const pt = ptext(para), st0 = strip(pt);
           if (!st0) continue;
-          const copyrightFooter = footer && (COPYRIGHT_FOOTER.test(st0) || crights.has(st0.replace(CLASSIFICATION, "")));
+          const copyrightFooter = footer && isCopyright(st0);
           if (footer && CONFIDENTIAL.test(pt)) footSecret.push(i);
           const monoPara = para[1].filter(([c]) => strip(c)).every(([, st]) => st.fontFamily === mono);
           if (!copyrightFooter)

@@ -149,6 +149,34 @@ describe("版面とフッター", () => {
     expect((await lint(presentationOf(l), { copyright: notice, pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs })).filter((d) => d.rule === "layout/min-size")).toEqual([]);
   });
 
+  test("lint: 著作権が空でも、生成する機密区分だけのフッターを同じ規則で認識する", async () => {
+    const pages = [join(dir, "classification-1.json"), join(dir, "classification-2.json")];
+    const files = Object.fromEntries(pages.map((f, i) => [f, JSON.stringify({ apiVersion: "slides/v1", kind: "page", type: "page", title: `業績 ${i + 1}`, kicker: "Revenue up 45%", body: [{ type: "text", text: "本文" }] })]));
+    for (const copyright of ["", "Example Corporation", "© 2026 Example, Inc. All rights reserved.", "Example Corporation｜Confidential"]) {
+      for (const name of ["Review", "Review｜Internal Only", "Review|Confidential", "Review｜internal only"]) {
+        const l = await loadDeck({ apiVersion: "slides/v1", kind: "deck", name, pages }, { copyright, files, run: "r0" });
+        const p = presentationOf(l), opts = { copyright, pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs };
+        const google = structuredClone(p), hashes: Record<string, string[]> = {};
+        google.slides.forEach((s: Dict, i: number) => { const hash = String(i).padStart(16, "0"); hashes[p.slides[i].objectId] = [hash]; s.objectId = `remoteh${hash}`; });
+        for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes } })]) {
+          expect(ds.filter((d) => d.rule === "layout/min-size" || d.rule === "layout/copyright-size")).toEqual([]);
+          expect(ds.filter((d) => d.rule === "json/no-source")).toHaveLength(2);
+          expect(ds.filter((d) => d.rule === "json/confidential" && d.page !== 0)).toEqual([]);
+          expect(ds.filter((d) => d.rule === "json/confidential" && d.page === 0)).toHaveLength(name === "Review" && !copyright.endsWith("Confidential") ? 0 : 1);
+        }
+      }
+    }
+    const l = await loadDeck({ apiVersion: "slides/v1", kind: "deck", name: "Review｜Internal Only", pages }, { copyright: "", files, run: "r0" });
+    const p = presentationOf(l), footer = p.slides[0].pageElements.find((e: Dict) => JSON.stringify(e.shape?.text ?? {}).includes("｜Internal Only"));
+    for (const el of footer.shape.text.textElements) if (el.textRun) el.textRun.style.fontSize.magnitude = 8;
+    const opts = { copyright: "", pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs };
+    const ds = await lint(p, opts);
+    expect(ds.filter((d) => d.rule === "layout/copyright-size")).toHaveLength(1);
+    expect(ds.filter((d) => d.rule === "layout/min-size")).toEqual([]);
+    footer.transform.translateY = 3 * EMU;
+    expect((await lint(p, opts)).filter((d) => d.rule === "layout/min-size")).toHaveLength(1);
+  });
+
   test("警告: フッターの copyright と pageNumber の重なり、版面の本文・領域がフッターの行に重なる", async () => {
     const l = await load([PAGE], { footer: { copyright: { w: 11.5 } }, pageLayouts: { tall: { extends: "page", body: { h: 5.6 }, areas: { a: { x: 0, y: 6, w: 2, h: 1.4 } } } } });
     expect(l.deck.warnings).toEqual(["[p0] テーマの footer の copyright と pageNumber が重なる", "[p0] テーマの版面 tall の body が、フッターの行（7.08 in から 0.28 in）に重なる",
