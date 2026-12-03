@@ -266,6 +266,10 @@ test("同じ中身でもファイル名キーで元ページを区別し、一�
       const ds = await run();
       expect(ds.filter((d) => d.rule === "google/edited-text").map((d) => [d.page, d.sourcePage, d.where])).toEqual([[2, 1, "first.json.body[0]"]]);
       expect(ds.find((d) => d.rule === "json/tbd" && d.objectId === changed.objectId)?.where).toBe("first.json.body[0]");
+      const { pageNames, ...withoutNames } = opts.local;
+      const ambiguous = locate(await lint(g, { local: withoutNames }), l.deck);
+      expect(ambiguous.some((d) => d.rule === "google/edited-text")).toBe(false);
+      expect(ambiguous.find((d) => d.rule === "json/tbd")?.where).toBeUndefined();
       for (const key of ["", `k${pageKey("unknown")}`]) {
         g.slides.forEach((s: any) => { s.objectId = s.objectId.replace(/(?:k[0-9a-f]{8})?h[0-9a-f]{16}$/, `${key}h${hash}`); });
         // 同じ run の図形 ID でも、曖昧なページの出典として流用しない。
@@ -280,6 +284,14 @@ test("同じ中身でもファイル名キーで元ページを区別し、一�
       expect((await run()).find((d) => d.rule === "google/edited-text")?.where).toBe("first.json.body[0]");
       g.slides[1].objectId = `${first}k${pageKey("unknown")}h${hash}`;
       expect((await run()).some((d) => d.rule === "google/edited-text")).toBe(false);
+      // 任意のメタデータの省略は矛盾でない。渡した空・部分マップは照合条件になる。
+      const { pageNames: names, ...uniqueWithoutNames } = opts.local;
+      const unique = locate(await lint(g, { local: uniqueWithoutNames }), l.deck);
+      expect(unique.filter((d) => d.rule === "google/edited-text").map((d) => [d.page, d.where])).toEqual([[2, "first.json.body[0]"]]);
+      expect(unique.find((d) => d.rule === "json/tbd")?.where).toBe("first.json.body[0]");
+      g.slides[1].objectId = `${first}k${pageKey("first")}h${hash}`;
+      for (const pageNames of [{}, { second }] as Record<string, string>[])
+        expect((await lint(g, { local: { ...opts.local, pageNames } })).some((d) => d.rule === "google/edited-text")).toBe(false);
       opts.local.deck = local;
     }
   } finally {

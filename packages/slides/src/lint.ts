@@ -101,7 +101,7 @@ export type LintOpts = {
   /** 行を決める書体の字幅（描くときと同じもの）。なければ字幅の見積もり（Python と同じ） */
   metrics?: Metrics[];
   /** p が Google のデッキなら、同じ JSON から組んだ手元のデッキと、そのページの ID → build が付ける中身のハッシュ（pagesOf の 2 つ）。
-   * google の層をかけ、同じハッシュのページで画面で直した文字を見つける。pageNames は Deck.pageNames（ファイル名 → ページ ID）で、保存済みのファイル名キーを照合する */
+   * google の層をかけ、同じハッシュのページで画面で直した文字を見つける。pageNames は Deck.pageNames（ファイル名 → ページ ID）で、渡した場合は保存済みのファイル名キーも照合する。省略時は一意のハッシュだけで照合する */
   local?: { deck: Dict; hashes: Record<string, string[]>; pageNames?: Record<string, string> };
   /** 組むときの警告（Deck.warnings） */
   warnings?: string[];
@@ -517,7 +517,7 @@ function googleLayer(g: Dict, local: NonNullable<LintOpts["local"]>, out: Diagno
       else if (!ph && !(e.objectId ?? "").startsWith(`${run}_`)) hit("google/added-element", i, `build が作っていない要素（画面で足したもの）${hasText(e) ? `「${cut(shapeText(e), 20)}」` : ""}。JSON に書かなければ、このページを組み直すと消える`, e.objectId);
     }
     const savedKey = PAGE_KEY.exec(s.objectId ?? "")?.[1];
-    const candidates = (byHash.get(h) ?? []).filter(([s]) => !savedKey || keys.get(s.objectId) === savedKey);
+    const candidates = (byHash.get(h) ?? []).filter(([s]) => !savedKey || local.pageNames === undefined || keys.get(s.objectId) === savedKey);
     if (candidates.length !== 1) return; // 同じ中身だけでは、元のファイルは決まらない
     const [want, sourcePage] = candidates[0]!;
     sourcePages.set(i, sourcePage);
