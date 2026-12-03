@@ -251,6 +251,7 @@ const SOURCES: Record<string, [string, object]> = {
   "parity-white": ["parity/deck_themes.json", { theme: "white" }],
   "parity-blue": ["parity/deck_themes.json", { theme: "blue" }],
   "parity-template": ["parity/deck_template.json", { template: TPL, themeFiles: [join(TPL, "white.json")] }],
+  "parity-layouts": ["parity/deck_layouts.json", { themeFiles: [join(ROOT, "fixtures/parity/themes/layouts.json")] }], // 版面・装飾の画像（docs/slides-layouts.md）
 };
 const decks: Record<string, Presentation & { images: string[] }> = {};
 const load = async (name: string) => {

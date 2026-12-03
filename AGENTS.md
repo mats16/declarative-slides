@@ -29,7 +29,7 @@ Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. 
 
 - Write against Node APIs (`node:fs`, `node:path`, `node:crypto`, `fetch`); the npm package runs on Node. Bun-only APIs are for `tools/` and tests.
 - The compile modules (`engine.ts`, `theme.ts`, `deck.ts`, `spec/`, `compile.ts`) also go into the browser bundle: they import Node APIs from `#host` and read files through `read.ts`, never from `node:` directly.
-- Keep the resolved form, errors and schema identical to the Python implementation (ai-desktools `skills/build-slides/scripts/`; read only, never edit). Compare JSON by value (Python `2.0` equals JS `2`).
+- For JSON that does not use keys added after the port (theme `footer`・`pageLayouts`, page `pageLayout`・`areas`・`background`, cover `speaker`, image `fit`; docs/slides-layouts.md), keep the resolved form and errors identical to the Python implementation (ai-desktools `skills/build-slides/scripts/`; read only, never edit). Error messages that list the writable keys include the new keys. The schema is compared with `fixtures/slides/schema.json`, no longer with Python's. Compare JSON by value (Python `2.0` equals JS `2`).
 - Deck output is checked against `fixtures/slides/`. If a change alters it, rewrite it with `OD_WRITE_FIXTURES=1 bun test`, then run `bun test` again, and explain why in the PR.
 - Count and index strings with `chars()` from `@od/core/py` (Python indexes code points, JS UTF-16). Slides API indexes stay UTF-16. Use `pyRound` for rounding and `fsum`/`sum` for sums; keep the float operation order.
 - User-facing errors are `OdError` (`@od/core/errors`) with Japanese messages.

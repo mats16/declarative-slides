@@ -32,6 +32,8 @@ export interface DeckTheme {
   themePages?(name: string, t: any): { masters: any[]; layouts: any[] };
   themeReqs?(name: string, t: any, master: any, blank: any, extras: Record<string, any[]>): Req[];
   deckParts?(p: any): [any, any, Record<string, any[]>];
+  /** テーマが footer.pageNumber を書いていれば、位置の違うページ番号の枠を置き直す要求（テーマの目印の違いと別に確かめる） */
+  numberReqs?(t: any, p: any): Req[];
 }
 
 export type Theme = [string, any]; // (名前, テーマの表)
@@ -50,12 +52,14 @@ export function pagesOf(deck: BuildDeck, reqs: Req[]): [string[], Record<string,
     const ks = Object.keys(r);
     if (ks.length !== 1) throw new Error(`要求のキーが 1 つでない: ${ks.join(",")}`);
     const k = ks[0]!, v = r[k];
-    const o: string = v.objectId ?? v.groupObjectId;
+    const o: string = v.objectId ?? v.groupObjectId ?? v.imageObjectId ?? v.pageElementObjectIds?.[0];
     let pg: string;
     if (k === "createSlide") pg = own[o] = own[o + "_n"] = o;
     else if ("elementProperties" in v) pg = own[o] = v.elementProperties.pageObjectId;
     else if (k === "groupObjects") pg = own[o] = own[v.childrenObjectIds[0]]!;
     else pg = own[o]!;
+    if (k === "updatePageElementsZOrder" && v.pageElementObjectIds.some((x: string) => own[x] !== pg)) // Deck は 1 ページの中でしか送らない
+      throw new Error(`重なりの順を変える要素が 2 つのページにまたがる: ${v.pageElementObjectIds.join(",")}`);
     if (pg === undefined) throw new Error(`KeyError: ${o}`); // Python の own[o]
     owner.push(pg);
     (per[pg] ??= []).push(r);
@@ -144,6 +148,8 @@ export function deckImages(p: any, placed: Record<string, string>): Record<strin
 export interface Plan {
   p: any;
   themed: string[];
+  /** ページ番号の枠を置き直す要求（テーマの footer.pageNumber と、デッキの枠の位置が違うもの） */
+  numbered: Req[];
   font: string;
   ids: Record<string, string>;
   keep: Record<string, string>;
@@ -185,6 +191,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
     CLOCK.lap("GET");
   }
   const { themed, q, reqs } = resolveBuild(deck, tools, p, theme);
+  const numbered = theme && tools.numberReqs ? tools.numberReqs(theme[1], p) : [];
   const [owner, digest, links, full] = pagesOf(deck, reqs);
   const olds: string[] = (p.slides ?? []).map((s: any) => s.objectId);
   const have: Record<string, string[]> = {}, keep: Record<string, string> = {};
@@ -261,7 +268,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
   });
   await checkIcons(deck.slides.filter((s) => !(s in keep)).flatMap((s) => [...(deck.icons?.[s] ?? [])]), o.checkedIcons);
   CLOCK.lap("差分を出す");
-  return { p, themed, font: tools.deckFont(q), ids, keep, frozen: new Set([...frozen].filter((s) => s in keep)), body, old, moves,
+  return { p, themed, numbered, font: tools.deckFont(q), ids, keep, frozen: new Set([...frozen].filter((s) => s in keep)), body, old, moves,
     rebuilt: deck.slides.flatMap((s, i) => (s in keep ? [] : [i + 1])) };
 }
 
@@ -384,11 +391,19 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
     const urls: Record<number, string> = {}; // 手元の画像の番号 → Slides API が読める URL
     used = [...new Set([...body.matchAll(/"@IMG(\d+)"/g)].map((m) => Number(m[1])))].sort((a, b) => a - b); // 作り直すページの手元の画像だけを運ぶ
     if (used.length) {
-      const sha: Record<number, string> = {};
-      for (const i of used) sha[i] = createHash("sha256").update(readFileSync(deck.images[i]!)).digest("hex").slice(0, 12);
-      for (const m of [...body.matchAll(/"createImage": \{"objectId": "([^"]+)", "url": "@IMG(\d+)"/g)]) { // 画像の ID の末尾に中身のハッシュを付ける（次の build が見つける）
-        body = body.replaceAll(`"${m[1]}"`, `"${m[1]}i${sha[Number(m[2])]}"`);
+      const sha: Record<number, string> = {}, full: Record<number, string> = {};
+      for (const i of used) sha[i] = (full[i] = createHash("sha256").update(readFileSync(deck.images[i]!)).digest("hex")).slice(0, 12);
+      // fit: cover の画像（枠と同じ比の仮の画像で作り、本物の画像に置き換える）は、本物の画像の中身と仮の画像（枠の比）で ID のハッシュを取る。
+      // 使い回す contentUrl は切り抜いたあとの画素かもしれないので、比の違う枠には使わない。本物が URL の画像なら使い回さない（ハッシュを付けない）
+      const replaced = new Set<string>();
+      for (const m of [...body.matchAll(/"replaceImage": \{"imageObjectId": "([^"]+)", "url": "([^"]+)"/g)]) replaced.add(m[1]!);
+      for (const m of [...body.matchAll(/"createImage": \{"objectId": "([^"]+)", "url": "@IMG(\d+)"/g)]) {
+        const real = new RegExp(`"replaceImage": \\{"imageObjectId": "${m[1]}", "url": "@IMG(\\d+)"`).exec(body);
+        if (replaced.has(m[1]!) && !real) continue;
+        if (real) sha[Number(real[1])] = createHash("sha256").update(full[Number(real[1])]! + full[Number(m[2])]!).digest("hex").slice(0, 12);
+        body = body.replaceAll(`"${m[1]}"`, `"${m[1]}i${sha[Number(real ? real[1] : m[2])]}"`); // 画像の ID の末尾に中身のハッシュを付ける（次の build が見つける）
       }
+      // shortcut: 仮の画像は置き換えたあとデッキに残らないので、使い回せずに毎回運ぶ。仮の画像を使い回せる URL を持てたら外す
       const have = deckImages(x.p, readPlaced(pid)); // 前に組んだ同じ画像の URL（運ぶのと同じ画素）。運ぶと 1 回 4〜5 秒（Drive が pptx を変換する）
       for (const i of used) if (sha[i]! in have) urls[i] = have[sha[i]!]!;
       reused = Object.keys(urls).map(Number);
@@ -397,12 +412,12 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
     }
     const tmpl = body;
     const warmed = quiet(warm(body, o.warmGet)); // 運ぶのと並べる（guard はもう済んでいる）
-    if (x.themed.length) {
-      await write(tools.themeReqs!(theme![0], theme![1], ...tools.deckParts!(x.p)));
+    if (x.themed.length || x.numbered.length) {
+      await write([...(x.themed.length ? tools.themeReqs!(theme![0], theme![1], ...tools.deckParts!(x.p)) : []), ...x.numbered]);
       if (!force) await record(); // 自分の書き込みのリビジョンを残す（このあとページを組めずに止まっても、次の build が取り違えない）
       const shots = `/tmp/slides_${pid.slice(0, 8)}/shots.json`; // ID の変わらないページも色が替わるので、check が前の画像を使わずに全ページを取る
       if (existsSync(shots)) rmSync(shots);
-      net.err(`テーマ ${theme![0]} のファイルの値（${x.themed.join("・")}）を、デッキのマスターに書いた`);
+      net.err(`テーマ ${theme![0]} のファイルの値（${[...x.themed, ...(x.numbered.length ? ["ページ番号の位置"] : [])].join("・")}）を、デッキのマスターに書いた`);
     }
     if (carried) {
       const [got, carrier] = await carried;
@@ -416,9 +431,9 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
     try {
       await write(send);
     } catch (e) { // 前に組んだ画像の URL を Google が読めなかった。運び直して 1 回だけ送り直す（まとめて送った要求は、失敗すれば 1 つも入らない）
-      const bad = e instanceof ApiError ? /requests\[(\d+)\]\.createImage/.exec(e.message) : null;
+      const bad = e instanceof ApiError ? /requests\[(\d+)\]\.(createImage|replaceImage)/.exec(e.message) : null;
       const reusedUrls = new Set(reused.map((i) => urls[i]));
-      if (!(bad && Number(bad[1]) < send.length && reusedUrls.has(send[Number(bad[1])]!.createImage?.url))) throw e;
+      if (!(bad && Number(bad[1]) < send.length && reusedUrls.has(send[Number(bad[1])]![bad[2]!]?.url))) throw e;
       net.err("前に組んだ画像の URL で組めなかったので、画像を運び直して送り直す");
       const [got, carrier] = await carry(reused.map((i) => deck.images[i]!), o.make);
       carriers.push(carrier);
@@ -468,6 +483,7 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
     try {
       const keepRec = Object.fromEntries(Object.entries(readPlaced(pid)).filter(([k]) => now.has(k)));
       for (const r of send) { const v = r.createImage; if (v && IMG_SHA.test(v.objectId)) keepRec[v.objectId] = v.url; }
+      for (const r of send) { const v = r.replaceImage; if (v && IMG_SHA.test(v.imageObjectId)) keepRec[v.imageObjectId] = v.url; } // 置き換えたあとの sourceUrl と比べる
       writePlaced(pid, keepRec);
     } catch (e) {
       if ((e as { code?: unknown }).code === undefined) throw e; // ファイルのエラー（Python の OSError）だけを飲む
@@ -528,6 +544,6 @@ export async function notesChanged(pid: string, deck: BuildDeck): Promise<number
 export async function cmdPlan(pid: string, deck: BuildDeck, tools: DeckTheme, theme: Theme | null, only: Set<string> | null, p?: any, workspace?: string) {
   const screen = (await guard(pid, () => revision(pid), STAMP, "pages.py", { stop: false, workspace })) ?? [];
   const x = await buildPlan(pid, deck, tools, { theme, only, p });
-  return { presentationId: pid, theme: x.themed, rebuild: x.rebuilt, frozen: deck.slides.flatMap((s, k) => (x.frozen.has(s) ? [k + 1] : [])),
+  return { presentationId: pid, theme: [...x.themed, ...(x.numbered.length ? ["ページ番号の位置"] : [])], rebuild: x.rebuilt, frozen: deck.slides.flatMap((s, k) => (x.frozen.has(s) ? [k + 1] : [])),
     kept: Object.keys(x.keep).length - x.frozen.size, remove: x.old.length, moves: x.moves.length, notes: await notesChanged(pid, deck), screen };
 }

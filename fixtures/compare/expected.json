@@ -20,80 +20,84 @@
   {
    "cause": "svg",
    "note": "parity-template: 会社のテンプレート（white、fixtures/compare/parity-template/tpl）の表紙・扉の装飾（直角三角形）も手元で描く（#18 で RIGHT_TRIANGLE を足した）"
+  },
+  {
+   "cause": "engine",
+   "note": "字の左右の余白を 7.2 から 6.79 pt にした（2026-12-03、scene.ts の TEXT_X）。Google は左ぞろえの字を 0.4 pt 左、右ぞろえの字を 0.4 pt 右に描く。残る差: Google の画像全体が手元より large で約 0.3 画素右・0.1 画素下にある（図形の縁と中央ぞろえの字）。縦の字の位置は字の大きさでばらつき（9 pt で +0.3 画素、32 pt 以上で −1 画素）、まだ詰めていない"
   }
  ],
  "parity": {
   "1": {
-   "small": 0.0289,
-   "medium": 0.0116,
+   "small": 0.0296,
+   "medium": 0.011,
    "structure": [],
-   "large": 0.0021
+   "large": 0.0014
   },
   "2": {
-   "small": 0.0136,
-   "medium": 0.006,
+   "small": 0.014,
+   "medium": 0.0053,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0013
+   "large": 0.0008
   },
   "3": {
-   "small": 0.0085,
-   "medium": 0.0154,
+   "small": 0.0083,
+   "medium": 0.0135,
    "structure": [],
-   "large": 0.0044
+   "large": 0.0034
   },
   "4": {
-   "small": 0.0582,
-   "medium": 0.0228,
+   "small": 0.0579,
+   "medium": 0.0221,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0031
+   "large": 0.0026
   },
   "5": {
-   "small": 0.0209,
-   "medium": 0.0173,
+   "small": 0.021,
+   "medium": 0.0156,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0043
+   "large": 0.0037
   },
   "6": {
-   "small": 0.035,
-   "medium": 0.0174,
+   "small": 0.0354,
+   "medium": 0.0165,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0061
+   "large": 0.0054
   },
   "7": {
-   "small": 0.0307,
-   "medium": 0.0161,
+   "small": 0.0311,
+   "medium": 0.0154,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0029
+   "large": 0.0023
   },
   "8": {
-   "small": 0.1062,
-   "medium": 0.0325,
+   "small": 0.1072,
+   "medium": 0.0307,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.004
+   "large": 0.0035
   },
   "9": {
-   "small": 0.0303,
-   "medium": 0.0167,
+   "small": 0.0308,
+   "medium": 0.0155,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0043
+   "large": 0.0036
   },
   "10": {
-   "small": 0.0354,
-   "medium": 0.0215,
+   "small": 0.0366,
+   "medium": 0.0204,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
@@ -103,59 +107,59 @@
      "note": "リンクの下線"
     }
    ],
-   "large": 0.0061
+   "large": 0.0054
   },
   "11": {
-   "small": 0.0165,
-   "medium": 0.0129,
+   "small": 0.0167,
+   "medium": 0.0119,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0035
+   "large": 0.0029
   },
   "12": {
-   "small": 0.0465,
-   "medium": 0.0199,
+   "small": 0.0475,
+   "medium": 0.019,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.005
+   "large": 0.0045
   },
   "13": {
-   "small": 0.0518,
-   "medium": 0.0175,
+   "small": 0.0516,
+   "medium": 0.0168,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.005
+   "large": 0.0044
   },
   "14": {
-   "small": 0.0417,
-   "medium": 0.0265,
+   "small": 0.0425,
+   "medium": 0.0255,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0071
+   "large": 0.0065
   },
   "15": {
-   "small": 0.0585,
-   "medium": 0.0284,
+   "small": 0.0592,
+   "medium": 0.0268,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0081
+   "large": 0.007
   },
   "16": {
-   "small": 0.0602,
-   "medium": 0.0242,
+   "small": 0.0607,
+   "medium": 0.023,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.005
+   "large": 0.0041
   },
   "17": {
-   "small": 0.075,
-   "medium": 0.0306,
+   "small": 0.0758,
+   "medium": 0.0299,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
@@ -165,11 +169,11 @@
      "note": "コネクターの矢印の線と、アイコンの色。resvg は大きな画像を縮めるときに滑らかにしない（ブラウザーと Google は滑らか）"
     }
    ],
-   "large": 0.0052
+   "large": 0.0046
   },
   "18": {
-   "small": 0.0138,
-   "medium": 0.0137,
+   "small": 0.0141,
+   "medium": 0.0125,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
@@ -179,11 +183,11 @@
      "note": "矢印の番号・札・U 字の置き場所は Google と同じ（spec/page.ts が決める）。差は字と矢じりの形だけ"
     }
    ],
-   "large": 0.0041
+   "large": 0.0034
   },
   "19": {
    "small": 0.0048,
-   "medium": 0.0099,
+   "medium": 0.0086,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
@@ -193,11 +197,11 @@
      "note": "禁則の 7 つの段落の行は Google と同じ（小書きのかな・長音も行頭に置かない。scene.ts の NO_START）"
     }
    ],
-   "large": 0.0025
+   "large": 0.0018
   },
   "20": {
-   "small": 0.0078,
-   "medium": 0.016,
+   "small": 0.0067,
+   "medium": 0.0143,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
@@ -207,83 +211,83 @@
      "note": "kern と行に収める余裕（scene.ts の FIT）で、12 の箱の行が Google と同じ。Google は kern を入れた幅が箱を 0.5 pt 超えても収め、1.0 pt 超えると送る"
     }
    ],
-   "large": 0.0027
+   "large": 0.0018
   }
  },
  "samples": {
   "1": {
-   "small": 0.0235,
-   "medium": 0.0081,
+   "small": 0.024,
+   "medium": 0.0075,
    "structure": [],
-   "large": 0.0014
+   "large": 0.001
   },
   "2": {
-   "small": 0.0137,
-   "medium": 0.0055,
+   "small": 0.0143,
+   "medium": 0.0048,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0012
+   "large": 0.0008
   },
   "3": {
-   "small": 0.0147,
+   "small": 0.015,
+   "medium": 0.0095,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.002
+  },
+  "4": {
+   "small": 0.0528,
+   "medium": 0.0198,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0033
+  },
+  "5": {
+   "small": 0.0068,
+   "medium": 0.0092,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0018
+  },
+  "6": {
+   "small": 0.0207,
+   "medium": 0.0102,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.002
+  },
+  "7": {
+   "small": 0.0146,
+   "medium": 0.0107,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0029
+  },
+  "8": {
+   "small": 0.0199,
    "medium": 0.0103,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0023
-  },
-  "4": {
-   "small": 0.0527,
-   "medium": 0.021,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0039
-  },
-  "5": {
-   "small": 0.0072,
-   "medium": 0.0097,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0022
-  },
-  "6": {
-   "small": 0.0201,
-   "medium": 0.0113,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0025
-  },
-  "7": {
-   "small": 0.0146,
-   "medium": 0.012,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0036
-  },
-  "8": {
-   "small": 0.0203,
-   "medium": 0.0111,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0024
+   "large": 0.0019
   },
   "9": {
-   "small": 0.0609,
-   "medium": 0.0262,
+   "small": 0.0621,
+   "medium": 0.025,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0054
+   "large": 0.0048
   },
   "10": {
    "small": 0.0383,
-   "medium": 0.0215,
+   "medium": 0.0208,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
@@ -293,263 +297,386 @@
      "note": "リンクの下線"
     }
    ],
-   "large": 0.0077
+   "large": 0.0071
   },
   "11": {
-   "small": 0.0143,
-   "medium": 0.0126,
+   "small": 0.0142,
+   "medium": 0.0114,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0036
+   "large": 0.0029
   },
   "12": {
-   "small": 0.0233,
-   "medium": 0.0152,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0045
-  },
-  "13": {
-   "small": 0.0127,
-   "medium": 0.0149,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0033
-  },
-  "14": {
-   "small": 0.013,
-   "medium": 0.0175,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.005
-  },
-  "15": {
-   "small": 0.0563,
-   "medium": 0.0223,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0057
-  },
-  "16": {
-   "small": 0.0629,
-   "medium": 0.0222,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0041
-  },
-  "17": {
-   "small": 0.0606,
-   "medium": 0.0209,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0038
-  },
-  "18": {
-   "small": 0.0613,
-   "medium": 0.0261,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0074
-  },
-  "19": {
-   "small": 0.098,
-   "medium": 0.0319,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0065
-  },
-  "20": {
-   "small": 0.0693,
-   "medium": 0.0285,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0057
-  },
-  "21": {
-   "small": 0.0024,
-   "medium": 0.003,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0007
-  },
-  "22": {
-   "small": 0.0728,
-   "medium": 0.023,
-   "structure": [],
-   "large": 0.0038
-  }
- },
- "parity-white": {
-  "1": {
-   "small": 0.029,
-   "medium": 0.0117,
-   "structure": [],
-   "large": 0.0021
-  },
-  "2": {
-   "small": 0.015,
-   "medium": 0.0062,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
-   "large": 0.0013
-  },
-  "3": {
-   "small": 0.0095,
-   "medium": 0.016,
-   "structure": [],
-   "large": 0.005
-  },
-  "4": {
-   "small": 0.059,
-   "medium": 0.0232,
+   "small": 0.024,
+   "medium": 0.0141,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
    "large": 0.0035
   },
-  "5": {
-   "small": 0.0355,
-   "medium": 0.0173,
+  "13": {
+   "small": 0.0135,
+   "medium": 0.0137,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0055
+   "large": 0.0026
   },
-  "6": {
-   "small": 0.0305,
-   "medium": 0.017,
+  "14": {
+   "small": 0.0129,
+   "medium": 0.016,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0041
+  },
+  "15": {
+   "small": 0.0566,
+   "medium": 0.0212,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
    "large": 0.0049
   },
-  "7": {
-   "small": 0.0425,
-   "medium": 0.0219,
+  "16": {
+   "small": 0.063,
+   "medium": 0.021,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.005
+   "large": 0.0033
   },
-  "8": {
-   "small": 0.0768,
-   "medium": 0.0307,
+  "17": {
+   "small": 0.0609,
+   "medium": 0.0196,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0054
+   "large": 0.0031
+  },
+  "18": {
+   "small": 0.0611,
+   "medium": 0.0246,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0063
+  },
+  "19": {
+   "small": 0.098,
+   "medium": 0.0308,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0059
+  },
+  "20": {
+   "small": 0.0684,
+   "medium": 0.0272,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0049
+  },
+  "21": {
+   "small": 0.002,
+   "medium": 0.0026,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0005
+  },
+  "22": {
+   "small": 0.0725,
+   "medium": 0.0224,
+   "structure": [],
+   "large": 0.0034
   }
  },
- "parity-blue": {
+ "parity-white": {
   "1": {
-   "small": 0.0198,
-   "medium": 0.0065,
+   "small": 0.0299,
+   "medium": 0.0111,
    "structure": [],
-   "large": 0.0022
-  },
-  "2": {
-   "small": 0.0095,
-   "medium": 0.0032,
-   "structure": [
-    "google google-only Google だけにある placeholder SLIDE_NUMBER"
-   ],
    "large": 0.0014
   },
+  "2": {
+   "small": 0.0156,
+   "medium": 0.0055,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0008
+  },
   "3": {
-   "small": 0.006,
-   "medium": 0.0135,
+   "small": 0.0092,
+   "medium": 0.014,
    "structure": [],
-   "large": 0.003
+   "large": 0.004
   },
   "4": {
-   "small": 0.05,
-   "medium": 0.016,
+   "small": 0.0588,
+   "medium": 0.0226,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0034
+   "large": 0.003
   },
   "5": {
-   "small": 0.0297,
-   "medium": 0.0146,
+   "small": 0.036,
+   "medium": 0.0164,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0058
+   "large": 0.0047
   },
   "6": {
-   "small": 0.0255,
-   "medium": 0.0119,
+   "small": 0.0311,
+   "medium": 0.0158,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0044
+   "large": 0.0043
   },
   "7": {
-   "small": 0.0398,
-   "medium": 0.0162,
+   "small": 0.0438,
+   "medium": 0.0211,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
    "large": 0.0045
   },
   "8": {
-   "small": 0.0556,
-   "medium": 0.0164,
+   "small": 0.0772,
+   "medium": 0.0301,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0057
+   "large": 0.0048
+  }
+ },
+ "parity-blue": {
+  "1": {
+   "small": 0.0208,
+   "medium": 0.0057,
+   "structure": [],
+   "large": 0.0016
+  },
+  "2": {
+   "small": 0.0099,
+   "medium": 0.0025,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0008
+  },
+  "3": {
+   "small": 0.006,
+   "medium": 0.0118,
+   "structure": [],
+   "large": 0.0022
+  },
+  "4": {
+   "small": 0.0496,
+   "medium": 0.0153,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0029
+  },
+  "5": {
+   "small": 0.0305,
+   "medium": 0.0139,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0051
+  },
+  "6": {
+   "small": 0.026,
+   "medium": 0.011,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0038
+  },
+  "7": {
+   "small": 0.0412,
+   "medium": 0.0154,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.004
+  },
+  "8": {
+   "small": 0.0566,
+   "medium": 0.0159,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "large": 0.0051
   }
  },
  "parity-template": {
   "1": {
    "small": 0.0101,
-   "medium": 0.01,
+   "medium": 0.0089,
    "structure": [],
-   "large": 0.0021
+   "large": 0.0015
   },
   "2": {
    "small": 0.005,
-   "medium": 0.0051,
+   "medium": 0.0046,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0009
+   "large": 0.0008
   },
   "3": {
-   "small": 0.0042,
-   "medium": 0.0047,
+   "small": 0.0046,
+   "medium": 0.0039,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0015
+   "large": 0.0008
   },
   "4": {
-   "small": 0.005,
-   "medium": 0.0036,
+   "small": 0.0051,
+   "medium": 0.0029,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0009
+   "large": 0.0006
   },
   "5": {
-   "small": 0.0095,
-   "medium": 0.016,
+   "small": 0.0092,
+   "medium": 0.014,
    "structure": [],
-   "large": 0.005
+   "large": 0.004
+  }
+ },
+ "parity-layouts": {
+  "1": {
+   "small": 0.0521,
+   "medium": 0.0214,
+   "large": 0.0053,
+   "structure": [],
+   "notes": [
+    {
+     "cause": "google",
+     "note": "fit: cover の画像と背景は、Google の切り抜き（cropProperties）が手元の計算と小数 4 けたで合う（2026-12-03。差は最大 0.0001）"
+    }
+   ]
+  },
+  "2": {
+   "small": 0.0306,
+   "medium": 0.0125,
+   "large": 0.0025,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "3": {
+   "small": 0.0285,
+   "medium": 0.0096,
+   "large": 0.0015,
+   "structure": [
+    "google moved image の y +86.0pt、h -172.0pt",
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "google",
+     "note": "fit を書かない（contain の）画像は、Google が枠を画像の縦横の比に縮める（moved）。手元は枠のまま meet で描くので、見た目は同じ"
+    }
+   ]
+  },
+  "4": {
+   "small": 0.0075,
+   "medium": 0.0049,
+   "large": 0.0009,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "5": {
+   "small": 0.0389,
+   "medium": 0.0158,
+   "large": 0.0018,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "6": {
+   "small": 0.0437,
+   "medium": 0.0155,
+   "large": 0.0021,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "google",
+     "note": "fit: cover の画像と背景は、Google の切り抜き（cropProperties）が手元の計算と小数 4 けたで合う（2026-12-03。差は最大 0.0001）"
+    }
+   ]
+  },
+  "7": {
+   "small": 0.0177,
+   "medium": 0.0094,
+   "large": 0.0024,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER",
+    "google moved image の y +115.2pt、h -230.4pt"
+   ],
+   "notes": [
+    {
+     "cause": "google",
+     "note": "fit を書かない（contain の）画像は、Google が枠を画像の縦横の比に縮める（moved）。手元は枠のまま meet で描くので、見た目は同じ"
+    }
+   ]
+  },
+  "8": {
+   "small": 0.0235,
+   "medium": 0.0076,
+   "large": 0.002,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "google",
+     "note": "fit: cover の画像と背景は、Google の切り抜き（cropProperties）が手元の計算と小数 4 けたで合う（2026-12-03。差は最大 0.0001）"
+    }
+   ]
+  },
+  "9": {
+   "small": 0.0246,
+   "medium": 0.0102,
+   "large": 0.001,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ]
+  },
+  "10": {
+   "small": 0.0434,
+   "medium": 0.013,
+   "large": 0.0042,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER",
+    "google moved image の y +36.6pt、h -73.1pt"
+   ],
+   "notes": [
+    {
+     "cause": "google",
+     "note": "fit を書かない（contain の）画像は、Google が枠を画像の縦横の比に縮める（moved）。手元は枠のまま meet で描くので、見た目は同じ"
+    },
+    {
+     "cause": "google",
+     "note": "fit: cover の画像と背景は、Google の切り抜き（cropProperties）が手元の計算と小数 4 けたで合う（2026-12-03。差は最大 0.0001）"
+    }
+   ]
   }
  }
 }

@@ -39,6 +39,30 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
   const got = await web.compileDeck(deck, { ...o, files });
   expect(got).toEqual(await compileDeck(deck, o));
   expect(got.presentation!.slides!.length).toBe(22);
+  const image = "/virtual/photo.png", imageBytes = readFileSync(join(ROOT, "fixtures/parity/img/wide.png"));
+  for (const compile of [web.compileDeck, compileDeck]) for (const page of [
+    { type: "slide", body: [{ type: "image", src: image, w: 2, h: 4, fit: "cover" }] },
+    { type: "cover", title: "表紙", kicker: "画像", background: { image } },
+    { type: "page", title: "領域", pageLayout: "image-left", areas: { image: [{ type: "image", src: image, fit: "cover" }] } },
+  ]) {
+    const c = await compile(page, { ...B, files: { [image]: imageBytes } });
+    expect(c.presentation).not.toBeNull();
+    const renderedImage = c.presentation!.slides![0]!.pageElements.find((e: any) => e.image).image;
+    expect(renderedImage.contentUrl).toBe(image);
+    if (page.type !== "cover") expect(renderedImage.imageProperties.cropProperties).toBeDefined();
+  }
+  for (const compile of [web.compileDeck, compileDeck]) for (const name of ["hero", "hero-image", "1"]) {
+    const theme = "/virtual/areas.json";
+    const files = { [theme]: JSON.stringify({ apiVersion: "slides/v1", kind: "theme", pageLayouts: { page: { areas: { [name]: { x: 1, y: 2, w: 4, h: 0.5 } } } } }) };
+    const opts = { ...B, theme: "areas", themeFiles: [theme], files };
+    const page = { title: "領域の場所", areas: { [name]: [{ type: "text", text: "領域", h: 1 }] } };
+    const c = await compile(page, opts);
+    expect(c.presentation!.slides![0]!.pageElements.some((e: any) => e.odPath === `/areas/${name}/0`)).toBe(true);
+    expect(c.diagnostics.some((d) => d.path === `/areas/${name}`)).toBe(true);
+    const bad = await compile({ ...page, areas: { [name]: [{ type: "text", text: 1 }] } }, opts);
+    expect(bad.presentation).toBeNull();
+    expect(bad.diagnostics[0]!.path).toBe(`/areas/${name}/0/text`);
+  }
   // 渡していないファイルはホストから読まず、形の誤りとして返す
   const miss = await web.compileDeck(JSON.parse(readFileSync(deck, "utf8")), o);
   expect(miss.presentation).toBeNull();

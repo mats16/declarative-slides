@@ -18,7 +18,7 @@ import {
   BLANK_PPTX, DIVIDER, PAIRS, alias, alignDecor, audit, bgTone, check, decor, fix, measured, pageOk, palette, pick, shift, specimen, styles, template, textW, theme,
   themePairs, tone,
 } from "../src/template.ts";
-import { THEME_MARK, deckParts, readTheme, state, themeDiff, themeNames, themePages, themeReqs, useBrand, useLayouts, type Dict } from "../src/theme.ts";
+import { THEME_MARK, deckParts, readTheme, state, themeDiff, themeFrom, themeNames, themePages, themeReqs, useBrand, useLayouts, type Dict } from "../src/theme.ts";
 import { BUILTIN_THEMES } from "../src/assets.ts";
 
 const fx = (f: string) => JSON.parse(readFileSync(new URL(`../../../fixtures/template/${f}`, import.meta.url), "utf8"));
@@ -382,6 +382,27 @@ describe("template", () => {
     expect(g.pres.slides.map((s: Dict) => s.objectId)).not.toContain("keep_slide");
     const pub = g.calls.filter(([m, u]) => m === "PATCH" && u.includes("fields=id") && !u.includes("revisions")).map((c) => c[2]).find((b) => "properties" in b);
     expect(pub).toEqual({ description: "acme の色", properties: { "adf.old": null, "adf.theme": "acme" } });
+  });
+
+  test("版面: パターンの pageLayout は測り直しても残り（measured・書き戻すテーマのファイル・目印）、ページ番号の枠は footer.pageNumber に置く", async () => {
+    const t0 = JSON.parse(readFileSync(file, "utf8"));
+    const lay = { ...t0, cover: [{ layout: "Title Slide", pageLayout: "cover-right" }], footer: { pageNumber: { x: 11.5, y: 7.0, w: 1.2 } },
+      pageLayouts: { page: { title: { y: 0.3 } }, "cover-right": { extends: "cover", title: { x: 7.0, y: 2.3, w: 5.5 } } } };
+    writeFileSync(file, JSON.stringify(lay));
+    try {
+      const g = new FakeGoogle();
+      const r = await run(g, { fromBase: true });
+      expect(r.theme.cover).toEqual([{ layout: "Title Slide", pageLayout: "cover-right", w: 7.08, tone: "light" }]);
+      const back = JSON.parse(readFileSync(join(themes, "acme.json"), "utf8"));
+      expect([back.cover, back.pageLayouts, back.footer]).toEqual([r.theme.cover, lay.pageLayouts, lay.footer]);
+      expect(g.els().find((e) => e.objectId === "lc_n")!.description).toBe("ai-deck-factory layout=cover:1 w=7.08 tone=light pageLayout=cover-right");
+      const tf = themeFrom({ masters: g.pres.masters, layouts: g.pres.layouts });
+      expect([tf.cover[0].pageLayout, tf.pageLayouts, tf.footer]).toEqual(["cover-right", lay.pageLayouts, lay.footer]);
+      const num = g.reqs("updatePageElementTransform").find((x) => x.updatePageElementTransform.objectId === "m1_n")!.updatePageElementTransform.transform;
+      expect([num.translateX, num.translateY, num.scaleX]).toEqual([Math.round(11.5 * EMU), Math.round(7.1 * EMU), 1.2]);
+    } finally {
+      writeFileSync(file, JSON.stringify(t0));
+    }
   });
 
   test("元のテンプレートから作る: ページの大きさを確かめて複製する。大きさが違えば何も作らない", async () => {

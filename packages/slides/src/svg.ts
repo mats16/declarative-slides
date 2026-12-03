@@ -1,7 +1,7 @@
 // presentations.get の形のデッキを、1 ページずつ SVG にする（DOM もファイルもネットも使わない。node でもブラウザでも同じに動く）。
 // 行・ベースライン・字の書体は scene.ts が決め、ここは描くだけ（CLI の画像とブラウザーが同じ行になる）。
 import type { Metrics } from "@od/core/font";
-import { Faces, LINE, drawSize, layoutText, paragraphs, pt, shapeTextFrame, size, type Piece } from "./scene.ts";
+import { Faces, LINE, TEXT_X, drawSize, layoutText, paragraphs, pt, shapeTextFrame, size, type Piece } from "./scene.ts";
 
 export { pt };
 
@@ -25,7 +25,7 @@ export interface SvgOptions {
 
 const EMU_PT = 12700;
 // 表のセルの余白。上下は Google の large の画像で測った（行の高さ = 字の行の高さ + 14.4 pt）。shortcut: 左右は見積もりのまま。Google の画像で測る
-const CELL_X = 7.2, CELL_Y = 7.2;
+const CELL_X = TEXT_X, CELL_Y = 7.2;
 const KAPPA = 0.5522847498;
 
 /** XML に書けない字（\v などの制御文字）を除いてエスケープする */
@@ -294,8 +294,15 @@ function drawImage(ctx: Ctx, e: Obj, m: M, src: Obj): string {
     ctx.warn(`画像を描けなかった（${e.objectId}: ${String(ref).slice(0, 80)}）`);
     return `<rect x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" fill="#000000" fill-opacity="0.06" stroke="#000000" stroke-opacity="0.2" stroke-width="0.75" stroke-dasharray="3 2"/>`;
   }
-  // Google は画像を、縦横の比を保って枠の中ほどに収める
-  return `<image x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" preserveAspectRatio="xMidYMid meet" href="${esc(url)}"/>`;
+  const c = src.imageProperties?.cropProperties;
+  if (c && ["leftOffset", "rightOffset", "topOffset", "bottomOffset"].some((k) => c[k])) { // 切り抜いた残りを枠いっぱいに描く（Google から読んだデッキと、fit: cover の手元の画像）
+    const l = c.leftOffset ?? 0, r = c.rightOffset ?? 0, t = c.topOffset ?? 0, bo = c.bottomOffset ?? 0;
+    const fw = b.w / (1 - l - r), fh = b.h / (1 - t - bo);
+    return `<svg x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" overflow="hidden"><image x="${num(-l * fw)}" y="${num(-t * fh)}" width="${num(fw)}" height="${num(fh)}" preserveAspectRatio="none" href="${esc(url)}"/></svg>`;
+  }
+  // Google は画像を、縦横の比を保って枠の中ほどに収める。CENTER_CROP で置き換えた URL の画像は、枠を埋めて中央で切る（比が分からず cropProperties がない）
+  const fit = src.imageReplaceMethod === "CENTER_CROP" ? "slice" : "meet";
+  return `<image x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}" preserveAspectRatio="xMidYMid ${fit}" href="${esc(url)}"/>`;
 }
 
 function drawTable(ctx: Ctx, e: Obj, m: M): string {

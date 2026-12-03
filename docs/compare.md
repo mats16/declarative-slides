@@ -39,6 +39,7 @@ od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/
 | `parity` | `fixtures/parity/deck.json`（20 ページ） | `template navy --from-base` |
 | `samples` | `fixtures/samples/deck.json`（22 ページ） | `template navy --from-base` |
 | `parity-white`・`parity-blue` | `fixtures/parity/deck_themes.json`（8 ページ。テーマを書かない） | `template white --from-base`・`template blue --from-base` |
+| `parity-layouts` | `fixtures/parity/deck_layouts.json`（10 ページ。版面・フッター・領域・背景・画像の fit。テーマは `fixtures/parity/themes/layouts.json`） | `template layouts --from-base`。2026-12-03 に組んだ |
 | `parity-template` | `fixtures/parity/deck_template.json`（表紙・扉 2 つずつと本文 1 ページ） | 装飾のある会社のテンプレート（white）。`template save` で `parity-template/tpl` に保存し、そのテーマのファイル（`white.json`）も置いた |
 
 2026-12-03 に、箱の背景と文字の枠をグループにした今の構造（[slides-text-shape-grouping.md](slides-text-shape-grouping.md)）で 5 つとも組み直し、3 つの大きさを取り直した。前の構造と画像が変わったのは、円柱のあるページ（parity p4・p14〜16、white・blue p4）と矢羽根（CHEVRON・HOME_PLATE）のある samples p3 だけだった。前は字をこれらの図形の中に書いていて、Google は字を図形ごとの文字の枠（円柱ならふたの下）に置いていた。今は字を重ねた四角の枠に書くので、手元と同じ位置になる。ほかのページはファイルまで同じ。
@@ -51,13 +52,14 @@ od-slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/
 
 | 見本 | small | medium | large |
 |---|---|---|---|
-| parity（20 ページ） | 0.48–10.62%（中央 3.50%） | 0.60–3.25%（中央 1.74%） | 0.13–0.81%（中央 0.43%） |
-| samples（22 ページ） | 0.24–9.80%（中央 2.35%） | 0.30–3.19%（中央 1.75%） | 0.07–0.77%（中央 0.38%） |
-| parity-white（8 ページ） | 0.95–7.68%（中央 3.55%） | 0.62–3.07%（中央 1.73%） | 0.13–0.55%（中央 0.50%） |
-| parity-blue（8 ページ） | 0.60–5.56%（中央 2.97%） | 0.32–1.64%（中央 1.46%） | 0.14–0.58%（中央 0.44%） |
-| parity-template（5 ページ） | 0.42–1.01%（中央 0.50%） | 0.36–1.60%（中央 0.51%） | 0.09–0.50%（中央 0.15%） |
+| parity（20 ページ） | 0.48–10.72%（中央 3.33%） | 0.53–3.07%（中央 1.60%） | 0.08–0.70%（中央 0.35%） |
+| samples（22 ページ） | 0.20–9.80%（中央 2.40%） | 0.26–3.08%（中央 1.50%） | 0.05–0.71%（中央 0.32%） |
+| parity-white（8 ページ） | 0.92–7.72%（中央 3.35%） | 0.55–3.01%（中央 1.61%） | 0.08–0.48%（中央 0.42%） |
+| parity-blue（8 ページ） | 0.60–5.66%（中央 2.83%） | 0.25–1.59%（中央 1.28%） | 0.08–0.51%（中央 0.33%） |
+| parity-template（5 ページ） | 0.46–1.01%（中央 0.51%） | 0.29–1.40%（中央 0.46%） | 0.06–0.40%（中央 0.08%） |
+| parity-layouts（10 ページ） | 0.75–5.21%（中央 2.96%） | 0.49–2.14%（中央 1.14%） | 0.09–0.53%（中央 0.21%） |
 
-（表の行の伸び・箇条書きの印・円柱のふた・行間の配り方を large に合わせたあとの値。前は parity の large が中央 0.52%、合計 15.0%。small は parity p8・samples p9・p22 だけ 0.2% 以内で増えた）
+（2026-12-03 に、字の左右の余白を large に合わせたあとの値（[rendering.md](rendering.md) の「字の左右の余白」）。large の合計は 6 つの見本で 27.67% → 23.05%、medium は 116.24% → 108.90%。small は 243.28% → 245.38% で、29 ページが 0.14% 以内で増えた。その前に、表の行の伸び・箇条書きの印・円柱のふた・行間の配り方を large に合わせた）
 
 ## どの大きさで合わせるか
 

@@ -106,8 +106,9 @@ export function tableH(widths: number[], rows: unknown[][], size = 11, rowH: num
   return sum(hs);
 }
 
-export function bandH(head: string, sub: string | null = null): number {
-  const avail = W - 2 * BAND_PAD_X;
+/** 結論バンドの高さ。w は版面の本文の幅（バンドの幅） */
+export function bandH(head: string, sub: string | null = null, w = W): number {
+  const avail = w - 2 * BAND_PAD_X;
   return 2 * BAND_PAD_Y + estLines(head, avail, 13, false, true) * 0.25 + (sub ? estLines(sub, avail, 11) * 0.21 : 0);
 }
 

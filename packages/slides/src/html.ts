@@ -110,6 +110,6 @@ export async function htmlSlides(input: DeckInput, o: Partial<LoadOpts> & { font
   const p0 = presentationOf(l) as Presentation;
   const fonts = await deckFonts(o.fontsDir ?? FONTS_DIR, l, p0);
   const metrics = fonts.map((f) => readFont(f.data, f.family, f.weight));
-  const { presentation: p, diagnostics } = localDeck(l, locate(await lint(p0, { copyright: opts.copyright, metrics, warnings: l.deck.warnings }), l.deck));
+  const { presentation: p, diagnostics } = localDeck(l, locate(await lint(p0, { copyright: opts.copyright, metrics, warnings: l.deck.warnings, pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs }), l.deck));
   return toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images, o.files), title: o.title ?? l.deck.name, diagnostics });
 }

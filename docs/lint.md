@@ -69,6 +69,7 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 | 横向きの矢印が両側の箱の上下の中央にない・箱の列の間の矢印が上か下の箱に近い | layout | `layout/arrow-mid` `layout/axis-near` | TS |
 | 文字が枠の下からはみ出し、下の文字に重なる見込み・本文が 8 行を超える見込み・見出しかリードが 2 行の見込み | layout | `layout/text-over` `layout/body-lines` `layout/two-lines` | TS（行は scene で数える） |
 | （Python にない）塗りの箱から字がはみ出す・ページからはみ出す | layout | `layout/text-overflow` `layout/off-page` | TS だけ |
+| （Python にない）画像の上の文字。半透明の塗りを黒と白の画像に重ねた地の輝度の範囲に文字の色が入れば警告し、外なら近いほうの端とのコントラストを `layout/contrast` で見る（docs/slides-layouts.md） | layout | `layout/text-on-image` | TS だけ |
 | （Python にない）画面で足したページ・要素、直した文字、レイアウト、プレースホルダー、テーマの目印 | google | `google/added-page` `google/added-element` `google/edited-text` `google/layout` `google/placeholder` `google/theme-mark` | TS だけ |
 | 話す資料の字数・提供ステージの札・濃紺の地のコード・点線の角丸・赤の囲みの線・結論バンドの数と言い直し・キッカー | json | — | Python のまま |
 | 本文の下・箱の中・中ほどの空き・列のずれ・線の格子・淡色の帯・コードの箱の上の見出し・濃紺の箱の上の NAVY_BLOCK | layout | — | Python のまま |

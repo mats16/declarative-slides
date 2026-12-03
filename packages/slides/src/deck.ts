@@ -1,17 +1,20 @@
 // ページを組む要求（batchUpdate）を貯める Deck（build_slides.py の class Deck・make_deck・iconify を写した）。Google の API は呼ばない。
 // 部品のメソッドは (ページ, 引数の dict) で呼ぶ。引数の名前は Python の引数のまま（解いた形の els の call と同じ。spec_page が getattr(d, call)(sid, **kw) で呼ぶ）。
-import { resolve } from "#host";
+import { fitImage, resolve } from "#host";
+import { lum } from "@od/core/color";
 import { COPYRIGHT_PT, FONT, TEXT, WHITE } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
 import { strip, sum } from "@od/core/py";
 import { emWidth, estLines, phraseParts, wrapLines, type Part, type Parts } from "@od/core/text";
 import {
-  ALIGN, BAND_BOTTOM, BAND_PAD_X, BG, CARD, CARD_DOWN, CORNER_RADIUS, CORNERS, EMPH_PT, HEAD, INSET, NAVY, NUM, NUM_SHAPES, ON_RED, PANEL, RED, RED_ON_NAVY,
-  RED_TEXT, RULE, SHAPES, SITE, SUB, SUB_ON_NAVY, TERM_BAR, TERM_GAP, TERM_LIGHTS, TONES, VALIGN, W, X, Y_FOOT, Y_KICK, Y_LEAD, Y_SRC, Y_TITLE,
+  ALIGN, BAND_PAD_X, BG, CARD, CARD_DOWN, CORNER_RADIUS, CORNERS, EMPH_PT, HEAD, INSET, NAVY, NUM, NUM_SHAPES, ON_RED, PANEL, RED, RED_ON_NAVY,
+  RED_TEXT, RULE, SHAPES, SITE, SUB, SUB_ON_NAVY, TERM_BAR, TERM_GAP, TERM_LIGHTS, TONES, VALIGN, W, X,
 } from "./consts.ts";
+import { BUILTIN, COVER_TITLE_GAP, LEAD_AT, pageLayoutOf, SECTION_SUB_GAP, SECTION_TITLE_GAP, snap, TITLE_GAP, type LayoutDefs, type PageLayout } from "./layouts.ts";
 import { allBold, bandH, cardGrow, cardH, cardItems, cardPx, cardTop, cellParts, numW, specPlain, tableGrid, tableH, type Cell } from "./measure.ts";
 import { emu, hexOf, monoReqs, numberStyle, numInk, paint, place, pt, runStyle, state, type Dict } from "./theme.ts";
 import type { SpecSources } from "./spec/files.ts";
+import { imageRatio } from "./spec/page.ts";
 
 type Num = number;
 type Color = string;
@@ -51,6 +54,16 @@ export function renderIcon(name: string, _color: string): string {
   throw new OdError(`react-icons のアイコン（${name}）は組めない。Iconify の名前（${guess}）に書き換え、https://icon-sets.iconify.design/ で同じ図柄か確かめる`);
 }
 
+/** 縦横の比が w:h の、灰色 1 色の仮の PNG のパス（#host の fitImage。Node は一時フォルダに書く。ブラウザーはパスだけで、手元の描画は置き換えたあとの本物の画像を読む）。
+ * fit: cover の画像を枠の大きさで作るため（Slides の createImage は画像の比で枠を縮めるので、枠と同じ比の画像で作ってから、本物の画像に CENTER_CROP で置き換える）。 */
+export const fitPng = (w: Num, h: Num): string => fitImage(w, h);
+
+/** ページの背景（JSON の background。image は解いたパスか URL） */
+export type Background = { image: string; fit?: "cover" | "contain"; overlay?: { color: Color; opacity: Num }; tone?: "dark" | "light" };
+/** 背景の地の明るさ。tone を書かなければ overlay の色の明るさ、overlay もなければ null（ページの決め方のまま） */
+export const backgroundTone = (b: Background): "dark" | "light" | null =>
+  b.tone ?? (b.overlay ? (lum(hexOf(b.overlay.color)) < 0.179 ? "dark" : "light") : null); // 0.179 は白と黒のコントラストが等しくなる輝度
+
 let lastRun = 0;
 /** Deck の ID の先頭。ミリ秒の時刻で、同じプロセスの中でも繰り返さない。 */
 export function newRun(): string {
@@ -78,6 +91,8 @@ export class Deck {
   notes: Record<string, string> = {};
   slides: string[] = [];
   images: string[] = [];
+  /** cover の手元の画像の比率。仮想ファイルを解放したあとも localJson が切り抜きを計算できるよう、組む間に読む */
+  imageRatios: Record<number, number | null> = {};
   /** 使った Iconify のアイコンの名前（組む前に checkIcons が確かめる） */
   icons: Record<string, Set<string>> = {};
   n = 0;
@@ -109,6 +124,18 @@ export class Deck {
   specSources: Record<string, SpecSources> = {};
   /** 最後に戻った部品の、矢印をつなぐ図形の ID（グループにはつなげないので、箱と同じ大きさの図形）。何も描かなければ null */
   anchor: string | null = null;
+  /** ページの ID → 版面の名前（lint が本文の領域を引く） */
+  pageLayouts: Record<string, string> = {};
+  /** 組んだときの版面とフッターの値（組み込みとテーマを合わせたもの。lint に渡す） */
+  layoutDefs: LayoutDefs = state.layouts;
+  /** ページの ID → 版面（結論バンドと出典の行の位置） */
+  private lay: Record<string, PageLayout> = {};
+  /** ページの ID → 背景の地の明るさ（文字とフッターの色） */
+  private tones: Record<string, "dark" | "light"> = {};
+  /** ページの ID → いちばん下に送る背景の要素（finish で送る。表紙と扉の領域の部品より下にする） */
+  private backs: Record<string, string[]> = {};
+  /** グループが finish で作られてから下に送る領域の要素 */
+  private lower: string[][] = [];
 
   name: string;
 
@@ -132,29 +159,70 @@ export class Deck {
   }
 
   // ---- ページ ----
-  slide({ bg = BG as Color | null, foot = true, layout = "@LAYOUT" }: { bg?: Color | null; foot?: boolean; layout?: string } = {}): string {
+  slide({ bg = BG as Color | null, foot = true, layout = "@LAYOUT", pageLayout = null, background = null }: { bg?: Color | null; foot?: boolean; layout?: string; pageLayout?: string | null; background?: Background | null } = {}): string {
     const sid = this.oid();
     this.slides.push(sid);
+    const name = pageLayout ?? "page";
+    this.pageLayouts[sid] = name;
+    this.lay[sid] = this.layoutDefs.pageLayouts[name] ?? BUILTIN.page!;
     if (bg === NAVY) this.dark.add(sid);
     if (!foot) this.nofoot.add(sid);
     this.reqs.push({ createSlide: { objectId: sid, slideLayoutReference: { layoutId: layout }, placeholderIdMappings: [{ layoutPlaceholder: { type: "SLIDE_NUMBER" }, objectId: sid + "_n" }] } });
     if (bg) this.reqs.push({ updatePageProperties: { objectId: sid, pageProperties: { pageBackgroundFill: { solidFill: { color: paint(bg) } } }, fields: "pageBackgroundFill" } });
+    if (background) this.background(sid, background);
     return sid;
   }
 
-  /** 表紙・扉のパターン n のページを作る。戻り: [ページ, 文字の幅, 文字の色 TONES]。 */
-  variant(kind: string, n: number): [string, number, [string, string, string, string]] {
-    const vs = state.variants[kind] ?? new Map<number, [number | null, string]>();
+  /** ページの全面に画像を敷き、overlay があれば半透明の色の四角を重ねる。finish で、ページのいちばん下（ページ番号の枠より下）に送る。
+   * 代替テキストは付けない（装飾なので、スクリーンリーダーに読ませない）。 */
+  background(sid: string, b: Background): void {
+    const pw = 12192000 / 914400, ph = 6858000 / 914400; // Slides の 16:9 のページ（13.33 × 7.5 in）
+    const ids = [this.image(sid, { src: b.image, x: 0, y: 0, w: pw, h: ph, fit: b.fit ?? "cover" })];
+    if (b.overlay) {
+      const e = this._add(sid, this.oid());
+      this.reqs.push(
+        { createShape: { objectId: e, shapeType: "RECTANGLE", elementProperties: place(sid, 0, 0, pw, ph) } },
+        { updateShapeProperties: { objectId: e, shapeProperties: { shapeBackgroundFill: { solidFill: { color: paint(b.overlay.color), alpha: b.overlay.opacity } }, outline: { propertyState: "NOT_RENDERED" } },
+          fields: "shapeBackgroundFill,outline" } },
+      );
+      ids.push(e);
+    }
+    this.backs[sid] = ids;
+    const tone = backgroundTone(b);
+    if (tone) { // 地の明るさでフッターとページ番号の色を決める
+      this.tones[sid] = tone;
+      this.footc[sid] = TONES[tone]![3];
+      if (tone === "dark") this.dark.add(sid);
+      else this.dark.delete(sid);
+    }
+  }
+
+  /** mark のあとに作った一番上の階層の要素を、ページのいちばん下に送る（表紙と扉の領域の部品を、タイトルより下にする）。背景は finish でさらに下に送る。 */
+  toBack(sid: string, m: number): void {
+    const ids = (this.top[sid] ?? []).slice(m);
+    if (ids.length) this.lower.push(ids);
+  }
+
+  /** 表紙・扉のパターン n のページを作る。戻り: [ページ, 文字の幅, 文字の色 TONES, 版面]。
+   * 文字の枠の幅は、テーマの版面に書いた title.w、パターンの w（テンプレートの置き物の手前まで）、W の順。 */
+  variant(kind: "cover" | "section", n: number, background: Background | null = null): [string, number, [string, string, string, string], PageLayout] {
+    const vs = state.variants[kind] ?? new Map<number, [number | null, string, string | null]>();
     if (!(vs.size ? vs.has(n) : n === 1)) {
       const have = [...vs.keys()].sort((a, b) => a - b).map((i) => `${i}（地: ${vs.get(i)![1]}）`).join(", ") || "1";
       throw new OdError(`${kind === "cover" ? "表紙" : "扉"}のパターン ${n} がない（テンプレートにあるのは ${have}。見本のページで番号を見る）`);
     }
-    if (!vs.size) return [this.slide({ bg: NAVY }), W + 2 * INSET, TONES.dark!];
-    const [w, tone] = vs.get(n)!;
-    const s = this.slide({ bg: null, layout: `@${kind.toUpperCase()}${n}` });
-    this.footc[s] = TONES[tone]![3];
-    if (tone === "dark") this.dark.add(s);
-    return [s, w || W + 2 * INSET, TONES[tone]!];
+    const [pw, tone0, name] = vs.size ? vs.get(n)! : [null, "dark", null];
+    const l = this.layoutDefs.pageLayouts[name ?? kind] ?? BUILTIN[kind]!;
+    const s = vs.size ? this.slide({ bg: null, layout: `@${kind.toUpperCase()}${n}`, pageLayout: name ?? kind, background }) : this.slide({ bg: NAVY, pageLayout: name ?? kind, background });
+    const tone = this.tones[s] ?? tone0; // 背景の地の明るさが、パターンの地に勝つ
+    if (vs.size && !this.tones[s]) {
+      this.footc[s] = TONES[tone]![3];
+      if (tone === "dark") this.dark.add(s);
+    }
+    const tw = l.title.w !== undefined ? l.title.w + 2 * INSET : pw || W + 2 * INSET;
+    if (l.title.w !== undefined && pw && l.title.x + l.title.w + INSET > X - INSET + pw + 0.01)
+      this.warn(`${kind === "cover" ? "表紙" : "扉"}のタイトル（版面 ${name ?? kind} の title）が、テンプレートの置き物に重なる見込み（右端 ${snap(l.title.x + l.title.w + INSET)} in > パターンの幅の右端 ${snap(X - INSET + pw)} in）`);
+    return [s, tw, TONES[tone]!, l];
   }
 
   note(sid: string, text: string): void {
@@ -514,16 +582,21 @@ export class Deck {
   }
 
   /** src は PNG・JPG・GIF の URL か、手元の画像のパス（build のときに Slides API が読める URL にする）。 */
-  image(sid: string, o: { src: string; x: Num; y: Num; w: Num; h: Num; alt?: string | null }): string {
-    const { x, y, w, h, alt = null } = o;
+  image(sid: string, o: { src: string; x: Num; y: Num; w: Num; h: Num; alt?: string | null; fit?: "contain" | "cover" | null }): string {
+    const { x, y, w, h, alt = null, fit = null } = o;
     let src = o.src;
     const e = this._add(sid, this.oid());
     if (src.startsWith("http") && /\.svg($|[?#])/i.test(src)) throw new OdError(`Slides API は SVG の URL を読めない: ${src}。png(<URL>) で PNG の URL にする（../images.md）`);
     if (!src.startsWith("http")) {
       this.images.push(resolve(src));
+      if (fit === "cover") this.imageRatios[this.images.length - 1] = imageRatio(src);
       src = `@IMG${this.images.length - 1}`;
     }
-    this.reqs.push({ createImage: { objectId: e, url: src, elementProperties: place(sid, x, y, w, h) } });
+    if (fit === "cover") { // 枠と同じ比の仮の画像で作り、同じ束の中で本物の画像に置き換える（枠を埋め、はみ出しを中央で切る）
+      this.images.push(fitPng(w, h));
+      this.reqs.push({ createImage: { objectId: e, url: `@IMG${this.images.length - 1}`, elementProperties: place(sid, x, y, w, h) } },
+        { replaceImage: { imageObjectId: e, url: src, imageReplaceMethod: "CENTER_CROP" } });
+    } else this.reqs.push({ createImage: { objectId: e, url: src, elementProperties: place(sid, x, y, w, h) } });
     if (alt) this.reqs.push({ updatePageElementAltText: { objectId: e, title: alt, description: alt } });
     return e;
   }
@@ -548,54 +621,63 @@ export class Deck {
     }
   }
 
-  page({ title, lead = null, kicker = null }: { title: string; lead?: string | null; kicker?: string | null }): string {
-    const sid = this.slide();
-    if (kicker) this.fieldText(sid, "kicker", { x: X - INSET, y: Y_KICK, w: W + 2 * INSET, h: 0.26, parts: kicker, size: 11, color: RED_TEXT, bold: true });
+  page({ title, lead = null, kicker = null, pageLayout = null, background = null }: { title: string; lead?: string | null; kicker?: string | null; pageLayout?: string | null; background?: Background | null }): string {
+    const t = pageLayoutOf(this.layoutDefs, pageLayout, "page").title, tw = t.w!;
+    const sid = this.slide({ pageLayout, background });
+    const dark = this.tones[sid] === "dark"; // 暗い背景の画像の上は、表紙と同じ色
+    const [head, accent, ink] = dark ? [TONES.dark![0], TONES.dark![1], WHITE] : [HEAD, RED_TEXT, TEXT];
+    if (kicker) this.fieldText(sid, "kicker", { x: t.x - INSET, y: t.y, w: tw + 2 * INSET, h: 0.26, parts: kicker, size: 11, color: accent, bold: true });
     let sz = 24; // 1 行に収まらなければ 18pt まで縮め、警告する
-    while ((emWidth(title, false, true) * sz) / 72 > W && sz > 18) sz -= 0.5;
+    while ((emWidth(title, false, true) * sz) / 72 > tw && sz > 18) sz -= 0.5;
     if (sz < 24) this.warn(`見出しを ${sz}pt に縮めた「${title}」`, this.at ? `${this.at}.title` : null);
-    this.fieldText(sid, "title", { x: X - INSET, y: Y_TITLE, w: W + 2 * INSET, h: 0.5, parts: title, size: sz, color: HEAD, bold: true });
+    this.fieldText(sid, "title", { x: t.x - INSET, y: snap(t.y + TITLE_GAP), w: tw + 2 * INSET, h: 0.5, parts: title, size: sz, color: head, bold: true });
     if (lead) {
-      if (estLines(lead, W, 12) > 1) this.warn(`リードが 2 行の見込み「${lead}」`, this.at ? `${this.at}.lead` : null);
-      this.fieldText(sid, "lead", { x: X - INSET, y: Y_LEAD, w: W + 2 * INSET, h: 0.34, parts: lead, size: 12 });
+      if (estLines(lead, tw, 12) > 1) this.warn(`リードが 2 行の見込み「${lead}」`, this.at ? `${this.at}.lead` : null);
+      this.fieldText(sid, "lead", { x: t.x - INSET, y: snap(t.y + LEAD_AT), w: tw + 2 * INSET, h: 0.34, parts: lead, size: 12, ...(dark ? { color: ink } : {}) });
     }
     return sid;
   }
 
   /** 表紙: 小見出し → タイトル（2 行まで）→ 副題、左下に社名。 */
-  cover({ title, kicker, sub = null, variant = 1 }: { title: string; kicker: string; sub?: string | null; variant?: number }): string {
-    const [s, tw, [head, accent, , foot]] = this.variant("cover", variant);
-    this.fieldText(s, "kicker", { x: X - INSET, y: 2.3, w: tw, h: 0.3, parts: kicker, size: 11, color: accent, bold: true });
+  cover({ title, kicker, sub = null, speaker = null, variant = 1, background = null }: { title: string; kicker: string; sub?: string | null; speaker?: string | null; variant?: number; background?: Background | null }): string {
+    const [s, tw, [head, accent, , foot], l] = this.variant("cover", variant, background);
+    const t = l.title, ty = snap(t.y + COVER_TITLE_GAP);
+    this.fieldText(s, "kicker", { x: t.x - INSET, y: t.y, w: tw, h: 0.3, parts: kicker, size: 11, color: accent, bold: true });
     const lines = title.split("\n").length;
-    this.fieldText(s, "title", { x: X - INSET, y: 2.7, w: tw, h: 0.62 * lines, parts: title, size: 34, color: head, bold: true, spacing: 110 });
-    if (sub) this.fieldText(s, "sub", { x: X - INSET, y: 2.7 + 0.62 * lines + 0.23, w: tw, h: 0.4, parts: sub, size: 13, color: accent, bold: true });
-    if (state.company) this.text(s, { x: X - INSET, y: 6.7, w: tw, h: 0.3, parts: state.company, size: 11, color: foot });
+    this.fieldText(s, "title", { x: t.x - INSET, y: ty, w: tw, h: 0.62 * lines, parts: title, size: 34, color: head, bold: true, spacing: 110 });
+    if (sub) this.fieldText(s, "sub", { x: t.x - INSET, y: ty + 0.62 * lines + 0.23, w: tw, h: 0.4, parts: sub, size: 13, color: accent, bold: true });
+    const at = (b: PageLayout["company"]) => ({ x: b!.x - INSET, y: b!.y, w: b!.w !== undefined ? b!.w + 2 * INSET : tw }); // 幅を書かなければタイトルの幅
+    if (speaker) this.fieldText(s, "speaker", { ...at(l.speaker), h: 0.3, parts: speaker, size: 12, color: head });
+    if (state.company) this.text(s, { ...at(l.company), h: 0.3, parts: state.company, size: 11, color: foot });
     return s;
   }
 
   /** 章の扉: 章番号（飾り）→ 章タイトル → 副題。 */
-  divider({ num, title, sub = null, variant = 1 }: { num: string; title: string; sub?: string | null; variant?: number }): string {
-    const [s, tw, [head, accent, decor]] = this.variant("section", variant);
-    this.fieldText(s, "num", { x: X - INSET, y: 1.9, w: tw, h: 1.4, parts: num, size: 88, color: decor, bold: true });
-    this.fieldText(s, "title", { x: X - INSET, y: 3.45, w: tw, h: 0.6, parts: title, size: 30, color: head, bold: true });
-    if (sub) this.fieldText(s, "sub", { x: X - INSET, y: 4.2, w: tw, h: 0.4, parts: sub, size: 12.5, color: accent, bold: true });
+  divider({ num, title, sub = null, variant = 1, background = null }: { num: string; title: string; sub?: string | null; variant?: number; background?: Background | null }): string {
+    const [s, tw, [head, accent, decor], l] = this.variant("section", variant, background);
+    const t = l.title;
+    this.fieldText(s, "num", { x: t.x - INSET, y: t.y, w: tw, h: 1.4, parts: num, size: 88, color: decor, bold: true });
+    this.fieldText(s, "title", { x: t.x - INSET, y: snap(t.y + SECTION_TITLE_GAP), w: tw, h: 0.6, parts: title, size: 30, color: head, bold: true });
+    if (sub) this.fieldText(s, "sub", { x: t.x - INSET, y: snap(t.y + SECTION_SUB_GAP), w: tw, h: 0.4, parts: sub, size: 12.5, color: accent, bold: true });
     return s;
   }
 
-  /** 結論バンド。下端を BAND_BOTTOM に固め、中身に合わせて上へ伸ばす。戻りはバンドの上端（in）。 */
+  /** 結論バンド。下端を版面の本文の下端に固め、中身に合わせて上へ伸ばす。左右は本文の領域。戻りはバンドの上端（in）。 */
   band(sid: string, head: string, sub: string | null = null, h: Num | null = null): Num {
-    h = h || bandH(head, sub);
+    const b = (this.lay[sid] ?? BUILTIN.page!).body ?? BUILTIN.page!.body!;
+    h = h || bandH(head, sub, b.w);
     const parts: Part[] = [[head, { bold: true, size: 13 }], ...(sub ? [["\n" + sub, { size: 11, color: SUB_ON_NAVY }] as Part] : [])];
-    this.box(sid, { x: X, y: BAND_BOTTOM - h, w: W, h, fill: NAVY });
-    this.text(sid, { x: X + BAND_PAD_X - INSET, y: BAND_BOTTOM - h, w: W - 2 * (BAND_PAD_X - INSET), h, parts, color: WHITE, valign: "MIDDLE", spacing: 115, fit: false });
-    return BAND_BOTTOM - h;
+    this.box(sid, { x: b.x, y: b.bottom - h, w: b.w, h, fill: NAVY });
+    this.text(sid, { x: b.x + BAND_PAD_X - INSET, y: b.bottom - h, w: b.w - 2 * (BAND_PAD_X - INSET), h, parts, color: WHITE, valign: "MIDDLE", spacing: 115, fit: false });
+    return b.bottom - h;
   }
 
   /** 出典の行。頭に「出典:」「Source:」がなければ、資料の言語のもの（state.sourceHead）を足す。 */
   source(sid: string, parts: Parts): Part[] {
     const ps: Part[] = typeof parts === "string" ? [parts] : [...parts];
     if (!/^(出典|Sources?)[：:]/.test(runText(ps[0]!))) ps.unshift(state.sourceHead);
-    this.text(sid, { x: X - INSET, y: Y_SRC, w: W + 2 * INSET, h: 0.3, parts: ps, size: 11, color: SUB, fit: false });
+    const r = (this.lay[sid] ?? BUILTIN.page!).source ?? BUILTIN.page!.source!;
+    this.text(sid, { x: r.x - INSET, y: r.y, w: r.w! + 2 * INSET, h: 0.3, parts: ps, size: 11, color: SUB, fit: false });
     return ps;
   }
 
@@ -603,13 +685,14 @@ export class Deck {
   finish(): void {
     const cls = this.name.match(/(?:^|[｜|])\s*(Internal Only|Confidential)\s*$/i);
     const footer = state.copyright + (cls ? `｜${cls[1]}` : "");
+    const cr = this.layoutDefs.footer.copyright;
     for (const sid of this.slides) {
       if (this.nofoot.has(sid)) {
         if (sid !== this.slides[0]) this.reqs.push({ deleteObject: { objectId: sid + "_n" } });
         continue;
       }
       const c = this.footc[sid] || (this.dark.has(sid) ? SUB_ON_NAVY : SUB);
-      this.text(sid, { x: X - INSET, y: Y_FOOT, w: W - 1.2, h: 0.28, parts: footer, size: COPYRIGHT_PT, color: c });
+      this.text(sid, { x: cr.x - INSET, y: cr.y, w: cr.w + 2 * INSET, h: 0.28, parts: footer, size: COPYRIGHT_PT, color: c });
       if (sid !== this.slides[0]) this.reqs.push(...numberStyle(sid + "_n", c));
     }
     for (const [req, n] of this.links) {
@@ -623,6 +706,7 @@ export class Deck {
       this.reqs.push(req);
     }
     this.reqs.push(...this.groups);
+    for (const ids of [...this.lower, ...Object.values(this.backs)]) this.reqs.push({ updatePageElementsZOrder: { pageElementObjectIds: ids, operation: "SEND_TO_BACK" } });
     if (this.slides.length) this.reqs.push({ deleteObject: { objectId: this.slides[0] + "_n" } });
   }
 }
@@ -630,6 +714,7 @@ export class Deck {
 /** make でデッキを組み、finish まで済ませる。文節の切れ目は @od/core/text の state.phrases にあるものを使う（phrasePrefetch は呼ぶ側が先に回す）。 */
 export function makeDeck(make: (d: Deck) => void, name: string, o: { run?: string } = {}): Deck {
   const d = new Deck(name, o);
+  for (const w of state.layoutWarns) d.warn(w);
   make(d);
   d.finish();
   return d;

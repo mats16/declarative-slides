@@ -13,6 +13,7 @@ import { specDeck, specWhere, type SpecDeck } from "../src/spec/files.ts";
 import { env } from "../src/spec/page.ts";
 import { dumpJson, parseJson } from "../src/spec/json.ts";
 import { dist, fixed, floatRepr, isFloat, pyRepr, splitlines } from "../src/spec/py.ts";
+import { layoutDefs } from "../src/layouts.ts";
 import { specBrief, specFromDeck, specOutHits, specSchema, specUpgrade, type Obj } from "../src/spec/schema.ts";
 
 const root = join(import.meta.dir, "../../..");
@@ -31,6 +32,8 @@ class FakeDeck implements SpecDeck {
   pageFiles: Record<string, string> = {};
   warnings: string[] = [];
   calls: [string, string, Obj][] = [];
+  layoutDefs = layoutDefs({});
+  pageLayouts: Record<string, string> = {};
   n = 0;
   oid(): string {
     return `r0_${String(++this.n).padStart(4, "0")}`;
@@ -41,6 +44,7 @@ class FakeDeck implements SpecDeck {
   private newPage(kind: string, kw: Obj): string {
     const s = this.oid();
     this.slides.push(s);
+    this.pageLayouts[s] = kw.pageLayout ?? "page";
     this.calls.push([kind, s, kw]);
     return s;
   }
@@ -58,6 +62,7 @@ class FakeDeck implements SpecDeck {
   }
   mark = (): number => this.calls.length;
   groupSince = (): null => null;
+  toBack = (): void => undefined;
   text = this.el("text");
   label = this.el("label");
   card = this.el("card");
@@ -121,8 +126,9 @@ describe("samples", () => {
   }
 });
 
+// 2026-12-03 から Python 版と別に持つ（テーマの pageLayouts・footer、ページの pageLayout・areas・background など。docs/slides-layouts.md）
 test("schema", () => {
-  expect(plain(specSchema())).toEqual(fx("python", "schema.json"));
+  expect(plain(specSchema())).toEqual(fx("slides", "schema.json"));
 });
 
 const misc = fx("spec", "misc.json");

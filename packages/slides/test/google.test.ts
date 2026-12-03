@@ -287,6 +287,16 @@ class FakeDeck implements BuildDeck {
     this.images.push(path);
     this.reqs.push({ createImage: { objectId: this.id(), url: `@IMG${this.images.length - 1}`, elementProperties: this.place(s, 3) } });
   }
+  /** fit: cover の画像（Deck.image と同じ形）: 枠と同じ比の仮の画像で作り、本物の画像（パスか URL）に置き換えて、いちばん下に送る */
+  cover(s: string, real: string, placeholder: string) {
+    const e = this.id();
+    const url = real.startsWith("http") ? real : (this.images.push(real), `@IMG${this.images.length - 1}`);
+    this.images.push(placeholder);
+    this.reqs.push({ createImage: { objectId: e, url: `@IMG${this.images.length - 1}`, elementProperties: this.place(s, 3) } },
+      { replaceImage: { imageObjectId: e, url, imageReplaceMethod: "CENTER_CROP" } },
+      { updatePageElementsZOrder: { pageElementObjectIds: [e], operation: "SEND_TO_BACK" } });
+    return e;
+  }
   note(s: string, t: string) {
     this.notes[s] = t;
   }
@@ -541,6 +551,88 @@ describe("build", () => {
     } finally {
       rmSync(placedPath(PID), { recursive: true, force: true });
       if (saved) writeFileSync(placedPath(PID), saved);
+      rmSync(t, { recursive: true, force: true });
+    }
+  });
+
+  test("fit: cover の画像: ID のハッシュは本物の画像と枠の比、記録は置き換えた URL。同じ比なら使い回し、仮の画像は毎回運ぶ。置き換えの URL が読めなければ 1 回だけ運び直す", async () => {
+    const t = mkdtempSync(join(tmpdir(), "build_"));
+    const saved = existsSync(placedPath(PID)) ? readFileSync(placedPath(PID)) : null;
+    try {
+      const img = join(t, "photo.png"), wide = join(t, "4096x2304.png"), tall = join(t, "2304x4096.png");
+      writeFileSync(img, "photo");
+      writeFileSync(wide, "wide");
+      writeFileSync(tall, "tall");
+      const sha = (s: string) => createHash("sha256").update(s).digest("hex");
+      const h = sha(sha("photo") + sha("wide")).slice(0, 12), other = sha(sha("photo") + sha("tall")).slice(0, 12);
+      const g = new FakeGoogle();
+      let els: any[] = [];
+      g.slides = () => [{ objectId: "old", pageElements: els }];
+      net.fetch = g.fetch;
+      const deck = (ph = wide) => deckOf((d) => { const s = d.page("表紙"); d.text(s, "文字"); d.cover(s, img, ph); d.page("ほか"); });
+      const sent = () => g.sent.at(-1)!;
+      const ids = () => sent().flatMap((r) => ("createImage" in r ? [r.createImage.objectId] : []));
+      // 1 回目: 本物と仮の画像の 2 枚を運び、記録には置き換えた URL を書く
+      writePlaced(PID, {});
+      g.clear();
+      await run(g, deck(), { force: true });
+      expect(g.made).toEqual([[img, wide]]);
+      expect(ids()[0]!.endsWith(`i${h}`)).toBe(true);
+      const rep = sent().find((r) => "replaceImage" in r)!.replaceImage, z = sent().find((r) => "updatePageElementsZOrder" in r)!.updatePageElementsZOrder;
+      expect([rep.imageObjectId, z.pageElementObjectIds]).toEqual([ids()[0], [ids()[0]]]); // ID の振り直しが、置き換えと重なりの順にも効く
+      expect(readPlaced(PID)).toEqual({ [ids()[0]!]: rep.url });
+      // 2 回目: 置き換えたあとの sourceUrl が記録と同じなら、本物の画像は使い回し、仮の画像だけを運ぶ
+      els = [{ objectId: `r1_0002i${h}`, image: { contentUrl: "https://deck/photo", sourceUrl: "https://sent/photo" } }];
+      writePlaced(PID, { [`r1_0002i${h}`]: "https://sent/photo" });
+      g.clear();
+      await run(g, deck(), { force: true });
+      expect(g.made).toEqual([[wide]]);
+      expect(sent().find((r) => "replaceImage" in r)!.replaceImage.url).toBe("https://deck/photo");
+      // 比の違う枠では使い回さない
+      g.clear();
+      writePlaced(PID, { [`r1_0002i${h}`]: "https://sent/photo" });
+      await run(g, deck(tall), { force: true });
+      expect(g.made).toEqual([[img, tall]]);
+      expect(ids()[0]!.endsWith(`i${other}`)).toBe(true);
+      // 使い回した URL を Google が読めなければ（replaceImage が断られる）、運び直して 1 回だけ送り直す
+      writePlaced(PID, { [`r1_0002i${h}`]: "https://sent/photo" });
+      g.clear();
+      g.fails.push("replaceImage");
+      await run(g, deck());
+      expect(g.made).toEqual([[wide], [img]]);
+      expect(sent().find((r) => "replaceImage" in r)!.replaceImage.url).toBe("https://carried/img");
+      // 本物が URL の画像なら、ハッシュを付けず、記録も残さない
+      writePlaced(PID, {});
+      g.clear();
+      await run(g, deckOf((d) => { d.cover(d.page("表紙"), "https://example.com/a.png", wide); }), { force: true });
+      expect(ids()[0]).not.toMatch(/i[0-9a-f]{12}$/);
+      expect(readPlaced(PID)).toEqual({});
+    } finally {
+      rmSync(placedPath(PID), { recursive: true, force: true });
+      if (saved) writeFileSync(placedPath(PID), saved);
+      rmSync(t, { recursive: true, force: true });
+    }
+  });
+
+  test("fit: cover と背景の要求（replaceImage・updatePageElementsZOrder）も、持ち主のページに振り分ける。本物の画像だけを替えたページだけが変わる", () => {
+    const t = mkdtempSync(join(tmpdir(), "pages_"));
+    try {
+      const a = join(t, "a.png"), ph = join(t, "ph.png");
+      writeFileSync(a, "a");
+      writeFileSync(ph, "ph");
+      const make = (d: FakeDeck) => { d.text(d.page("ほか"), "x"); d.cover(d.page("背景"), a, ph); };
+      const d = deckOf(make);
+      const [owner, h1] = pagesOf(d, resolvedReqs(d));
+      const reqs = resolvedReqs(d);
+      expect(reqs.flatMap((r, i) => ("replaceImage" in r || "updatePageElementsZOrder" in r ? [owner[i]] : []))).toEqual([d.slides[1], d.slides[1]]);
+      writeFileSync(a, "b");
+      const e = deckOf(make);
+      const [, h2] = pagesOf(e, resolvedReqs(e));
+      expect(Object.values(h1).map((x, i) => x === Object.values(h2)[i])).toEqual([true, false]);
+      const bad = deckOf((x) => { const s1 = x.page("1"), s2 = x.page("2"); const e1 = x.cover(s1, a, ph), e2 = x.cover(s2, a, ph);
+        x.reqs.push({ updatePageElementsZOrder: { pageElementObjectIds: [e1, e2], operation: "SEND_TO_BACK" } }); });
+      expect(() => pagesOf(bad, resolvedReqs(bad))).toThrow("2 つのページにまたがる");
+    } finally {
       rmSync(t, { recursive: true, force: true });
     }
   });

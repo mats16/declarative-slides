@@ -12,8 +12,11 @@ export const pt = (d: Obj | undefined): number => (d?.magnitude ? (d.unit === "P
 /** Google は楕円の文字を、内接する四角のさらに 0.1 in 内側に置く（build_slides.py の text の注） */
 export function shapeTextFrame(type: string | undefined, b: { x: number; y: number; w: number; h: number }): { x: number; y: number; w: number; h: number } {
   const k = type === "ELLIPSE" ? Math.SQRT1_2 : 1, inset = 7.2;
-  return { x: b.x + (b.w * (1 - k)) / 2 + inset, y: b.y + (b.h * (1 - k)) / 2 + inset, w: b.w * k - 2 * inset, h: b.h * k - 2 * inset };
+  return { x: b.x + (b.w * (1 - k)) / 2 + TEXT_X, y: b.y + (b.h * (1 - k)) / 2 + inset, w: b.w * k - 2 * TEXT_X, h: b.h * k - 2 * inset };
 }
+/** 文字の枠と表のセルの、字の左右の余白（pt）。API の値は 7.2 pt（0.1 in）だが、Google は左ぞろえの字を左に、右ぞろえの字を右に 0.4 pt ほど寄せて描く。
+ * Google の large の画像（6 つの見本の 89 ページ）で 6.6〜7.2 を振り、6.79 がいちばん差が少なかった（2026-12-03。docs/rendering.md） */
+export const TEXT_X = 6.79;
 
 export const LINE = 1.2; // 行の高さ（字の大きさに対する倍率。measure.ts の specTextH と同じ）
 const MONO = new Set([MONO_DEFAULT, "Cascadia Code", "Fira Code", "JetBrains Mono", "Roboto Mono", "Source Code Pro", "Courier New", "Consolas"]);
@@ -21,7 +24,8 @@ const MONO = new Set([MONO_DEFAULT, "Cascadia Code", "Fira Code", "JetBrains Mon
 const NO_START = new Set(NO_HEAD);
 const NO_END = new Set(OPEN_BRACKET);
 // Google は kern を入れた行の幅が箱を 0.5 pt 超えても収め、1.0 pt 超えると送る（parity p20 の Google の画像。行の長さによらない）。その間を取る
-const FIT = 0.75;
+// 余白の 7.2 pt から TEXT_X に広げた幅は、収める余裕から引く（行の切れ目は変えない）
+const FIT = 0.75 - 2 * (7.2 - TEXT_X);
 
 export type Run = { text: string; st: Obj };
 export type Para = { runs: Run[]; ps: Obj; bullet: boolean };

@@ -1,5 +1,5 @@
 // build が使うテーマとデッキの部品を、deck の作業の theme.ts から取る。
-import { deckFont, deckParts, needBrand, resolved, themeDiff, themePages, themeReqs } from "../theme.ts";
+import { deckFont, deckParts, needBrand, numberReqs, resolved, themeDiff, themePages, themeReqs } from "../theme.ts";
 import type { DeckTheme } from "./build.ts";
 
 export const deckThemeTools: DeckTheme = {
@@ -10,4 +10,5 @@ export const deckThemeTools: DeckTheme = {
   themeDiff,
   themeReqs,
   deckParts,
+  numberReqs,
 };

@@ -1,6 +1,7 @@
 // host.ts のブラウザー版（#host の browser）。ホストのファイルは読まない（read.ts が、呼ぶ側の渡したファイルだけを読む）。
 // パスは / を起点にした POSIX の形。
 import { OdError } from "@od/core/errors";
+import { fitName } from "./layouts.ts";
 
 const noFile = (p: string): never => {
   throw Object.assign(new Error(`ENOENT: no such file or directory, open '${p}'`), { code: "ENOENT" });
@@ -12,6 +13,8 @@ export const writeFileSync = (p: string, _data: unknown): never => {
 };
 
 export const cwd = (): string => "/";
+/** fit: cover の仮の画像のパス。ブラウザーでは書かない（手元の描画は置き換えたあとの本物の画像だけを読み、Google に組むのは Node） */
+export const fitImage = (w: number, h: number): string => `/od-slides-fit/${fitName(w, h)[2]}`;
 export const isAbsolute = (p: string): boolean => p.startsWith("/");
 const norm = (p: string): string => {
   const out: string[] = [];

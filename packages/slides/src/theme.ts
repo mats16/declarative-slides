@@ -11,10 +11,11 @@ import { pyRound } from "@od/core/py";
 import { useFont } from "@od/core/text";
 import { SPEC_THEME, specCheck } from "./spec/schema.ts";
 import { API_V2, themeColorsFromV2 } from "./spec/v2.ts";
-import { API_VERSION, BG, BLANK, EMU, FIXED, LAYOUT_MARK, NAMED, NAVY, RED, ROLE, SLOTS, SUB, THEME_KEYS, VISUAL } from "./consts.ts";
+import { API_VERSION, BG, BLANK, EMU, FIXED, INSET, LAYOUT_MARK, NAMED, NAVY, RED, ROLE, SLOTS, SUB, THEME_KEYS, VISUAL } from "./consts.ts";
+import { checkPattern, layoutDefs, layoutWarnings, type Footer, type LayoutDefs } from "./layouts.ts";
 
 export type Dict = Record<string, any>;
-export type Layout = { layout: string; w?: number; tone?: string };
+export type Layout = { layout: string; w?: number; tone?: string; pageLayout?: string };
 /** テーマの表（colors を開いた平らな dict。read_theme の形）。 */
 export type Theme = Dict;
 /** presentations.get の形の masters・layouts（と title）。 */
@@ -41,8 +42,12 @@ export const state = {
   named: {} as Record<string, string>,
   /** 組むデッキの配色（枠 → 6 桁） */
   palette: { ...VISUAL } as Record<string, string>,
-  /** {"cover"・"section": 番号 → [文字の幅 in か null, tone]} */
-  variants: {} as Record<string, Map<number, [number | null, string]>>,
+  /** {"cover"・"section": 番号 → [文字の幅 in か null, tone, 版面の名前か null]} */
+  variants: {} as Record<string, Map<number, [number | null, string, string | null]>>,
+  /** 組み込みとテーマの pageLayouts・footer を合わせた値（useTheme） */
+  layouts: layoutDefs({}) as LayoutDefs,
+  /** 版面とフッターの重なり（組むときに警告する） */
+  layoutWarns: [] as string[],
 };
 
 /** desk.toml の [brand] の copyright・company の代わり。use_theme の前に呼ぶ。 */
@@ -192,7 +197,7 @@ export function layoutMarks(p: Dict): [Dict, RegExpMatchArray][] {
 
 export function layoutMark(kind: string, n: number, l: Layout): string {
   // Python が書いた w=9.0 は 9 と書き直す。読めば同じ値なので、themeDiff もページのハッシュも変わらない（test: 目印の数の表記）
-  return `ai-deck-factory layout=${kind}:${n}` + (l.w ? ` w=${l.w}` : "") + (l.tone ? ` tone=${l.tone}` : "");
+  return `ai-deck-factory layout=${kind}:${n}` + (l.w ? ` w=${l.w}` : "") + (l.tone ? ` tone=${l.tone}` : "") + (l.pageLayout ? ` pageLayout=${l.pageLayout}` : "");
 }
 
 /** {"cover:1": レイアウト} の形の {(種類, 番号): レイアウト}。 */
@@ -205,7 +210,7 @@ export function deckLayouts(p: Dict): Map<string, Dict> {
 /** 表紙・扉のパターン（文字の幅と地の明るさ）を、デッキの目印から決める。 */
 export function useLayouts(p: Dict): void {
   state.variants = {};
-  for (const [, m] of layoutMarks(p)) (state.variants[m[1]!] ??= new Map()).set(parseInt(m[2]!, 10), [m[3] ? parseFloat(m[3]) : null, m[4] ?? "dark"]);
+  for (const [, m] of layoutMarks(p)) (state.variants[m[1]!] ??= new Map()).set(parseInt(m[2]!, 10), [m[3] ? parseFloat(m[3]) : null, m[4] ?? "dark", m[5] ?? null]);
 }
 
 // ---- テーマのファイル ----
@@ -236,6 +241,9 @@ function themeOf(o: any, path: string): Theme {
   if (both.length) throw new OdError(`${path}: レイアウト「${both.join("」「")}」が cover と section の両方にある。どちらか一方に書く`);
   themeValues(t);
   themeFont(t);
+  const defs = layoutDefs(t, `${path}（theme）`);
+  for (const k of ["cover", "section"] as const)
+    (t[k] ?? []).forEach((l: Layout, i: number) => { if (l.pageLayout !== undefined) checkPattern(defs, k, l.pageLayout, `${path}（theme）.${k}[${i}]`); });
   return t;
 }
 
@@ -268,6 +276,7 @@ export function themeExtras(t: Theme): Dict {
   const out: Dict = {};
   for (const k of ["description", "mono", "copyright", "company"]) if (k in t) out[k] = t[k];
   if (Object.keys(c).length) out.colors = c;
+  for (const k of ["footer", "pageLayouts"]) if (k in t) out[k] = t[k]; // 書いたとおりに（組み込みと合わせない。書いたかどうかで動きが変わる項目がある）
   return out;
 }
 
@@ -280,7 +289,7 @@ export function themeFrom(p: Dict): Theme {
   for (const [r, s] of Object.entries(ROLE)) if (s in sch) t[r] = sch[s];
   const marks = layoutMarks(p).sort((a, b) => (a[1][1]! < b[1][1]! ? -1 : a[1][1]! > b[1][1]! ? 1 : parseInt(a[1][2]!, 10) - parseInt(b[1][2]!, 10)));
   for (const [l, m] of marks)
-    (t[m[1]!] ??= []).push({ layout: l.layoutProperties?.displayName ?? "", ...(m[3] ? { w: parseFloat(m[3]) } : {}), tone: m[4] ?? "dark" });
+    (t[m[1]!] ??= []).push({ layout: l.layoutProperties?.displayName ?? "", ...(m[3] ? { w: parseFloat(m[3]) } : {}), tone: m[4] ?? "dark", ...(m[5] ? { pageLayout: m[5] } : {}) });
   return t;
 }
 
@@ -327,6 +336,40 @@ export function useTheme(t: Theme): void {
   for (const k of Object.keys(FIXED)) if (colors[k] !== FIXED[k]) state.swap[FIXED[k]!] = colors[k]!;
   state.named = {};
   for (const k of Object.keys(NAMED)) if (k in colors) state.named[k] = colors[k]!;
+  state.layouts = layoutDefs(t);
+  state.layoutWarns = layoutWarnings(state.layouts);
+  for (const k of ["cover", "section"]) { // パターンの版面は、テーマに書いた値が勝つ（保存したテンプレートの目印は、作ったときの値）
+    const vs = state.variants[k];
+    if (vs && Array.isArray(t[k])) (t[k] as Layout[]).forEach((l, i) => { const v = vs.get(i + 1); if (v) vs.set(i + 1, [v[0], v[1], l.pageLayout ?? null]); });
+  }
+}
+
+/** ページ番号の枠の [左, 上, 幅, 高さ]（in）。枠の内側の余白が 0 なので、上端を INSET 下げて著作権表示の文字の上端にそろえる。template の styles と build の確かめが使う。 */
+export function numberPlace(f: Footer): [number, number, number, number] {
+  return [f.pageNumber.x, f.pageNumber.y + INSET, f.pageNumber.w, 0.28];
+}
+
+/** ページ番号の枠 e を numberPlace に置く変形（applyMode ABSOLUTE。縮尺は枠の今の大きさから）。 */
+export function numberTransform(e: Dict, f: Footer): Dict {
+  const [x, y, w, h] = numberPlace(f), size = e.size;
+  return { updatePageElementTransform: { objectId: e.objectId, applyMode: "ABSOLUTE", transform: {
+    scaleX: (w * EMU) / size.width.magnitude, scaleY: (h * EMU) / size.height.magnitude, translateX: pyRound(x * EMU), translateY: pyRound(y * EMU), unit: "EMU" } } };
+}
+
+/** テーマ t が footer.pageNumber を書いていれば、デッキ p のマスター・Blank・表紙と扉のレイアウトのページ番号の枠のうち、位置が違うものを置き直す要求。
+ * テーマの目印と別に、枠の実際の位置（transform と size。DECK_FIELDS で読む）と比べる。書いていなければ []（テンプレートの位置のまま）。 */
+export function numberReqs(t: Theme, p: Dict): Dict[] {
+  if (!t.footer || typeof t.footer !== "object" || !("pageNumber" in t.footer)) return [];
+  const f = layoutDefs(t).footer, [x, y, w, h] = numberPlace(f).map((v) => pyRound(v * EMU));
+  const [master, blank, extras] = deckParts(p);
+  const els = [master, blank].flatMap((pg) => (pg?.pageElements ?? []).filter(isNum));
+  for (const l of Object.values(extras).flat()) { const e = (l.pageElements ?? []).find(isNum); if (e) els.push(e); }
+  const near = (a: number, b: number) => Math.abs(a - b) <= 0.0005 * EMU; // Google は 3,000,000 EMU の正方形の縮尺を小数 4 けたに丸めて返す（高さ 256032 EMU が 255900 になる。2026-12-03）
+  return els.filter((e) => e.size).flatMap((e) => {
+    const tr = e.transform ?? {}, sw = e.size.width.magnitude * (tr.scaleX ?? 1), sh = e.size.height.magnitude * (tr.scaleY ?? 1);
+    if (tr.unit === "EMU" && near(tr.translateX ?? 0, x!) && near(tr.translateY ?? 0, y!) && near(sw, w!) && near(sh, h!)) return [];
+    return [numberTransform(e, f)];
+  });
 }
 
 export function usePages(p: Dict): void {

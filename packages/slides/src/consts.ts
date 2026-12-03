@@ -10,10 +10,7 @@ export const PAD = 0.08;
 export const CORNER_RADIUS = 0.1;
 export const TERM_BAR = 0.3, TERM_GAP = 6;
 export const TERM_LIGHTS = ["FF5F57", "FEBC2E", "28C840"] as const;
-export const X = 0.6, W = 12.13;
-export const Y_KICK = 0.4, Y_TITLE = 0.62, Y_LEAD = 1.2;
-export const Y_BODY = 1.78, Y_BODY_NOLEAD = 1.62;
-export const BAND_BOTTOM = 6.6, Y_SRC = 6.68, Y_FOOT = 7.08;
+export const X = 0.6, W = 12.13; // 版面のほかの位置は layouts.ts（テーマの pageLayouts・footer で変わる）
 export const BAND_PAD_X = 0.25, BAND_PAD_Y = 0.2;
 export const NUM: Record<string, [number, number]> = { xsmall: [0.22, 9], small: [0.3, 11], medium: [0.36, 14], large: [0.48, 18] };
 export const NUM_SHAPES = ["ellipse", "round_rectangle"] as const;
@@ -32,9 +29,9 @@ export const NAMED: Record<string, string> = { HEAD: NAVY, CARD: WHITE, SUB_ON_N
 export const HEAD = "HEAD", CARD = "CARD", SUB_ON_NAVY = "SUB_ON_NAVY", ON_RED = "ON_RED";
 export const THEME_PROP = "adf.theme";
 export const THEMES_DIR = "Themes";
-export const THEME_KEYS = ["description", "font", "mono", "copyright", "company", "colors", "cover", "section"] as const;
+export const THEME_KEYS = ["description", "font", "mono", "copyright", "company", "colors", "footer", "pageLayouts", "cover", "section"] as const;
 export const BAR_MARK = "ai-deck-factory bar";
-export const LAYOUT_MARK = /ai-deck-factory layout=(cover|section):(\d+)(?: w=([\d.]+))?(?: tone=(dark|accent|light))?/;
+export const LAYOUT_MARK = /ai-deck-factory layout=(cover|section):(\d+)(?: w=([\d.]+))?(?: tone=(dark|accent|light))?(?: pageLayout=([a-z0-9-]+))?/;
 export const TONES: Record<string, [string, string, string, string]> = {
   dark: [WHITE, RED_ON_NAVY, DECOR, SUB_ON_NAVY],
   accent: [WHITE, NAVY, NAVY, NAVY],
