@@ -91,18 +91,15 @@ function wrap(faces: Faces, runs: Run[], avail: number): Piece[][] {
       // 行に収まらない語は字で切れるようにする（Google も字で切る）
       const parts = tw > avail + 0.01 && cs.length > 1 && s.trim() ? cs.map((x) => [x]) : [cs];
       for (const p of parts) {
-        const pieces: Piece[] = [];
-        for (const x of p) {
-          const last = pieces[pieces.length - 1];
-          if (last && last.family === x.f && last.weight === x.weight) { last.text += x.c; last.w += x.w; } else pieces.push({ text: x.c, st: r.st, family: x.f, weight: x.weight, w: x.w });
-        }
+        const pieces: Piece[] = p.map((x) => ({ text: x.c, st: r.st, family: x.f, weight: x.weight, w: x.w }));
         toks.push({ pieces, w: p.reduce((a, x) => a + x.w, 0), space: !s.trim(), head: p[0]!.c, tail: p[p.length - 1]!.c });
       }
     }
   }
   const lines: Tok[][] = [[]];
   let cur = 0, soft = false; // soft: 折り返して始めた行（先頭の空白は描かない）
-  for (const t of toks) {
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
     if (!t) { lines.push([]); cur = 0; soft = false; continue; }
     const ln = lines[lines.length - 1]!;
     if (!t.space && cur > 0 && cur + t.w > avail + 0.01) {
@@ -112,6 +109,12 @@ function wrap(faces: Faces, runs: Run[], avail: number): Piece[][] {
       while (k > 0 && !ln[k - 1]!.space && (NO_START.has(head(k)) || NO_END.has(ln[k - 1]!.tail))) k--;
       const next = [...ln.splice(k || ln.length), t];
       while (next[0]!.space) next.shift();
+      // 禁則で送った字が語の場所を狭めたときは、語を字ごとに戻して次の行で判定し直す
+      if (next.reduce((a, x) => a + x.w, 0) > avail + 0.01 && t.pieces.length > 1) {
+        next.pop();
+        toks.splice(i, 1, ...t.pieces.map((p) => ({ pieces: [p], w: p.w, space: false, head: p.text, tail: p.text })));
+        i--;
+      }
       lines.push(next);
       cur = next.reduce((a, x) => a + x.w, 0);
       soft = true;

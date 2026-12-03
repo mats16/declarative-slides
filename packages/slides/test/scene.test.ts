@@ -61,6 +61,21 @@ const load = async (name: string) => {
 };
 
 describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
+  test("禁則で開き括弧を送ったあとも語を残り幅で切り、幅に収める", () => {
+    const faces = new Faces(fontMetrics(fonts)), st = { fontSize: pt(10) };
+    for (const runs of [
+      [["あ「AAAA", st]],
+      [["あ「「AAAA", st]],
+      [["あ「AAAA\vあ「AAAA", st]],
+      [["あ「", st], ["AAAA", { ...st, bold: true }]],
+    ] as [string, object][][]) {
+      const result = layoutText(faces, textOf(runs), 30);
+      expect(result.lines.every((l) => l.w <= 30.01)).toBe(true);
+      expect(result.lines.map((l) => l.pieces.map((p) => p.text).join("")).join("")).toBe(runs.map(([s]) => s).join("").replace(/\v/g, ""));
+    }
+    expect(layoutText(faces, textOf([["あ「AAAA", st]]), 30).lines.map((l) => l.pieces.map((p) => p.text).join(""))).toEqual(["あ", "「AAA", "A"]);
+  });
+
   test("同じ書体のバッファーでも名前・太さは登録ごとに保ち、ブラウザーと同じ行になる", () => {
     const shared = [400, 700].map((weight) => ({ ...fonts[0]!, weight }));
     const aliases = ["Noto Sans JP", "Alias"].map((family) => ({ ...fonts[0]!, family }));
@@ -128,6 +143,29 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
       rmSync(dir, { recursive: true, force: true });
     }
   }, 120_000);
+
+  test("CLI の render と compare は選ばなかったページだけの書体を読まない", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "od-tpl-selection-")), print = console.log, realFetch = globalThis.fetch;
+    try {
+      const tpl = themePages("navy", { ...loadTheme("navy")!, cover: [{ layout: "Title", tone: "dark" }] });
+      tpl.layouts.find((l) => l.objectId === "theme_cover1")!.pageElements.push(box("brand", 200, textOf([["Brand", { fontFamily: "Unavailable Cover Face" }]])));
+      writeFileSync(join(dir, "pages.json"), JSON.stringify(tpl));
+      const flags = ["--template", dir, "--fonts", join(ROOT, "tmp/fonts"), "--copyright", B.copyright, "--assets", B.assetsDirs[0]!];
+      const file = join(ROOT, "fixtures/parity/deck.json"), logs: string[] = [];
+      console.log = (s: string) => { logs.push(s); };
+      globalThis.fetch = Object.assign(async () => { throw new Error("このテストではネットを使わない"); }, { preconnect: realFetch.preconnect });
+      await main(["render", file, "--pages", "3", "--size", "small", "--out", join(dir, "render"), ...flags]);
+      expect(readFileSync(join(dir, "render/p-03.webp")).length).toBeGreaterThan(0);
+      await main(["compare", file, "--pages", "3", "--google", join(ROOT, "fixtures/compare/parity/medium"), "--out", join(dir, "compare"), ...flags]);
+      expect(JSON.parse(logs.at(-1)!).map((r: { page: number }) => r.page)).toEqual([3]);
+      await expect(main(["render", file, "--pages", "1", ...flags])).rejects.toThrow("Unavailable Cover Face");
+      await expect(main(["html", file, "--out", join(dir, "html"), ...flags])).rejects.toThrow("Unavailable Cover Face");
+    } finally {
+      console.log = print;
+      globalThis.fetch = realFetch;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 
   test("固定した見本の行が Google の画像の行と同じ（fixtures/compare の medium を目で確かめた行）", async () => {
     const want: [string, number, string[]][] = [

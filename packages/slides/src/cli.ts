@@ -130,9 +130,9 @@ export async function imageResolver(p: Presentation, images: string[]): Promise<
 
 const fontsDir = (a: Args) => one(a, "--fonts") ?? join(homedir(), ".cache", "od-slides", "fonts");
 /** 本文・等幅に加え、テンプレートの装飾も描く書体をそろえる */
-const deckFonts = (a: Args, l: Loaded, p: Presentation) => {
+const deckFonts = (a: Args, l: Loaded, p: Presentation, selection?: number[]) => {
   const used = new Set<string>();
-  for (let i = 0; i < (p.slides?.length ?? 0); i++) toSvg(p, i, { fonts: used });
+  for (const page of selection ?? Array.from({ length: p.slides?.length ?? 0 }, (_, i) => i + 1)) toSvg(p, page - 1, { fonts: used });
   return fetchFonts(fontsDir(a), [...new Set([deckFont(l.pages), themeState.mono, ...[...used].map((f) => f.slice(0, f.lastIndexOf(":")))])]);
 };
 
@@ -194,7 +194,8 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       return out((await local(a))[0].requests);
     case "render": {
       const [l, p] = await local(a);
-      const r = await renderImages(p, { size: size(a), pages: pages(a), fonts: await deckFonts(a, l, p), resolveImage: await imageResolver(p, l.deck.images), out: a.bools.has("--base64") ? undefined : (one(a, "--out") ?? "render") } as never);
+      const selected = pages(a);
+      const r = await renderImages(p, { size: size(a), pages: selected, fonts: await deckFonts(a, l, p, selected), resolveImage: await imageResolver(p, l.deck.images), out: a.bools.has("--base64") ? undefined : (one(a, "--out") ?? "render") } as never);
       return out(r);
     }
     case "html": {
@@ -254,7 +255,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const ref = saved ? readReference(saved, pages(a)) : await googleReference(fileId(pid!), { size: size(a), pages: pages(a), out: join(dir, "google", size(a)) });
       const tol = one(a, "--tolerance");
       if (tol !== undefined && !(Number(tol) >= 0 && Number(tol) < 1)) throw new OdError(`--tolerance はページの幅・高さに対する割合（0 以上 1 未満）: ${tol}`);
-      return out(await compare(p, ref, { fonts: await deckFonts(a, l, p), resolveImage: await imageResolver(p, l.deck.images), tolerance: tol === undefined ? undefined : Number(tol), browser: one(a, "--browser"), out: dir }));
+      return out(await compare(p, ref, { fonts: await deckFonts(a, l, p, ref.images.map((r) => r.page)), resolveImage: await imageResolver(p, l.deck.images), tolerance: tol === undefined ? undefined : Number(tol), browser: one(a, "--browser"), out: dir }));
     }
     case "template": {
       need(a, 2);
