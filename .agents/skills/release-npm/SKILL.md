@@ -1,9 +1,9 @@
 ---
-name: release
+name: release-npm
 description: Release od-slides to npm and GitHub Releases (version bump, v* tag, draft release, publish). Use when asked 「リリースして」「npm に出して」「rc を出して」「リリースが止まっている」, or to check where a release is stuck.
 ---
 
-# od-slides のリリース
+# od-slides の npm リリース
 
 決まりと初回の npm 側の設定は [docs/release.md](../../../docs/release.md) にある。先に読む。ここには、エージェントが進める順番と止まりやすい所だけを書く。
 
