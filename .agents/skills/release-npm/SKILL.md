@@ -9,18 +9,36 @@ description: Release od-slides to npm and GitHub Releases (version bump, v* tag,
 
 ## 今どこまで進んだか
 
+ユーザーが指定した版を調べる。指定がなければ、ローカルの作業ブランチではなく、取得し直した `origin/main` の版を使う。
+
 ```sh
-grep '"version"' packages/slides/package.json
-git ls-remote --tags origin 'v*'
-gh release list -L 5
-gh run list -L 5 --workflow release.yml
-gh run list -L 5 --workflow publish.yml
+git fetch origin main
+release_version=$(git show origin/main:packages/slides/package.json | jq -r .version)
 ```
 
-- タグがない: 手順 1・2 がまだ。
-- 下書きのリリースしかない: 手順 3 が人の作業で止まっている。
-- `publish.yml` が `waiting`: environment `npm` の承認待ち。
-- `publish.yml` が失敗: ログを `gh run view <id> --log-failed` で読む。初回は secret `NPM_TOKEN` の登録漏れが多い。
+版の指定があれば `release_version` をその値（先頭の `v` は除く）に置き換えてから、以降を実行する。`origin/main` の版と違う場合も、指定された版を診断の対象にする。
+
+```sh
+release_tag="v${release_version}"
+git ls-remote --exit-code --tags origin "refs/tags/${release_tag}" "refs/tags/${release_tag}^{}"
+```
+
+- 対象タグがない（終了コード 2）: その版のタグ push がまだ。別の版のタグがあっても進んだとはみなさない。指定の版が main に入ったかも確かめ、手順 1・2 のどちらが残るかを報告する。
+- 認証・通信エラー: タグがないとは判断しない。
+
+タグがあれば、そのタグのコミット・リリース・workflow run を調べる。
+
+```sh
+release_sha=$(gh api "repos/{owner}/{repo}/commits/${release_tag}" --jq .sha)
+gh release view "$release_tag" --json tagName,isDraft,isPrerelease,publishedAt,url
+gh run list --workflow release.yml --event push --branch "$release_tag" --commit "$release_sha" -L 20 --json databaseId,headBranch,headSha,status,conclusion,url
+gh run list --workflow publish.yml --event release --branch "$release_tag" --commit "$release_sha" -L 20 --json databaseId,headBranch,headSha,status,conclusion,url
+```
+
+- リリースの `tagName` と run の `headBranch`・`headSha` が対象と一致することを確かめる。PR・main の CI や別の版の結果を根拠にしない。API エラーや空の一覧だけで成功・未実行と断定しない。
+- タグがあり、対象のリリース自体がまだない: 対象の `release.yml` が進行中か、失敗・キャンセルなどで下書き作成前に止まったかを調べる。失敗なら `gh run view <対象の databaseId> --log-failed` で読む。タグなし・公開待ちとは区別する。
+- 対象タグの下書きがある: 手順 3 の中身の確認・公開待ち。
+- 対象タグが公開済み: 対応する `publish.yml` を調べる。`waiting` なら environment `npm` の承認待ち、失敗ならその run のログを読む。初回は secret `NPM_TOKEN` の登録漏れも確かめる。
 
 ## 手順
 
