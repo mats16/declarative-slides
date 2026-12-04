@@ -1,0 +1,59 @@
+{
+  "release": "sources-bun-v1.4.5-resvg-v2.6.2",
+  "files": [
+    {
+      "file": "resvg-js-v2.6.2.tar.gz",
+      "repo": "yisibl/resvg-js",
+      "ref": "v2.6.2"
+    },
+    {
+      "file": "resvg-3495d8705b.tar.gz",
+      "repo": "zimond/resvg",
+      "ref": "3495d8705b302d6d266748516973606ca9657906"
+    },
+    {
+      "file": "woff2-rs-88cce4cd07.tar.gz",
+      "repo": "yisibl/woff2-rs",
+      "ref": "88cce4cd07da2c3f35839068c6f73672700cfc8b"
+    },
+    {
+      "file": "resvg-wasm-2.6.2.Cargo.lock",
+      "path": "tools/licenses/resvg-wasm-2.6.2.Cargo.lock"
+    },
+    {
+      "file": "tinycc-05f0fafaa3.tar.gz",
+      "repo": "oven-sh/tinycc",
+      "ref": "05f0fafaa3be31e31d7b4b5c17dc60f62c991171"
+    },
+    {
+      "file": "bun-v1.4.5.tar.gz",
+      "repo": "oven-sh/bun",
+      "ref": "bun-v1.4.5"
+    },
+    {
+      "file": "WebKit-d6375c72af.tar.gz",
+      "repo": "oven-sh/WebKit",
+      "ref": "d6375c72affe0f70222cdcb45012b10f0bf3a9d5",
+      "exclude": [
+        "LayoutTests",
+        "JSTests",
+        "PerformanceTests",
+        "ManualTests",
+        "Websites",
+        "WebDriverTests"
+      ]
+    },
+    {
+      "file": "cssparser-0.36.0.crate",
+      "url": "https://static.crates.io/crates/cssparser/cssparser-0.36.0.crate"
+    },
+    {
+      "file": "dtoa-short-0.3.5.crate",
+      "url": "https://static.crates.io/crates/dtoa-short/dtoa-short-0.3.5.crate"
+    },
+    {
+      "file": "selectors-0.33.0.crate",
+      "url": "https://static.crates.io/crates/selectors/selectors-0.33.0.crate"
+    }
+  ]
+}

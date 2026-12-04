@@ -1,0 +1,58 @@
+import { expect, test } from "bun:test";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spdxAnd, writeLicenses } from "./licenses.ts";
+
+test("組み込みコードの補いがない版は、npm 自体に LICENSE があっても止める", () => {
+  const d = mkdtempSync(join(tmpdir(), "od-missing-notices-"));
+  try {
+    for (const path of ["tools/licenses", "packages/slides", "packages/core", "node_modules/@jsquash/webp"]) mkdirSync(join(d, path), { recursive: true });
+    for (const f of ["licenses.ts", "source_notices.ts"]) cpSync(join(import.meta.dir, f), join(d, "tools", f));
+    writeFileSync(join(d, "packages/slides/package.json"), JSON.stringify({ dependencies: { "@jsquash/webp": "9.0.0" } }));
+    writeFileSync(join(d, "packages/core/package.json"), "{}");
+    writeFileSync(join(d, "node_modules/@jsquash/webp/package.json"), JSON.stringify({ name: "@jsquash/webp", version: "9.0.0", license: "Apache-2.0" }));
+    writeFileSync(join(d, "node_modules/@jsquash/webp/LICENSE"), "Copyright codec owner");
+    const run = () => Bun.spawnSync([process.execPath, join(d, "tools/licenses.ts"), join(d, "notices.md")], { stdout: "pipe", stderr: "pipe" });
+    expect(run().exitCode).not.toBe(0);
+    expect(run().stderr.toString()).toContain("組み込みコードの許諾");
+    writeFileSync(join(d, "tools/licenses/webp-9.0.0.txt"), "SPDX-License-Expression: MIT\n\nCopyright runtime owner\n");
+    expect(run().exitCode).toBe(0);
+    expect(readFileSync(join(d, "notices.md"), "utf8")).toContain("Copyright runtime owner");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("SPDX の式を平らにして、同じ項と OR の並びが違うだけの項を 1 つにする", () => {
+  expect(spdxAnd("MIT", "(MIT OR Apache-2.0)", "Apache-2.0 OR MIT", "BSD-2-Clause AND (CC0-1.0 OR Apache-2.0)", "(MIT AND (Zlib))"))
+    .toBe("MIT AND (MIT OR Apache-2.0) AND BSD-2-Clause AND (CC0-1.0 OR Apache-2.0) AND Zlib");
+  expect(spdxAnd("(BSD-2-Clause AND BSD-3-Clause AND (CC0-1.0 OR OpenSSL)) AND IJG")).toBe("BSD-2-Clause AND BSD-3-Clause AND (CC0-1.0 OR OpenSSL) AND IJG");
+  expect(spdxAnd("Apache-2.0 WITH LLVM-exception OR MIT")).toBe("(Apache-2.0 WITH LLVM-exception OR MIT)");
+  expect(spdxAnd("MIT OR Apache-2.0 AND BSD-3-Clause")).toBe("(MIT OR Apache-2.0 AND BSD-3-Clause)");
+  expect(spdxAnd("(MIT OR Apache-2.0 AND BSD-3-Clause) AND Zlib", "Apache-2.0 AND BSD-3-Clause OR MIT"))
+    .toBe("(MIT OR Apache-2.0 AND BSD-3-Clause) AND Zlib");
+  expect(spdxAnd("MIT AND Apache-2.0 OR BSD-3-Clause AND Zlib", "ISC"))
+    .toBe("(MIT AND Apache-2.0 OR BSD-3-Clause AND Zlib) AND ISC");
+});
+
+test("npm の式に Bun は入らず、バイナリの式は target ごとに Bun の LGPL を含む", () => {
+  const d = mkdtempSync(join(tmpdir(), "od-licenses-"));
+  const npm = writeLicenses(join(d, "npm.md")), bin = writeLicenses(join(d, "bin.md"), true);
+  expect([...npm.keys()]).toEqual([""]);
+  expect(npm.get("")).toContain("MPL-2.0");
+  expect(npm.get("")).not.toContain("LGPL");
+  expect([...bin.keys()].sort()).toEqual(["darwin-arm64", "linux-arm64", "linux-x64"]);
+  for (const e of bin.values()) expect(e).toContain("LGPL-2.1-or-later");
+  expect(bin.get("linux-x64")).toContain("blessing");
+  for (const target of ["linux-x64", "linux-arm64"]) expect(bin.get(target)).toContain("GPL-3.0-or-later WITH GCC-exception-3.1");
+  expect(npm.get("")).not.toContain("GCC-exception");
+  expect(bin.get("darwin-arm64")).not.toContain("GCC-exception");
+  expect(bin.get("darwin-arm64")).not.toContain("blessing");
+  // 式は表示の先頭に書き、補いのファイルの式の行は本文に残さない
+  const text = readFileSync(join(d, "bin.md"), "utf8");
+  for (const author of ["Devon Govett", "Stephen Gregoratto", "shulaoda", "Evan Wallace", "James Long", "Jacob Sandlund"]) expect(text).toContain(author);
+  expect(text).toContain("GCC RUNTIME LIBRARY EXCEPTION");
+  expect(text).toContain("Version 3.1, 31 March 2009");
+  expect(text).toContain(readFileSync(join(import.meta.dir, "licenses/gcc-13.1.0-ubuntu.txt"), "utf8").trim());
+  expect(text).toContain(`SPDX-License-Expression linux-x64: ${bin.get("linux-x64")}\n`);
+  expect(text.match(/^SPDX-License-Expression/gm)!.length).toBe(3);
+});

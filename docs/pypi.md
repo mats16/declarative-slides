@@ -12,7 +12,8 @@ pip install d2slides && d2slides render ...    # pip しかない環境（pipx r
 - 済み：`tools/build_wheel.py`（と `build_wheel.test.ts`）、タグの点検の `tools/check_wheel.sh`、release.yml の `binary` のジョブで wheel を組んで確かめること、リリースへの添付、リポジトリ直下の `LICENSE` と npm の tarball への写し、release.md。
 - 手元（darwin-arm64、Bun 1.4.5）で確かめた：`minos` は 13.0、リンクは `/usr/lib` の下だけ。バイナリは 94 MB、wheel は 42 MB。空の venv に pip 21.2（Python 3.9）で入れて `smoke_bin.sh` が通り、`uv pip install` と `uvx --from` でも動いた。`check_wheel.sh` は、わざと `macosx_12_0` にした wheel で落ちた。
 - 済み（2026-12-04、#39）：publish.yml の `pypi`・`pypi-install` のジョブ（`tools/check_release_wheels.py` で確かめてから出す。リポジトリの変数 `PYPI_PUBLISH` が `true` のときだけ走る）、release.yml の `twine check --strict`（そのために METADATA に説明を入れた）、README、release.md の公開の手順と初回の設定。
-- まだ：Linux の測定（手元はネットワークがなく、Linux 向けの Bun を取れなかった。最初の CI で `check_wheel.sh` が出す値を見る）、前提の許諾の作業（#38）、`License-Expression`、名前の確認と Trusted Publishing の登録、`PYPI_PUBLISH` を入れること（release.md の「初回だけ（PyPI・TestPyPI 側の設定）」）。
+- 済み（#38）：許諾表示と `License-Expression`、変更した WebKit・tinycc からのソースビルドの検証（[licenses.md](licenses.md)）。
+- まだ：対応するソースの写しの公開、Linux の測定（最初の CI で `check_wheel.sh` が出す値を見る）、名前の確認と Trusted Publishing の登録、`PYPI_PUBLISH` を入れること（release.md の「初回だけ（PyPI・TestPyPI 側の設定）」）。
 
 ## 方針
 
@@ -22,20 +23,9 @@ pip install d2slides && d2slides render ...    # pip しかない環境（pipx r
 - 初回の実行時に GitHub からバイナリを取る小さな Python パッケージにはしない。社内のネットワークで GitHub が閉じていると動かないし、checksum の確認も自分で書くことになる。
 - prerelease（版に `-` があるもの）は TestPyPI に、正式な版だけを PyPI に出す（「prerelease の扱い」）。
 
-## 前提：同梱した依存の許諾の義務を満たす
+## 前提：同梱した依存の許諾の義務を満たす（#38）
 
-wheel を PyPI に出す前に、別の issue・PR（#38）で済ませる。npm の tarball と単体バイナリにも同じ不足があるので、PyPI の作業には混ぜない。publish.yml の `pypi` のジョブは足したが、済むまでリポジトリの変数 `PYPI_PUBLISH` を入れず、走らせない。
-
-- `@resvg/resvg-wasm` の wasm には、tiny-skia（BSD-3-Clause）、rustybuzz・ttf-parser・fontdb・roxmltree・png・flate2 など、40 ほどの Rust のクレートが入っている。ところが `tools/licenses/resvg-wasm-2.6.2.txt` には MPL-2.0 の本文しかない。BSD と MIT は、配る物に許諾の表示を含めることを求める。
-- 入っているクレートとその版は、wasm の文字列から推さない。resvg-js の `v2.6.2` のタグの `Cargo.lock` から取る。クレートごとの許諾は、それぞれの crate の `Cargo.toml` の `license` と、同梱されている許諾のファイルで確かめる。原文を `tools/licenses/resvg-wasm-2.6.2.txt` に足す。`licenses.ts` は npm のパッケージの許諾のファイルしか拾わないので、これは手で補う。
-- 同じ目で、ほかの wasm（`@jsquash/webp` の libwebp は `LICENSE.codec.md` で入っている）と Bun の表に抜けがないかも見直す。
-- **LGPL（Bun の中の JavaScriptCore・WebKit・tinycc）**：単体バイナリは Bun を静的にリンクしているので、手を加えていなくても、利用者がライブラリを変えて組み直せるようにする義務がかかる。表示を付けるだけでは済まない。
-  - 組み直す手順を確かめて書く。Bun の許諾の手順で、変えた JavaScriptCore の `bun` を組む。その `bun` で、同じタグの d2slides を `bun build --compile packages/slides/src/cli.ts` する。`--compile` が、動かした `bun` そのものを埋め込むのか、配布の Bun を取ってくるのかは確かめる（手元では、別の OS・CPU の target だと `bun-<target>-v1.4.5` を取りに行き、同じ target ならネットワークなしで組めた。だから同じ OS・CPU の上で組み直せば、組んだ `bun` が入るはず）。手順を 1 度通して、組み直したバイナリが `smoke_bin.sh` を通ることを確かめる。
-  - 確かめた手順は `THIRD_PARTY_LICENSES.md`（`--binary` 版）と release.md に書く。d2slides 側の材料（ソース・`bun.lock`・`.bun-version`）は、同じタグの公開リポジトリにある。
-  - 対応するソースの渡し方を決める。WebKit は、Bun 1.4.5 の `WEBKIT_VERSION` が指す oven-sh/WebKit の commit を固定の URL で示す。LGPL は、配布物と同じ場所から同等に取れることを求めている。だから、他人の GitHub を示すだけで足りるのか、その commit のソースを GitHub Releases に付けるのかは、ここで決める（大きさの問題もある）。tinycc も同じく決める。
-- **MPL-2.0（resvg-wasm）**：手を加えずに同梱するので、こちらのコードに MPL はかからない。実行形式で配るときに、受け取った人へソースの取り方を知らせる義務がある。resvg-js の `v2.6.2` と、中の resvg の版のソースの場所を表示に書く。
-- 本体の LICENSE を MIT にすること自体は、どの依存とも両立する（GPL だけの依存はない。jszip・zstd は MIT・BSD の側を選ぶ）。配ってよいかは、上の表示と LGPL・MPL の義務を満たしたかで決まる。
-- **同梱物の許諾の式**：調べ終えたら、配る物ごとに、中身全部の許諾を SPDX の式（`AND` でつなぐ。2 つから選べるものは `(MIT OR GPL-3.0-or-later)` のように括る。SPDX に ID がないもの〔ICU など〕は、ID を確かめるか `LicenseRef-…` にする）にして、表にしておく。wheel は Bun を含む式、npm の tarball は Bun を含まない式になる。
+[licenses.md](licenses.md) にまとめた。resvg-wasm の Rust のクレート、Emscripten、Bun の部品の原文を `THIRD_PARTY_LICENSES.md` に追加し、配る物ごとの SPDX の式を npm の `license` と wheel の `License-Expression` に入れた。変更した WebKit・tinycc から Bun と d2slides をソースビルドして動かす検証も通した。ファイルごとの著作権の表示を含め、原文の塊を部品のソース全体から集めて載せた（ソースのアーカイブは同梱しない。licenses.md の「ファイルごとの著作権の表示」）。対応するソースの写し（sources.yml）を公開するまで、公開作業へは進めない。release.yml の自動チェックはソースリリースが公開済みかとファイル名を確認するもので、表示の完全性を証明するものではない。publish.yml の `pypi` のジョブは #39 で追加済みだが、前提が済むまで `PYPI_PUBLISH` を入れず、走らせない。
 
 ## wheel の中身
 
@@ -43,14 +33,14 @@ wheel を PyPI に出す前に、別の issue・PR（#38）で済ませる。npm
 
 ```
 d2slides-0.1.0.data/scripts/d2slides        # 単体バイナリ（zip の属性で 0755）
-d2slides-0.1.0.dist-info/METADATA            # Metadata-Version 2.4、Name、Version、Summary、Project-URL、License-File（License-Expression は前提が済んでから）
+d2slides-0.1.0.dist-info/METADATA            # Metadata-Version 2.4、Name、Version、Summary、Project-URL、License-Expression、License-File
 d2slides-0.1.0.dist-info/WHEEL               # Wheel-Version: 1.0、Root-Is-Purelib: false、Tag: py3-none-<プラットフォーム>
 d2slides-0.1.0.dist-info/licenses/LICENSE
 d2slides-0.1.0.dist-info/licenses/THIRD_PARTY_LICENSES.md   # binary のジョブで作る --binary 版
 d2slides-0.1.0.dist-info/RECORD              # 各ファイルの sha256（urlsafe base64、= なし）と大きさ
 ```
 
-`License-Expression` は、本体の許諾ではなく、その wheel に入っているもの全部の許諾を表す。wheel には Bun（LGPL を含む）と resvg-wasm（MPL-2.0）なども入るので、`MIT` だけにはしない。前提で作った wheel 用の式を `build_wheel.py` に固定で書く。それまでは `License-Expression` を書かない（間違った式を書くよりよい。`License-File` だけでも Metadata 2.4 として通る）。PyPI は SPDX の式として検証するので、手順 1 で、その式が `pip`・`uv`・PyPI（TestPyPI）に通ることも確かめる。`License-File` には `LICENSE` と `THIRD_PARTY_LICENSES.md` の両方を書く。
+`License-Expression` は、本体の許諾ではなく、その wheel に入っているもの全部（Bun の LGPL、resvg-wasm の MPL-2.0 なども）の許諾を表す。`licenses.ts` が `THIRD_PARTY_LICENSES.md` の先頭に target ごとの式を書き、`build_wheel.py` がそれを写す（[licenses.md](licenses.md)）。release.yml は、その式が `packaging` の SPDX の検証を通ることを確かめる。`License-File` には `LICENSE` と `THIRD_PARTY_LICENSES.md` の両方を書く。
 
 版は PEP 440 に書き換える。`0.1.0` → `0.1.0`、`0.1.0-rc.1` → `0.1.0rc1`、`-beta.N` → `bN`、`-alpha.N` → `aN`。それ以外の `-` は止める。
 
@@ -88,7 +78,7 @@ PyPI の最初の版は、正式な版（今の `0.1.0-rc.1` の次なら `0.1.0
 1. **測る・確かめる**：
    - 手元と CI の 3 つの runner で、`minos`・`NEEDED`・シンボルの版を出し、Bun 1.4.5 の値を `build_wheel.py` に書く（darwin-arm64 は済み。Linux は最初の CI の `check_wheel.sh` の出力で確かめ、2.28 より下げられるなら下げる）。
    - PyPI と TestPyPI に `d2slides` という名前が空いているかを確かめる。
-   - 前提で決めた wheel 用の `License-Expression` を入れた試しの wheel を、`pip`・`uv` で入れ、`twine check` を通す。式が SPDX として通らなければ、TestPyPI に上げる前に直す。
+   - `License-Expression` を入れた wheel を `pip`・`uv` で入れ、`twine check` を通す（式が SPDX として通ることは release.yml が `packaging` で確かめる）。TestPyPI に上げて、PyPI の検証も通ることを見る。
 2. **`tools/build_wheel.py`**（済み）：`python3 tools/build_wheel.py <バイナリ> <target> <package.json の版> <出力先>` で wheel を 1 つ組む。
    - 標準ライブラリ（`zipfile`・`hashlib`・`base64`）だけで書く。tools/ には Python の書き出し用スクリプトがすでにあるし、Bun と Node には zip を書く API がない。
    - target からタグを引き、版を書き換え、RECORD を最後に書く。
@@ -110,7 +100,7 @@ PyPI の最初の版は、正式な版（今の `0.1.0-rc.1` の次なら `0.1.0
    - [release.md](release.md)（表と手元での確かめ方は済み）：出すものの表に wheel を足す。手元での確かめ方（`bun run build:bin && python3 tools/build_wheel.py … && uvx --from …`）、prerelease は TestPyPI に出すこと、PyPI と TestPyPI の初回の設定を書く。
    - README：入れ方に `uvx` と `pip install` を足す。`uvx` には uv が要ることと、pip しかなければ `pip install` か `pipx run` を使うことを書く。
    - この文書は、実装したら計画の部分を消し、release.md に吸収する。
-8. **許諾**（`LICENSE` と npm への写しは済み。npm の `license` は前提の後）：リポジトリの直下に MIT の `LICENSE`（`Copyright (c) 2026 mats16`。ai-desktools と同じ持ち主なので、移植元の表示もこれで足りる）を置き、`tools/build_npm.ts` が `LICENSE` を npm の tarball にも写すようにする。npm の `license` も、wheel と同じ理由で、tarball に同梱したものの式（前提の表の npm 用）を書く。
+8. **許諾**（済み）：リポジトリの直下に MIT の `LICENSE`（`Copyright (c) 2026 mats16`。ai-desktools と同じ持ち主なので、移植元の表示もこれで足りる）を置き、`tools/build_npm.ts` が `LICENSE` を npm の tarball にも写すようにする。npm の `license` も、wheel と同じ理由で、tarball に同梱したものの式を書く（`build_npm.ts`）。
 9. **issue**：#12 に、前提の許諾表示の issue と、この作業の issue をつなぐ。PR はそれぞれ 1 つにする。
 
 ## 確かめること

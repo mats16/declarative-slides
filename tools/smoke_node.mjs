@@ -27,7 +27,9 @@ try {
   writeFileSync(join(d, "package.json"), JSON.stringify({ name: "smoke", private: true, type: "module" }));
   run("npm", ["install", tgz, "--offline", "--no-audit", "--no-fund", "--ignore-scripts"]);
   const notices = readFileSync(join(d, "node_modules/d2slides/THIRD_PARTY_LICENSES.md"), "utf8");
-  for (const want of ["Copyright (c) 2010, Google Inc.", "Mozilla Public License Version 2.0", "Copyright 2021 Google LLC", "Copyright (c) 2013 Julian Gruber"]) assert.ok(notices.includes(want), `${want} が許諾の表示にない`);
+  for (const want of ["Copyright (c) 2010, Google Inc.", "Mozilla Public License Version 2.0", "Copyright 2021 Google LLC", "Copyright (c) 2013 Julian Gruber", "tiny-skia 0.10.0", "musl as a whole is licensed"]) assert.ok(notices.includes(want), `${want} が許諾の表示にない`);
+  const { license } = JSON.parse(readFileSync(join(d, "node_modules/d2slides/package.json"), "utf8"));
+  assert.ok(license.startsWith("MIT AND ") && notices.includes(`SPDX-License-Expression: ${license}\n`), "package.json の license が許諾の表示の式と違う");
 
   // ライブラリ（Node の入口、ブラウザの入口、型）
   writeFileSync(join(d, "lib.mjs"), `

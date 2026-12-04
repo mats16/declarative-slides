@@ -1,0 +1,33 @@
+# LGPL・MPL の部品の、対応するソースの写しをリリースに置く（docs/licenses.md）。Bun か resvg-wasm を上げて
+# tools/licenses/sources.json の release が変わったら、その main で 1 度だけ手で回す。release.yml はこのリリースがないと止まる。
+name: Sources
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: まだないこと（一度置いた写しは書き換えない）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release=$(jq -r .release tools/licenses/sources.json)
+          if gh release view "$release" > /dev/null 2>&1; then echo "$release はもうある" >&2; exit 1; fi
+          echo "RELEASE=$release" >> "$GITHUB_ENV"
+      - name: 写しを集める（WebKit が大きいので、空きの多い /mnt に置く）
+        run: |
+          sudo mkdir -p /mnt/sources && sudo chown "$USER" /mnt/sources
+          TMPDIR=/mnt sh tools/archive_sources.sh /mnt/sources
+          cat /mnt/sources/SHA256SUMS
+      - name: リリースに置く
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE" /mnt/sources/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
+            --title "$RELEASE" --notes "d2slides の単体バイナリと npm の tarball に入っている LGPL・MPL の部品の、対応するソースの写し。中身と組み直す手順は docs/licenses.md と、各リリースの THIRD_PARTY_LICENSES.md にある。"
+          sh tools/archive_sources.sh --check
