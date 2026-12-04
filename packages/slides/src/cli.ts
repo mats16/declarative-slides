@@ -60,7 +60,7 @@ const USAGE = `usage: dslides <コマンド> [引数]
     --company <名前>   表紙の左下の社名（OD_COMPANY）
     --theme-file <パス>  ワークスペースのテーマのファイル（何度でも）
     --assets <フォルダ>  asset() で探すフォルダ（何度でも）
-    --fonts <フォルダ>   書体のファイルを置く・取ってくるフォルダ（既定 ~/.cache/dslides/fonts）
+    --fonts <フォルダ>   書体のファイルを置く・取ってくるフォルダ（既定 ~/.cache/d2slides/fonts）
     --template <フォルダ>  template save で保存したテンプレート。その masters・layouts で組み、表紙・扉の装飾も手元で描く`;
 
 type Args = { pos: string[]; flags: Map<string, string[]>; bools: Set<string> };

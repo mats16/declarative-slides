@@ -36,7 +36,7 @@ If npm cannot resolve the package, use the release's `.tgz` URL with `npx -y <tg
 
 To keep a deck looking the same when it is rendered again later, reuse its release-specific asset URL or pin a version that the registry actually lists (`npx -y dslides@<published-version>`, `bunx --bun dslides@<published-version>`). Record the CLI version with the deck.
 
-The first render downloads fonts (Noto Sans JP and others) from Google Fonts into `~/.cache/dslides/fonts`. Without network access it stops.
+The first render downloads fonts (Noto Sans JP and others) from Google Fonts into `~/.cache/d2slides/fonts`. Without network access it stops.
 
 Every render command takes the copyright notice shown at the bottom left of each page (`--copyright "© 2026 Example, Inc. All rights reserved."` or the `OD_COPYRIGHT` environment variable). Ask the user for the value. Do not guess it.
 

@@ -33,7 +33,7 @@ sh tools/check_wheel.sh dist/dslides-*.whl && uvx --no-index --from dist/dslides
 uvx twine check --strict dist/dslides-*.whl   # PyPI が受け付ける METADATA か（twine を取るのでネットワークが要る）
 ```
 
-どちらの点検もレジストリに繋がない（tarball は依存を持たないので `npm install --offline` で入る）。render は書体を `~/.cache/dslides/fonts` から読み、なければ Google Fonts から取る。
+どちらの点検もレジストリに繋がない（tarball は依存を持たないので `npm install --offline` で入る）。render は書体を `~/.cache/d2slides/fonts` から読み、なければ Google Fonts から取る。
 
 ## 出す手順
 
