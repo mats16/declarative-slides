@@ -428,6 +428,19 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
     expect(Math.abs(moved.lines[1]!.dy - 1.68)).toBeLessThan(0.15);
   });
 
+  test("行を縦に動かしても字の点と本体を分けず、2 行の位置を測る", async () => {
+    for (const text of ["jumping", "...", "二"]) {
+      const at = (y: number) => frame("t", 100, y, 300, 100, [[text, 14], [text, 14]], { family: "Noto Sans JP" });
+      for (const dy of [-6, 6]) {
+        const r = await measure([at(100)], [at(100 + dy)]);
+        expect(r.unmeasured).toEqual([]);
+        expect(r.kinds).toEqual(["moved"]);
+        expect(r.lines).toHaveLength(2);
+        for (const line of r.lines) expect(Math.abs(line.dy - dy)).toBeLessThan(0.1);
+      }
+    }
+  });
+
   test("幅の差がある 1 行も対応が確かなら端・重心・差を残す", async () => {
     const metrics = fontMetrics(fonts), frames: TextFrame[] = [];
     const svg = toSvg(page([frame("t", 100, 100, 300, 30, [["minimum minimum minimum", 14]], { family: "Noto Sans JP" })]), 0, { metrics, frames });

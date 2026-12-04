@@ -381,60 +381,67 @@ function candidates(P: Pixels, bare: Pixels, keep: (i: number) => boolean, regio
   });
 }
 
-/** 字の候補を縦に投影して行の帯に分ける。つないでもその高さの手元の行の字の大きさ（font）の 1.25 倍までの帯（j の点と descender、「二」の 2 画）はつなぐ。
- * 隙間の幅ではつながない（大きさの違う行の間は、Google では 1〜2 画素しか空かない） */
-function bands(px: number[][], ink: Float32Array, w: number, [, y0, , y1]: Rect, font: (y: number) => number, owner: (y: number) => unknown): Band[] {
-  const rows = new Uint32Array(Math.max(0, y1 - y0));
-  for (const p of px) for (const i of p) rows[Math.floor(i / w) - y0]!++;
-  const runs: [number, number][] = [];
-  for (let y = 0; y < rows.length; y++) {
-    if (!rows[y]) continue;
-    const last = runs.at(-1);
-    if (last && last[1] === y) last[1] = y + 1;
-    else runs.push([y, y + 1]);
+/** 2 次元の字の塊から行を作る。点と本体を先につなぎ、行は縦の重なりと全体の高さでそろえる。
+ * 絶対的な手元の行位置は使わないので、移動で点と本体が別の行に属することはない */
+function bands(px: number[][], ink: Float32Array, w: number, font: number, removed: (i: number) => boolean): Band[] {
+  const glyphs = px.map((p) => ({ pixels: p, e: extent(p, w) }));
+  const height = (e: Rect) => e[3] - e[1], width = (e: Rect) => e[2] - e[0];
+  const join = (a: Rect, b: Rect): Rect => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+  // 点・本体や「二」の分かれた画は左右が重なる。別の行の本体どうしは、縦の隙間が小さくてもつながない
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let i = 0; i < glyphs.length; i++) {
+      const a = glyphs[i]!;
+      let best = -1, distance = Infinity;
+      for (let j = i + 1; j < glyphs.length; j++) {
+        const b = glyphs[j]!, ah = height(a.e), bh = height(b.e), aw = width(a.e), bw = width(b.e);
+        const gap = Math.max(a.e[1] - b.e[3], b.e[1] - a.e[3]);
+        if (gap < 0 || Math.min(a.e[2], b.e[2]) - Math.max(a.e[0], b.e[0]) < 0.5 * Math.min(aw, bw)) continue;
+        // 幾何の測定から取り消し線の近くを抜いても、同じ字の上下のつながりまで失わない
+        const top = a.e[3] <= b.e[1] ? a.e : b.e, bottom = top === a.e ? b.e : a.e;
+        let bridge = false;
+        if (gap <= 0.25 * font && height(join(a.e, b.e)) <= 1.25 * font) {
+          for (let x = Math.max(a.e[0], b.e[0]); x < Math.min(a.e[2], b.e[2]) && !bridge; x++) {
+            bridge = true;
+            for (let y = top[3]; y < bottom[1]; y++) if (!removed(y * w + x)) { bridge = false; break; }
+          }
+        }
+        const strokes = ah <= 0.15 * font && bh <= 0.15 * font;
+        if (!bridge) {
+          if (!strokes && Math.min(ah, bh) > 0.4 * Math.max(ah, bh)) continue;
+          const em = strokes ? Math.max(aw, bw) : Math.max(ah, bh);
+          if (gap > Math.max((strokes ? 0.75 : 0.5) * Math.min(aw, bw), 0.25 * Math.max(ah, bh)) || height(join(a.e, b.e)) > 1.5 * em) continue;
+        }
+        if (gap < distance) { best = j; distance = gap; }
+      }
+      if (best >= 0) {
+        const b = glyphs[best]!;
+        b.pixels = [...a.pixels, ...b.pixels]; b.e = join(a.e, b.e);
+        glyphs.splice(i--, 1); changed = true;
+      }
+    }
   }
-  // 狭い行間では descender と次の行の ascender が縦の投影で触れる。字の本体の集まりと墨の谷の両方で切れる所だけ分ける
-  const split = runs.flatMap(([a, b]): [number, number][] => {
-    const fs = font(y0 + (a + b) / 2);
-    if (b - a <= 1.5 * fs) return [[a, b]];
-    const centers = px.map((p) => extent(p, w)).filter((e) => e[1] >= y0 + a && e[3] <= y0 + b && e[3] - e[1] >= 0.4 * fs && e[3] - e[1] <= fs).map((e) => (e[1] + e[3]) / 2 - y0).sort((x, y) => x - y);
-    const groups: number[][] = [];
-    for (const c of centers) {
-      if (groups.length && c - groups.at(-1)!.at(-1)! <= 0.5 * fs) groups.at(-1)!.push(c);
-      else groups.push([c]);
+  const groups: { pixels: number[]; e: Rect }[] = [];
+  for (const g of glyphs.sort((a, b) => height(b.e) - height(a.e))) {
+    let best: typeof groups[number] | undefined, score = 0;
+    for (const row of groups) {
+      const overlap = Math.min(row.e[3], g.e[3]) - Math.max(row.e[1], g.e[1]);
+      const ratio = overlap / Math.min(height(row.e), height(g.e));
+      if (ratio >= 0.5 && ratio > score && height(join(row.e, g.e)) <= 1.5 * font) { best = row; score = ratio; }
     }
-    const cuts = [a];
-    for (let j = 1; j < groups.length; j++) {
-      const left = median(groups[j - 1]!), right = median(groups[j]!);
-      if (right - left < 0.7 * fs) continue;
-      const lo = Math.ceil(left + (right - left) / 4), hi = Math.floor(right - (right - left) / 4);
-      let at = lo;
-      for (let y = lo + 1; y <= hi; y++) if (rows[y]! < rows[at]!) at = y;
-      const peak = (from: number, to: number) => Math.max(...rows.slice(Math.max(0, Math.floor(from)), Math.min(rows.length, Math.ceil(to))));
-      if (rows[at]! <= 0.25 * Math.min(peak(left - fs / 4, left + fs / 4), peak(right - fs / 4, right + fs / 4))) cuts.push(at);
-    }
-    cuts.push(b);
-    return cuts.slice(1).map((v, j) => [cuts[j]!, v]);
-  });
-  const joined: [number, number][] = [];
-  for (const [a, b] of split) {
-    const last = joined.at(-1);
-    // 次の帯の先頭だけで決めると、次の行の本体までつながってしまう
-    if (last && owner(y0 + (a + b) / 2) === owner(y0 + (last[0] + last[1]) / 2) && b - last[0] <= 1.25 * font(y0 + (last[0] + b) / 2)) last[1] = b;
-    else joined.push([a, b]);
+    if (best) {
+      best.pixels = best.pixels.concat(g.pixels); best.e = join(best.e, g.e);
+    } else groups.push({ pixels: [...g.pixels], e: g.e });
   }
-  const out = joined.map(([a, b]) => ({ y0: a + y0, y1: b + y0, x0: Infinity, x1: -Infinity, mass: 0, cx: 0, cy: 0, sd: 0 }));
-  const of = new Int32Array(rows.length).fill(-1);
-  out.forEach((b, k) => of.fill(k, b.y0 - y0, b.y1 - y0));
-  const yy = new Float64Array(out.length);
-  for (const p of px)
-    for (const i of p) {
-      const x = i % w, y = (i - x) / w, b = out[of[y - y0]!]!, m = ink[i]!;
-      b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x + 1);
-      b.mass += m; b.cx += m * x; b.cy += m * y; yy[of[y - y0]!]! += m * y * y;
+  return groups.map(({ pixels, e }): Band => {
+    let mass = 0, cx = 0, cy = 0, yy = 0;
+    for (const i of pixels) {
+      const x = i % w, y = (i - x) / w, m = ink[i]!;
+      mass += m; cx += m * x; cy += m * y; yy += m * y * y;
     }
-  out.forEach((b, k) => { b.cx /= b.mass; b.cy /= b.mass; b.sd = Math.sqrt(Math.max(0, yy[k]! / b.mass - b.cy * b.cy)); });
-  return out;
+    cx /= mass; cy /= mass;
+    return { x0: e[0], y0: e[1], x1: e[2], y1: e[3], mass, cx, cy, sd: Math.sqrt(Math.max(0, yy / mass - cy * cy)) };
+  }).sort((a, b) => a.cy - b.cy);
 }
 
 /** 印 m を左右 rx・上下 ry だけ広げる */
@@ -511,7 +518,7 @@ export function textLines(g: Pixels, local: Pixels, bare: Pixels, frames: TextFr
       return false;
     };
     const both = (c: number[][]) => c.map((px) => px.filter((j) => !lost(j))).filter((px) => px.length);
-    const gb = bands(both(gc), gInk, W, region, (y) => line(y).size * ky, line), lb = bands(both(lc), lInk, W, region, (y) => line(y).size * ky, line);
+    const gb = bands(both(gc), gInk, W, font, lost), lb = bands(both(lc), lInk, W, font, lost);
     // 字の幅に収まる、字の色の細い横線だけは印に戻す。長い罫線・離れた罫線・縦の枠線は戻さない
     const decorations = (P: Pixels, cut: (j: number) => boolean, bs: Band[]) => {
       for (const px of blobs(cut, W, region)) {
