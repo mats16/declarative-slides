@@ -1,4 +1,4 @@
-# declarative-documents
+# declarative-slides
 
 English | [日本語](README.ja.md)
 
@@ -8,7 +8,7 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 
 | Package | Contents |
 |---|---|
-| `d2slides` | Resolves and lays out JSON pages (`slides/v1`), then draws them as SVG, WebP and `index.html`, or builds them in Google Slides. The CLI is `d2slides` |
+| `dslides` | Resolves and lays out JSON pages (`slides/v1`), then draws them as SVG, WebP and `index.html`, or builds them in Google Slides. The CLI is `dslides` |
 | `@od/core` | Shared internals, not published (glyph width tables, Japanese line breaking, BudouX, color contrast, Python-compatible rounding) |
 
 `d2docs` (Google Docs) comes later. `packages/docs` is an unimplemented placeholder and is not published to npm.
@@ -21,38 +21,40 @@ The Python implementation in ai-desktools (`build_slides.py`) is being ported to
 
 ## Install
 
-For now, use the standalone binaries from [GitHub Releases](https://github.com/mats16/declarative-documents/releases). They are built for macOS arm64, Linux x64 and arm64, and need neither Node nor Bun ([downloading on macOS](docs/release.md#macos-でのダウンロード)).
+`dslides` is the new package and CLI name. Release assets through `v0.1.0-rc.2` still use `d2slides`; renaming the repository does not change those files. Until the first `dslides` release, use Bun 1.4.5 in a checkout containing this change: run `bun install --frozen-lockfile` and `bun run build:bin`, then use `./dist/dslides` wherever the examples below say `dslides`.
+
+After the first `dslides` release, standalone binaries are available from [GitHub Releases](https://github.com/mats16/declarative-slides/releases). They are built for macOS arm64, Linux x64 and arm64, and need neither Node nor Bun ([downloading on macOS](docs/release.md#macos-でのダウンロード)).
 
 Publishing to PyPI starts after the license work for bundled components (#38) and the first-time setup are done. **The commands below work after the first PyPI release:**
 
 ```sh
-uvx d2slides --version            # with uv (a PyPI wheel; inside is the standalone binary that needs neither Node nor Bun)
-pip install d2slides              # with pip only (pipx run d2slides also works)
+uvx dslides --version            # with uv (a PyPI wheel; inside is the standalone binary that needs neither Node nor Bun)
+pip install dslides              # with pip only (pipx run dslides also works)
 ```
 
-The PyPI wheels are for macOS arm64 and Linux x64 and arm64 (glibc). Release candidates are planned for TestPyPI; once published, use `uvx --default-index https://test.pypi.org/simple/ --from d2slides==<version> d2slides` ([release steps](docs/release.md)).
+The PyPI wheels are for macOS arm64 and Linux x64 and arm64 (glibc). Release candidates are planned for TestPyPI; once published, use `uvx --default-index https://test.pypi.org/simple/ --from dslides==<version> dslides` ([release steps](docs/release.md)).
 
 ## Usage
 
 ```sh
-d2slides lint deck.json --copyright "© 2026 Example, Inc. All rights reserved."   # check JSON and layout (--presentation <URL> also checks a saved deck; docs/lint.md)
-d2slides render deck.json --copyright … --out render              # p-01.webp … (default medium, 800×450, quality 80)
-d2slides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
-d2slides html deck.json --copyright … --out view                  # a single index.html (opens from file://; fonts are WOFF2 subsets of the characters used)
-d2slides template save <template URL> --out tpl                   # save masters, layouts and decoration images
-d2slides render deck.json --copyright … --template tpl --out render  # draw the cover and section decorations locally with the saved template
-d2slides serve deck.json --copyright …                            # redraw whenever the JSON changes
-d2slides build <Google Slides URL> deck.json --copyright …        # build only the pages that changed
-d2slides thumbnails <Google Slides URL> --size large --lossless --out img
-d2slides compare deck.json --presentation <Google Slides URL> --copyright … --out cmp   # draw locally at the size of Google's images and compare (saved in cmp/google)
-d2slides compare deck.json --google cmp/google/medium --copyright … --out cmp           # compare again with the saved images (no Google calls)
-d2slides schema --brief --v2                                      # quick reference for slides/v2, which names colors by their use
+dslides lint deck.json --copyright "© 2026 Example, Inc. All rights reserved."   # check JSON and layout (--presentation <URL> also checks a saved deck; docs/lint.md)
+dslides render deck.json --copyright … --out render              # p-01.webp … (default medium, 800×450, quality 80)
+dslides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
+dslides html deck.json --copyright … --out view                  # a single index.html (opens from file://; fonts are WOFF2 subsets of the characters used)
+dslides template save <template URL> --out tpl                   # save masters, layouts and decoration images
+dslides render deck.json --copyright … --template tpl --out render  # draw the cover and section decorations locally with the saved template
+dslides serve deck.json --copyright …                            # redraw whenever the JSON changes
+dslides build <Google Slides URL> deck.json --copyright …        # build only the pages that changed
+dslides thumbnails <Google Slides URL> --size large --lossless --out img
+dslides compare deck.json --presentation <Google Slides URL> --copyright … --out cmp   # draw locally at the size of Google's images and compare (saved in cmp/google)
+dslides compare deck.json --google cmp/google/medium --copyright … --out cmp           # compare again with the saved images (no Google calls)
+dslides schema --brief --v2                                      # quick reference for slides/v2, which names colors by their use
 ```
 
 From the library, pass a JSON file path or a JSON value and get back the contents of a self-contained `index.html` (fonts, images and lint results embedded). When you pass a value, paths inside it and `assetsDirs` resolve from the current directory.
 
 ```ts
-import { htmlSlides } from "d2slides";
+import { htmlSlides } from "dslides";
 const html = await htmlSlides("deck.json", { copyright: "© 2026 Example, Inc." });
 const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "見出し", body: [] });
 ```
@@ -61,7 +63,7 @@ The viewer shows its controls (previous, page number, next, and the ⋮ menu) ov
 
 Change the title position, body area and footer position with the theme's `pageLayouts` and `footer`, and pick a page layout per page with `pageLayout` (built in: `page`, `image-left`, `image-right`, plus `cover` for covers and `section` for section pages). Place cover and section decoration images in the layout's areas (`areas`) or the page background (`background`, with a translucent color laid over it by `overlay`); `"fit": "cover"` fills the frame with the image and crops it at the center. See [docs/slides-layouts.md](docs/slides-layouts.md) and `fixtures/parity/deck_layouts.json` for how to write them and examples.
 
-Run `d2slides` with no arguments to list every command. The Google token comes from `GOOGLE_OAUTH_ACCESS_TOKEN`, or else from `GOOGLE_APPLICATION_CREDENTIALS` or gcloud ADC.
+Run `dslides` with no arguments to list every command. The Google token comes from `GOOGLE_OAUTH_ACCESS_TOKEN`, or else from `GOOGLE_APPLICATION_CREDENTIALS` or gcloud ADC.
 
 To have an AI agent (such as Claude Code) build slides, install the user skill [skills/declarative-slides](skills/declarative-slides/SKILL.md) (it writes the JSON, checks it with lint and WebP, and publishes to Google Slides when asked).
 
@@ -76,7 +78,7 @@ bun install
 bun test
 bunx tsc --noEmit -p .
 python3 tools/export_python.py <ai-desktools checkout>   # regenerate the Python samples (same for export_spec.py, export_google.py, export_template.py)
-bun run build:bin   # standalone binary dist/d2slides (needs neither Node nor Bun); run it with sh tools/smoke_bin.sh dist/d2slides
+bun run build:bin   # standalone binary dist/dslides (needs neither Node nor Bun); run it with sh tools/smoke_bin.sh dist/dslides
 bun run build:npm   # the public npm package dist/npm (JS bundling the dependencies and @od/core, types, wasm and themes)
 bun run test:node   # install the packed tarball of dist/npm in an empty folder and run it with Node, npx and bunx
 OD_LIVE_FOLDER=<Drive folder ID> bun test packages/slides/test/live.test.ts   # build in real Google (opt-in only; docs/live-check.md)

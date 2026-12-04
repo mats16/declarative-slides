@@ -1,4 +1,4 @@
-// Node/Bun 向けのライブラリ入口。ブラウザでは d2slides/browser を使う。
+// Node/Bun 向けのライブラリ入口。ブラウザでは dslides/browser を使う。
 export { loadDeck, presentationOf, type DeckInput, type LoadOpts, type Loaded } from "./engine.ts";
 export { Deck, makeDeck } from "./deck.ts";
 export { compileDeck, createRenderer, type Compiled, type CompileOptions, type Presentation, type ResolveImage, type Renderer } from "./browser.ts";

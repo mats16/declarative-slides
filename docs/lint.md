@@ -1,10 +1,10 @@
 # lint（組んだデッキの点検）
 
-`d2slides lint deck.json` は、JSON を組んだ形（presentations.get の形）に決まりをかけ、指摘をデータで返す。ai-desktools の `lint.py`・`textlint.py` の規則のうち、下の表で「TS」としたものを移した（`packages/slides/src/lint.ts`）。
+`dslides lint deck.json` は、JSON を組んだ形（presentations.get の形）に決まりをかけ、指摘をデータで返す。ai-desktools の `lint.py`・`textlint.py` の規則のうち、下の表で「TS」としたものを移した（`packages/slides/src/lint.ts`）。
 
 ```sh
-d2slides lint deck.json --copyright …                                   # json・layout の層。組むときの警告も json/build に入る
-d2slides lint deck.json --copyright … --presentation <Google Slides の URL>   # 保存したデッキに 3 層をかける
+dslides lint deck.json --copyright …                                   # json・layout の層。組むときの警告も json/build に入る
+dslides lint deck.json --copyright … --presentation <Google Slides の URL>   # 保存したデッキに 3 層をかける
 ```
 
 要修正（`severity: "error"`）が 1 つでもあれば 1 で終わる（Python の lint.py と同じ）。`html`・`serve` の `index.html` は、同じ結果をページごとに「点検」の欄に出す（⋮ のメニューか C キー）。
@@ -41,7 +41,7 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 
 - ID はこのリポジトリが持つ（`lint.ts` の `RULES`）。形は `<層>/<名前>`。一度出したら変えない（中身を直しても、層を移しても同じ ID のまま。要らなくなった ID は使い回さない）。
 - 各 ID は、Python の指摘の名前（lint.py の出力の `[名前]`。ai-desktools の `.desk/lint_runs.jsonl` はこの名前で数える）を `python` に、lint.py に書かれた決まりの ID（`slides-lint-001` など）を `cite` に持つ。ai-desktools の決まりの ID（`ledger.py` が振るもの）は ai-desktools が持ち、ここでは振らない。
-- ai-desktools は使う d2slides のバージョンを固定し、`rule`・`python`・`Diagnostic` の形を互換テストで追う（#9）。lint.py の規則を変えたら、`python3 tools/export_lint.py <ai-desktools の checkout>` で `fixtures/lint/python/` を書き直し、`bun test packages/slides/test/lint.test.ts` で TS との差を見る。
+- ai-desktools は使う dslides のバージョンを固定し、`rule`・`python`・`Diagnostic` の形を互換テストで追う（#9）。lint.py の規則を変えたら、`python3 tools/export_lint.py <ai-desktools の checkout>` で `fixtures/lint/python/` を書き直し、`bun test packages/slides/test/lint.test.ts` で TS との差を見る。
 
 ## 文と言い回しの点検をどこが持つか
 
@@ -82,5 +82,5 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 ## Python との照合
 
 - 見本: 正常は `fixtures/python/<テーマ>/local.json`（3 テーマ、22 ページ）、異常は `fixtures/lint/cases.json`（規則ごとに当たるページ）と `chapters.json`（表紙・扉）。`tools/export_lint.py` が組み、Python の指摘を `fixtures/lint/python/<名前>.json` に書く（ai-desktools の commit 8e99259 の lint.py）。
-- テストは、移した規則ごとに同じページで指摘が出るかを見る（コントラストは色の組と数）。指摘の文は d2slides の JSON での直し方を書くので、Python とは比べない。
+- テストは、移した規則ごとに同じページで指摘が出るかを見る（コントラストは色の組と数）。指摘の文は dslides の JSON での直し方を書くので、Python とは比べない。
 - 意図した違い: 行の数と文字の下端は scene の行で数える（禁則・英数字の語の送り・段落の前後の空きも入る。Python は字幅の和を枠の幅で割る）。`layout/contrast` はページごとに出す（Python はデッキ全体の表）。

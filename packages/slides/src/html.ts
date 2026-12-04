@@ -89,7 +89,7 @@ export async function imageResolver(p: Presentation, images: string[], files: Lo
   return (u) => map.get(u) ?? null;
 }
 
-export const FONTS_DIR = join(homedir(), ".cache", "d2slides", "fonts");
+export const FONTS_DIR = join(homedir(), ".cache", "dslides", "fonts");
 
 /** 本文の代替書体と、テンプレートの装飾も含めて使う書体をそろえる（dir に置き、なければ Google Fonts から取る） */
 export function deckFonts(dir: string, l: Loaded, p: Presentation, selection?: number[]): Promise<FontFile[]> {
@@ -103,7 +103,7 @@ export function deckFonts(dir: string, l: Loaded, p: Presentation, selection?: n
 }
 
 /** JSON のページ（ファイルのパスか値）から、そのまま開ける index.html の中身を作る（組む・書体・画像・lint をまとめて行う）。
- * fontsDir は書体を置くフォルダ（既定 ~/.cache/d2slides/fonts。なければ Google Fonts から取る） */
+ * fontsDir は書体を置くフォルダ（既定 ~/.cache/dslides/fonts。なければ Google Fonts から取る） */
 export async function htmlSlides(input: DeckInput, o: Partial<LoadOpts> & { fontsDir?: string; title?: string } = {}): Promise<string> {
   const opts = { ...o, copyright: o.copyright ?? "" };
   const l = await loadDeck(input, opts);

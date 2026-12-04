@@ -1,6 +1,6 @@
 # Writing the JSON
 
-Print every key with `d2slides schema --brief --v2` (quick reference) or `d2slides schema --v2` (JSON Schema). Each page type and component, with its keys, an example and a rendered image, is in [components.md](components.md). This file covers only how to choose and what is easy to get wrong.
+Print every key with `dslides schema --brief --v2` (quick reference) or `dslides schema --v2` (JSON Schema). Each page type and component, with its keys, an example and a rendered image, is in [components.md](components.md). This file covers only how to choose and what is easy to get wrong.
 
 ## Contents
 
@@ -23,7 +23,7 @@ Print every key with `d2slides schema --brief --v2` (quick reference) or `d2slid
 | `page` | One page. `type` picks the page type (omit it for a body page) |
 | `component` | A file with a single component. Use it to try rendering one component |
 
-- Start every file with `"apiVersion": "slides/v2"`. Do not mix in v1 files (colors written as `NAVY`, `RED`). To convert v1 to v2, run `d2slides upgrade --v2 deck.json`.
+- Start every file with `"apiVersion": "slides/v2"`. Do not mix in v1 files (colors written as `NAVY`, `RED`). To convert v1 to v2, run `dslides upgrade --v2 deck.json`.
 - Name page files so the order is clear (`01-cover.json`, `02-flow.json`). A link inside a page, `[詳細](#p05)`, points to the page in `p05.json`, so give linked pages that kind of name.
 
 ## Page types

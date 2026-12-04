@@ -50,8 +50,8 @@ writeFileSync(join(out, "package.json"), JSON.stringify({
   ...meta,
   license,
   engines: { node: ">=24" },
-  bin: { "d2slides": "./cli.js" },
+  bin: { "dslides": "./cli.js" },
   types: "./types/slides/src/index.d.ts",
   exports: { ".": entry("index"), "./browser": entry("browser"), "./viewer": entry("viewer"), "./package.json": "./package.json" },
 }, null, 2) + "\n");
-console.log(`${out} に d2slides@${pkg.version} を組んだ`);
+console.log(`${out} に dslides@${pkg.version} を組んだ`);

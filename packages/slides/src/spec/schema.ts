@@ -130,7 +130,7 @@ export function specCheck(o: unknown, schema: Schema, loc: string, extra: Types 
 /** キー k の説明（型ごとのものがあれば、そちら）。 */
 export const specUnit = (kind: string, k: string): string | undefined => SPEC_UNIT[`${kind}.${k}`] || SPEC_UNIT[k] || undefined;
 
-/** 書く形の早見表（d2slides schema --brief）。 */
+/** 書く形の早見表（dslides schema --brief）。 */
 export function specBrief(): string {
   const short: Record<string, string> = { s: "文字", md: "記法", n: "数", f: "正か負の数", p: "正の数", i: "整数", pi: "1 以上", b: "真偽", c: "色", els: "部品の並び", kids: "部品の並び",
     w: '正の数か "fit"', nh: "正の数か行ごとの並び", ints: "1 からの番号の並び", nums: "比の並び", ns: "文字か整数", hn: "真偽か行の数", rows: "行の並び。セルは記法か {…}", strs: "文字の並び", litems: "項目の並び。記法か {…}", pt: "id（id.辺）か [x, y]" };
@@ -142,7 +142,7 @@ export function specBrief(): string {
       return `${k}${k in need ? "*" : ""}（${ty}${u ? "。" + u : ""}）`;
     }).join(" ");
   };
-  const lines = [`# ${API_VERSION} の早見表（全部は d2slides schema。* は要るキー）`,
+  const lines = [`# ${API_VERSION} の早見表（全部は dslides schema。* は要るキー）`,
     `ファイルの先頭: {"apiVersion": "${API_VERSION}", "kind": "deck"・"page"・"component"}。deck は 1 ページ 1 ファイルを pages に並べる`,
     `色: ${COLOR_NAMES.join("・")}（役割の名前だけ。値はテーマが決める。文字の色は塗りと地から決まる）`,
     "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12)（p12.json のページ） <br>（段落の中の改行）。\\n で段落、どの段落も「- 」で始めると箇条書き", "",

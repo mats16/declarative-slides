@@ -107,7 +107,7 @@ export function writeLicenses(output: string, binary = false): Map<string, strin
     result.set("", spdxAnd(...exprs));
   }
   const head = [...result].map(([t, e]) => `SPDX-License-Expression${t ? ` ${t}` : ""}: ${e}`).join("\n");
-  const what = binary ? "単体バイナリ（d2slides の MIT、まとめた npm の依存、Bun）" : "npm の tarball（d2slides の MIT と、まとめた依存）";
+  const what = binary ? "単体バイナリ（dslides の MIT、まとめた npm の依存、Bun）" : "npm の tarball（dslides の MIT と、まとめた依存）";
   const appendix = `## npm の依存の許諾の本文\n\n上の [N番号] が指す本文。原文の塊が完全に同じものは 1 度だけ書いた。\n\n${book.appendix("###")}`;
   writeFileSync(output, `# 同梱した依存の許諾\n\n${what}に入っているもの全部の許諾の式:\n\n${head}\n\n${[...notices.values()].sort().join("\n")}\n${appendix}`);
   return result;

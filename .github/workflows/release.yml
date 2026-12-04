@@ -58,34 +58,34 @@ jobs:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       # 埋め込む Bun を、取ってくるのではなく、ここで走っている bun に決める（docs/licenses.md）
-      - run: bun build --compile --target=bun-${{ matrix.target }} --compile-executable-path "$(command -v bun)" packages/slides/src/cli.ts --outfile dist/release/d2slides-${{ matrix.target }}
+      - run: bun build --compile --target=bun-${{ matrix.target }} --compile-executable-path "$(command -v bun)" packages/slides/src/cli.ts --outfile dist/release/dslides-${{ matrix.target }}
       - name: 埋め込んだ Bun の版と SHA-256 を残す
         run: |
-          { echo "d2slides-${{ matrix.target }} に埋め込んだ Bun"; echo "revision: $(bun --revision)"; echo "sha256: $(shasum -a 256 "$(command -v bun)" | cut -d' ' -f1)"; } | tee dist/release/bun-runtime-${{ matrix.target }}.txt
+          { echo "dslides-${{ matrix.target }} に埋め込んだ Bun"; echo "revision: $(bun --revision)"; echo "sha256: $(shasum -a 256 "$(command -v bun)" | cut -d' ' -f1)"; } | tee dist/release/bun-runtime-${{ matrix.target }}.txt
       - name: Node・Bun のない PATH で動かす
-        run: sh tools/smoke_bin.sh dist/release/d2slides-${{ matrix.target }} "$(jq -r .version packages/slides/package.json)"
+        run: sh tools/smoke_bin.sh dist/release/dslides-${{ matrix.target }} "$(jq -r .version packages/slides/package.json)"
       - name: 同梱した依存と Bun の許諾
         run: bun tools/licenses.ts dist/release/THIRD_PARTY_LICENSES.md --binary
       - name: wheel に詰め、タグがバイナリの実際の要求を満たすか確かめる（docs/pypi.md）
         run: |
-          python3 tools/build_wheel.py dist/release/d2slides-${{ matrix.target }} ${{ matrix.target }} "$(jq -r .version packages/slides/package.json)" dist/release
-          sh tools/check_wheel.sh dist/release/d2slides-*.whl
+          python3 tools/build_wheel.py dist/release/dslides-${{ matrix.target }} ${{ matrix.target }} "$(jq -r .version packages/slides/package.json)" dist/release
+          sh tools/check_wheel.sh dist/release/dslides-*.whl
       - name: pip で空の venv に入れて動かす
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --no-index dist/release/d2slides-*.whl
-          sh tools/smoke_bin.sh "$RUNNER_TEMP/venv/bin/d2slides" "$(jq -r .version packages/slides/package.json)"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index dist/release/dslides-*.whl
+          sh tools/smoke_bin.sh "$RUNNER_TEMP/venv/bin/dslides" "$(jq -r .version packages/slides/package.json)"
       - name: タグと同じ下限の manylinux のコンテナで動かす（書体は上の点検で取ったものを使う）
         if: runner.os == 'Linux'
         run: |
-          tag=$(basename dist/release/d2slides-*.whl .whl)
-          docker run --rm -v "$PWD:/w:ro" -v "$HOME/.cache/d2slides:/root/.cache/d2slides" -w /w \
+          tag=$(basename dist/release/dslides-*.whl .whl)
+          docker run --rm -v "$PWD:/w:ro" -v "$HOME/.cache/dslides:/root/.cache/dslides" -w /w \
             -e V="$(jq -r .version packages/slides/package.json)" "quay.io/pypa/${tag##*-}" \
-            sh -c '/opt/python/cp312-cp312/bin/python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --no-index dist/release/d2slides-*.whl && sh tools/smoke_bin.sh /tmp/venv/bin/d2slides "$V"'
+            sh -c '/opt/python/cp312-cp312/bin/python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --no-index dist/release/dslides-*.whl && sh tools/smoke_bin.sh /tmp/venv/bin/dslides "$V"'
       - uses: astral-sh/setup-uv@v7
       - name: wheel の License-Expression が SPDX の式として通るか
         run: |
-          uvx --from 'packaging>=24.2' python - dist/release/d2slides-*.whl <<'EOF'
+          uvx --from 'packaging>=24.2' python - dist/release/dslides-*.whl <<'EOF'
           import sys, zipfile
           from packaging.licenses import canonicalize_license_expression
           z = zipfile.ZipFile(sys.argv[1])
@@ -93,9 +93,9 @@ jobs:
           print(canonicalize_license_expression(next(l.split(": ", 1)[1] for l in meta.splitlines() if l.startswith("License-Expression: "))))
           EOF
       - name: uvx で動かす
-        run: test "$(uvx --no-index --from dist/release/d2slides-*.whl d2slides --version)" = "$(jq -r .version packages/slides/package.json)"
+        run: test "$(uvx --no-index --from dist/release/dslides-*.whl dslides --version)" = "$(jq -r .version packages/slides/package.json)"
       - name: PyPI が受け付ける METADATA か
-        run: uvx twine check --strict dist/release/d2slides-*.whl
+        run: uvx twine check --strict dist/release/dslides-*.whl
       - uses: actions/upload-artifact@v6
         with:
           name: bin-${{ matrix.target }}
@@ -120,7 +120,7 @@ jobs:
       - name: SHA256SUMS
         working-directory: dist/release
         run: |
-          chmod +x d2slides-*-*64
+          chmod +x dslides-*-*64
           sha256sum * > SHA256SUMS
           cat SHA256SUMS
       - name: 下書きのリリース（中身を確かめてから公開する。公開すると publish.yml が npm に出す）

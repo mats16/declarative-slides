@@ -1,12 +1,12 @@
 {
-  "name": "d2slides",
+  "name": "dslides",
   "version": "0.1.0-rc.2",
   "private": true,
   "description": "Compile declarative slide JSON into local SVG/WebP/HTML and Google Slides",
-  "repository": { "type": "git", "url": "git+https://github.com/mats16/declarative-documents.git", "directory": "packages/slides" },
+  "repository": { "type": "git", "url": "git+https://github.com/mats16/declarative-slides.git", "directory": "packages/slides" },
   "type": "module",
   "bin": {
-    "d2slides": "./src/cli.ts"
+    "dslides": "./src/cli.ts"
   },
   "exports": {
     ".": "./src/index.ts",
