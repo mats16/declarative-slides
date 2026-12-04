@@ -59,6 +59,8 @@ const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "
 
 全部のコマンドは `d2slides` を引数なしで動かすと出る。Google のトークンは `GOOGLE_OAUTH_ACCESS_TOKEN`、なければ `GOOGLE_APPLICATION_CREDENTIALS` か gcloud の ADC から取る。
 
+AI エージェント（Claude Code など）にスライドを組ませるときは、利用者向けのスキル [skills/declarative-slides](skills/declarative-slides/SKILL.md) を入れる（JSON を書き、lint と WebP で確かめ、頼まれたら Google Slides に公開する）。
+
 ## 開発
 
 Bun 1.4.5 を使う（`.bun-version` と `packageManager` に固定）。ビューアーの生成結果は Bun のバージョンで変わるため、生成とテストには同じバージョンを使う。
