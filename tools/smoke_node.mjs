@@ -62,7 +62,10 @@ assert.equal(missing.diagnostics[0].rule, "json/spec");
   assert.deepEqual(readdirSync(join(d, "render")), ["p-01.webp"]);
   run("npx", ["--no-install", "d2slides", "html", cover, "--copyright", "Node smoke", "--out", join(d, "html")]);
   assert.ok(readdirSync(join(d, "html")).includes("index.html"));
-  assert.equal(run("bunx", ["d2slides", "--version"]).trim(), version);
+  // --bun がないと、bunx は cli.js の #!/usr/bin/env node に従い PATH の node で動かすので、Bun では確かめられない
+  assert.equal(run("bunx", ["--bun", "d2slides", "--version"]).trim(), version);
+  run("bunx", ["--bun", "d2slides", "render", cover, "--copyright", "Bun smoke", "--size", "small", "--out", join(d, "render-bun")]);
+  assert.deepEqual(readdirSync(join(d, "render-bun")), ["p-01.webp"]);
   console.log(`d2slides@${version}: Node のライブラリ・型、npx・bunx の CLI が動いた`);
 } finally {
   rmSync(d, { recursive: true, force: true });
