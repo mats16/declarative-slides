@@ -182,8 +182,8 @@ function tspan(ctx: Ctx, p: Piece, dflt: string): string {
 }
 
 /** 箱（x, y, w, h。余白を引いたあと）に段落を描く */
-function drawText(ctx: Ctx, text: Obj | undefined, x: number, y: number, w: number, h: number, valign: string | undefined): string {
-  const { lines, height } = layoutText(ctx.faces, text, w);
+function drawText(ctx: Ctx, text: Obj | undefined, x: number, y: number, w: number, h: number, valign: string | undefined, cell = false): string {
+  const { lines, height } = layoutText(ctx.faces, text, w, cell);
   if (!lines.some((l) => l.pieces.some((q) => q.text.trim()))) return "";
   const dflt = ctx.scheme.get("DARK1") ?? "#000000";
   const off = valign === "MIDDLE" ? (h - height) / 2 : valign === "BOTTOM" ? h - height : 0;
@@ -342,7 +342,7 @@ function drawTable(ctx: Ctx, e: Obj, m: M): string {
   // 行の高さ: Google は描くときに行を字に合わせて伸ばし、API の rowHeight は伸ばす前の値のまま返す。どちらも最小の高さとして扱う
   const rh = Array.from({ length: nr }, (_, i) => pt(t.tableRows?.[i]?.rowHeight) || pt(t.tableRows?.[i]?.tableRowProperties?.minRowHeight));
   // 字のないセルも、Google は既定の大きさ（14 pt）の 1 行として数える
-  const need = (x: (typeof cells)[number]): number => (layoutText(ctx.faces, x.cell.text, cw.slice(x.c, x.c + x.cs).reduce((a, b) => a + b, 0) - 2 * CELL_X).height || size({}) * LINE) + 2 * CELL_Y;
+  const need = (x: (typeof cells)[number]): number => (layoutText(ctx.faces, x.cell.text, cw.slice(x.c, x.c + x.cs).reduce((a, b) => a + b, 0) - 2 * CELL_X, true).height || size({}) * LINE) + 2 * CELL_Y;
   for (const x of [...cells].sort((a, b) => a.rs - b.rs)) {
     const have = rh.slice(x.r, x.r + x.rs).reduce((a, b) => a + b, 0);
     rh[x.r + x.rs - 1]! += Math.max(need(x) - have, 0);
@@ -356,7 +356,7 @@ function drawTable(ctx: Ctx, e: Obj, m: M): string {
     const X = xs[x.c]!, Y = ys[x.r]!, Wd = xs[x.c + x.cs]! - X, Ht = ys[x.r + x.rs]! - Y;
     const f = ctx.fill(p.tableCellBackgroundFill);
     if (f) fills += `<rect x="${num(X)}" y="${num(Y)}" width="${num(Wd)}" height="${num(Ht)}"${fillAttr(f)}/>`;
-    texts += drawText(ctx, x.cell.text, X + CELL_X, Y + CELL_Y, Wd - 2 * CELL_X, Ht - 2 * CELL_Y, p.contentAlignment ?? "TOP");
+    texts += drawText(ctx, x.cell.text, X + CELL_X, Y + CELL_Y, Wd - 2 * CELL_X, Ht - 2 * CELL_Y, p.contentAlignment ?? "TOP", true);
   }
   const inside = (r: number, c: number, horiz: boolean): boolean => cells.some((x) => horiz ? x.c <= c && c < x.c + x.cs && x.r < r && r < x.r + x.rs : x.r <= r && r < x.r + x.rs && x.c < c && c < x.c + x.cs);
   (t.horizontalBorderRows ?? []).forEach((row: Obj, r: number) => (row.tableBorderCells ?? []).forEach((bc: Obj, c0: number) => {

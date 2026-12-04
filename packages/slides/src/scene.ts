@@ -161,7 +161,7 @@ function wrap(faces: Faces, runs: Run[], avail: number): Piece[][] {
 }
 
 /** 幅 w（pt。余白を引いたあと）の箱に置く段落の行。top・base は箱の上からの位置（上下の寄せの前） */
-export function layoutText(faces: Faces, text: Obj | undefined, w: number): { lines: Line[]; height: number } {
+export function layoutText(faces: Faces, text: Obj | undefined, w: number, cell = false): { lines: Line[]; height: number } {
   const lines: Line[] = [];
   let cy = 0;
   for (const p of paragraphs(text)) {
@@ -181,5 +181,7 @@ export function layoutText(faces: Faces, text: Obj | undefined, w: number): { li
     });
     cy += pt(ps.spaceBelow);
   }
-  return { lines, height: cy };
+  // 表のセルでは、Google は最後の行の行間で増えた分を高さに数えない（行の高さと上下の寄せ。文字の枠では数える）。Google の large の画像で測った
+  const last = lines.at(-1);
+  return { lines, height: cell && last ? cy - (last.height - last.big * LINE) : cy };
 }

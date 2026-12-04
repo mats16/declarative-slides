@@ -24,6 +24,10 @@
   {
    "cause": "engine",
    "note": "字の左右の余白を 7.2 から 6.79 pt にした（2026-12-03、scene.ts の TEXT_X）。Google は左ぞろえの字を 0.4 pt 左、右ぞろえの字を 0.4 pt 右に描く。残る差: Google の画像全体が手元より large で約 0.3 画素右・0.1 画素下にある（図形の縁と中央ぞろえの字）。縦の字の位置は字の大きさでばらつき（9 pt で +0.3 画素、32 pt 以上で −1 画素）、まだ詰めていない"
+  },
+  {
+   "cause": "engine",
+   "note": "表のセルの高さから、最後の行の行間で増えた分を除いた（2026-12-04、scene.ts の layoutText の cell）。Google は行の高さにも上下の寄せにも数えない（文字の枠では数える）。parity p10・samples p10 で、箇条書き 2 行のセルの下の行が 2.5〜2.9 pt 下にずれていた"
   }
  ],
  "parity": {
@@ -96,8 +100,8 @@
    "large": 0.0036
   },
   "10": {
-   "small": 0.0366,
-   "medium": 0.0204,
+   "small": 0.0362,
+   "medium": 0.0202,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
@@ -107,7 +111,7 @@
      "note": "リンクの下線"
     }
    ],
-   "large": 0.0054
+   "large": 0.0026
   },
   "11": {
    "small": 0.0167,
@@ -286,8 +290,8 @@
    "large": 0.0048
   },
   "10": {
-   "small": 0.0383,
-   "medium": 0.0208,
+   "small": 0.038,
+   "medium": 0.0195,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
@@ -297,7 +301,7 @@
      "note": "リンクの下線"
     }
    ],
-   "large": 0.0071
+   "large": 0.0028
   },
   "11": {
    "small": 0.0142,
