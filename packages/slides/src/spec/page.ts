@@ -11,7 +11,7 @@ import {
   HEAD_GAP, HEAD_IN, HEAD_PT, INSET, LABEL_GAP, LIST_GAP, MARK, MARK_CLEAR, MARK_END, MARK_GAP, MARK_IMG, MARK_IN, MARK_TOP, NO_ESC, NO_H, NO_SIZE, NUM, NUM_END,
   ON_FILL, OUTLINE, PILL_MAX, RED, RED_TEXT, RULE, SHAPES, SITE, STAT_PAD, STRETCH, SUB, TERM_BAR, TERM_GAP, U_GAP, VALIGN, VALIGN_LAST,
 } from "../consts.ts";
-import { cardGrow, cardH, firstPt, numW, specTextH, tableGrid, tableH } from "../measure.ts";
+import { boxTextPad, cardGrow, cardH, firstPt, numW, specTextH, tableGrid, tableH } from "../measure.ts";
 import { barTicks, commaNum, decFixed, places } from "./decimal.ts";
 import { partly, pointIn, rectCross, rectDist, rectIn, segCross, segDist, segHits, type Pt, type Rect } from "./geometry.ts";
 import { MD, specBullets, specColor, specMd, specPlain, widestEm } from "./md.ts";
@@ -1010,7 +1010,7 @@ export class SpecPage {
       if (e.shape === "pill" && specPlain(parts).trim() && (kind === "label" || truth(fill) || truth(e.line))) {
         const radius = Math.min(w, h) / 2;
         const center = (e.align ?? (kind === "label" ? "center" : "left")) === "center";
-        const inset = center ? INSET : Math.max(e.pad ?? INSET, INSET);
+        const inset = center ? INSET : boxTextPad(parts, e.size ?? 11, e.pad ?? null);
         // 文字の長さによらず、通常の余白の内側の四隅が丸みに入る配置を知らせる。
         if (Math.hypot(Math.max(radius - inset, 0), Math.max(radius - INSET, 0)) > radius)
           this.warns.push(`${loc}（${kind}）: ピルの丸みが文字領域にかかる見込み。h を減らすか shape を round_rectangle にして、文字が輪郭の内側に収まるか確認する`);

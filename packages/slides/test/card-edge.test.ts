@@ -112,3 +112,18 @@ test("背の高い text・label のピルは丸みと文字領域の重なりを
   ] });
   expect(row.deck.warnings.join()).toContain("ピルの丸みが文字領域にかかる見込み");
 });
+
+test("ピルの診断は描画と同じ文字サイズの既定余白を使う", async () => {
+  for (const type of ["text", "label"]) {
+    const el = { type, text: "Status", size: 18, fill: "PANEL", align: "left", w: 3, h: 0.8, shape: "pill" };
+    const implicit = await page(el), explicit = await page({ ...el, pad: 0.25 });
+    expect(implicit.requests).toEqual(explicit.requests);
+    expect(implicit.deck.warnings).toEqual(explicit.deck.warnings);
+    expect(implicit.deck.warnings.join()).not.toContain("ピルの丸みが文字領域にかかる見込み");
+    const small = { ...el, text: "{9:Status}" };
+    const a = await page(small), b = await page({ ...small, pad: 9 / 72 });
+    expect(a.requests).toEqual(b.requests);
+    expect(a.deck.warnings).toEqual(b.deck.warnings);
+    expect(a.deck.warnings.join()).toContain("ピルの丸みが文字領域にかかる見込み");
+  }
+});
