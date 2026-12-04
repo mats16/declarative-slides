@@ -51,10 +51,10 @@ export function metaOf(head: string): Meta {
 }
 
 /** 振り分けと本文の読み取りで、改行・HTML コメント・頭の解釈をそろえる。 */
-export function readMd(path: string): { meta: Meta; body: string } {
+export function readMd(path: string): { head: string | null; meta: Meta; body: string } {
   const text = readFileSync(path, "utf8").replace(/\r\n?/g, "\n").replace(/<!--.*?-->/gs, "");
   const m = /^---\n(.*?)\n---\n/s.exec(text);
-  return { meta: m ? metaOf(m[1]!) : {}, body: text.slice(m ? m[0].length : 0) };
+  return { head: m?.[1] ?? null, meta: m ? metaOf(m[1]!) : {}, body: text.slice(m ? m[0].length : 0) };
 }
 
 /** 段落の行をつなぐ。英数字どうしの間だけ空白を入れる（和文は詰める）。<br> は段落の中の改行。 */

@@ -152,6 +152,35 @@ describe("CLI", () => {
     }
   });
 
+  test("init は振り分けが読める区切りを受け入れ、従来のテンプレートの注記を残す", () => {
+    const metadata = "apiVersion: docs/v1\nname: x\nsource: original\nskeleton_ok:\n  - 要旨: 確認済み\n";
+    const templates = [
+      `---<!-- 頭 -->\n${metadata}---\n本文\n`,
+      `---\n${metadata}---<!-- 頭の終わり -->\n本文\n`,
+      `---\n${metadata}---<!-- 頭の終わり\n複数行の注記 -->\n本文\n`,
+      `---\n${metadata}# 頭の注記\n---\n本文\n<!-- 書き手への注記 -->\n`,
+    ];
+    for (const template of templates) {
+      const d = work(), path = join(d, "template.md");
+      try {
+        writeFileSync(path, template);
+        expect(isDoc(path)).toBe(true);
+        const r = spawnSync(process.execPath, [join(import.meta.dir, "../../slides/src/cli.ts"), "init", path], { cwd: d, encoding: "utf8" });
+        expect(r.status).toBe(0);
+        const output = join(d, "doc.md"), doc = fromMd(output);
+        expect(isDoc(output)).toBe(true);
+        expect(doc.meta.source).toBeUndefined();
+        expect(doc.meta.skeleton_ok).toBeUndefined();
+        if (template.includes("書き手への注記")) {
+          expect(readFileSync(output, "utf8")).toContain("# 頭の注記");
+          expect(readFileSync(output, "utf8")).toContain("<!-- 書き手への注記 -->");
+        }
+      } finally {
+        rmSync(d, { recursive: true });
+      }
+    }
+  });
+
   test("new は作る前に止める（名前・著作権表示・テーマを選んでいない）", async () => {
     const d = work();
     writeFileSync(join(d, "doc.md"), "---\nname: x\n---\n本文\n");

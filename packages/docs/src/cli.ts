@@ -82,14 +82,16 @@ function needTheme(a: Args, d: Doc): void {
 function init(path: string): void {
   if (existsSync("doc.md")) throw new OdError("doc.md がもうある。消してから");
   const m = /^---\n(.*?)\n---\n(.*)$/s.exec(readFileSync(path, "utf8").replace(/\r\n?/g, "\n"));
-  if (!m) throw new OdError(`${path} の先頭に --- で挟んだ頭がない`);
+  // 従来読めたテンプレートの注記は残し、区切りにコメントがある場合も振り分けと同じ形で読む。
+  const { head: front, body } = m ? { head: m[1]!, body: m[2]! } : readMd(path);
+  if (front === null) throw new OdError(`${path} の先頭に --- で挟んだ頭がない`);
   const name = basename(dirname(resolve(path)));
   let keep = true;
-  const head = m[1]!.split("\n").filter((x) => {
+  const head = front.split("\n").filter((x) => {
     if (!x.startsWith(" ")) keep = !/^(name|source|skeleton_ok|template)\s*:/.test(x);
     return keep;
   });
-  writeFileSync("doc.md", `---\nname: <資料名>\ntemplate: ${name}\n${head.join("\n")}\n---\n${m[2]}`);
+  writeFileSync("doc.md", `---\nname: <資料名>\ntemplate: ${name}\n${head.join("\n")}\n---\n${body}`);
   say("doc.md を作った。name: を直し、本文の [ ] の札と > <担当: …> の注記を中身に置き換える");
 }
 
