@@ -455,9 +455,9 @@ export class Deck {
   }
 
   /** 塗りの箱と、その中の短い言葉（札・日付・工程の名前）。 */
-  label(sid: string, o: { v: Parts; x: Num; y: Num; w: Num; h: Num; fill?: Color | null; color?: Color; size?: Num; bold?: boolean; align?: string; radius?: Num | null; pad?: Num | null; mono?: boolean }): string | null {
-    const { v, x, y, w, h, fill = PANEL, color = HEAD, size = 11, bold = true, align = "CENTER", radius = CORNER_RADIUS, pad = null, mono = false } = o;
-    return this.text(sid, { x, y, w, h, parts: v, size, color, bold, align, valign: "MIDDLE", fill, radius, pad, mono });
+  label(sid: string, o: { v: Parts; x: Num; y: Num; w: Num; h: Num; fill?: Color | null; color?: Color; size?: Num; bold?: boolean; align?: string; kind?: string | null; radius?: Num | null; pad?: Num | null; mono?: boolean }): string | null {
+    const { v, x, y, w, h, fill = PANEL, color = HEAD, size = 11, bold = true, align = "CENTER", kind = null, radius = CORNER_RADIUS, pad = null, mono = false } = o;
+    return this.text(sid, { x, y, w, h, parts: v, size, color, bold, align, valign: "MIDDLE", fill, kind, radius, pad, mono });
   }
 
   /** 濃紺のコードの箱。hot の行（0 始まり）は濃紺の上の赤の太字。title を渡すとターミナルの窓にする。 */

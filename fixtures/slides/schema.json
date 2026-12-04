@@ -214,13 +214,10 @@
       "chevron",
       "home_plate",
       "folded_corner",
-      "can"
-     ]
-    },
-    "radius": {
-     "type": "number",
-     "minimum": 0,
-     "description": "角の丸み（in）"
+      "can",
+      "pill"
+     ],
+     "description": "pill は短い辺の半分の丸み"
     },
     "valign": {
      "enum": [
@@ -364,10 +361,13 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "radius": {
-     "type": "number",
-     "minimum": 0,
-     "description": "角の丸み（in）"
+    "shape": {
+     "enum": [
+      "rectangle",
+      "round_rectangle",
+      "pill"
+     ],
+     "description": "既定は round_rectangle。pill は短い辺の半分の丸み"
     },
     "id": {
      "type": "string",
@@ -523,11 +523,12 @@
     "image": {
      "type": "string"
     },
-    "shape": {
+    "num_shape": {
      "enum": [
       "ellipse",
       "round_rectangle"
-     ]
+     ],
+     "description": "番号（num）の形"
     },
     "align": {
      "enum": [
@@ -541,21 +542,42 @@
       "middle"
      ]
     },
-    "corner": {
+    "shape": {
      "enum": [
-      "round",
-      "square",
+      "rectangle",
+      "round_rectangle",
       "pill"
-     ]
-    },
-    "edge": {
-     "enum": [
-      "left",
-      "top"
      ],
-     "description": "カードの左（left）か上（top）の辺に引く色の帯。帯のあるカードの角は四角（corner の round・pill とは書けない）"
+     "description": "カードの輪郭（既定は round_rectangle。帯を書けば rectangle）。pill は短い辺の半分の丸み"
     },
-    "edge_color": {
+    "border_left_color": {
+     "enum": [
+      "NAVY",
+      "BG",
+      "RED_ON_NAVY",
+      "PANEL",
+      "NAVY_BLOCK",
+      "GA",
+      "RED_TEXT",
+      "PREVIEW",
+      "SUB",
+      "OSS",
+      "RED",
+      "WHITE",
+      "PUBLIC_PREVIEW",
+      "TEXT",
+      "RULE",
+      "RED_SOFT",
+      "STAGE_TEXT",
+      "DECOR",
+      "HEAD",
+      "CARD",
+      "SUB_ON_NAVY",
+      "ON_RED"
+     ],
+     "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
+    },
+    "border_top_color": {
      "enum": [
       "NAVY",
       "BG",
@@ -1760,13 +1782,10 @@
       "chevron",
       "home_plate",
       "folded_corner",
-      "can"
-     ]
-    },
-    "radius": {
-     "type": "number",
-     "minimum": 0,
-     "description": "角の丸み（in）"
+      "can",
+      "pill"
+     ],
+     "description": "pill は短い辺の半分の丸み"
     },
     "id": {
      "type": "string",

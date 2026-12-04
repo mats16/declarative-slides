@@ -86,7 +86,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・radius・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
   "warnings": []
  },
  {
@@ -214,7 +214,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・radius・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
   "warnings": []
  },
  {
@@ -651,7 +651,7 @@
   "warnings": []
  },
  {
-  "name": "card shape without num",
+  "name": "card num_shape without num",
   "src": {
    "title": "見出し",
    "body": [
@@ -659,12 +659,12 @@
      "type": "card",
      "head": "見出し",
      "text": "本文",
-     "shape": "round_rectangle"
+     "num_shape": "round_rectangle"
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（card）.shape: 番号（num）の形なので、num を書いたカードで使う",
+  "error": "spec.body[0]（card）.num_shape: 番号（num）の形なので、num を書いたカードで使う",
   "warnings": []
  },
  {
@@ -11896,7 +11896,7 @@
        "type": "card",
        "head": "見出し",
        "text": "本文",
-       "corner": "pill"
+       "shape": "pill"
       },
       {
        "type": "card",
@@ -11910,7 +11910,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-   "[p1] spec.body[0].items[0]（card）: ピルの短い辺が 1.82 in で 1.20 in より大きく、半円が文字にかかる見込み。背の高いカードと同じ行に置かない、文字を減らす、corner を外すのどれかにする"
+   "[p1] spec.body[0].items[0]（card）: ピルの短い辺が 1.82 in で 1.20 in より大きく、半円が文字にかかる見込み。背の高いカードと同じ行に置かない、文字を減らす、shape を外すのどれかにする"
   ],
   "resolved": [
    {
@@ -12639,9 +12639,9 @@
        "head": "見出し",
        "text": "本文",
        "num": "12",
-       "shape": "round_rectangle",
        "size": 14,
-       "head_size": 16
+       "head_size": 16,
+       "num_shape": "round_rectangle"
       },
       {
        "type": "card",
@@ -13055,7 +13055,7 @@
         ]
        ],
        "head_size": 14,
-       "corner": "square"
+       "shape": "rectangle"
       }
      ]
     }
@@ -13741,7 +13741,6 @@
      "para_gap": 6,
      "mono": true,
      "bold": true,
-     "radius": 0.2,
      "line": "RULE",
      "dash": true,
      "weight": 2,
@@ -13781,7 +13780,6 @@
       "fill": "LIGHT2",
       "bold": true,
       "pad": 0.05,
-      "radius": 0.2,
       "spacing": 150,
       "gap": 6
      }
@@ -14449,7 +14447,7 @@
   "name": "file bad json ok_escapes.json",
   "src": "ok_escapes.json",
   "ok": false,
-  "error": "ok_escapes.json.body[0]（text）: 知らないキー __proto__（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・radius・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "ok_escapes.json.body[0]（text）: 知らないキー __proto__（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
   "warnings": []
  },
  {
