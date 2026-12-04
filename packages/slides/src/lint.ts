@@ -413,9 +413,11 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
           if (footer && CONFIDENTIAL.test(pt)) footSecret.push(i);
           const monoPara = para[1].filter(([c]) => strip(c)).every(([, st]) => st.fontFamily === mono);
           if (!copyrightFooter)
-            // <br>（\v）を消すと前後の行がつながり、和欧の間の空き（json/ja-latin-space）を誤って出すので、空きにして見る
-            for (const [k, m] of scan(para[1].map(([c]) => c).join("").replaceAll("\v", " "), [...TEXT_RULES, ...WARN_RULES].filter(([k]) => !(footer && k === "json/confidential") && !(monoPara && k === "json/caps-label"))))
-              hit(k, i, m, e.objectId);
+            for (const rule of [...TEXT_RULES, ...WARN_RULES].filter(([k]) => !(footer && k === "json/confidential") && !(monoPara && k === "json/caps-label"))) {
+              // 和欧の隣接だけは改行を境目にする。他の規則では改行を空白とみなさない。
+              const t = rule[0] === "json/ja-latin-space" ? para[1].map(([c]) => c).join("").replaceAll("\v", " ") : pt;
+              for (const [k, m] of scan(t, [rule])) hit(k, i, m, e.objectId);
+            }
           const raw = para[1].filter(([, st]) => st.fontFamily !== mono).map(([c]) => c).join("");
           const ob = /\v\s*[（「『]/u.exec(raw);
           if (ob) {

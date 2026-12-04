@@ -77,12 +77,13 @@ describe("元の JSON の場所と、CLI と viewer の同じデータ", () => {
     const dir = mkdtempSync(join(tmpdir(), "odo_locate_"));
     try {
       writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "見出しの文",
-        body: [{ type: "text", text: "**取り込み**<br>1 日 1 回" }, { type: "text", text: "取り込み1 日 1 回" }] }));
+        body: ["**取り込み**<br>1 日 1 回", "取り込み1 日 1 回", "（<br>補足）", "補足<br>、続き", "（ 補足）", "補足 、続き"].map((text) => ({ type: "text", text })) }));
       writeFileSync(join(dir, "deck.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "例", pages: ["p.json"] }));
       const m = await loadDeck(join(dir, "deck.json"), OPTS);
       const es = locate(await lint(presentationOf(m), { copyright: "© Example" }), m.deck);
       // 図形の ID から引く。<br> の前後は別の行なので、和欧の間の空きを見ない
       expect(es.filter((d) => d.rule === "json/ja-latin-space").map((d) => d.where)).toEqual(["p.json.body[1]"]);
+      expect(es.filter((d) => d.rule === "json/punct-space").map((d) => d.where)).toEqual(["p.json.body[4]", "p.json.body[5]"]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
