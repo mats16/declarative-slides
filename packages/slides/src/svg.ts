@@ -252,7 +252,7 @@ const HEADS: Record<string, [string, boolean]> = {
 function head(kind: string | undefined, tip: [number, number], from: [number, number], wt: number, color: string): [string, number] {
   const h = HEADS[kind ?? ""];
   if (!h) return ["", 0];
-  const len = Math.max(wt * 6.48, 4); // build_slides.py の HEAD_IN（線の太さ 1pt あたり 0.09 in）
+  const len = Math.max(wt * 6.48, 4); // 矢じりの長さ（線の太さ 1pt あたり 0.09 in）
   const half = len * 0.45;
   const dx = tip[0] - from[0], dy = tip[1] - from[1], dl = Math.hypot(dx, dy) || 1;
   const ux = dx / dl, uy = dy / dl, nx = -uy, ny = ux;

@@ -1,8 +1,7 @@
 // JSON のページの形（slides/v1）: 部品・ページ・デッキのキーと型、型を確かめる spec_check、JSON Schema（spec_schema）、早見表（spec_brief）、raw の書き換え（spec_upgrade）。
-// build_slides.py の SPEC_EL〜SPEC_TYPES・spec_ok・spec_check・SPEC_UNIT・spec_brief・spec_schema・spec_promoted・spec_from_deck・spec_out_hits・spec_upgrade を写した。
 import { OdError } from "@od/core/errors";
 import { ALIGN, API_VERSION, B_SERIES, B_VMAX, COLOR_NAMES, COLOR_VALUE, CARD_EDGES, CORNERS, FIXED, GANTT_STATUS, NAMED, NUM, NUM_SHAPES, ROLE, SHAPES, TABLE_BORDERS, TONES, VALIGN } from "../consts.ts";
-import { isFloat, markFloat, pyRepr } from "./py.ts";
+import { show } from "./py.ts";
 
 /** キーの型: SPEC_OK の名前か、選ぶものの並び。 */
 export type Ty = string | readonly string[];
@@ -63,8 +62,7 @@ export const SPEC_PROMOTED = new Map<string, string>([
 ]);
 
 const _num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-/** int か。f は JSON に float として書いた値か（py.ts の isFloat） */
-const _int = (v: unknown, f = false): v is number => typeof v === "number" && Number.isInteger(v) && !f;
+const _int = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
 const _strs = (v: unknown, n: number | null = null): boolean => Array.isArray(v) && v.every((y) => typeof y === "string") && (n === null || v.length === n);
 /** ページの JSON の色。役割の名前だけ。 */
 export const _color = (v: unknown): boolean => (COLOR_NAMES as readonly unknown[]).includes(v);
@@ -73,10 +71,10 @@ const list = (v: unknown): v is any[] => Array.isArray(v);
 const HEX6 = /^[0-9A-Fa-f]{6}$/;
 const THEME_COLOR_KEYS = [...Object.keys(ROLE), ...Object.keys(FIXED), ...Object.keys(NAMED)];
 
-/** 型の名前 → 合うか。f は v そのものが JSON の float か（入れ物の中の数は、入れ物の印を見る） */
-export const SPEC_OK: Record<string, (v: any, f: boolean) => boolean> = {
-  s: (v) => typeof v === "string", md: (v) => typeof v === "string", n: (v) => _num(v) && v >= 0, f: _num, p: _pos, i: (v, f) => _int(v, f),
-  pi: (v, f) => _int(v, f) && v >= 1, b: (v) => typeof v === "boolean", c: _color,
+/** 型の名前 → 合うか。 */
+export const SPEC_OK: Record<string, (v: any) => boolean> = {
+  s: (v) => typeof v === "string", md: (v) => typeof v === "string", n: (v) => _num(v) && v >= 0, f: _num, p: _pos, i: _int,
+  pi: (v) => _int(v) && v >= 1, b: (v) => typeof v === "boolean", c: _color,
   w: (v) => _pos(v) || v === "fit", nh: (v) => _pos(v) || (list(v) && v.length > 0 && v.every(_pos)),
   els: list, kids: (v) => list(v) && v.length > 0,
   pages: (v) => list(v) && v.length > 0 && v.every((x) => typeof x === "string" && x.endsWith(".json")),
@@ -86,14 +84,14 @@ export const SPEC_OK: Record<string, (v: any, f: boolean) => boolean> = {
   strs: (v) => _strs(v), cols: (v) => _strs(v) && v.length > 0, grows: (v) => list(v) && v.length > 0 && v.every(isDict),
   gbars: (v) => list(v) && v.every(isDict), gmarks: (v) => list(v) && v.every(isDict),
   bseries: (v) => _strs(v) && 2 <= v.length && v.length <= B_SERIES.length, bline: isDict, bthr: isDict,
-  btent: (v) => list(v) && v.every((x, i) => (_int(x, isFloat(v, i)) && x > 0) || (list(x) && x.length === 2 && x.every((y, j) => _int(y, isFloat(x, j)) && y > 0))),
+  btent: (v) => list(v) && v.every((x) => (_int(x) && x > 0) || (list(x) && x.length === 2 && x.every((y) => _int(y) && y > 0))),
   bvals: (v) => list(v) && v.length > 0 && v.every((x) => _num(x) && x >= 0),
   bitems: (v) => list(v) && v.length > 0 && v.every((x) => list(x) && x.length === 2 && typeof x[0] === "string" && (list(x[1]) && x[1].length ? x[1] : [x[1]]).every((y: unknown) => _num(y) && y >= 0)),
   rows: (v) => list(v) && v.length > 0 && v.every((x) => list(x) && x.every((c) => typeof c === "string" || isDict(c))) && v[0].length > 0,
-  hn: (v, f) => typeof v === "boolean" || (_int(v, f) && v >= 0),
-  nums: (v) => list(v) && v.every((x) => _num(x) && x > 0), ints: (v) => list(v) && v.every((x, i) => _int(x, isFloat(v, i)) && x > 0),
-  fills: (v) => list(v) && v.every((x) => list(x) && x.length === 3 && x.slice(0, 2).every((i, j) => i === "all" || (_int(i, isFloat(x, j)) && i >= 1)) && _color(x[2])),
-  aligns: (v) => list(v) && v.length > 0 && v.every((a) => has(ALIGN, a)), ns: (v, f) => typeof v === "string" || _int(v, f),
+  hn: (v) => typeof v === "boolean" || (_int(v) && v >= 0),
+  nums: (v) => list(v) && v.every((x) => _num(x) && x > 0), ints: (v) => list(v) && v.every((x) => _int(x) && x > 0),
+  fills: (v) => list(v) && v.every((x) => list(x) && x.length === 3 && x.slice(0, 2).every((i) => i === "all" || (_int(i) && i >= 1)) && _color(x[2])),
+  aligns: (v) => list(v) && v.length > 0 && v.every((a) => has(ALIGN, a)), ns: (v) => typeof v === "string" || _int(v),
   band: (v) => typeof v === "string" || (isDict(v) && typeof v.text === "string" && Object.keys(v).every((k) => k === "text" || k === "sub") && typeof (v.sub ?? "") === "string"),
   raw: (v) => isDict(v) && Object.keys(v).length > 0,
   colors: (v) => isDict(v) && Object.entries(v).every(([k, c]) => THEME_COLOR_KEYS.includes(k) && typeof c === "string" && HEX6.test(c)),
@@ -107,7 +105,7 @@ export const SPEC_OK: Record<string, (v: any, f: boolean) => boolean> = {
 };
 
 /** v が型 t（SPEC_OK の名前か、選ぶものの並び）に合うか。 */
-export const specOk = (v: unknown, t: Ty, f = false): boolean => (typeof t === "string" ? SPEC_OK[t]!(v, f) : (t as readonly unknown[]).includes(v));
+export const specOk = (v: unknown, t: Ty): boolean => (typeof t === "string" ? SPEC_OK[t]!(v) : (t as readonly unknown[]).includes(v));
 
 /** o（dict）が schema の (要るキー, 書けるキー) と extra に合うか。合わなければ場所を付けて止める。 */
 export function specCheck(o: unknown, schema: Schema, loc: string, extra: Types | null = null): asserts o is Obj {
@@ -115,12 +113,12 @@ export function specCheck(o: unknown, schema: Schema, loc: string, extra: Types 
   const known: Types = { type: "s", ...need, ...opt, ...(extra ?? {}) };
   if (!isDict(o)) throw new OdError(`${loc}: {…} で書く`);
   const bad = Object.keys(o).filter((k) => !has(known, k));
-  if (bad.length) throw new OdError(`${loc}: 知らないキー ${bad.join(", ")}（書けるもの: ${Object.keys(known).join("・")}。新しい形のキーなら、プラグインを update する）`);
+  if (bad.length) throw new OdError(`${loc}: 知らないキー ${bad.join(", ")}（書けるもの: ${Object.keys(known).join("・")}。新しい形のキーなら、dslides を新しい版にする）`);
   const lack = Object.keys(need).filter((k) => !(k in o));
   if (lack.length) throw new OdError(`${loc}: ${lack.join(", ")} がない`);
   for (const [k, v] of Object.entries(o)) {
     const t = known[k]!;
-    if (!specOk(v, t, isFloat(o, k))) throw new OdError(`${loc}.${k}: ${pyRepr(v, isFloat(o, k))} は書けない（${typeof t === "string" ? SPEC_TYPES[t] : t.join("・")}）`);
+    if (!specOk(v, t)) throw new OdError(`${loc}.${k}: ${show(v)} は書けない（${typeof t === "string" ? SPEC_TYPES[t] : t.join("・")}）`);
   }
 }
 
@@ -155,7 +153,7 @@ export function specBrief(): string {
 
 const NO_SIZE_ = ["icon", "num", "arrow"], NO_H_ = ["row", "stack", "grid", "gantt", "list"], NO_ESC_ = ["row", "stack", "grid", "frame", "list"];
 
-/** 書く形の JSON Schema（build_slides.py schema が出す）。 */
+/** 書く形の JSON Schema（dslides schema が出す）。 */
 export function specSchema(): Obj {
   const md = "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。"
     + "\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま";
@@ -201,7 +199,7 @@ export function specSchema(): Obj {
     layouts: { type: "array", items: { anyOf: [{ type: "string" }, { type: "object", properties: { layout: { type: "string" }, w: pos, tone: { enum: Object.keys(TONES) },
       pageLayout: { type: "string", description: "このパターンの版面（cover 系・section 系の版面の名前。既定は cover・section）" } },
       required: ["layout"], additionalProperties: false }] },
-    description: "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は template.py が書き込む" } };
+    description: "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は dslides template が書き込む" } };
   const n0 = { type: "number", minimum: 0 }, spot = { type: "object", properties: { x: n0, y: n0, w: pos }, additionalProperties: false };
   const area = { type: "object", properties: { x: n0, y: n0, w: pos, h: pos }, required: ["x", "y", "w", "h"], additionalProperties: false };
   t.footer = { type: "object", properties: { copyright: spot, pageNumber: spot }, additionalProperties: false,
@@ -251,7 +249,7 @@ export function specSchema(): Obj {
   delete defs.deck.properties.type;
   delete defs.theme.properties.type;
   const root = (ref: string, k8s: string): Obj => ({ allOf: [{ $ref: `#/$defs/${ref}` }], properties: { kind: { const: k8s } }, required: ["apiVersion", "kind"] });
-  return { $schema: "https://json-schema.org/draft/2020-12/schema", $id: `https://github.com/mats16/ai-desktools/${API_VERSION}`, title: `AI Desk Tools のページ（${API_VERSION}）`,
+  return { $schema: "https://json-schema.org/draft/2020-12/schema", $id: `https://github.com/mats16/declarative-slides/${API_VERSION}`, title: `dslides のページ（${API_VERSION}）`,
     anyOf: [root("deck", "deck"), root("page", "page"), root("element", "component"), root("theme", "theme")], $defs: defs };
 }
 
@@ -264,14 +262,14 @@ export const specPromoted = (kind: unknown, k: string): string | undefined => SP
 export const DECK_ENUM: Record<string, string> = { START: "left", CENTER: "center", END: "right", TOP: "top", MIDDLE: "middle", BOTTOM: "bottom" };
 
 /** raw に書いた Deck の値 v を、形のキー key の値に直す。形の型に合わなければ null。 */
-export function specFromDeck(kind: unknown, key: string, v: unknown, f = false): unknown {
+export function specFromDeck(kind: unknown, key: string, v: unknown): unknown {
   if ((key === "align" || key === "valign") && typeof v === "string") v = has(DECK_ENUM, v) ? DECK_ENUM[v] : v;
   else if (key === "shape" && typeof v === "string") v = v.toLowerCase();
   else if (["fill", "line", "color", "bg"].includes(key) && typeof v === "string" && !_color(v)) v = COLOR_NAMES.find((n) => COLOR_VALUE[n] === v) ?? v; // "DARK1" → "NAVY"
   const [need, opt] = typeof kind === "string" && has(SPEC_EL, kind) ? SPEC_EL[kind]! : [{}, {}];
   const all: Types = { ...need, ...opt, ..._GEO };
   const ty = has(all, key) ? all[key] : undefined;
-  return ty && specOk(v, ty, f) ? v : null;
+  return ty && specOk(v, ty) ? v : null;
 }
 
 /** spec_out_hits に要るデッキの値。 */
@@ -284,7 +282,7 @@ export function specOutHits(deck: EscDeck): string[] {
     const at = key.indexOf(".raw.");
     const [t, k] = at < 0 ? [key, ""] : [key.slice(0, at), key.slice(at + 5)];
     const p = specPromoted(t, k);
-    const hint = p ? `。形の ${p} で書ける（build_slides.py upgrade で書き換える）` : "。ほかの資料でも要るなら、形に足す提案にする（build_slides.py stats）";
+    const hint = p ? `。形の ${p} で書ける（dslides upgrade で書き換える）` : "。ほかの資料でも要るなら、形に足す提案にする";
     return `p${pages.get(sid)}: ${key}（${loc}）${hint}`;
   });
 }
@@ -301,10 +299,9 @@ export function specPromoteRaw(o: unknown): number {
     const raw = x.raw;
     for (const k of isDict(raw) ? Object.keys(raw) : []) {
       const key = specPromoted(x.type, k);
-      const v = key ? specFromDeck(x.type, key, raw[k], isFloat(raw, k)) : null;
+      const v = key ? specFromDeck(x.type, key, raw[k]) : null;
       if (key && !(key in x) && v !== null) {
         x[key] = v;
-        if (isFloat(raw, k)) markFloat(x, key);
         delete raw[k];
         n++;
       }

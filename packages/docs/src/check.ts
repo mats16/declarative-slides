@@ -1,4 +1,4 @@
-// 組んだ文書を確かめる（docs.py の md_text・text_of・render・canon_doc・canon_json・fidelity・outline・conform・skeleton・compare_skeleton）。
+// 組んだ文書を確かめる。
 // doc.md（組む前の Doc）と組んだ文書（documents.get の JSON）を、1 行 1 要素の同じ形にして比べる。
 import { pyRound, strip } from "@od/core/py";
 import type { Doc, Run, RunStyle } from "./doc.ts";
@@ -46,7 +46,7 @@ export function render(rs: Run[]): string {
 }
 
 const plain = (rs: Run[]): Run[] => rs.map(([t]) => [t, {}]);
-const g = (x: number) => String(Number(x.toPrecision(6))); // Python の f"{x:g}"
+const g = (x: number) => String(Number(x.toPrecision(6))); // 有効 6 桁
 const styleLine = (name: string, fontName: string | undefined, size: number, bold: boolean, c: string) => `STYLE ${name} ${fontName ?? "None"} ${g(size)}pt${bold ? " 太字" : ""} ${c}`;
 const mmr = (v: number) => pyRound((v * 25.4) / 72);
 /** 幅は pt の整数で比べる（mm の 0.5 の丸めが両側で割れる） */
@@ -207,7 +207,7 @@ export function conform(d: Doc, t: Doc): [string[], string[]] {
       (omit.includes(name) ? soft : hard).push(`テンプレートの節「${name}」がない` + (omit.includes(name) ? "（omit: に書いてある）" : "。外すなら頭の omit: に書く"));
       continue;
     }
-    const mine = Object.fromEntries(ds)[name]!; // 同じ名前の節が 2 つなら、後ろのもの（Python の dict と同じ）
+    const mine = Object.fromEntries(ds)[name]!; // 同じ名前の節が 2 つなら、後ろのもの
     for (const h of heads) {
       const pat = h.map((c) => new RegExp("^(?:" + c.split(/\s*\[[^\]]*\]\s*/u).map(esc).join(".+") + ")$", "u")); // 札と、その前後の空白は何にでも合う
       if (!mine.some((x) => x.length === h.length && pat.every((p, k) => p.test(x[k]!)))) hard.push(`節「${name}」に、テンプレートの表と同じ列（${h.join("・")}）の表がない`);

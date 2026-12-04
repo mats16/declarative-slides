@@ -1,6 +1,6 @@
 # d2docs
 
-markdown で書いた文書（`doc.md`）を Google Docs に組み、組んだ文書を点検して doc.md と照らすパッケージ。ai-desktools の `build-docs` の `docs.py`・`doc_lint.py` を移した。npm にはまだ公開しない。スライドは [dslides](https://www.npmjs.com/package/dslides)。
+markdown で書いた文書（`doc.md`）を Google Docs に組み、組んだ文書を点検して doc.md と照らすパッケージ。ai-desktools の `build-docs`（`docs.py`・`doc_lint.py`）を移して始めた。npm にはまだ公開しない。スライドは [dslides](https://www.npmjs.com/package/dslides)。
 
 この checkout で `bun install` してから、Bun 1.4.5 で実行する（`bun run d2docs <コマンド>`。以下は `node_modules/.bin` を PATH に入れた例）。Node 向けの配布物はまだ作らない。doc.md の頭に `apiVersion: docs/v1` と書けば、`dslides new`・`build`・`check`・`init` に doc.md を渡しても d2docs として動く（`themes`・`lint`・`export` と、doc.md を省いたときは d2docs で）。
 
@@ -14,21 +14,17 @@ d2docs themes --theme-file themes/docs/acme.json      # テーマの名前と説
 d2docs init recipes/poc/templates/poc_plan/doc.md      # テンプレートを写して ./doc.md を作る
 ```
 
-doc.md の書き方・テーマのファイルの形・Docs API の落とし穴は、ai-desktools の `skills/build-docs/`（SKILL.md・themes.md・api.md）と同じ。ワークスペースの設定（desk.toml）は読まないので、著作権表示（`--copyright`・`OD_COPYRIGHT`）、テーマのファイル（`--theme-file`）、既定のテーマ（`--default-theme`）、表紙のロゴ（`--logo`）、画像のフォルダ（`--assets`）、言語（`--lang`）は引数で渡す。
+doc.md の書き方・テーマのファイルの形は、ai-desktools の `skills/build-docs/`（SKILL.md・themes.md）にある。設定のファイルは読まないので、著作権表示（`--copyright`・`OD_COPYRIGHT`）、テーマのファイル（`--theme-file`）、既定のテーマ（`--default-theme`）、表紙のロゴ（`--logo`）、画像のフォルダ（`--assets`）、言語（`--lang`）は引数で渡す。
 
-## Python との一致
+## テスト
 
-`fixtures/docs/samples/*.md` を Python の `docs.py` で読んで組んだ結果（塊・警告・照合の形・送る要求）を `fixtures/docs/python/` に書き、`packages/docs/test/build.test.ts` が値で比べる。Google と mermaid-cli は呼ばない（決まった返事を返す偽物にする）。docs.py を変えたら書き直す:
+`fixtures/docs/samples/*.md` を読んで組んだ結果（塊・警告・送る要求）を、`packages/docs/test/build.test.ts` が期待値（`fixtures/docs/expected/`）と値で比べる。Google と mermaid-cli は呼ばない（決まった返事を返す偽物にする）。意図して出力を変えたら `OD_WRITE_FIXTURES=1 bun test packages/docs` で書き直し、PR に理由を書く。
 
-```sh
-python3 tools/export_docs.py <ai-desktools の checkout>
-```
+lint と照合は `check.test.ts` で確かめる。決まりの ID（`doc/…`・`text/…`）と指摘の頭の名前（`label`）は `RULES` が持つ。Python 版に合わせない。本文の指紋はキーを並べた JSON（`canonJson`）の sha1 で、appProperties の `dslides_doc_body` に、書体は `dslides_doc_fonts` に残す。本物の Google での確認は `OD_LIVE_FOLDER=<テスト専用の Drive のフォルダの ID> bun test packages/docs/test/live.test.ts`（組んだ文書は終わりにゴミ箱に移す）。
 
-lint と照合は、`doc_lint.py`・`docs.py` の selftest を写したテスト（`check.test.ts`）で確かめる。指摘の文は Python と同じで、決まりの ID（`doc/…`・`text/…`）は `RULES` が持つ。本物の Google での確認は `OD_LIVE_FOLDER=<テスト専用の Drive のフォルダの ID> bun test packages/docs/test/live.test.ts`（組んだ文書は終わりにゴミ箱に移す）。
+## まだないもの
 
-## 移していないもの
-
-| Python | 理由・代わり |
+| ai-desktools の build-docs | 理由・代わり |
 |---|---|
 | `docs.py wording`・`wording.py`・yomiyasu の言い回し | 判断をワークスペースのファイルに残す仕組みなので ai-desktools に残す（docs/lint.md） |
 | 出典の表にない数字（`refs.py`）・ワークスペースの点検（`checks.py`）・`lint_runs.jsonl` | 資料のフォルダとワークスペースを読むので ai-desktools に残す |

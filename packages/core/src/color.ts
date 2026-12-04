@@ -1,4 +1,4 @@
-// 色のコントラスト（WCAG）。textlint.py の lum・contrast と同じ式。
+// 色のコントラスト（WCAG の式）。
 
 export function lum(h: string): number {
   const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));

@@ -114,11 +114,10 @@ async function deckLint(a: Args, l: Loaded, p: Presentation, google?: Dict, font
   const metrics = (fonts ?? await deckFonts(a, l, p)).map((f) => readFont(f.data, f.family, f.weight));
   let local;
   if (google) {
-    let hashes: Record<string, string[]> = {};
+    let hashes: Record<string, string> = {};
     if (targetTheme) {
       const { reqs } = resolveBuild(l.deck as never, deckThemeTools, google, targetTheme);
-      const [, h, , withNotes] = pagesOf(l.deck as never, reqs);
-      hashes = Object.fromEntries(l.deck.slides.map((s) => [s, [h[s]!, withNotes[s]!]]));
+      hashes = pagesOf(l.deck as never, reqs)[1];
     }
     local = { deck: p, hashes, pageNames: l.deck.pageNames };
   }
@@ -140,7 +139,7 @@ function targetOpts(a: Args, p: Dict, file: string) {
   return { mark, o: loadOpts(a, mark ?? want) };
 }
 
-/** Google のデッキを読み、そのテーマで deck.json を解く（Python の build_slides.py main の build・plan・new）。 */
+/** Google のデッキを読み、そのテーマで deck.json を解く。 */
 async function remote(a: Args, pid: string, file: string, fields: string) {
   const p = await request("GET", `${SLIDES}/${pid}?fields=${fields}`);
   const { mark, o } = targetOpts(a, p, file);
@@ -334,6 +333,6 @@ async function serve(a: Args): Promise<void> {
 
 if (import.meta.main ?? process.argv[1] === new URL(import.meta.url).pathname)
   main().catch((e) => {
-    console.error(e instanceof OdError || e instanceof ApiError ? e.message : e); // API のエラーは Python と同じく、状態コード・URL・本文だけ
+    console.error(e instanceof OdError || e instanceof ApiError ? e.message : e); // API のエラーは状態コード・URL・本文だけ
     process.exit(1);
   });

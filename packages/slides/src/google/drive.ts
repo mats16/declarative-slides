@@ -1,4 +1,4 @@
-// Drive と、手元の画像を Slides API が読める URL にする部品（gapi.py の file_id・folder_id・upload・delete・trash・guard・stamp・slide_ids・carry）。
+// Drive と、手元の画像を Slides API が読める URL にする部品。
 import PptxGenJS from "pptxgenjs";
 import { svgToPng } from "../raster.ts";
 import { randomUUID } from "node:crypto";
@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { OdError } from "@od/core/errors";
 import { DRIVE, GSLIDES, PPTX, SLIDES, UPLOAD, request } from "./request.ts";
 import { net } from "./net.ts";
-import { pyJsonDumps } from "./pyjson.ts";
 
 /** Google Slides・Docs の URL か ID。 */
 export const fileId = (s: string): string => /\/d\/([\w-]+)/.exec(s)?.[1] ?? s;
@@ -27,7 +26,7 @@ export function upload(data: Uint8Array, mime: string, o: { name?: string; paren
   const q = `supportsAllDrives=true&fields=${o.fields ?? "id"}`;
   if (o.fid) return request("PATCH", `${UPLOAD}/${o.fid}?uploadType=media&${q}`, undefined, { raw: data, ctype: mime });
   const b = randomUUID().replaceAll("-", "");
-  const meta = pyJsonDumps({ name: o.name ?? null, ...(o.parent ? { parents: [o.parent] } : {}), ...(o.convert ? { mimeType: o.convert } : {}) }); // parent を省くと My Drive の直下
+  const meta = JSON.stringify({ name: o.name ?? null, ...(o.parent ? { parents: [o.parent] } : {}), ...(o.convert ? { mimeType: o.convert } : {}) }); // parent を省くと My Drive の直下
   const body = concat(bytes(`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: ${mime}\r\n\r\n`), data, bytes(`\r\n--${b}--`));
   return request("POST", `${UPLOAD}?uploadType=multipart&${q}`, undefined, { raw: body, ctype: `multipart/related; boundary=${b}` });
 }
@@ -72,7 +71,7 @@ export async function guard(fid: string, rev: string | null | (() => Promise<str
   if (why.length && !stop) return why;
   if (why.length) {
     throw new OdError("組み直すと、画面での修正が消え、コメントは付け先を失う: " + why.join("、")
-      + `。直しとコメントへの対応を ${src} に入れてから、--force を付けて組み直す（コメントを全部見るのは deck-workflow の comments.py）`);
+      + `。直しとコメントへの対応を ${src} に入れてから、--force を付けて組み直す`);
   }
   return null;
 }

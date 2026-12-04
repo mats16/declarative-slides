@@ -9,7 +9,7 @@
 | パッケージ | 中身 |
 |---|---|
 | `dslides` | JSON のページ（`slides/v1`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `dslides` |
-| `@od/core` | 公開しない共通の部分（字幅の表、和文の改行、BudouX、色のコントラスト、Python と同じ丸め方） |
+| `@od/core` | 公開しない共通の部分（字幅の表、和文の改行、BudouX、色のコントラスト、偶数への丸め） |
 
 `d2docs` は `doc.md`（markdown）を Google Docs に組み、組んだ文書を点検して元の文書と照らす。CLI は `d2docs`。npm にはまだ公開しない。頭に `apiVersion: docs/v1` と書いた `doc.md` を渡せば、`dslides` でも同じコマンド（`new`・`build`・`check`・`init`）が動く（[packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)）。
 
@@ -17,7 +17,7 @@
 
 ## 今の段階
 
-ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す TS に移しているところ。解いた形は `fixtures/python/` の見本（Python の出力）と同じになることを確かめる。組む要求と presentations.get の形は、箱を背景と文字の枠のグループにしたので Python と分かれ、期待値は `fixtures/slides/` にある。手元の SVG と Google の差を詰めるのは、その次の段階。進め方は [PORTING.md](PORTING.md)。
+`dslides` は ai-desktools の Python の実装（`build_slides.py`）を移して始めたが、もう Python には合わせない。解いた形・止める文・組む要求・presentations.get の形は、このリポジトリの期待値（`fixtures/`。`OD_WRITE_FIXTURES=1 bun test` で書き直す）と比べる。dslides 0.1 と Python 版で組んだデッキは、次の `build` で全ページを作り直す。それまでは画面での修正を見つけない（0.1.1 より後の版で、ページのハッシュと appProperties のキーを変えた）。残りの作業は issue #12。
 
 ## 入れ方
 
@@ -77,7 +77,7 @@ Bun は TypeScript の入口を直接使う。Node 向けの公開パッケー�
 bun install
 bun test
 bunx tsc --noEmit -p .
-python3 tools/export_python.py <ai-desktools の checkout>   # Python の見本を作り直す（export_spec.py・export_google.py・export_template.py も同じ）
+OD_WRITE_FIXTURES=1 bun test   # 意図して出力を変えたら fixtures/ の期待値を書き直す（PR に理由を書く）
 bun run build:bin   # 単体バイナリ dist/dslides（Node も Bun も要らない）。sh tools/smoke_bin.sh dist/dslides で動かす
 bun run build:npm   # 公開する npm パッケージ dist/npm（依存と @od/core をまとめた JS、型、wasm・テーマ）
 bun run test:node   # dist/npm を pack した tarball を空のフォルダに入れ、Node・npx・bunx で動かす

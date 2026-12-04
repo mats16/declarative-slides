@@ -1,5 +1,5 @@
-// ページを組む要求（batchUpdate）を貯める Deck（build_slides.py の class Deck・make_deck・iconify を写した）。Google の API は呼ばない。
-// 部品のメソッドは (ページ, 引数の dict) で呼ぶ。引数の名前は Python の引数のまま（解いた形の els の call と同じ。spec_page が getattr(d, call)(sid, **kw) で呼ぶ）。
+// ページを組む要求（batchUpdate）を貯める Deck。Google の API は呼ばない。
+// 部品のメソッドは (ページ, 引数の dict) で呼ぶ。引数の名前は解いた形の els の call と同じ（spec が d[call](sid, kw) で呼ぶ）。
 import { fitImage, resolve } from "#host";
 import { lum } from "@od/core/color";
 import { COPYRIGHT_PT, FONT, TEXT, WHITE } from "@od/core/brand";
@@ -30,7 +30,7 @@ function blockWidth(b: Block, fallback: number, where: string, field: string): n
   return w;
 }
 
-/** Python の真偽（空の並び・空の文字・0・None は偽）。 */
+/** 値があるか（空の並び・空の文字・0・null は偽）。 */
 const truthy = (v: unknown): boolean => !(v === null || v === undefined || v === false || v === 0 || v === "" || (Array.isArray(v) && v.length === 0));
 const runText = (p: Part): string => (typeof p === "string" ? p : p[0]);
 const runSt = (p: Part): Dict => (typeof p === "string" ? {} : (p[1] as Dict));
@@ -42,7 +42,7 @@ const uniq = <T>(xs: T[], key: (x: T) => string = String): T[] => {
 /** urllib.parse.quote_plus（安全な字は英数字と _.-~）。 */
 const quotePlus = (s: string): string => encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()).replace(/%7E/g, "~").replace(/%20/g, "+");
 
-/** SVG の URL を、Slides API が読める PNG の URL にする（gapi.png。wsrv.nl が幅 w px に描く）。 */
+/** SVG の URL を、Slides API が読める PNG の URL にする（wsrv.nl が幅 w px に描く）。 */
 export function png(url: string, w = 1024): string {
   return "https://wsrv.nl/?" + [["url", url], ["output", "png"], ["w", String(w)]].map(([k, v]) => `${k}=${quotePlus(v!)}`).join("&");
 }
@@ -56,7 +56,7 @@ export function iconify(name: string, color: string = TEXT, w = 512): string {
 
 const REACT_SETS: Record<string, string> = { Tb: "tabler", Si: "simple-icons" };
 
-/** react-icons のアイコン（Python は node と sharp で描く）。組めないので、Iconify の名前への書き換え方を返して止める。
+/** react-icons のアイコン。組めないので、Iconify の名前への書き換え方を返して止める。
  * 名前は自動で書き換えない（同じ名前でも別の図柄のことがある）。 */
 export function renderIcon(name: string, _color: string): string {
   const set = REACT_SETS[name.slice(0, 2)];

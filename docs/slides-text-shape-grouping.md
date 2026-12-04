@@ -154,7 +154,7 @@ TS の出力を Python 版の出力と比べるテストは、新しい期待値
   - `deck.test.ts`・`template.test.ts`・`google.test.ts` が書く。`engine.test.ts`・`v2.test.ts` は `deck.test.ts` が書いた `requests.json` を読むだけにし、3 つの経路（`replay`・`loadDeck`・v2）が同じ出力になることを確かめる。
   - Bun の `toMatchSnapshot` は、3 つのテストが同じ期待値を持つことと、PR で JSON の差分を読みたいことから使わない。
 - 入力（`resolved.json`・`phrases.json`・`fixtures/samples`・`fixtures/parity`）は今の場所のまま使う。
-- `fixtures/python/` と `fixtures/google/` は、Python 版の記録として残す。上の「残す」テストが使い続ける。
+- `fixtures/python/` と `fixtures/google/` は、Python 版の記録として残す。上の「残す」テストが使い続ける（2026-12-04 に `fixtures/google/` とハッシュの照合は消した）。
 - `AGENTS.md` と `PORTING.md` の「Python 版と同じ出力を保つ」の決まりを書き換える。新しい決まりは「Deck の出力の期待値は `fixtures/slides/`。変えたら `OD_WRITE_FIXTURES=1 bun test` で書き直し、PR に理由を書く」。
 - `fixtures/spec/cases.json` の「arrow bent no anchor」は、左寄せの `label` がつなげるようになって通るので、つなげない部品（塗りのない `text`）に替える。
 

@@ -1,4 +1,4 @@
-// mermaid の図を、手元の mermaid-cli（npx で版を固定して取ってくる）で PNG に描く（docs.py の mermaid_config・mermaid_png）。
+// mermaid の図を、手元の mermaid-cli（npx で版を固定して取ってくる）で PNG に描く。
 // 図の中身が第三者に渡るので、URL から図を作るサービス（mermaid.ink など）には渡さない。
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -18,7 +18,7 @@ export function mermaidConfig(t: Theme) {
   const px = (t.styles.NORMAL_TEXT[0] * 96) / 72;
   return {
     theme: "base", themeVariables: {
-      fontFamily: `${t.font}, sans-serif`, fontSize: `${Number(px.toPrecision(6))}px`, // Python の f"{px:g}"（有効 6 桁）
+      fontFamily: `${t.font}, sans-serif`, fontSize: `${Number(px.toPrecision(6))}px`, // 有効 6 桁
       primaryColor: "#" + t.panel, primaryTextColor: "#" + t.text, primaryBorderColor: "#" + t.head, lineColor: "#" + t.sub, textColor: "#" + t.text,
       secondaryColor: "#" + WHITE, tertiaryColor: "#" + WHITE,
     },
@@ -29,7 +29,6 @@ export function mermaidConfig(t: Theme) {
 /** mermaid の図 code を PNG に描き、base からのパスを返す（mermaid/<指紋>.png。あれば描かない）。 */
 export function mermaidPng(code: string, t: Theme, base: string): string {
   const cfg = mermaidConfig(t);
-  // shortcut: 指紋の文字は Python の json.dumps と違うので、Python が描いた PNG は使い回さず描き直す。Python と同じ build/ で交互に組むなら、文字をそろえる
   const out = join(MERMAID_DIR, createHash("sha1").update(JSON.stringify([code, cfg, MERMAID_SCALE, MERMAID_CLI]), "utf8").digest("hex").slice(0, 12) + ".png");
   const abs = join(base, out);
   if (existsSync(abs)) return out;

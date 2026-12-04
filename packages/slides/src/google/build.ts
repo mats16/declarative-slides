@@ -1,4 +1,4 @@
-// 変わったページだけを組む build（build_slides.py の pages_of・build_plan・build・chosen・cmd_plan・notes_changed と、手元の画像の記録）。
+// 変わったページだけを組む build。
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -7,12 +7,12 @@ import { ApiError } from "./auth.ts";
 import { carry, del, guard, stamp } from "./drive.ts";
 import { net } from "./net.ts";
 import { DECK_FIELDS, PAGE_KEY, STAMP, noteReqs, noteText, notesOf, pageKey, revision } from "./notes.ts";
-import { pyJsonDumps } from "./pyjson.ts";
+import { canonJson } from "@od/core/json";
 import { CLOCK, SLIDES, batch, request, tempDir, user } from "./request.ts";
 
 export type Req = Record<string, any>;
 
-/** build が読むデッキ（deck の作業の Deck が持つもの。Python の Deck の slides・notes・images・run・page_names・warnings）。 */
+/** build が読むデッキ（Deck が持つもの）。 */
 export interface BuildDeck {
   slides: string[]; // ページの ID（並びの順）
   notes: Record<string, string | null | undefined>; // ページの ID → スピーカーノート
@@ -23,7 +23,7 @@ export interface BuildDeck {
   icons?: Record<string, Set<string>>; // 元のページの ID → 使う Iconify の名前
 }
 
-/** build が使う、テーマとデッキの部品（deck の作業の theme.ts が持つ。Python の resolved・deck_font・theme_diff・theme_pages・theme_reqs・deck_parts・need_brand）。 */
+/** build が使う、テーマとデッキの部品（theme.ts が持つもの）。 */
 export interface DeckTheme {
   resolved(deck: BuildDeck, p: any): string | Req[]; // 組む要求（書体とレイアウトの ID を入れたもの）。JSON の文字列か、その中身
   deckFont(p: any): string;
@@ -41,12 +41,11 @@ export type Theme = [string, any]; // (名前, テーマの表)
 export const PAGE_HASH = /h([0-9a-f]{16})$/; // build がページの ID の末尾に付ける、中身のハッシュ
 const sha256 = (b: string | Uint8Array) => createHash("sha256").update(b).digest("hex");
 
-/** [要求ごとの持ち主のページ, ページごとの中身のハッシュ, ページごとのリンク先のページ, ノートも入れたハッシュ]。build が、変わったページだけを作り直すのに使う。
- * ハッシュは、そのページの要求の ID を出てくる順の番号に、手元の画像を中身のハッシュに置き換えて取る（組むたびに変わる ID で変わらない）。
- * ページへのリンクは、リンクの場所にリンク先のハッシュを入れる。ノートは入れない（ノートだけ変わったページは、build が残してノートを書き換える）。
- * ノートも入れたハッシュは、2026-10-23 より前の build が ID に付けたもの（そのページを残すため）と、lint の変わったページ。
- * 文字は Python の json.dumps と同じ形（pyJsonDumps）で取るので、Python の build が組んだページも同じハッシュになる（RgbColor の成分のほかに、整数の値の float がない限り）。 */
-export function pagesOf(deck: BuildDeck, reqs: Req[]): [string[], Record<string, string>, Record<string, Set<string>>, Record<string, string>] {
+/** [要求ごとの持ち主のページ, ページごとの中身のハッシュ, ページごとのリンク先のページ]。build が、変わったページだけを作り直すのに使う。
+ * ハッシュは、そのページの要求を、組むたびに変わる ID を出てくる順の番号に、手元の画像を中身のハッシュにして、キーを並べた JSON（canonJson）で取る。
+ * ページへのリンクは、リンク先のハッシュとファイル名の印にする（リンク先が変われば、リンク元も変わる。同じ中身のページのどれへのリンクかも分ける）。
+ * ノートは入れない（ノートだけ変わったページは、build が残してノートを書き換える）。 */
+export function pagesOf(deck: BuildDeck, reqs: Req[]): [string[], Record<string, string>, Record<string, Set<string>>] {
   const own: Record<string, string> = {}, owner: string[] = [], per: Record<string, Req[]> = {}, links: Record<string, Set<string>> = {};
   for (const r of reqs) {
     const ks = Object.keys(r);
@@ -60,51 +59,49 @@ export function pagesOf(deck: BuildDeck, reqs: Req[]): [string[], Record<string,
     else pg = own[o]!;
     if (k === "updatePageElementsZOrder" && v.pageElementObjectIds.some((x: string) => own[x] !== pg)) // Deck は 1 ページの中でしか送らない
       throw new Error(`重なりの順を変える要素が 2 つのページにまたがる: ${v.pageElementObjectIds.join(",")}`);
-    if (pg === undefined) throw new Error(`KeyError: ${o}`); // Python の own[o]
+    if (pg === undefined) throw new Error(`要求の持ち主のページがない: ${o}`);
     owner.push(pg);
     (per[pg] ??= []).push(r);
     const t = v.style?.link?.pageObjectId;
-    if (t) (links[pg] ??= new Set()).add(t);
+    if (t) {
+      if (!deck.slides.includes(t)) throw new Error(`デッキにないページへのリンク: ${t}`);
+      (links[pg] ??= new Set()).add(t);
+    }
   }
   const files: Record<string, string> = {};
-  const img = (_: string, n: string) => { // 手元の画像は中身のハッシュにする（同じパスのまま中身を替えても作り直す）
+  const image = (n: string) => { // 同じパスのまま中身を替えても作り直す
     const f = deck.images[Number(n)]!;
-    files[f] ??= sha256(readFileSync(f));
-    return pyJsonDumps(`@IMG:${files[f]}`);
+    return (files[f] ??= sha256(readFileSync(f)));
   };
-  const body: Record<string, string> = {};
-  for (const s of deck.slides) {
+  const run = new RegExp(`^${deck.run}_\\d+`);
+  const text = (s: string, link: (t: string) => string): string => {
     const ids = new Map<string, number>();
-    let b = pyJsonDumps(per[s] ?? [], true).replace(/"link": \{"pageObjectId": "([^"]+)"\}/g, '"link": {"pageObjectId": "@LINK:$1"}'); // リンク先は下でハッシュにする
-    b = b.replace(new RegExp(`"${deck.run}_\\d+`, "g"), (m) => {
-      if (!ids.has(m)) ids.set(m, ids.size);
-      return '"#' + ids.get(m);
-    });
-    body[s] = b.replace(/"@IMG(\d+)"/g, img);
-  }
+    const walk = (v: unknown): unknown => {
+      if (typeof v === "string") {
+        const img = /^@IMG(\d+)$/.exec(v);
+        return img ? `@IMG:${image(img[1]!)}` : v.replace(run, (m) => `#${ids.get(m) ?? (ids.set(m, ids.size), ids.size - 1)}`);
+      }
+      if (Array.isArray(v)) return v.map(walk);
+      if (v === null || typeof v !== "object") return v;
+      const o = v as Record<string, unknown>;
+      return Object.fromEntries(Object.keys(o).sort().map((k) => [k, k === "link" && typeof (o.link as Req)?.pageObjectId === "string"
+        ? { ...(o.link as Req), pageObjectId: `@LINK:${link((o.link as Req).pageObjectId)}` } : walk(o[k])]));
+    };
+    return canonJson(walk(per[s] ?? []));
+  };
   const keys: Record<string, string> = {};
   for (const [n, sid] of Object.entries(deck.pageNames)) keys[sid] = pageKey(n);
-  const pick = (base: Record<string, string>, m: string) => {
-    if (!(m in base)) throw new Error(`KeyError: ${m}`); // デッキにないページへのリンク
-    return base[m]!;
-  };
-  // リンク先のページのハッシュを、リンクの出てくる場所に入れる（リンク先が変われば、リンク元も変わる。1 ページの中でリンク先を入れ替えても変わる）
-  const digest = (notes: boolean) => {
-    const b: Record<string, string> = {}, base: Record<string, string> = {}, out: Record<string, string> = {};
-    for (const s of deck.slides) b[s] = body[s]! + (notes ? pyJsonDumps(deck.notes[s] ?? null) : "");
-    for (const s of deck.slides) base[s] = sha256(b[s]!.replace(/@LINK:[^"]+/g, "@LINK"));
-    // JSON のページへのリンクは、ファイル名の印も入れる（ノートだけ違う同じ見た目のページのどれへのリンクかを分ける。前の build のハッシュには入れない）
-    for (const s of deck.slides) out[s] = sha256(b[s]!.replace(/@LINK:([^"]+)/g, (_, t) => pick(base, t) + (notes ? "" : keys[t] ?? ""))).slice(0, 16);
-    return out;
-  };
-  return [owner, digest(false), links, digest(true)];
+  const base: Record<string, string> = {}, digest: Record<string, string> = {};
+  for (const s of deck.slides) base[s] = sha256(text(s, () => ""));
+  for (const s of deck.slides) digest[s] = sha256(text(s, (t) => base[t]! + (keys[t] ?? ""))).slice(0, 16);
+  return [owner, digest, links];
 }
 
 export const PLAN_FIELDS = "revisionId,slides(objectId,slideProperties(notesPage(notesProperties,pageElements(objectId,shape(text)))),"
   + `pageElements(objectId,image(contentUrl,sourceUrl),elementGroup(children(objectId,image(contentUrl,sourceUrl))))),${DECK_FIELDS}`; // テーマ・差分・前のノート・前に組んだ画像を 1 回の GET で読む
 export const IMG_SHA = /i([0-9a-f]{12})$/; // build が手元の画像の ID の末尾に付ける、画像の中身のハッシュ
 
-/** この機械の build が入れた手元の画像（ID → createImage に渡した URL）。Python の build と check_slides.py check と同じフォルダ。 */
+/** この機械の build が入れた手元の画像（ID → createImage に渡した URL）。組んだあとに点検する道具（ai-desktools の check_slides.py）も読む。 */
 export const placedPath = (pid: string): string => `/tmp/slides_${pid.slice(0, 8)}/images.json`;
 
 export function readPlaced(pid: string): Record<string, string> {
@@ -121,7 +118,7 @@ export function writePlaced(pid: string, images: Record<string, string>): void {
   const f = placedPath(pid);
   mkdirSync(dirname(f), { recursive: true });
   const tmp = `${f}.${process.pid}`;
-  writeFileSync(tmp, pyJsonDumps({ pid, images }));
+  writeFileSync(tmp, JSON.stringify({ pid, images }));
   renameSync(tmp, f);
 }
 
@@ -192,7 +189,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
   }
   const { themed, q, reqs } = resolveBuild(deck, tools, p, theme);
   const numbered = theme && tools.numberReqs ? tools.numberReqs(theme[1], p) : [];
-  const [owner, digest, links, full] = pagesOf(deck, reqs);
+  const [owner, digest, links] = pagesOf(deck, reqs);
   const olds: string[] = (p.slides ?? []).map((s: any) => s.objectId);
   const have: Record<string, string[]> = {}, keep: Record<string, string> = {};
   const haveOf = (h: string) => have[h] ?? [];
@@ -200,7 +197,6 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
   const newN: Record<string, number> = {};
   for (const h of Object.values(digest)) newN[h] = (newN[h] ?? 0) + 1;
   const twins = new Set(Object.keys(newN).filter((h) => newN[h]! > 1 || haveOf(h).length > 1)); // 中身の同じページ（今のデッキか、前に組んだデッキに 2 枚以上）
-  for (const s of deck.slides) if (haveOf(full[s]!).length > 1) twins.add(digest[s]!); // 前の build の ID（ノートも入れたハッシュ）で 2 枚以上
   const names: Record<string, string> = {};
   for (const [n, sid] of Object.entries(deck.pageNames)) names[sid] = n;
   const key = (x: string) => PAGE_KEY.exec(x)?.[1] ?? null;
@@ -213,7 +209,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
         keep[s] = x;
         claimed.add(x);
         const h = PAGE_HASH.exec(x)![1]!;
-        if (h !== digest[s] && h !== full[s]) frozen.add(s);
+        if (h !== digest[s]) frozen.add(s);
       }
     }
   }
@@ -221,7 +217,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
   for (const byName of [true, false]) {
     for (const s of deck.slides) {
       if (s in keep) continue;
-      const cands = [...haveOf(digest[s]!), ...haveOf(full[s]!)].filter((x) => !claimed.has(x));
+      const cands = haveOf(digest[s]!).filter((x) => !claimed.has(x));
       if (!cands.length) continue;
       const x = cands.find((c) => s in names && key(c) === pageKey(names[s]!)) ?? (byName ? null : cands[0]!);
       if (x) {
@@ -238,7 +234,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
   const oldLinks: Record<string, Set<string>> = {};
   if (frozen.size) {
     for (const sl of (await request("GET", `${SLIDES}/${pid}?fields=slides(objectId,pageElements)`)).slides ?? []) {
-      oldLinks[sl.objectId] = new Set([...pyJsonDumps(sl).matchAll(/"pageObjectId": "([^"]+)"/g)].map((m) => m[1]!));
+      oldLinks[sl.objectId] = new Set([...JSON.stringify(sl).matchAll(/"pageObjectId":"([^"]+)"/g)].map((m) => m[1]!));
     }
   }
   const gone = (s: string) => {
@@ -251,7 +247,7 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
   for (let lost; (lost = Object.keys(keep).filter(gone)).length;) for (const s of lost) delete keep[s]; // 作り直すページ・消すページへのリンクは、リンク元も作り直す
   const ids: Record<string, string> = {};
   for (const s of deck.slides) ids[s] = keep[s] ?? `${s}${s in names ? "k" + pageKey(names[s]!) : ""}h${digest[s]}`;
-  let body = pyJsonDumps(reqs.filter((_, i) => !(owner[i]! in keep)));
+  let body = JSON.stringify(reqs.filter((_, i) => !(owner[i]! in keep)));
   body = body.replace(new RegExp(`"(${deck.run}_\\d+)(_n)?"`, "g"), (_, a: string, n?: string) => `"${ids[a] ?? a}${n ?? ""}"`);
   // 新しいページを先に作ってから、前のページを消す。ページが 0 枚になると、使われていないマスターごと消える
   const keptIds = new Set(Object.values(keep));
@@ -272,14 +268,14 @@ export async function buildPlan(pid: string, deck: BuildDeck, tools: DeckTheme, 
     rebuilt: deck.slides.flatMap((s, i) => (s in keep ? [] : [i + 1])) };
 }
 
-export const GUARD_SRC = "ページのファイル（deck.json・pages.py）";
+export const GUARD_SRC = "ページのファイル（deck.json）";
 
 /** slides-image-026。送る要求の中の wsrv.nl の URL（Iconify のアイコン、SVG の PNG）を、Google に渡す前に 1 回ずつ読んでおく。
  * 初めて描く SVG は wsrv.nl が数秒かかり、Slides API が待ちきれずに createImage を断る（2026-11-19）。読めなくても組む。get はテストが差し替える。 */
 export async function warm(body: string, get?: (u: string) => Promise<unknown>): Promise<string[]> {
   const fetchOne = async (u: string) => {
     try {
-      const r = await net.fetch(u, { headers: { "User-Agent": "build_slides.py" }, timeout: 30, signal: AbortSignal.timeout(30_000) });
+      const r = await net.fetch(u, { headers: { "User-Agent": "dslides" }, timeout: 30, signal: AbortSignal.timeout(30_000) });
       await r.arrayBuffer();
     } catch { /* 読めなくても組む（Google が読めれば通る） */ }
   };
@@ -289,7 +285,7 @@ export async function warm(body: string, get?: (u: string) => Promise<unknown>):
   return urls;
 }
 
-/** あると確かめた Iconify の名前（1 行に 1 つ）。Python の ICONS_OK と同じファイルを分け合い、組み直すたびに問い合わせない */
+/** あると確かめた Iconify の名前（1 行に 1 つ）。組み直すたびに問い合わせない（ai-desktools の build_slides.py と同じファイルを分け合う） */
 export const iconsOk = { file: join(tempDir(), `slides_iconify_ok_${user()}`) };
 
 /** [slides-component-004] Iconify のアイコンの名前があるかを、名前ごとに 1 回だけ HEAD で確かめる（間違いは、組むときに Slides API の「画像を取れない」としか出ない）。
@@ -306,7 +302,7 @@ export async function checkIcons(names: Iterable<string>, checked?: ReadonlySet<
   const one = async (name: string) => {
     let status: number | string;
     try {
-      status = (await net.fetch("https://api.iconify.design/" + name.replace(":", "/") + ".svg", { method: "HEAD", headers: { "User-Agent": "slides.py" }, timeout: 15, signal: AbortSignal.timeout(15_000) })).status; // 既定の User-Agent は 403
+      status = (await net.fetch("https://api.iconify.design/" + name.replace(":", "/") + ".svg", { method: "HEAD", headers: { "User-Agent": "dslides" }, timeout: 15, signal: AbortSignal.timeout(15_000) })).status; // 既定の User-Agent は 403
     } catch (e) {
       status = (e as Error).message;
     }
@@ -345,7 +341,7 @@ const quiet = <T>(x: Promise<T>) => { x.catch(() => undefined); return x; }; // 
 /** pid のプレゼンのページを、deck のページに置き換える（buildPlan のとおりに送る）。force=false なら、先に guard で画面での修正とコメントを確かめる。
  * theme を渡すと、確かめたあとでマスターをその値にそろえる（先に書くと、自分の書いたリビジョンを画面での修正と取り違える）。
  * guard と最新の snapshot を確かめてから計画する。画像を運ぶのと URL の先読みは並べ、各書き込みの直前には API のリビジョン条件で共同編集を守る。
- * 戻りは Python の build が標準出力に書く 1 行の JSON の中身。 */
+ * 戻りは CLI が標準出力に書く 1 行の JSON の中身。 */
 export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: BuildOpts = {}): Promise<BuildResult> {
   const { force = false, theme = null, only = null } = o;
   tools.needBrand();
@@ -395,13 +391,16 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
       for (const i of used) sha[i] = (full[i] = createHash("sha256").update(readFileSync(deck.images[i]!)).digest("hex")).slice(0, 12);
       // fit: cover の画像（枠と同じ比の仮の画像で作り、本物の画像に置き換える）は、本物の画像の中身と仮の画像（枠の比）で ID のハッシュを取る。
       // 使い回す contentUrl は切り抜いたあとの画素かもしれないので、比の違う枠には使わない。本物が URL の画像なら使い回さない（ハッシュを付けない）
-      const replaced = new Set<string>();
-      for (const m of [...body.matchAll(/"replaceImage": \{"imageObjectId": "([^"]+)", "url": "([^"]+)"/g)]) replaced.add(m[1]!);
-      for (const m of [...body.matchAll(/"createImage": \{"objectId": "([^"]+)", "url": "@IMG(\d+)"/g)]) {
-        const real = new RegExp(`"replaceImage": \\{"imageObjectId": "${m[1]}", "url": "@IMG(\\d+)"`).exec(body);
-        if (replaced.has(m[1]!) && !real) continue;
-        if (real) sha[Number(real[1])] = createHash("sha256").update(full[Number(real[1])]! + full[Number(m[2])]!).digest("hex").slice(0, 12);
-        body = body.replaceAll(`"${m[1]}"`, `"${m[1]}i${sha[Number(real ? real[1] : m[2])]}"`); // 画像の ID の末尾に中身のハッシュを付ける（次の build が見つける）
+      const sent: Req[] = JSON.parse(body);
+      const imgNo = (u: unknown): number | undefined => { const m = typeof u === "string" ? /^@IMG(\d+)$/.exec(u) : null; return m ? Number(m[1]) : undefined; };
+      const replaced = new Map<string, unknown>(sent.filter((r) => r.replaceImage).map((r) => [r.replaceImage.imageObjectId, r.replaceImage.url]));
+      for (const { createImage: c } of sent) {
+        const n = imgNo(c?.url);
+        if (n === undefined) continue;
+        const real = imgNo(replaced.get(c.objectId));
+        if (replaced.has(c.objectId) && real === undefined) continue;
+        if (real !== undefined) sha[real] = createHash("sha256").update(full[real]! + full[n]!).digest("hex").slice(0, 12);
+        body = body.replaceAll(JSON.stringify(c.objectId), JSON.stringify(`${c.objectId}i${sha[real ?? n]}`)); // 画像の ID の末尾に中身のハッシュを付ける（次の build が見つける）
       }
       // shortcut: 仮の画像は置き換えたあとデッキに残らないので、使い回せずに毎回運ぶ。仮の画像を使い回せる URL を持てたら外す
       const have = deckImages(x.p, readPlaced(pid)); // 前に組んだ同じ画像の URL（運ぶのと同じ画素）。運ぶと 1 回 4〜5 秒（Drive が pptx を変換する）
@@ -425,7 +424,7 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
       fresh.forEach((i, k) => { urls[i] = got[k]!; });
       CLOCK.lap("手元の画像を運ぶ");
     }
-    const fill = () => tmpl.replace(/"@IMG(\d+)"/g, (_, i) => pyJsonDumps(urls[Number(i)]!));
+    const fill = () => tmpl.replace(/"@IMG(\d+)"/g, (_, i) => JSON.stringify(urls[Number(i)]!));
     send = [...JSON.parse(fill()), ...old, ...moves];
     await warmed;
     try {
@@ -486,10 +485,10 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
       for (const r of send) { const v = r.replaceImage; if (v && IMG_SHA.test(v.imageObjectId)) keepRec[v.imageObjectId] = v.url; } // 置き換えたあとの sourceUrl と比べる
       writePlaced(pid, keepRec);
     } catch (e) {
-      if ((e as { code?: unknown }).code === undefined) throw e; // ファイルのエラー（Python の OSError）だけを飲む
+      if ((e as { code?: unknown }).code === undefined) throw e; // ファイルのエラーだけを飲む
     }
   }
-  const d = `/tmp/slides_${pid.slice(0, 8)}`; // check_slides.py check と同じフォルダ。画像は check が取り、同じファイルに画像のパスと指摘を足して書き直す
+  const d = `/tmp/slides_${pid.slice(0, 8)}`; // 組み直したページを、組んだあとに点検する道具（ai-desktools の check_slides.py）に渡す
   mkdirSync(d, { recursive: true });
   const url = `https://docs.google.com/presentation/d/${pid}/edit`;
   writeFileSync(`${d}/changed.json`, JSON.stringify({ url, by: "build", slides: deck.slides.length,
@@ -504,7 +503,7 @@ export async function build(pid: string, deck: BuildDeck, tools: DeckTheme, o: B
 
 export type FileKind = "theme" | "page" | "deck" | string | null;
 
-/** chosen が読むファイルの部品（spec と deck の作業が持つ。Python の file_kind・spec_files の名前・theme_path）。 */
+/** chosen が読むファイルの部品。 */
 export interface ChosenDeps {
   fileKind(f: string): FileKind;
   specNames(f: string): (string | null | undefined)[]; // ファイルのページの名前（spec_files の 4 つ目）
@@ -513,13 +512,13 @@ export interface ChosenDeps {
 
 /** build・plan に渡したファイル（JSON のページ・デッキ・テーマのファイル）の、ページの名前の集合（buildPlan の only）。テーマのファイルはページを選ばない。 */
 export function chosen(files: string[], deck: BuildDeck, mark: string | null, deps: ChosenDeps): Set<string> {
-  if (!Object.keys(deck.pageNames).length) throw new OdError("ファイルを選んで組めるのは JSON のページのデッキだけ（pages.py のデッキは、ファイルを渡さずに組む）");
+  if (!Object.keys(deck.pageNames).length) throw new OdError("ファイルを選んで組めるのは、ページに名前のあるデッキだけ（ファイルを渡さずに組む）");
   const names = new Set<string>();
   for (const f of files) {
     const kind = deps.fileKind(f);
     if (kind === "theme") {
       const want = deps.themePath(mark); // そろえるのはデッキのテーマのファイル。別のファイルを渡して違う値を当てたと思わせない
-      if (!want || resolve(f) !== resolve(want)) throw new OdError(`${f}: デッキのテーマのファイルは ${want || `（${mark} のファイルがない）`}（テーマを替えるなら build_slides.py new で作り直す）`);
+      if (!want || resolve(f) !== resolve(want)) throw new OdError(`${f}: デッキのテーマのファイルは ${want || `（${mark} のファイルがない）`}（テーマを替えるなら dslides new で作り直す）`);
     } else if (kind === "page" || kind === "deck") {
       for (const n of deps.specNames(f)) if (n) names.add(n);
     } else {
@@ -540,9 +539,9 @@ export async function notesChanged(pid: string, deck: BuildDeck): Promise<number
 }
 
 /** [slides-component-023] plan: build が送るもの（buildPlan）と、画面での修正・コメント（あれば build は止まる）。Google には書かない。
- * rebuild は作り直す・作るページ、frozen は中身が変わったが選んでいないので前のまま残すページ（番号はデッキの何枚目）。戻りは Python が標準出力に書く JSON の中身。 */
+ * rebuild は作り直す・作るページ、frozen は中身が変わったが選んでいないので前のまま残すページ（番号はデッキの何枚目）。戻りは CLI が標準出力に書く JSON の中身。 */
 export async function cmdPlan(pid: string, deck: BuildDeck, tools: DeckTheme, theme: Theme | null, only: Set<string> | null, p?: any, workspace?: string) {
-  const screen = (await guard(pid, () => revision(pid), STAMP, "pages.py", { stop: false, workspace })) ?? [];
+  const screen = (await guard(pid, () => revision(pid), STAMP, GUARD_SRC, { stop: false, workspace })) ?? [];
   const x = await buildPlan(pid, deck, tools, { theme, only, p });
   return { presentationId: pid, theme: [...x.themed, ...(x.numbered.length ? ["ページ番号の位置"] : [])], rebuild: x.rebuilt, frozen: deck.slides.flatMap((s, k) => (x.frozen.has(s) ? [k + 1] : [])),
     kept: Object.keys(x.keep).length - x.frozen.size, remove: x.old.length, moves: x.moves.length, notes: await notesChanged(pid, deck), screen };

@@ -9,7 +9,7 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 | Package | Contents |
 |---|---|
 | `dslides` | Resolves and lays out JSON pages (`slides/v1`), then draws them as SVG, WebP and `index.html`, or builds them in Google Slides. The CLI is `dslides` |
-| `@od/core` | Shared internals, not published (glyph width tables, Japanese line breaking, BudouX, color contrast, shared text lint rules, Python-compatible rounding) |
+| `@od/core` | Shared internals, not published (glyph width tables, Japanese line breaking, BudouX, color contrast, shared text lint rules, round-half-even rounding) |
 
 `d2docs` compiles Markdown documents (`doc.md`) into Google Docs, checks the built document, and compares it with the source. Its CLI is `d2docs`; it is not yet published to npm. `dslides` runs the same commands (`new`, `build`, `check`, `init`) when the `doc.md` passed to it has `apiVersion: docs/v1` in its front matter ([packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)).
 
@@ -17,7 +17,7 @@ Local rendering decides the lines from the glyph widths in the font files before
 
 ## Status
 
-The Python implementation in ai-desktools (`build_slides.py`) is being ported to TypeScript with the same output. The resolved form is checked against the samples in `fixtures/python/` (Python output). The build requests and the presentations.get shape diverged from Python when boxes became a group of a background and a text frame; their expected values are in `fixtures/slides/`. Narrowing the gap between local SVG and Google comes next. See [PORTING.md](PORTING.md) for how the port proceeds.
+`dslides` started as a port of the Python implementation in ai-desktools (`build_slides.py`) and no longer follows it: the resolved form, error messages, build requests and the presentations.get shape are checked against this repository's own expected values in `fixtures/` (rewrite them with `OD_WRITE_FIXTURES=1 bun test`). Decks built by dslides 0.1 and the Python implementation are rebuilt in full on their next `build`, and their edits on screen are not detected until then (the page hashes and the appProperties keys changed after 0.1.1). The remaining work is tracked in issue #12.
 
 ## Install
 
@@ -77,7 +77,7 @@ Bun runs the TypeScript entry points directly. The public package for Node is bu
 bun install
 bun test
 bunx tsc --noEmit -p .
-python3 tools/export_python.py <ai-desktools checkout>   # regenerate the Python samples (same for export_spec.py, export_google.py, export_template.py)
+OD_WRITE_FIXTURES=1 bun test   # rewrite the expected values in fixtures/ after an intended change (explain why in the PR)
 bun run build:bin   # standalone binary dist/dslides (needs neither Node nor Bun); run it with sh tools/smoke_bin.sh dist/dslides
 bun run build:npm   # the public npm package dist/npm (JS bundling the dependencies and @od/core, types, wasm and themes)
 bun run test:node   # install the packed tarball of dist/npm in an empty folder and run it with Node, npx and bunx

@@ -1,4 +1,4 @@
-// Python と同じに振る舞う小さな部品。ai-desktools の build_slides.py（Python）と同じ出力にするため。
+// 丸め・和・文字の数え方を決まった振る舞いにする小さな部品（名前と振る舞いは Python に倣う。値の再現性のため）。
 
 /** Python の round(x, n)。2 進の値を正確な 10 進にして、偶数への丸め（banker's rounding）で丸める。 */
 export function pyRound(x: number, n = 0): number {

@@ -1,5 +1,5 @@
 import { compile } from "./compile.ts";
-// JSON のデッキを解いて組む要求にする（build_slides.py の deck_context・phrase_prefetch・make_deck・resolved を、JSON のデッキ向けにつないだもの）。
+// JSON のデッキを解いて組む要求にする。
 import { cwd, dirname, isAbsolute, join, resolve } from "#host";
 import { segment } from "@od/core/budoux";
 import { OdError } from "@od/core/errors";

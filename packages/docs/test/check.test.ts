@@ -164,8 +164,9 @@ a = 1
 
   test("段落の文字とリンク・本文の指紋", () => {
     expect(mdText({ elements: [run("出典: "), run("docs", { link: { url: "https://d" } }), run("\n")] })).toBe("出典: [docs](https://d)\n");
-    // Python の hashlib.sha1(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-    expect(bodyHash({ content: [{ b: 1.5, a: "あ\v\"" , c: [1, true, null] }] })).toBe("8f9019dfc09675c467d998a315970d80c37f2218");
+    // キーを並べた JSON の sha1（キーの順によらない）
+    expect(bodyHash({ content: [{ b: 1.5, a: "あ\v\"" , c: [1, true, null] }] })).toBe("4115271dd1257f637ab8a067c96175b2bbba6104");
+    expect(bodyHash({ content: [{ c: [1, true, null], a: "あ\v\"", b: 1.5 }] })).toBe("4115271dd1257f637ab8a067c96175b2bbba6104");
   });
 });
 

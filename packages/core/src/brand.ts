@@ -43,5 +43,5 @@ export function themeMono(t: { mono?: unknown }): string {
   return m;
 }
 
-/** かなと漢字（中黒と全角の記号は含めない）。textlint.py の JA。 */
+/** かなと漢字（中黒と全角の記号は含めない）。 */
 export const JA = "぀-ゟァ-ヺー-ヿ㐀-鿿";

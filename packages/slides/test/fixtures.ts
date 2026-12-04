@@ -7,6 +7,15 @@ import { fileURLToPath } from "node:url";
 const ROOT = new URL("../../../fixtures/", import.meta.url);
 export const readFx = (path: string) => JSON.parse(readFileSync(new URL(path, ROOT), "utf8"));
 
+export const WRITE = !!process.env.OD_WRITE_FIXTURES;
+
+/** fixtures/<path> に書く（入力と期待値を 1 つのファイルに持つ見本を、OD_WRITE_FIXTURES のときに書き直す）。 */
+export function writeFx(path: string, o: unknown): void {
+  const f = fileURLToPath(new URL(path, ROOT));
+  mkdirSync(dirname(f), { recursive: true });
+  writeFileSync(f, JSON.stringify(o, null, 1) + "\n");
+}
+
 /** got を fixtures/<path> の期待値と値で比べる。OD_WRITE_FIXTURES のときは比べずに書く。 */
 export function matchFx(path: string, got: unknown): void {
   const f = fileURLToPath(new URL(path, ROOT));

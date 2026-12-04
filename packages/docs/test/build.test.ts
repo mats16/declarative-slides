@@ -1,4 +1,4 @@
-// doc.md の読み取りと組む要求を、Python（docs.py）の見本と比べる。docs.py の selftest・md_selftest・mermaid_selftest のうち、読み取りと要求の部分も写した。
+// doc.md の読み取りと組む要求を、期待値（fixtures/docs/expected。OD_WRITE_FIXTURES=1 bun test で書き直す）と比べる。
 import { afterEach, describe, expect, test } from "bun:test";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,22 +30,25 @@ const plain = (o: unknown) => JSON.parse(JSON.stringify(o));
 const read = (path: string, extra: Parameters<typeof fromMd>[1] = {}) =>
   fromMd(path, { themeFiles: [join(SAMPLES, "themes", "letter.json")], logo: "https://example.com/logo.png", mermaid: fakeMermaid(join(path, "..")), ...extra });
 
-describe("Python の見本", () => {
+describe("見本", () => {
   for (const name of ["basic", "themed"]) {
-    test(`${name}.md の塊・警告と組む要求が docs.py と同じ`, async () => {
-      const py = JSON.parse(readFileSync(join(ROOT, "fixtures", "docs", "python", `${name}.json`), "utf8"));
+    test(`${name}.md の塊・警告と組む要求が期待値と同じ`, async () => {
+      const file = join(ROOT, "fixtures", "docs", "expected", `${name}.json`);
       const dir = tmp();
       cpSync(SAMPLES, dir, { recursive: true });
       const d = read(join(dir, `${name}.md`));
-      expect(plain(d.meta)).toEqual(py.meta);
-      expect(plain(d.blocks)).toEqual(py.blocks);
-      expect(d.warnings).toEqual(py.warnings);
       const images = new Set(d.blocks.filter((b) => b[0] === "image" && !/^https?:/.test(b[1])).map((b) => b[1])).size;
       const api = fakeApi({ images });
       const r = await build("doc1", d, { copyright: "© Example", force: true });
-      expect(plain(api.batches)).toEqual(py.batches);
+      const got = plain({ meta: d.meta, blocks: d.blocks, warnings: d.warnings, batches: api.batches });
+      if (process.env.OD_WRITE_FIXTURES) writeFileSync(file, JSON.stringify(got, null, 1) + "\n");
+      const want = JSON.parse(readFileSync(file, "utf8"));
+      expect(got.meta).toEqual(want.meta);
+      expect(got.blocks).toEqual(want.blocks);
+      expect(got.warnings).toEqual(want.warnings);
+      expect(got.batches).toEqual(want.batches);
       const table = (b: any[]) => b.some((x) => x.insertTable || x.pinTableHeaderRows);
-      expect(r.requests).toBe(py.batches.slice(1, -2).filter((b: any[]) => !table(b)).flat().length); // 数えるのは表と頭と足のほかの要求（Python と同じ）
+      expect(r.requests).toBe(want.batches.slice(1, -2).filter((b: any[]) => !table(b)).flat().length); // 数えるのは表と頭と足のほかの要求
       expect(api.calls.some((c) => c.method === "DELETE" && c.url.includes("carrier"))).toBe(images > 0); // 仮のファイルは消す
     });
   }

@@ -1,4 +1,4 @@
-// 組んだ文書（documents.get の JSON）の点検（ai-desktools の doc_lint.py の lint_gdoc）。表記の決まりはスライドと同じ @od/core/textlint。
+// 組んだ文書（documents.get の JSON）の点検。表記の決まりはスライドと同じ @od/core/textlint。
 // 言い回し（yomiyasu）・出典の表にない数字・ワークスペースの点検（checks.py）・記録（lint_runs.jsonl）は ai-desktools に残す（docs/lint.md）。
 import { FONT, JA, MONO_DEFAULT } from "@od/core/brand";
 import { chars, pyRound } from "@od/core/py";
@@ -6,45 +6,45 @@ import { FEED, NUM, POLITE_END, scan, TEXT_RULES } from "@od/core/textlint";
 
 type J = Record<string, any>;
 
-/** 決まりの台帳。ID はこのリポジトリが持ち、一度出したら変えない。python は doc_lint.py の指摘の名前（[名前] の中）。 */
+/** 決まりの台帳。ID はこのリポジトリが持ち、一度出したら変えない。label は指摘の頭の [名前] に出す短い名前。 */
 export const RULES = {
-  ...Object.fromEntries(TEXT_RULES.map((r) => [`text/${r.id}`, { severity: r.hard ? "error" : "warn", python: r.python }])),
-  "doc/font": { severity: "error", python: `書体が ${FONT} でない` },
-  "doc/mono-ja": { severity: "error", python: `等幅の ${MONO_DEFAULT} に和文` },
-  "doc/not-a4": { severity: "error", python: "用紙が A4 でない" },
-  "doc/utm-link": { severity: "error", python: "追跡の印の付いたリンク" },
-  "doc/head-period": { severity: "error", python: "見出しの句点" },
-  "doc/head-polite": { severity: "error", python: "見出しが「ください・します」で終わる" },
-  "doc/min-size": { severity: "warn", python: "9pt 未満の文字" },
-  "doc/source-link": { severity: "warn", python: "出典の行にリンクがない" },
-  "doc/feed-link": { severity: "warn", python: "人の読むページでないリンク", cite: "deck-lint-029" },
-  "doc/mixed-style": { severity: "warn", python: "文体の混在" },
-  "doc/long-sentence": { severity: "warn", python: "一文が長い" },
-  "doc/many-sentences": { severity: "warn", python: "段落の文が多い" },
-  "doc/line-chars": { severity: "warn", python: "1 行の字数が多い", cite: "docs-lint-019" },
-  "doc/head-skip": { severity: "warn", python: "見出しの段の飛び" },
-  "doc/head-deep": { severity: "warn", python: "見出しの段が深い" },
-  "doc/only-child": { severity: "warn", python: "子が 1 つだけの見出し" },
-  "doc/head-dup": { severity: "warn", python: "見出しの重複" },
-  "doc/head-bold": { severity: "warn", python: "見出しの中の太字" },
-  "doc/empty-head": { severity: "warn", python: "中身のない見出し" },
-  "doc/bold-head": { severity: "warn", python: "太字の段落を見出しにしている" },
-  "doc/title-about": { severity: "warn", python: "題が「について」で終わる" },
-  "doc/no-summary": { severity: "warn", python: "冒頭に要旨がない" },
-  "doc/summary-end": { severity: "warn", python: "末尾の「まとめ」" },
-  "doc/empty-paras": { severity: "warn", python: "空の段落の連続" },
-  "doc/no-table-title": { severity: "warn", python: "表の題がない" },
-  "doc/no-figure-title": { severity: "warn", python: "図の題がない" },
-  "doc/no-source": { severity: "warn", python: "数字に出典のリンクがない" },
-  "doc/bold-many": { severity: "warn", python: "太字が多い" },
-  "doc/bold-colon": { severity: "warn", python: "太字とコロンで始まる箇条書き" },
-  "doc/colon-end": { severity: "warn", python: "コロンで終わる文" },
-  "doc/one-item": { severity: "warn", python: "1 項目だけの箇条書き" },
-  "doc/bullet-period": { severity: "warn", python: "箇条書きの句点の混在" },
-  "doc/wide-figure": { severity: "warn", python: "本文の幅を超える図" },
-} as Record<string, { severity: "error" | "warn"; python: string; cite?: string }>;
+  ...Object.fromEntries(TEXT_RULES.map((r) => [`text/${r.id}`, { severity: r.hard ? "error" : "warn", label: r.label }])),
+  "doc/font": { severity: "error", label: `書体が ${FONT} でない` },
+  "doc/mono-ja": { severity: "error", label: `等幅の ${MONO_DEFAULT} に和文` },
+  "doc/not-a4": { severity: "error", label: "用紙が A4 でない" },
+  "doc/utm-link": { severity: "error", label: "追跡の印の付いたリンク" },
+  "doc/head-period": { severity: "error", label: "見出しの句点" },
+  "doc/head-polite": { severity: "error", label: "見出しが「ください・します」で終わる" },
+  "doc/min-size": { severity: "warn", label: "9pt 未満の文字" },
+  "doc/source-link": { severity: "warn", label: "出典の行にリンクがない" },
+  "doc/feed-link": { severity: "warn", label: "人の読むページでないリンク", cite: "deck-lint-029" },
+  "doc/mixed-style": { severity: "warn", label: "文体の混在" },
+  "doc/long-sentence": { severity: "warn", label: "一文が長い" },
+  "doc/many-sentences": { severity: "warn", label: "段落の文が多い" },
+  "doc/line-chars": { severity: "warn", label: "1 行の字数が多い", cite: "docs-lint-019" },
+  "doc/head-skip": { severity: "warn", label: "見出しの段の飛び" },
+  "doc/head-deep": { severity: "warn", label: "見出しの段が深い" },
+  "doc/only-child": { severity: "warn", label: "子が 1 つだけの見出し" },
+  "doc/head-dup": { severity: "warn", label: "見出しの重複" },
+  "doc/head-bold": { severity: "warn", label: "見出しの中の太字" },
+  "doc/empty-head": { severity: "warn", label: "中身のない見出し" },
+  "doc/bold-head": { severity: "warn", label: "太字の段落を見出しにしている" },
+  "doc/title-about": { severity: "warn", label: "題が「について」で終わる" },
+  "doc/no-summary": { severity: "warn", label: "冒頭に要旨がない" },
+  "doc/summary-end": { severity: "warn", label: "末尾の「まとめ」" },
+  "doc/empty-paras": { severity: "warn", label: "空の段落の連続" },
+  "doc/no-table-title": { severity: "warn", label: "表の題がない" },
+  "doc/no-figure-title": { severity: "warn", label: "図の題がない" },
+  "doc/no-source": { severity: "warn", label: "数字に出典のリンクがない" },
+  "doc/bold-many": { severity: "warn", label: "太字が多い" },
+  "doc/bold-colon": { severity: "warn", label: "太字とコロンで始まる箇条書き" },
+  "doc/colon-end": { severity: "warn", label: "コロンで終わる文" },
+  "doc/one-item": { severity: "warn", label: "1 項目だけの箇条書き" },
+  "doc/bullet-period": { severity: "warn", label: "箇条書きの句点の混在" },
+  "doc/wide-figure": { severity: "warn", label: "本文の幅を超える図" },
+} as Record<string, { severity: "error" | "warn"; label: string; cite?: string }>;
 
-export type Diagnostic = { rule: string; severity: "error" | "warn"; python: string; message: string };
+export type Diagnostic = { rule: string; severity: "error" | "warn"; label: string; message: string };
 export type LintResult = {
   diagnostics: Diagnostic[];
   /** 見出しと段落の 1 文目（見出しだけで話が通るか、1 文目を順に読んで要約になるか） */
@@ -71,7 +71,7 @@ const SOURCE = /^(出典|Sources?)[：:]/iu;
 const CAPTION_LIKE = new RegExp(`^(?:(出典|Sources?|図|表) ?[：:\\d]|${FIG_HEAD}|${TAB_HEAD})`, "u");
 const cut = (s: string, n: number) => chars(s).slice(0, n).join("");
 const len = (s: string) => chars(s).length;
-const f0 = (x: number) => pyRound(x).toFixed(0); // Python の f"{x:.0f}"（偶数への丸め）
+const f0 = (x: number) => pyRound(x).toFixed(0); // 偶数への丸め
 
 /** 段落の文字（段落の中の改行 \v は改行にする）。 */
 const gdocText = (p: J): string => (p.elements ?? []).map((x: J) => x.textRun?.content ?? "").join("").replaceAll("\v", "\n");
@@ -94,7 +94,7 @@ function gdocParas(doc: J): [number, J, number | null, boolean][] {
 export function lintDoc(doc: J, o: LintOpts = {}): LintResult {
   const font = o.font ?? FONT, mono = o.mono ?? MONO_DEFAULT;
   const out: Diagnostic[] = [];
-  const hit = (rule: string, message: string) => out.push({ rule, severity: RULES[rule]!.severity, python: RULES[rule]!.python, message });
+  const hit = (rule: string, message: string) => out.push({ rule, severity: RULES[rule]!.severity, label: RULES[rule]!.label, message });
   const ns: Record<string, J> = Object.fromEntries((doc.namedStyles?.styles ?? []).map((s: J) => [s.namedStyleType, s]));
   const base = ns.NORMAL_TEXT?.textStyle ?? {};
   const eff = (p: J, st: J, key: string): J => st[key] || ns[p.paragraphStyle.namedStyleType ?? "NORMAL_TEXT"]?.textStyle?.[key] || base[key] || {}; // run → 段落の名前付きスタイル → 本文

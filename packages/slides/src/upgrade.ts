@@ -5,7 +5,7 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { OdError } from "@od/core/errors";
 import { loadDeck, type LoadOpts } from "./engine.ts";
-import { dumpJson, parseJson } from "./spec/json.ts";
+import { parseJson } from "./spec/json.ts";
 import { API_V2, themeColorsToV2, toV2, type Unresolved } from "./spec/v2.ts";
 import { API_VERSION } from "./consts.ts";
 import { hexOf, readTheme } from "./theme.ts";
@@ -52,7 +52,7 @@ export async function upgradeRaw(paths: string[], o: LoadOpts, say: (s: string) 
     if (previous && previous.source !== sources[path])
       throw new OdError(`${path}: 確認中に原稿が変わったので、書き換えなかった`);
     counts.set(path, previous ? 0 : n);
-    if (!previous) targets.set(id, { path, source: sources[path]!, next: n ? dumpJson(value) + "\n" : null });
+    if (!previous) targets.set(id, { path, source: sources[path]!, next: n ? JSON.stringify(value, null, 1) + "\n" : null });
   }
   if ([...targets.values()].some((t) => t.next !== null)) {
     const virtualFiles = Object.fromEntries(Object.entries(o.files ?? {}).map(([path, value]) => [resolve(path), value]));
@@ -147,7 +147,7 @@ export async function upgradeDeckV2(deckPath: string, o: LoadOpts): Promise<Upgr
       report.kept.push({ file: f, unresolved });
       continue;
     }
-    next.set(f, dumpJson({ ...out, apiVersion: API_V2 }) + "\n");
+    next.set(f, JSON.stringify({ ...out, apiVersion: API_V2 }, null, 1) + "\n");
   }
   if (!next.size) return report;
   // 写したフォルダで v2 のファイルを読み、組む要求が前と同じかを確かめる
@@ -177,11 +177,11 @@ export function upgradeThemeV2(path: string): boolean {
   const tmp = mkdtempSync(join(tmpdir(), "od-upgrade-"));
   try {
     const f = join(tmp, path.split(/[\\/]/).pop()!);
-    writeFileSync(f, dumpJson(out) + "\n");
+    writeFileSync(f, JSON.stringify(out, null, 1) + "\n");
     if (!isDeepStrictEqual(readTheme(f), before)) throw new OdError(`${path}: v2 に書き換えると読んだテーマが変わるので、書き換えなかった`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-  writeFileSync(path, dumpJson(out) + "\n");
+  writeFileSync(path, JSON.stringify(out, null, 1) + "\n");
   return true;
 }

@@ -6,7 +6,7 @@
    "foo": 1
   },
   "ok": false,
-  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・band・source・speakerNotes・authorNotes・pageLayout・areas・background。新しい形のキーなら、プラグインを update する）",
+  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・band・source・speakerNotes・authorNotes・pageLayout・areas・background。新しい形のキーなら、dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -86,7 +86,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・radius・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・radius・valign・id・w・h・raw。新しい形のキーなら、dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -116,7 +116,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.color: '#FF0000' は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
+  "error": "spec.body[0]（text）.color: \"#FF0000\" は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
   "warnings": []
  },
  {
@@ -132,7 +132,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.fill: 'navy' は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
+  "error": "spec.body[0]（text）.fill: \"navy\" は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
   "warnings": []
  },
  {
@@ -148,7 +148,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.align: 'justify' は書けない（left・center・right）",
+  "error": "spec.body[0]（text）.align: \"justify\" は書けない（left・center・right）",
   "warnings": []
  },
  {
@@ -164,7 +164,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.size: True は書けない（0 より大きい数）",
+  "error": "spec.body[0]（text）.size: true は書けない（0 より大きい数）",
   "warnings": []
  },
  {
@@ -214,7 +214,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・radius・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・radius・valign・id・w・h・raw。新しい形のキーなら、dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -235,7 +235,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（row）: 知らないキー h（書けるもの: type・items・gap・widths・arrows・valign・id・w。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（row）: 知らないキー h（書けるもの: type・items・gap・widths・arrows・valign・id・w。新しい形のキーなら、dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -251,7 +251,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（icon）: 知らないキー w（書けるもの: type・name・size・color・id・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（icon）: 知らないキー w（書けるもの: type・name・size・color・id・raw。新しい形のキーなら、dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -274,7 +274,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（row）: 知らないキー raw（書けるもの: type・items・gap・widths・arrows・valign・id・w。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（row）: 知らないキー raw（書けるもの: type・items・gap・widths・arrows・valign・id・w。新しい形のキーなら、dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -302,7 +302,7 @@
    }
   },
   "ok": false,
-  "error": "spec（page）.band: {'text': 'a', 'foo': 'b'} は書けない（\"文字\" か {\"text\": …, \"sub\": …}）",
+  "error": "spec（page）.band: {\"text\":\"a\",\"foo\":\"b\"} は書けない（\"文字\" か {\"text\": …, \"sub\": …}）",
   "warnings": []
  },
  {
@@ -316,7 +316,7 @@
    ]
   },
   "ok": false,
-  "error": "spec（deck）.pages: ['a.txt'] は書けない（ページかデッキのファイルのパス（.json）の並び）",
+  "error": "spec（deck）.pages: [\"a.txt\"] は書けない（ページかデッキのファイルのパス（.json）の並び）",
   "warnings": []
  },
  {
@@ -354,7 +354,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（table）.rows: [['a', ['b']]] は書けない（[[\"見出しの行\", …], [\"セル\", {\"text\": \"セル\", \"colspan\": 2}, …], …]（セルは記法つきの文字か {\"text\": …, …}））",
+  "error": "spec.body[0]（table）.rows: [[\"a\",[\"b\"]]] は書けない（[[\"見出しの行\", …], [\"セル\", {\"text\": \"セル\", \"colspan\": 2}, …], …]（セルは記法つきの文字か {\"text\": …, …}））",
   "warnings": []
  },
  {
@@ -370,7 +370,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.color: 'a\\tb\\x0b' は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
+  "error": "spec.body[0]（text）.color: \"a\\tb\\u000b\" は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
   "warnings": []
  },
  {
@@ -1291,11 +1291,11 @@
    ]
   ],
   "hits": [
-   "p1: text.raw.kind（spec.body[0]）。形の shape で書ける（build_slides.py upgrade で書き換える）",
-   "p1: text.raw.gap（spec.body[0]）。形の para_gap で書ける（build_slides.py upgrade で書き換える）",
-   "p1: text.raw.color（spec.body[0]）。形の color で書ける（build_slides.py upgrade で書き換える）",
-   "p1: box.raw.fill（spec.body[1]）。形の fill で書ける（build_slides.py upgrade で書き換える）",
-   "p1: box.raw.kind（spec.body[1]）。形の shape で書ける（build_slides.py upgrade で書き換える）"
+   "p1: text.raw.kind（spec.body[0]）。形の shape で書ける（dslides upgrade で書き換える）",
+   "p1: text.raw.gap（spec.body[0]）。形の para_gap で書ける（dslides upgrade で書き換える）",
+   "p1: text.raw.color（spec.body[0]）。形の color で書ける（dslides upgrade で書き換える）",
+   "p1: box.raw.fill（spec.body[1]）。形の fill で書ける（dslides upgrade で書き換える）",
+   "p1: box.raw.kind（spec.body[1]）。形の shape で書ける（dslides upgrade で書き換える）"
   ],
   "page_names": []
  },
@@ -1466,7 +1466,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（table）.fills: [[2, 2, 'PANEL']] は結合したセルが覆う位置（塗っても出ない）。結合したセルは、そのセルの fill に書く",
+  "error": "spec.body[0]（table）.fills: [[2,2,\"PANEL\"]] は結合したセルが覆う位置（塗っても出ない）。結合したセルは、そのセルの fill に書く",
   "warnings": []
  },
  {
@@ -1563,7 +1563,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（table）.fills: 表にない行か列 [[3, 'all', 'RED_SOFT']]（2 行 1 列。1 から数え、\"all\" はその列か行の全部）",
+  "error": "spec.body[0]（table）.fills: 表にない行か列 [[3,\"all\",\"RED_SOFT\"]]（2 行 1 列。1 から数え、\"all\" はその列か行の全部）",
   "warnings": []
  },
  {
@@ -1585,7 +1585,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（table）.rows[0][0]: 知らないキー bold（書けるもの: type・text・colspan・rowspan・fill・color・align・valign。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（table）.rows[0][0]: 知らないキー bold（書けるもの: type・text・colspan・rowspan・fill・color・align・valign。新しい形のキーなら、dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -1808,7 +1808,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（gantt）.cols: ガントの列の名前には記法を書けない: '**1 月**'",
+  "error": "spec.body[0]（gantt）.cols: ガントの列の名前には記法を書けない: \"**1 月**\"",
   "warnings": []
  },
  {
@@ -1830,7 +1830,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（gantt）.rows[0]: ガントの項目と補足には記法を書けない（改行は \\n）: 'a<br>b'",
+  "error": "spec.body[0]（gantt）.rows[0]: ガントの項目と補足には記法を書けない（改行は \\n）: \"a<br>b\"",
   "warnings": []
  },
  {
@@ -2111,10 +2111,10 @@
       "y": 1.62,
       "widths": [
        2.2,
-       1.0,
-       1.0,
-       1.0,
-       1.0,
+       1,
+       1,
+       1,
+       1,
        5.93
       ],
       "rows": [
@@ -2171,7 +2171,7 @@
       "call": "arrow",
       "loc": "spec.body[0].today",
       "x1": 4.3,
-      "y1": 2.0,
+      "y1": 2,
       "x2": 4.3,
       "y2": 5.48,
       "color": "HYPERLINK",
@@ -2374,7 +2374,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.series: 系列の名前は空にせず、重ねない（凡例で色を見分ける）: ['x', ' x']",
+  "error": "spec.body[0]（bars）.series: 系列の名前は空にせず、重ねない（凡例で色を見分ける）: [\"x\",\" x\"]",
   "warnings": []
  },
  {
@@ -2402,7 +2402,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.series: 系列の名前と unit は凡例の 1 行に書く（改行しない）: 'a\\u2028b'",
+  "error": "spec.body[0]（bars）.series: 系列の名前と unit は凡例の 1 行に書く（改行しない）: \"a b\"",
   "warnings": []
  },
  {
@@ -2417,7 +2417,7 @@
        "a",
        [
         1,
-        2000000000000000.0
+        2000000000000000
        ]
       ]
      ],
@@ -2429,7 +2429,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.items: series の数は 1e+15 まで（2000000000000000.0）。unit を大きくして桁を減らす",
+  "error": "spec.body[0]（bars）.items: series の数は 1e+15 まで（2000000000000000）。unit を大きくして桁を減らす",
   "warnings": []
  },
  {
@@ -2523,7 +2523,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.hot: 棒の数（1）より大きい番号 [2, 3]",
+  "error": "spec.body[0]（bars）.hot: 棒の数（1）より大きい番号 [2,3]",
   "warnings": []
  },
  {
@@ -2549,7 +2549,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.tentative: [棒, 系列] は series を書いたときだけで、系列の番号は 0 まで [[1, 1]]（1 系列なら棒の番号だけ）",
+  "error": "spec.body[0]（bars）.tentative: [棒, 系列] は series を書いたときだけで、系列の番号は 0 まで [[1,1]]（1 系列なら棒の番号だけ）",
   "warnings": []
  },
  {
@@ -2581,7 +2581,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.tentative: 番号 [1, 2] が hot にもある（確定していない数を強調しない。赤は確定した数だけ）",
+  "error": "spec.body[0]（bars）.tentative: 番号 [1,2] が hot にもある（確定していない数を強調しない。赤は確定した数だけ）",
   "warnings": []
  },
  {
@@ -2659,7 +2659,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.line: 知らないキー color（書けるもの: type・values・unit・label。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（bars）.line: 知らないキー color（書けるもの: type・values・unit・label。新しい形のキーなら、dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -2754,7 +2754,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.label: 何の数かは 1 行に書く（改行しない）: 'a\\nb'",
+  "error": "spec.body[0]（bars）.label: 何の数かは 1 行に書く（改行しない）: \"a\\nb\"",
   "warnings": []
  },
  {
@@ -2838,7 +2838,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）: h が小さくて棒を引く高さが -0.70 in しかない（折れ線の段に 1.10 in を使う。h を省くと棒の段は 2.0 in）",
+  "error": "spec.body[0]（bars）: h が小さくて棒を引く高さが -0.70 in しかない（折れ線の段に 1.10 in を使う。h を省くと棒の段は 2 in）",
   "warnings": []
  },
  {
@@ -3158,7 +3158,7 @@
       "x": 9.1995,
       "y": 1.92,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -3273,7 +3273,7 @@
      "items": [
       [
        "a",
-       1e-07
+       1e-7
       ],
       [
        "b",
@@ -3423,7 +3423,7 @@
       "h": 0.26,
       "parts": [
        [
-        "1e-07",
+        "1e-7",
         {
          "bold": true,
          "color": "303F47"
@@ -3457,7 +3457,7 @@
       "x": 9.186,
       "y": 1.92,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -3522,7 +3522,7 @@
     ],
     [
      "spec.body[0]",
-     "a 1e-07 b 2"
+     "a 1e-7 b 2"
     ]
    ]
   ],
@@ -4589,7 +4589,7 @@
       "call": "box",
       "loc": "spec.body[0].series[0]",
       "x": 0.6,
-      "y": 2.0,
+      "y": 2,
       "w": 0.14,
       "h": 0.14,
       "fill": "DARK1",
@@ -4613,7 +4613,7 @@
       "call": "box",
       "loc": "spec.body[0].series[1]",
       "x": 1.2332,
-      "y": 2.0,
+      "y": 2,
       "w": 0.14,
       "h": 0.14,
       "fill": "ACCENT6",
@@ -4637,7 +4637,7 @@
       "call": "box",
       "loc": "spec.body[0].series[2]",
       "x": 1.874,
-      "y": 2.0,
+      "y": 2,
       "w": 0.14,
       "h": 0.14,
       "fill": "ACCENT2",
@@ -4854,7 +4854,7 @@
       "x": 4.4181,
       "y": 2.52,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "ACCENT2",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -4903,7 +4903,7 @@
       "x": 7.6719,
       "y": 3.52,
       "w": 1.2,
-      "h": 1.0,
+      "h": 1,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -5290,7 +5290,7 @@
       "x": 9.9349,
       "y": 3.02,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "HYPERLINK",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -5631,7 +5631,7 @@
       "x": 3.0325,
       "y": 3.72,
       "w": 1.2,
-      "h": 1.0,
+      "h": 1,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -5680,7 +5680,7 @@
       "x": 9.0975,
       "y": 2.72,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -5957,7 +5957,7 @@
      {
       "call": "text",
       "loc": "spec.body[0].items[1].value",
-      "x": 3.0,
+      "x": 3,
       "y": 2.34,
       "w": 0.2803,
       "h": 0.42,
@@ -6867,7 +6867,7 @@
       "x": 10.9021,
       "y": 1.92,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -7303,7 +7303,7 @@
       "x": 0.839,
       "y": 3.22,
       "w": 0.717,
-      "h": 1.0,
+      "h": 1,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -7352,7 +7352,7 @@
       "x": 2.034,
       "y": 2.22,
       "w": 0.717,
-      "h": 2.0,
+      "h": 2,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -7569,7 +7569,7 @@
       "x": 1.325,
       "y": 3.22,
       "w": 1.2,
-      "h": 1.0,
+      "h": 1,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -7604,7 +7604,7 @@
       "x": 2.565,
       "y": 2.22,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "ACCENT6",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -8579,7 +8579,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0].items[1]（arrow）.to: [20, 1] は frame の外（ページの左上から、点は 20.60, 2.62 in、frame は左端 0.60 in・上端 1.62 in・右端 12.73 in・下端 3.62 in）",
+  "error": "spec.body[0].items[1]（arrow）.to: [20,1] は frame の外（ページの左上から、点は 20.60, 2.62 in、frame は左端 0.60 in・上端 1.62 in・右端 12.73 in・下端 3.62 in）",
   "warnings": []
  },
  {
@@ -9602,7 +9602,7 @@
    "body": [
     {
      "type": "frame",
-     "h": 1.0,
+     "h": 1,
      "items": [
       {
        "type": "label",
@@ -10074,7 +10074,7 @@
        ],
        "to": [
         2.92,
-        1.0
+        1
        ]
       }
      ]
@@ -12314,7 +12314,7 @@
       "loc": "spec.body[0].items[0]",
       "n": 1,
       "cx": 0.78,
-      "cy": 2.0,
+      "cy": 2,
       "size": "medium",
       "fill": "HYPERLINK"
      },
@@ -14230,7 +14230,7 @@
    "title": "t"
   },
   "ok": false,
-  "error": "spec: apiVersion 'slides/v9' は読めない（この build_slides.py は slides/v1。新しい形ならプラグインを update する）",
+  "error": "spec: apiVersion \"slides/v9\" は読めない（この dslides は slides/v1・slides/v2。新しい形なら dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -14241,7 +14241,7 @@
    "title": "t"
   },
   "ok": false,
-  "error": "spec: kind 'slide' はない（deck・page・component・theme）",
+  "error": "spec: kind \"slide\" はない（deck・page・component・theme）",
   "warnings": []
  },
  {
@@ -14251,14 +14251,14 @@
    "kind": "theme"
   },
   "ok": false,
-  "error": "spec: テーマのファイルはページに並べない（deck.json の theme に名前を書く。テーマのファイルだけを見るなら build_slides.py lint <ファイル>）",
+  "error": "spec: テーマのファイルはページに並べない（deck.json の theme に名前を書き、--theme-file でファイルを渡す）",
   "warnings": []
  },
  {
   "name": "file missing",
   "src": "nothere.json",
   "ok": false,
-  "error": "nothere.json: 読めない（[Errno 2] No such file or directory: '<cwd>/nothere.json'）",
+  "error": "nothere.json: 読めない（ファイルがない: <cwd>/nothere.json）",
   "warnings": []
  },
  {
@@ -14358,98 +14358,98 @@
   "name": "file bad json bad_colon.json",
   "src": "bad_colon.json",
   "ok": false,
-  "error": "bad_colon.json: 読めない（Expecting ',' delimiter: line 1 column 28 (char 27)）",
+  "error": "bad_colon.json: 読めない（1 行 28 字目: 要素の間に , がない）",
   "warnings": []
  },
  {
   "name": "file bad json bad_value.json",
   "src": "bad_value.json",
   "ok": false,
-  "error": "bad_value.json: 読めない（Expecting value: line 1 column 37 (char 36)）",
+  "error": "bad_value.json: 読めない（1 行 37 字目: 値がない）",
   "warnings": []
  },
  {
   "name": "file bad json bad_comma.json",
   "src": "bad_comma.json",
   "ok": false,
-  "error": "bad_comma.json: 読めない（Expecting ',' delimiter: line 3 column 2 (char 45)）",
+  "error": "bad_comma.json: 読めない（3 行 2 字目: 要素の間に , がない）",
   "warnings": []
  },
  {
   "name": "file bad json bad_trailing.json",
   "src": "bad_trailing.json",
   "ok": false,
-  "error": "bad_trailing.json: 読めない（Expecting property name enclosed in double quotes: line 1 column 58 (char 57)）",
+  "error": "bad_trailing.json: 読めない（1 行 58 字目: 最後の要素の後ろに , がある）",
   "warnings": []
  },
  {
   "name": "file bad json bad_ctrl.json",
   "src": "bad_ctrl.json",
   "ok": false,
-  "error": "bad_ctrl.json: 読めない（Invalid control character at: line 1 column 13 (char 12)）",
+  "error": "bad_ctrl.json: 読めない（1 行 13 字目: 文字列に制御文字がある（改行は \\n と書く））",
   "warnings": []
  },
  {
   "name": "file bad json bad_unterminated.json",
   "src": "bad_unterminated.json",
   "ok": false,
-  "error": "bad_unterminated.json: 読めない（Unterminated string starting at: line 1 column 11 (char 10)）",
+  "error": "bad_unterminated.json: 読めない（1 行 11 字目: 文字列が閉じていない（\" で始めた文字列））",
   "warnings": []
  },
  {
   "name": "file bad json bad_escape.json",
   "src": "bad_escape.json",
   "ok": false,
-  "error": "bad_escape.json: 読めない（Invalid \\escape: line 1 column 12 (char 11)）",
+  "error": "bad_escape.json: 読めない（1 行 12 字目: 使えない \\ の書き方）",
   "warnings": []
  },
  {
   "name": "file bad json bad_u.json",
   "src": "bad_u.json",
   "ok": false,
-  "error": "bad_u.json: 読めない（Invalid \\uXXXX escape: line 1 column 13 (char 12)）",
+  "error": "bad_u.json: 読めない（1 行 13 字目: \\u のあとが 16 進の 4 桁でない）",
   "warnings": []
  },
  {
   "name": "file bad json bad_extra.json",
   "src": "bad_extra.json",
   "ok": false,
-  "error": "bad_extra.json: 読めない（Extra data: line 1 column 58 (char 57)）",
+  "error": "bad_extra.json: 読めない（1 行 58 字目: 値のあとに余計なものがある）",
   "warnings": []
  },
  {
   "name": "file bad json bad_bom.json",
   "src": "bad_bom.json",
   "ok": false,
-  "error": "bad_bom.json: 読めない（Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)）",
+  "error": "bad_bom.json: 読めない（1 行 1 字目: 先頭に BOM がある（BOM なしの UTF-8 で保存する））",
   "warnings": []
  },
  {
   "name": "file bad json bad_lines.json",
   "src": "bad_lines.json",
   "ok": false,
-  "error": "bad_lines.json: 読めない（Expecting value: line 6 column 3 (char 100)）",
+  "error": "bad_lines.json: 読めない（6 行 3 字目: 最後の要素の後ろに , がある）",
   "warnings": []
  },
  {
   "name": "file bad json bad_empty.json",
   "src": "bad_empty.json",
   "ok": false,
-  "error": "bad_empty.json: 読めない（Expecting value: line 1 column 1 (char 0)）",
+  "error": "bad_empty.json: 読めない（1 行 1 字目: 値がない）",
   "warnings": []
  },
  {
   "name": "file bad json bad_key.json",
   "src": "bad_key.json",
   "ok": false,
-  "error": "bad_key.json: 読めない（Expecting property name enclosed in double quotes: line 1 column 2 (char 1)）",
+  "error": "bad_key.json: 読めない（1 行 2 字目: キーを \" で囲んでいない）",
   "warnings": []
  },
  {
   "name": "file bad json ok_escapes.json",
   "src": "ok_escapes.json",
   "ok": false,
-  "error": "ok_escapes.json.body[0]（text）: 知らないキー __proto__（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・radius・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "ok_escapes.json.body[0]（text）: 知らないキー __proto__（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・radius・valign・id・w・h・raw。新しい形のキーなら、dslides を新しい版にする）",
   "warnings": []
  },
  {
@@ -14462,13 +14462,57 @@
      "items": [
       "a"
      ],
-     "start": 2.0
+     "start": 2
     }
    ]
   },
-  "ok": false,
-  "error": "spec.body[0]（list）.start: 2.0 は書けない（1 以上の整数）",
-  "warnings": []
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "resolved": [
+   {
+    "type": "page",
+    "loc": "spec",
+    "title": "見出し",
+    "els": [
+     {
+      "call": "num",
+      "loc": "spec.body[0].items[0].num",
+      "n": 2,
+      "cx": 0.78,
+      "cy": 1.8,
+      "size": "medium",
+      "fill": "HYPERLINK"
+     },
+     {
+      "call": "text",
+      "loc": "spec.body[0].items[0].text",
+      "x": 1.1,
+      "y": 1.7083,
+      "w": 11.63,
+      "h": 0.2,
+      "parts": "a",
+      "size": 11,
+      "color": "303F47",
+      "edge": true
+     }
+    ]
+   }
+  ],
+  "index": [
+   [
+    [
+     "spec.title",
+     "見出し"
+    ],
+    [
+     "spec.body[0].items[0]",
+     "a"
+    ]
+   ]
+  ],
+  "hits": [],
+  "page_names": []
  },
  {
   "name": "float in ints",
@@ -14480,14 +14524,53 @@
      "text": "a",
      "hot": [
       1,
-      2.0
+      2
      ]
     }
    ]
   },
-  "ok": false,
-  "error": "spec.body[0]（code）.hot: [1, 2.0] は書けない（1 から始まる番号の並び）",
-  "warnings": []
+  "ok": true,
+  "error": null,
+  "warnings": [],
+  "resolved": [
+   {
+    "type": "page",
+    "loc": "spec",
+    "title": "見出し",
+    "els": [
+     {
+      "call": "code",
+      "loc": "spec.body[0]",
+      "x": 0.6,
+      "y": 1.62,
+      "w": 12.13,
+      "h": 0.4817,
+      "lines": [
+       "a"
+      ],
+      "hot": [
+       0,
+       1
+      ],
+      "size": 11
+     }
+    ]
+   }
+  ],
+  "index": [
+   [
+    [
+     "spec.title",
+     "見出し"
+    ],
+    [
+     "spec.body[0]",
+     "a"
+    ]
+   ]
+  ],
+  "hits": [],
+  "page_names": []
  },
  {
   "name": "float h warning",
@@ -14553,17 +14636,17 @@
      "type": "text",
      "text": "文字",
      "color": [
-      1.0,
+      1,
       2,
-      1e-07,
-      1e+16,
+      1e-7,
+      10000000000000000,
       3.5
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.color: [1.0, 2, 1e-07, 1e+16, 3.5] は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
+  "error": "spec.body[0]（text）.color: [1,2,1e-7,10000000000000000,3.5] は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
   "warnings": []
  },
  {
@@ -14576,15 +14659,15 @@
      "items": [
       [
        "a",
-       120.0
+       120
       ]
      ],
-     "max": 100.0
+     "max": 100
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.max: 目盛りの上限 100.0 より大きい数 120.0 がある（max は割合の 100 や満点など、数が越えない上限）",
+  "error": "spec.body[0]（bars）.max: 目盛りの上限 100 より大きい数 120 がある（max は割合の 100 や満点など、数が越えない上限）",
   "warnings": []
  },
  {
@@ -14618,14 +14701,14 @@
        "type": "arrow",
        "from": "a",
        "to": "b",
-       "offset": 1.0
+       "offset": 1
       }
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0].items[2]（arrow）.offset: 1.0 in ずらすと、線の端が箱の上下の外に出る（箱の高さの半分より小さくする）",
+  "error": "spec.body[0].items[2]（arrow）.offset: 1 in ずらすと、線の端が箱の上下の外に出る（箱の高さの半分より小さくする）",
   "warnings": []
  },
  {
@@ -14650,7 +14733,7 @@
        "type": "arrow",
        "from": "a",
        "to": [
-        20.0,
+        20,
         1
        ]
       }
@@ -14659,7 +14742,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0].items[1]（arrow）.to: [20.0, 1] は frame の外（ページの左上から、点は 20.60, 2.62 in、frame は左端 0.60 in・上端 1.62 in・右端 12.73 in・下端 3.62 in）",
+  "error": "spec.body[0].items[1]（arrow）.to: [20,1] は frame の外（ページの左上から、点は 20.60, 2.62 in、frame は左端 0.60 in・上端 1.62 in・右端 12.73 in・下端 3.62 in）",
   "warnings": []
  },
  {
@@ -14675,7 +14758,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.size: nan は書けない（0 より大きい数）",
+  "error": "spec.body[0]（text）.size: NaN は書けない（0 より大きい数）",
   "warnings": []
  },
  {
@@ -14691,7 +14774,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.size: inf は書けない（0 より大きい数）",
+  "error": "spec.body[0]（text）.size: Infinity は書けない（0 より大きい数）",
   "warnings": []
  }
 ]

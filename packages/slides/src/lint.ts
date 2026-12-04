@@ -1,4 +1,4 @@
-// 組んだデッキ（presentations.get の形）の点検。ai-desktools の lint.py・textlint.py のうち、docs/lint.md の表で TS に移した規則を写した。
+// 組んだデッキ（presentations.get の形）の点検。規則の一覧は docs/lint.md。
 // 規則は 3 層に分ける: json（JSON の文と組み方で決まる）、layout（scene の行と位置で決まる。描く形式によらない）、google（保存したデッキの状態）。
 // 手元のデッキ（localJson）には json・layout を、Google のデッキには 3 層ともかける。結果はデータ（Diagnostic）で返し、CLI と viewer が同じものを見せる。
 import { CLASSIFICATION, COPYRIGHT_PT, FONT, MONO_DEFAULT } from "@od/core/brand";
@@ -21,11 +21,11 @@ import { deckFont, deckMark, isBlank, markValues, type Dict } from "./theme.ts";
 export type Layer = "json" | "layout" | "google";
 export type Rule = {
   layer: Layer;
-  /** error は Python の要修正（HARD）。lint は 1 で終わる */
+  /** error は要修正。lint は 1 で終わる */
   severity: "error" | "warn";
-  /** Python の lint.py の指摘の名前（[名前] の中）。TS にしかない規則にはない */
-  python?: string;
-  /** ai-desktools の決まりの ID（lint.py が書いているもの） */
+  /** 規則の短い名前 */
+  label?: string;
+  /** 決まりの出どころの ID（slides-lint-001 など） */
   cite?: string;
   /** 字幅と行の高さの見積もりから出す（Google の画像で確定する） */
   estimate?: boolean;
@@ -33,43 +33,43 @@ export type Rule = {
 
 /** 決まりの台帳。ID はこのリポジトリが持ち、一度出したら変えない（docs/lint.md）。 */
 export const RULES = {
-  "json/emoji": { layer: "json", severity: "error", python: "絵文字" },
-  "json/long-dash": { layer: "json", severity: "error", python: "長いダッシュ" },
-  "json/leftover": { layer: "json", severity: "error", python: "置き換え忘れ" },
-  "json/stub-page": { layer: "json", severity: "error", python: "差し替えの仮ページ" },
-  "json/empty-phrase": { layer: "json", severity: "warn", python: "空疎な言い回し" },
-  "json/hype": { layer: "json", severity: "warn", python: "あおり" },
-  "json/caps-label": { layer: "json", severity: "warn", python: "英語の大文字ラベル" },
-  "json/ja-latin-space": { layer: "json", severity: "warn", python: "和欧間のスペース抜け" },
-  "json/punct-space": { layer: "json", severity: "warn", python: "約物の前後のスペース" },
-  "json/tbd": { layer: "json", severity: "warn", python: "要確認・TBD" },
-  "json/confidential": { layer: "json", severity: "warn", python: "社外秘の表示" },
-  "json/desu-masu": { layer: "json", severity: "warn", python: "スライドに です・ます" },
-  "json/head-period": { layer: "json", severity: "error", python: "見出しの句点" },
-  "json/head-polite": { layer: "json", severity: "error", python: "見出しが「ください・します」で終わる" },
-  "json/head-claims": { layer: "json", severity: "warn", python: "言い切りの見出しが多い", cite: "deck-lint-023" },
-  "json/bullet-period": { layer: "json", severity: "warn", python: "箇条書きの句点の混在" },
-  "json/no-source": { layer: "json", severity: "warn", python: "数字に出典の行がない" },
-  "json/source-link": { layer: "json", severity: "warn", python: "出典の行にリンクがない", cite: "slides-lint-015" },
-  "json/feed-link": { layer: "json", severity: "warn", python: "人の読むページでないリンク", cite: "deck-lint-029" },
-  "json/open-bracket": { layer: "json", severity: "warn", python: "手の改行のあとの行頭に全角の開き括弧", cite: "slides-lint-007" },
-  "json/number-unit": { layer: "json", severity: "warn", python: "大きな数字に単位がない", cite: "slides-lint-006" },
-  "json/font": { layer: "json", severity: "error", python: `書体が ${FONT} でない` },
-  "json/mono-ja": { layer: "json", severity: "error", python: `等幅の ${MONO_DEFAULT} に和文` },
-  "json/no-cover": { layer: "json", severity: "warn", python: "1 枚目が表紙（濃紺の地）でない", cite: "slides-lint-018" },
-  "json/no-divider": { layer: "json", severity: "warn", python: "12 枚を超えるのに章の扉がない", cite: "slides-lint-003" },
-  "json/short-chapter": { layer: "json", severity: "warn", python: "扉のあとが 1 枚だけの章", cite: "slides-lint-003" },
+  "json/emoji": { layer: "json", severity: "error", label: "絵文字" },
+  "json/long-dash": { layer: "json", severity: "error", label: "長いダッシュ" },
+  "json/leftover": { layer: "json", severity: "error", label: "置き換え忘れ" },
+  "json/stub-page": { layer: "json", severity: "error", label: "差し替えの仮ページ" },
+  "json/empty-phrase": { layer: "json", severity: "warn", label: "空疎な言い回し" },
+  "json/hype": { layer: "json", severity: "warn", label: "あおり" },
+  "json/caps-label": { layer: "json", severity: "warn", label: "英語の大文字ラベル" },
+  "json/ja-latin-space": { layer: "json", severity: "warn", label: "和欧間のスペース抜け" },
+  "json/punct-space": { layer: "json", severity: "warn", label: "約物の前後のスペース" },
+  "json/tbd": { layer: "json", severity: "warn", label: "要確認・TBD" },
+  "json/confidential": { layer: "json", severity: "warn", label: "社外秘の表示" },
+  "json/desu-masu": { layer: "json", severity: "warn", label: "スライドに です・ます" },
+  "json/head-period": { layer: "json", severity: "error", label: "見出しの句点" },
+  "json/head-polite": { layer: "json", severity: "error", label: "見出しが「ください・します」で終わる" },
+  "json/head-claims": { layer: "json", severity: "warn", label: "言い切りの見出しが多い", cite: "deck-lint-023" },
+  "json/bullet-period": { layer: "json", severity: "warn", label: "箇条書きの句点の混在" },
+  "json/no-source": { layer: "json", severity: "warn", label: "数字に出典の行がない" },
+  "json/source-link": { layer: "json", severity: "warn", label: "出典の行にリンクがない", cite: "slides-lint-015" },
+  "json/feed-link": { layer: "json", severity: "warn", label: "人の読むページでないリンク", cite: "deck-lint-029" },
+  "json/open-bracket": { layer: "json", severity: "warn", label: "手の改行のあとの行頭に全角の開き括弧", cite: "slides-lint-007" },
+  "json/number-unit": { layer: "json", severity: "warn", label: "大きな数字に単位がない", cite: "slides-lint-006" },
+  "json/font": { layer: "json", severity: "error", label: `書体が ${FONT} でない` },
+  "json/mono-ja": { layer: "json", severity: "error", label: `等幅の ${MONO_DEFAULT} に和文` },
+  "json/no-cover": { layer: "json", severity: "warn", label: "1 枚目が表紙（濃紺の地）でない", cite: "slides-lint-018" },
+  "json/no-divider": { layer: "json", severity: "warn", label: "12 枚を超えるのに章の扉がない", cite: "slides-lint-003" },
+  "json/short-chapter": { layer: "json", severity: "warn", label: "扉のあとが 1 枚だけの章", cite: "slides-lint-003" },
   "json/build": { layer: "json", severity: "warn" },
   "json/spec": { layer: "json", severity: "error" },
-  "layout/min-size": { layer: "layout", severity: "warn", python: "11pt 未満の文字", cite: "slides-lint-001" },
-  "layout/copyright-size": { layer: "layout", severity: "error", python: `${COPYRIGHT_PT}pt 未満の著作権フッター` },
+  "layout/min-size": { layer: "layout", severity: "warn", label: "11pt 未満の文字", cite: "slides-lint-001" },
+  "layout/copyright-size": { layer: "layout", severity: "error", label: `${COPYRIGHT_PT}pt 未満の著作権フッター` },
   "layout/contrast": { layer: "layout", severity: "warn" },
-  "layout/pad": { layer: "layout", severity: "warn", python: "塗りの箱の端と文字の間が 1 字分より狭い", cite: "slides-lint-014" },
-  "layout/arrow-mid": { layer: "layout", severity: "warn", python: "横向きの矢印が、両側の箱の上下の中央にない", cite: "slides-lint-016" },
-  "layout/axis-near": { layer: "layout", severity: "warn", python: "箱の列の間の矢印が、上か下の箱に近い", cite: "slides-lint-034" },
-  "layout/text-over": { layer: "layout", severity: "warn", python: "文字が枠の下からはみ出し、下の文字に重なる見込み", cite: "slides-lint-025", estimate: true },
-  "layout/body-lines": { layer: "layout", severity: "warn", python: "本文が 8 行を超える見込み", estimate: true },
-  "layout/two-lines": { layer: "layout", severity: "warn", python: "見出しかリードが 2 行の見込み", estimate: true },
+  "layout/pad": { layer: "layout", severity: "warn", label: "塗りの箱の端と文字の間が 1 字分より狭い", cite: "slides-lint-014" },
+  "layout/arrow-mid": { layer: "layout", severity: "warn", label: "横向きの矢印が、両側の箱の上下の中央にない", cite: "slides-lint-016" },
+  "layout/axis-near": { layer: "layout", severity: "warn", label: "箱の列の間の矢印が、上か下の箱に近い", cite: "slides-lint-034" },
+  "layout/text-over": { layer: "layout", severity: "warn", label: "文字が枠の下からはみ出し、下の文字に重なる見込み", cite: "slides-lint-025", estimate: true },
+  "layout/body-lines": { layer: "layout", severity: "warn", label: "本文が 8 行を超える見込み", estimate: true },
+  "layout/two-lines": { layer: "layout", severity: "warn", label: "見出しかリードが 2 行の見込み", estimate: true },
   "layout/text-overflow": { layer: "layout", severity: "warn", estimate: true },
   "layout/off-page": { layer: "layout", severity: "warn" },
   "layout/render": { layer: "layout", severity: "warn" },
@@ -108,11 +108,11 @@ export type Diagnostic = {
 export type LintOpts = {
   /** デッキのテーマに copyright がないときの著作権表示（組むときの --copyright） */
   copyright?: string;
-  /** 行を決める書体の字幅（描くときと同じもの）。なければ字幅の見積もり（Python と同じ） */
+  /** 行を決める書体の字幅（描くときと同じもの）。なければ字幅の見積もり */
   metrics?: Metrics[];
-  /** p が Google のデッキなら、同じ JSON から組んだ手元のデッキと、そのページの ID → build が付ける中身のハッシュ（pagesOf の 2 つ）。
+  /** p が Google のデッキなら、同じ JSON から組んだ手元のデッキと、そのページの ID → build が付ける中身のハッシュ（pagesOf の 2 つ目）。
    * google の層をかけ、同じハッシュのページで画面で直した文字を見つける。pageNames は Deck.pageNames（ファイル名 → ページ ID）で、渡した場合は保存済みのファイル名キーも照合する。省略時は一意のハッシュだけで照合する */
-  local?: { deck: Dict; hashes: Record<string, string[]>; pageNames?: Record<string, string> };
+  local?: { deck: Dict; hashes: Record<string, string>; pageNames?: Record<string, string> };
   /** 組むときの警告（Deck.warnings） */
   warnings?: string[];
   /** 手元のページの ID → 版面の名前（Deck.pageLayouts）。Google のデッキは local で対応づけた手元のページで引く。なければ page の版面 */
@@ -121,7 +121,7 @@ export type LintOpts = {
   layoutDefs?: LayoutDefs;
 };
 
-// ---- textlint.py の表記の決まり（@od/core/textlint。Docs と同じもの） ----
+// ---- 表記の決まり（@od/core/textlint。Docs と同じもの） ----
 const TEXT_RULES = CORE_RULES.filter((r) => r.hard).map((r): [RuleId, RegExp] => [`json/${r.id}` as RuleId, r.rx]);
 const WARN_RULES: [RuleId, RegExp][] = [...CORE_RULES.filter((r) => !r.hard).map((r): [RuleId, RegExp] => [`json/${r.id}` as RuleId, r.rx]),
   ["json/desu-masu", /(です|ます|でした|ました|ません|ください)(。|$|」)/u]];
@@ -174,7 +174,7 @@ function pageFill(p: Dict, s: Dict, scheme: Record<string, string>): Dict | null
   return null;
 }
 
-/** 表紙・扉か（lint.py の is_dark）。地の色の値でなくテーマの枠（DARK1）とレイアウトの目印で見る */
+/** 表紙・扉か。地の色の値でなくテーマの枠（DARK1）とレイアウトの目印で見る */
 function isDark(p: Dict, s: Dict, scheme: Record<string, string>): boolean {
   const lay = (p.layouts ?? []).find((x: Dict) => x.objectId === s.slideProperties?.layoutObjectId) ?? {};
   if ((lay.pageElements ?? []).some((e: Dict) => LAYOUT_MARK.test(e.description ?? ""))) return true;
@@ -222,7 +222,7 @@ class Lines {
     const { lines, height } = layoutText(this.faces, sh.text, avail);
     return { n: lines.length, h: (height / 72) * EMU };
   }
-  /** 文字の下端の見込み（EMU）。上下の中央・下のそろえも見る（lint.py の text_bottom） */
+  /** 文字の下端の見込み（EMU）。上下の中央・下のそろえも見る */
   bottom(sh: Dict, b: Box): number | null {
     const t = this.of(sh, b[2]!);
     if (!t) return null;
@@ -233,7 +233,7 @@ class Lines {
   }
 }
 
-/** 2 つの箱をつなぐ横の線の高さが、どちらかの箱の上下の中央からずれている（lint.py の off_center_arrows） */
+/** 2 つの箱をつなぐ横の線の高さが、どちらかの箱の上下の中央からずれている */
 function offCenterArrows(lines: Box[], boxes: Box[]): string[] {
   const pairs = new Map<string, [number, number][]>(), gap = 0.3 * EMU, tol = 0.02 * EMU;
   for (const [x, y, w, h] of lines as [number, number, number, number][]) {
@@ -249,7 +249,7 @@ function offCenterArrows(lines: Box[], boxes: Box[]): string[] {
   return [...pairs.values()].filter((ys) => ys.length === 1).flat().filter(([d]) => d > tol).map(([d, y]) => `${f2(d / EMU)} in ずれている（y=${f2(y / EMU)} in）`);
 }
 
-/** 箱の列の間を通る長い横の矢印が、上か下の箱に近い（lint.py の axis_near） */
+/** 箱の列の間を通る長い横の矢印が、上か下の箱に近い */
 function axisNear(arrows: Box[], boxes: Box[]): string[] {
   const out: string[] = [];
   for (const [x, y, w, h] of arrows as [number, number, number, number][]) {
@@ -265,7 +265,7 @@ function axisNear(arrows: Box[], boxes: Box[]): string[] {
   return out;
 }
 
-/** 塗りの箱に左か右に寄せた文字と、箱の端の間が 1 字分より狭い（lint.py の tight_pad） */
+/** 塗りの箱に左か右に寄せた文字と、箱の端の間が 1 字分より狭い */
 function tightPad(sh: Dict, b: Box, box: Box | null): string | null {
   const ps = paras(sh.text).filter((x) => strip(ptext(x)));
   const al = (ps[0]?.[0].alignment as string | undefined) ?? "START";
@@ -302,7 +302,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
     }
   }
   const [copyrightX, copyrightY] = footerFrames(defs.footer).copyright;
-  // 版面の目印がない古いデッキだけは、Python と同じ既定のフッター行で見る。
+  // 版面の目印がない古いデッキだけは、既定のフッター行で見る。
   const legacyFooter = !o.layoutDefs && t.footer === undefined && t.pageLayouts === undefined;
   const matched = o.local ? localPages(p, o.local) : new Map<number, [Dict, number]>();
   /** k 枚目の版面（手元のデッキはページの ID、Google のデッキは対応づけた手元のページの ID で引く） */
@@ -462,7 +462,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       if (head.includes("。")) hit("json/head-period", i, `見出しに句点がある「${shown}」。句点を消す`, e.objectId);
       if (POLITE_END.test(head)) hit("json/head-polite", i, `見出しが ください・します で終わる「${shown}」。頼みごとは lead か本文で言う`, e.objectId);
       if (!dark.at(-1) && head.includes("、") && CLAIM_END.test(head) && !/\p{Nd}+ つ$/u.test(head)) claims.push(i);
-      // 見出しの行は scene で数える（Python は字幅の和を枠の幅で割る）
+      // 見出しの行は scene で数える
       const n = e.shape ? L.of(e.shape, b[2]!)?.n ?? 1 : 1;
       if (top[1] && selected.extends === "page" && n > 1) hit("layout/two-lines", i, `見出しが 2 行になる見込み「${shown}」。言い方を縮め、細かいことは lead か本文に移す`, e.objectId);
     }
@@ -476,7 +476,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       for (const m of axisNear(arrows, cardsOn)) hit("layout/axis-near", i, `箱の列の間の矢印が、上か下の箱に近い: ${m}`);
     }
     for (const m of offCenterArrows(lines, boxes)) hit("layout/arrow-mid", i, `横向きの矢印が、両側の箱の上下の中央から ${m}。arrow の from・to を箱の id でつなぐか、row の arrows: true で並べる`);
-    // 文字が枠の下からはみ出して下の文字に届く（lint.py の text_over）。下にそろえた文字は上に伸びるので見ない
+    // 文字が枠の下からはみ出して下の文字に届く。下にそろえた文字は上に伸びるので見ない
     const ts = els.filter(([e]) => hasText(e));
     for (const [e, b] of ts) {
       const bot = L.bottom(e.shape, b);
@@ -535,8 +535,8 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
 function localPages(g: Dict, local: NonNullable<LintOpts["local"]>): Map<number, [Dict, number]> {
   const byHash = new Map<string, [Dict, number][]>();
   (local.deck.slides ?? []).forEach((s: Dict, k: number) => {
-    for (const h of new Set(local.hashes[s.objectId] ?? []))
-      byHash.set(h, [...(byHash.get(h) ?? []), [s, k + 1]]);
+    const h = local.hashes[s.objectId];
+    if (h) byHash.set(h, [...(byHash.get(h) ?? []), [s, k + 1]]);
   });
   const keys = new Map(Object.entries(local.pageNames ?? {}).map(([name, id]) => [id, pageKey(name)]));
   const out = new Map<number, [Dict, number]>();

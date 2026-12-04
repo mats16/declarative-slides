@@ -341,7 +341,7 @@
    "image",
    "https://example.com/a.png",
    "図 1　構成",
-   100.0
+   100
   ],
   [
    "image",
@@ -359,13 +359,13 @@
    "image",
    "mermaid/d4ba775907fd.png",
    "図 4　写しの流れ",
-   120.0
+   120
   ],
   [
    "image",
    "mermaid/71d800cf8d7a.png",
    null,
-   80.0
+   80
   ],
   [
    "p",
@@ -430,60 +430,8 @@
   ]
  ],
  "warnings": [
-  "[塊 12] 表の列の幅 [1.0, 2.0, 3.0] が、列の数 2 に合わない。均等にした",
-  "[塊 16] 図の幅 200.0 mm が本文の幅 150 mm を超える。150 mm にした"
- ],
- "canon": [
-  "PAGE 210x297 余白 25/30",
-  "STYLE TITLE Noto Sans JP 20pt 太字 1B3139",
-  "STYLE SUBTITLE Noto Sans JP 11pt 5A6F77",
-  "STYLE HEADING_1 Noto Sans JP 15pt 太字 1B3139",
-  "STYLE HEADING_2 Noto Sans JP 12.5pt 太字 1B3139",
-  "STYLE HEADING_3 Noto Sans JP 11pt 太字 1B3139",
-  "STYLE NORMAL_TEXT Noto Sans JP 10.5pt 303F47",
-  "TITLE Lakebase の導入の検討",
-  "TITLE 提案書",
-  "COVER Acme 株式会社 IMG 198pt",
-  "BREAK",
-  "H1 1. 要旨",
-  "P 結論は「***分析と同じ基盤で管理したい表から移す***」です。費用は[公式の価格表](https://example.com/pricing)で見積もりました。",
-  "P Unity Catalog と **`SELECT 1`** と `x = 1` と *記号* と 1⏎2",
-  "H2 1.1 前提",
-  "UL1 一つ目",
-  "UL2 二段目の続き",
-  "UL1 三つ目 **太字**",
-  "OL1 番号",
-  "OL1 次の番号",
-  "QUOTE 引用⏎二行目続き",
-  "CAPTION 表 1　いまと移したあとの比較",
-  "TABLE 3x3 100/163/163",
-  "ROW 項目 | いま | 移したあと",
-  "ROW 写しの遅れ | 最大 24 時間 | 数秒",
-  "ROW a⏎b | 中身 | 縦線 | ",
-  "SRC 出典: [Lakebase の docs](https://example.com/docs/)",
-  "TABLE 2x2 均等",
-  "ROW 題なし | 幅違い",
-  "ROW x | y",
-  "CAPTION 表 2　列の数に合わない",
-  "TABLE 2x2 均等",
-  "ROW a | b",
-  "ROW c | d",
-  "H3 1.1.1 図",
-  "IMG 283pt",
-  "CAPTION 図 1　構成",
-  "IMG 340pt",
-  "CAPTION 図 2　SVG",
-  "IMG 425pt",
-  "CAPTION 図 3　手元",
-  "IMG 340pt",
-  "CAPTION 図 4　写しの流れ",
-  "IMG 227pt",
-  "P 図: 浮いた題",
-  "P Table: not a caption",
-  "CODE a = 1⏎print(\"あ\")",
-  "BREAK",
-  "H1 2. 付録",
-  "SRC Source: [docs](https://d.example)"
+  "[塊 12] 表の列の幅 [1, 2, 3] が、列の数 2 に合わない。均等にした",
+  "[塊 16] 図の幅 200 mm が本文の幅 150 mm を超える。150 mm にした"
  ],
  "batches": [
   [
@@ -1721,9 +1669,9 @@
       "foregroundColor": {
        "color": {
         "rgbColor": {
-         "red": 1.0,
-         "green": 1.0,
-         "blue": 1.0
+         "red": 1,
+         "green": 1,
+         "blue": 1
         }
        }
       }
@@ -1771,9 +1719,9 @@
       "foregroundColor": {
        "color": {
         "rgbColor": {
-         "red": 1.0,
-         "green": 1.0,
-         "blue": 1.0
+         "red": 1,
+         "green": 1,
+         "blue": 1
         }
        }
       }
@@ -1821,9 +1769,9 @@
       "foregroundColor": {
        "color": {
         "rgbColor": {
-         "red": 1.0,
-         "green": 1.0,
-         "blue": 1.0
+         "red": 1,
+         "green": 1,
+         "blue": 1
         }
        }
       }
@@ -2216,9 +2164,9 @@
       "foregroundColor": {
        "color": {
         "rgbColor": {
-         "red": 1.0,
-         "green": 1.0,
-         "blue": 1.0
+         "red": 1,
+         "green": 1,
+         "blue": 1
         }
        }
       }
@@ -2266,9 +2214,9 @@
       "foregroundColor": {
        "color": {
         "rgbColor": {
-         "red": 1.0,
-         "green": 1.0,
-         "blue": 1.0
+         "red": 1,
+         "green": 1,
+         "blue": 1
         }
        }
       }
@@ -2593,9 +2541,9 @@
       "foregroundColor": {
        "color": {
         "rgbColor": {
-         "red": 1.0,
-         "green": 1.0,
-         "blue": 1.0
+         "red": 1,
+         "green": 1,
+         "blue": 1
         }
        }
       }
@@ -2643,9 +2591,9 @@
       "foregroundColor": {
        "color": {
         "rgbColor": {
-         "red": 1.0,
-         "green": 1.0,
-         "blue": 1.0
+         "red": 1,
+         "green": 1,
+         "blue": 1
         }
        }
       }

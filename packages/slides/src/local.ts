@@ -1,19 +1,16 @@
-// 組む要求を、Google を呼ばずに presentations.get の JSON の形にする（build_slides.py の local_json を写した）。lint と描画が読む。
+// 組む要求を、Google を呼ばずに presentations.get の JSON の形にする。lint と描画が読む。
+import { canonJson as canon } from "@od/core/json";
 import { pyRound } from "@od/core/py";
 import type { Dict } from "./theme.ts";
 
 type Ch = [string, Dict, Dict]; // [文字（UTF-16 の 1 単位に 1 つ。サロゲートの 2 つ目は ""）, 文字の書式, 段落の書式]
 
-/** dict の比較（Python の ==。キーの順によらない）に使う、キーを並べた JSON。 */
-const canon = (v: unknown): string =>
-  Array.isArray(v) ? `[${v.map(canon).join(",")}]` : v && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canon((v as Dict)[k])).join(",")}}` : JSON.stringify(v);
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
 
 /** [slides-component-017] 組む要求 reqs（resolved）を presentations.get の形にする。p はデッキの masters・layouts。
  * 表の大きさは、Google と同じく 3,000,000 EMU の正方形にする。Google が描いてから決まるもの（画像の枠、ページ番号の枠、実際の折り返し）は入らない。
- * full なら、lint が見ない表の行の高さ（tableRowProperties）と罫線（horizontalBorderRows・verticalBorderRows）も presentations.get の形で入れる（描画のため。
- * Python の local_json は入れないので、既定は入れない）。 */
+ * full なら、lint が見ない表の行の高さ（tableRowProperties）と罫線（horizontalBorderRows・verticalBorderRows）も presentations.get の形で入れる（描画のため。既定は入れない）。 */
 export function localJson(reqs: Dict[], deck: { name: string; notes: Record<string, string>; imageRatios?: Record<number, number | null> }, p: Dict, opts: { full?: boolean } = {}): Dict {
   const master: Record<string, string | undefined> = {};
   for (const l of p.layouts ?? []) master[l.objectId] = l.layoutProperties?.masterObjectId;

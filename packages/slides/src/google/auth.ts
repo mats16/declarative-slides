@@ -1,4 +1,4 @@
-// Google のトークン（gapi.py の token・file_token・refresh・credentials_path）。gcloud もほかの Google のスキルも要らない。
+// Google のトークン。gcloud もほかの Google のスキルも要らない。
 // 順は、環境変数 GOOGLE_OAUTH_ACCESS_TOKEN、なければ authorized_user の認証情報の JSON（GOOGLE_APPLICATION_CREDENTIALS、なければ gcloud の ADC のファイル）の refresh_token。
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -52,14 +52,14 @@ export async function fileToken(): Promise<string> {
   return refresh(JSON.parse(readFileSync(p, "utf8")));
 }
 
-// shortcut: module state like Python globals; move to a context object before building decks in parallel.
-let tok: Promise<string> | null = null; // 並べて呼んだ取り手が、そろって取りに行かないように（Python の _TOKLOCK）
+// shortcut: トークンをモジュールの値に持つ（1 つの利用者で組む前提）。利用者を分けて並べて組むなら、文脈のオブジェクトに移す
+let tok: Promise<string> | null = null; // 並べて呼んだ取り手が、そろって取りに行かないように
 
 /** アクセストークン。環境変数 GOOGLE_OAUTH_ACCESS_TOKEN があればそれ、なければ認証情報の JSON から取る（取れたものを覚える）。 */
 export function token(): Promise<string> {
   if (!tok) {
     tok = (async () => process.env.GOOGLE_OAUTH_ACCESS_TOKEN || fileToken())();
-    tok.catch(() => { tok = null; }); // 取れなければ覚えない（Python も失敗は _TOK に残さない）
+    tok.catch(() => { tok = null; }); // 取れなければ覚えない
   }
   return tok;
 }

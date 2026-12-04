@@ -1,7 +1,6 @@
 // slides/v2: 色を使い方の名前で書く（計画の「色の名前」）。中では v1 の名前に直して解くので、組む要求は v1 と同じになる。
 import { OdError } from "@od/core/errors";
 import { COLOR_NAMES } from "../consts.ts";
-import { copyFloats } from "./py.ts";
 
 export const API_V2 = "slides/v2";
 
@@ -40,7 +39,7 @@ export const COLOR_KEYS = new Set(["fill", "line", "color", "bg", "edge_color"])
 type Obj = Record<string, unknown>;
 
 function walk(o: unknown, f: (c: string, key: string, loc: string) => string, loc: string): unknown {
-  if (Array.isArray(o)) return copyFloats(o, o.map((v, i) => walk(v, f, `${loc}[${i}]`))); // 2.0 と書いた数の印も写す
+  if (Array.isArray(o)) return o.map((v, i) => walk(v, f, `${loc}[${i}]`));
   if (!o || typeof o !== "object") return o;
   const out: Obj = {};
   for (const [k, v] of Object.entries(o as Obj)) {
@@ -50,7 +49,7 @@ function walk(o: unknown, f: (c: string, key: string, loc: string) => string, lo
     else if (k === "fills" && Array.isArray(v)) out[k] = v.map((x, i) => (Array.isArray(x) && typeof x[2] === "string" ? [x[0], x[1], f(x[2], "fills", `${at}[${i}][2]`)] : x));
     else out[k] = walk(v, f, at);
   }
-  return copyFloats(o as object, out);
+  return out;
 }
 
 /** v2 の本文を v1 の名前に直す。知らない名前と v1 の名前は、場所を付けて止める。 */
