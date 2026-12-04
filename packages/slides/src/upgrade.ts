@@ -9,6 +9,62 @@ import { dumpJson, parseJson } from "./spec/json.ts";
 import { API_V2, themeColorsToV2, toV2, type Unresolved } from "./spec/v2.ts";
 import { API_VERSION } from "./consts.ts";
 import { hexOf, readTheme } from "./theme.ts";
+import { specPromoteRaw } from "./spec/schema.ts";
+import { specFiles } from "./spec/files.ts";
+import { compile } from "./compile.ts";
+import { useFiles } from "./read.ts";
+
+/** raw を形のキーに昇格し、組む要求と画像が変わらないときだけ保存する。 */
+export async function upgradeRaw(paths: string[], o: LoadOpts, say: (s: string) => void = console.log): Promise<number> {
+  const sources: Record<string, string> = {}, next: Record<string, string> = {};
+  const counts = new Map<string, number>();
+  for (const input of paths) {
+    const path = resolve(input);
+    let value: unknown;
+    try {
+      const requested = realpathSync.native(input);
+      let normalized: string | undefined;
+      try { normalized = realpathSync.native(path); } catch { /* 正規化で別の場所になり、そこにはファイルがないこともある */ }
+      if (requested !== normalized)
+        throw new OdError(`${input}: パスを正規化すると参照先が変わるので、書き換えなかった。実際のファイル ${requested} を指定する`);
+      if (counts.has(path)) continue;
+      sources[path] = readFileSync(input, "utf8");
+      value = parseJson(sources[path]);
+    } catch (e) {
+      if (e instanceof OdError) throw e;
+      throw new OdError(`${input}: 読めない（${(e as Error).message}）`);
+    }
+    const n = specPromoteRaw(value);
+    counts.set(path, n);
+    if (n) next[path] = dumpJson(value) + "\n";
+  }
+  if (Object.keys(next).length) {
+    // 元のパスのまま中身だけ差し替え、相対参照・画像・テーマを同じ条件で解く。
+    const beforeFiles = { ...o.files, ...sources }, afterFiles = { ...beforeFiles, ...next };
+    const dependencies = await compile(async () => {
+      useFiles(beforeFiles);
+      return new Map([...counts.keys()].map((path) => {
+        const files: string[] = [];
+        Array.from(specFiles(path, null, null, false, files));
+        return [path, new Set(files.map((f) => resolve(f)))] as const;
+      }));
+    });
+    const roots = [...counts.keys()].filter((path) => ![...dependencies].some(([parent, files]) => parent !== path && files.has(path)));
+    for (const path of roots) {
+      const before = await loadDeck(path, { ...o, run: "r0", files: beforeFiles });
+      const after = await loadDeck(path, { ...o, run: "r0", files: afterFiles });
+      if (!isDeepStrictEqual([after.requests, after.deck.images], [before.requests, before.deck.images]))
+        throw new OdError(`${path}: raw を形のキーに書き換えると組む要求が変わるので、書き換えなかった`);
+    }
+    for (const [path, source] of Object.entries(sources)) {
+      if (readFileSync(path, "utf8") !== source)
+        throw new OdError(`${path}: 確認中に原稿が変わったので、書き換えなかった`);
+    }
+    for (const [path, source] of Object.entries(next)) writeFileSync(path, source);
+  }
+  for (const [path, n] of counts) say(`${path}: ${n} 個を形のキーに書き換えた`);
+  return [...counts.values()].reduce((a, b) => a + b, 0);
+}
 
 export type UpgradeReport = { written: string[]; kept: { file: string; unresolved: Unresolved[] }[]; already: string[] };
 

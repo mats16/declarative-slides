@@ -1,10 +1,7 @@
 // JSON のページの形（slides/v1）: 部品・ページ・デッキのキーと型、型を確かめる spec_check、JSON Schema（spec_schema）、早見表（spec_brief）、raw の書き換え（spec_upgrade）。
 // build_slides.py の SPEC_EL〜SPEC_TYPES・spec_ok・spec_check・SPEC_UNIT・spec_brief・spec_schema・spec_promoted・spec_from_deck・spec_out_hits・spec_upgrade を写した。
-import { writeFileSync } from "#host";
-import { readText } from "../read.ts";
 import { OdError } from "@od/core/errors";
 import { ALIGN, API_VERSION, B_SERIES, B_VMAX, COLOR_NAMES, COLOR_VALUE, CARD_EDGES, CORNERS, FIXED, GANTT_STATUS, NAMED, NUM, NUM_SHAPES, ROLE, SHAPES, TABLE_BORDERS, TONES, VALIGN } from "../consts.ts";
-import { dumpJson, parseJson } from "./json.ts";
 import { isFloat, markFloat, pyRepr } from "./py.ts";
 
 /** キーの型: SPEC_OK の名前か、選ぶものの並び。 */
@@ -292,40 +289,29 @@ export function specOutHits(deck: EscDeck): string[] {
   });
 }
 
-/** JSON のページのファイルの raw のうち、形のキーで書けるものを、そのキーに書き換える。書き換えた数を返す。 */
-export function specUpgrade(paths: string[], say: (s: string) => void = console.log): number {
-  let total = 0;
-  for (const path of paths) {
-    let o: unknown, n = 0;
-    try {
-      o = parseJson(readText(path));
-    } catch (e) {
-      throw new OdError(`${path}: 読めない（${(e as Error).message}）`);
+/** raw のうち、形のキーで書ける値を昇格する。描画の同一性と保存は呼ぶ側で確かめる。 */
+export function specPromoteRaw(o: unknown): number {
+  let n = 0;
+  const walk = (x: unknown): void => {
+    if (Array.isArray(x)) {
+      x.forEach(walk);
+      return;
     }
-    const walk = (x: unknown): void => {
-      if (Array.isArray(x)) {
-        x.forEach(walk);
-        return;
+    if (!isDict(x)) return;
+    const raw = x.raw;
+    for (const k of isDict(raw) ? Object.keys(raw) : []) {
+      const key = specPromoted(x.type, k);
+      const v = key ? specFromDeck(x.type, key, raw[k], isFloat(raw, k)) : null;
+      if (key && !(key in x) && v !== null) {
+        x[key] = v;
+        if (isFloat(raw, k)) markFloat(x, key);
+        delete raw[k];
+        n++;
       }
-      if (!isDict(x)) return;
-      const raw = x.raw;
-      for (const k of isDict(raw) ? Object.keys(raw) : []) {
-        const key = specPromoted(x.type, k);
-        const v = key ? specFromDeck(x.type, key, raw[k], isFloat(raw, k)) : null;
-        if (key && !(key in x) && v !== null) {
-          x[key] = v;
-          if (isFloat(raw, k)) markFloat(x, key);
-          delete raw[k];
-          n++;
-        }
-      }
-      if (isDict(raw) && !Object.keys(raw).length) delete x.raw;
-      for (const k of ["body", "items", "pages"]) walk(x[k]);
-    };
-    walk(o);
-    if (n) writeFileSync(path, dumpJson(o) + "\n");
-    say(`${path}: ${n} 個を形のキーに書き換えた`);
-    total += n;
-  }
-  return total;
+    }
+    if (isDict(raw) && !Object.keys(raw).length) delete x.raw;
+    for (const k of ["body", "items", "pages"]) walk(x[k]);
+  };
+  walk(o);
+  return n;
 }

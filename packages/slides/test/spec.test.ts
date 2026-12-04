@@ -14,7 +14,7 @@ import { env } from "../src/spec/page.ts";
 import { dumpJson, parseJson } from "../src/spec/json.ts";
 import { dist, fixed, floatRepr, isFloat, pyRepr, splitlines } from "../src/spec/py.ts";
 import { layoutDefs } from "../src/layouts.ts";
-import { specBrief, specFromDeck, specOutHits, specSchema, specUpgrade, type Obj } from "../src/spec/schema.ts";
+import { specBrief, specFromDeck, specOutHits, specSchema, specPromoteRaw, type Obj } from "../src/spec/schema.ts";
 
 const root = join(import.meta.dir, "../../..");
 const fx = (...p: string[]): any => parseJson(readFileSync(join(root, "fixtures", ...p), "utf8")); // float の印を残す
@@ -190,15 +190,10 @@ test("spec_from_deck", () => {
   for (const row of misc.from_deck) expect(specFromDeck(row[0], row[1], row[2], isFloat(row, 2))).toEqual(row[3]);
 });
 
-test("spec_upgrade", () => {
-  const tmp = realpathSync(mkdtempSync(join(tmpdir(), "odo_up_")));
-  const path = join(tmp, "up.json");
-  writeFileSync(path, misc.upgrade.in);
-  const said: string[] = [];
-  expect(specUpgrade([path], (s) => said.push(s))).toBe(misc.upgrade.n);
-  expect(readFileSync(path, "utf8")).toBe(misc.upgrade.out);
-  expect(said.map((s) => s.replaceAll(tmp, "<cwd>") + "\n").join("")).toBe(misc.upgrade.said);
-  rmSync(tmp, { recursive: true });
+test("spec_upgrade の候補は Python と同じ", () => {
+  const value = parseJson(misc.upgrade.in);
+  expect(specPromoteRaw(value)).toBe(misc.upgrade.n);
+  expect(dumpJson(value) + "\n").toBe(misc.upgrade.out);
 });
 
 test("math.dist", () => {
