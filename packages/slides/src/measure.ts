@@ -30,9 +30,10 @@ export function textFrame(o: TextFrameOpts) {
 }
 
 /** 文字の横の占有範囲の見込み。折り返し・両端揃えは段落幅を保守的に使い、縦は指定した枠を保つ。 */
-export function textEnvelope(o: TextFrameOpts & { mono?: boolean; bold?: boolean }): [number, number, number, number] {
+export function textEnvelope(o: TextFrameOpts & { mono?: boolean; bold?: boolean }): [number, number, number, number] | null {
   const f = textFrame(o), { size = 11, align = "START" } = o;
   if (o.fill || o.line) return f.ring ?? [f.x, f.y, f.w, f.h];
+  if (!f.full) return null; // Deck.text が図形を作らない呼び出しは、障害物にもならない
   const left = f.x + INSET + f.inner, width = Math.max(0, f.w - 2 * INSET - 2 * f.inner);
   const natural = specTextW(f.parts, size, o.mono, o.bold);
   const simple = ["START", "CENTER", "END"].includes(align) && natural <= f.avail;

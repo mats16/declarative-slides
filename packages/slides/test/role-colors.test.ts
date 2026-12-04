@@ -221,6 +221,24 @@ test("矢印の札も記法で大きくした文字が収まる幅を使う", as
   expect(label.parts).toEqual([["文字文字文字文字", { size: 36 }]]);
 });
 
+test("描かない空文字は矢印を遮らず、塗り・枠線のある空の箱は遮る", async () => {
+  const source = (items: object[]) => ({ apiVersion: "slides/v1", kind: "page", title: "t", body: [{ type: "frame", h: 3, items }] });
+  const arrow = { type: "arrow", from: [0.3, 0], to: [0.3, 2] };
+  const baseline = await loadDeck(source([arrow]), opts);
+  for (const extra of [
+    { text: "" }, { text: "- " }, { text: "", raw: { align: "JUSTIFIED" } },
+    { raw: { parts: "", bullets: true } }, { raw: { parts: [], align: "JUSTIFIED" } },
+    { raw: { parts: [["", { size: 36 }]], bullets: true, align: "JUSTIFIED" } },
+  ]) for (const paint of [{}, { fill: "PANEL" }, { borderColor: "RULE" }]) {
+    const painted = Object.keys(paint).length > 0;
+    const l = await loadDeck(source([
+      { type: "text", text: "本文", fontSize: 36, x: 0, y: 0.5, w: 5, h: 0.8, ...extra, ...paint }, arrow,
+    ]), opts);
+    expect(l.deck.warnings.some((w: string) => w.includes("items[0]") && w.includes("items[1]"))).toBe(painted);
+    if (!painted) expect(l.requests).toEqual(baseline.requests);
+  }
+});
+
 test("段落の寄せ・箇条書き・折り返しを組み合わせても、描いた文字を横切る線を見落とさない", async () => {
   for (const align of ["START", "CENTER", "END", "JUSTIFIED"]) for (const bullets of [false, true])
     for (const s of ["文字文字", "文字".repeat(16), "文字文字\n文字", "文字文字<br>文字", "文字😀文字"]) {

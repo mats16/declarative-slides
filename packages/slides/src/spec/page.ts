@@ -1495,12 +1495,16 @@ export class SpecPage {
   /** 置いた部品の (場所, 種類, 四角)。塗りのない文字は、文字のあるところだけ。 */
   solids(): [string, string, Rect][] {
     const texts = new Map(this.out.filter((o) => o.call === "text").map((o) => [o.loc, o]));
-    const ink = (kind: string, loc: string, r: R): Rect => {
+    const ink = (kind: string, loc: string, r: R): Rect | null => {
       if (kind !== "text") return r;
       const t = texts.get(loc)!; // raw を重ね、記法を run にしたあとの値で測る
       return textEnvelope(t as Parameters<typeof textEnvelope>[0]);
     };
-    return this.placed.filter(([, , r]) => r[2] > 0 && r[3] > 0).map(([kind, loc, r]) => [loc, kind, ink(kind, loc, r)]);
+    return this.placed.flatMap(([kind, loc, r]) => {
+      if (r[2] <= 0 || r[3] <= 0) return [];
+      const rect = ink(kind, loc, r);
+      return rect ? [[loc, kind, rect] as [string, string, Rect]] : [];
+    });
   }
 
   /** 矢印と部品の位置を、解いた形で確かめる（組むときの警告）。 */
