@@ -7,14 +7,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main } from "../src/cli.ts";
 import { imageResolver } from "../src/html.ts";
-import { compare, googleReference, mismatch, readReference, structureDiff, TOLERANCE } from "../src/compare.ts";
+import { bareSvg, compare, googleReference, mismatch, readReference, structureDiff, textLines, TOLERANCE } from "../src/compare.ts";
 import { setToken } from "../src/google/auth.ts";
 import { net } from "../src/google/net.ts";
 import { thumbs } from "../src/google/request.ts";
 import { loadDeck, presentationOf } from "../src/engine.ts";
 import { makeDeck } from "../src/deck.ts";
-import { fetchFonts, imagePixels, pngToWebp, rasterize, type FontFile } from "../src/raster.ts";
-import { toSvg, type Presentation } from "../src/svg.ts";
+import { fetchFonts, fontMetrics, imagePixels, pngToWebp, rasterize, rasterPixels, type FontFile } from "../src/raster.ts";
+import { toSvg, type Presentation, type TextFrame } from "../src/svg.ts";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
 const EXPECTED = join(ROOT, "fixtures/compare/expected.json");
@@ -363,4 +363,358 @@ describe.skipIf(!fonts.length || !existsSync(CHROME))("headless ブラウザー"
     const [r] = await compare(p, { images: [{ page: 1, data }] }, { fonts, browser: CHROME });
     expect(Math.abs(r!.drift!.pt)).toBeLessThan(0.5); // 詰めると 10 pt（約物 1 つで字の半分）ずれる
   }, 120_000);
+});
+
+describe.skipIf(!fonts.length)("行の比較（--text）", () => {
+  type El = ReturnType<typeof box>;
+  const BLACK = { solidFill: { color: { rgbColor: {} } } };
+  /** 文字の枠。paras は段落ごとの [文字, 字の大きさ] */
+  const frame = (id: string, x: number, y: number, w: number, h: number, paras: [string, number][], o: { valign?: string; color?: object; underline?: boolean; strikethrough?: boolean; spacing?: number; align?: string; family?: string } = {}) =>
+    box(id, x, y, w, h, { shape: { shapeType: "TEXT_BOX", shapeProperties: { contentAlignment: o.valign ?? "TOP" }, text: { textElements: paras.flatMap(([t, size]) => [
+      { paragraphMarker: { style: { alignment: o.align ?? "START", ...(o.spacing !== undefined && { lineSpacing: o.spacing }) } } },
+      { textRun: { content: `${t}\n`, style: { fontSize: { magnitude: size, unit: "PT" }, ...(o.family && { fontFamily: o.family }), ...(o.underline && { underline: true }),
+        ...(o.strikethrough && { strikethrough: true }), ...(o.color && { foregroundColor: { opaqueColor: { rgbColor: o.color } } }) } } },
+    ]) } } });
+  const fill = (id: string, x: number, y: number, w: number, h: number) =>
+    box(id, x, y, w, h, { shape: { shapeType: "RECTANGLE", shapeProperties: { shapeBackgroundFill: BLACK, outline: { propertyState: "NOT_RENDERED" } } } });
+  const border = (id: string, x: number, y: number, w: number, h: number) =>
+    box(id, x, y, w, h, { shape: { shapeType: "RECTANGLE", shapeProperties: { outline: { outlineFill: BLACK, weight: { magnitude: 1, unit: "PT" } } } } });
+  const page = (els: El[]): Presentation => ({ slides: [{ pageElements: els }] });
+  const draw = (svg: string) => rasterPixels(svg, { size: [1600, 900], fonts });
+  /** 手元の要素を描き、google の要素を描いた画像を「Google の画像」にして比べる */
+  const measure = async (local: El[], google: El[] = local) => {
+    const metrics = fontMetrics(fonts), frames: TextFrame[] = [];
+    const svg = toSvg(page(local), 0, { metrics, frames });
+    const [g, l, b] = await Promise.all([draw(toSvg(page(google), 0, { metrics })), draw(svg), draw(bareSvg(svg))]);
+    const t = textLines(g, l, b, frames, [1600 / 960, 900 / 540], mismatch(g, l, 4, 4));
+    return { ...t.report, outsideText: t.outsideText, kinds: t.report.findings.map((f) => f.kind) };
+  };
+  /** 箱の幅 w の枠の、手元の行（字のある行）の数 */
+  const lines = (el: El) => {
+    const frames: TextFrame[] = [];
+    toSvg(page([el]), 0, { metrics: fontMetrics(fonts), frames });
+    return frames[0]!.lines;
+  };
+  const TEXT = "表と図を並べて、それぞれの数字を見比べられるようにする";
+
+  test("狭い行間の英字も完全な行の帯に分け、2 行から 3 行への折り返しを出す", async () => {
+    for (const spacing of [100, 90, 80]) {
+      const at = (w: number) => frame("t", 100, 100, w, 100, [["Typography adjust glyphs jumping through typographic shapes", 14]], { family: "Noto Sans JP", spacing });
+      expect([lines(at(275)).length, lines(at(200)).length]).toEqual([2, 3]);
+      const r = await measure([at(275)], [at(200)]);
+      expect({ spacing, findings: r.kinds, unmeasured: r.unmeasured }).toEqual({ spacing, findings: ["wrap"], unmeasured: [] });
+      const same = await measure([at(275)]);
+      expect([same.unmeasured, same.findings]).toEqual([[], []]);
+      expect(same.lines).toHaveLength(2);
+    }
+  });
+
+  test("重なって分離できない行は、下地の差と決めず測れないとする", async () => {
+    const at = (w: number) => frame("t", 100, 100, w, 100, [["Typography adjust glyphs jumping through typographic shapes", 14]], { family: "Noto Sans JP", spacing: 30 });
+    const r = await measure([at(275)], [at(200)]);
+    expect(r.unmeasured.map((u) => u.reason)).toEqual(["字と図形を分けられない"]);
+    expect(r.lines).toEqual([]);
+  });
+
+  test("短い記号だけの別々の行は結合せず、行間の差を測る", async () => {
+    const at = (spacing: number) => frame("t", 100, 100, 300, 100, [["...", 14], ["...", 14]], { family: "Noto Sans JP", spacing });
+    const same = await measure([at(90)]);
+    expect([same.unmeasured, same.findings]).toEqual([[], []]);
+    expect(same.lines).toHaveLength(2);
+    const moved = await measure([at(90)], [at(100)]);
+    expect(moved.unmeasured).toEqual([]);
+    expect(moved.kinds).toEqual(["moved"]);
+    expect(moved.lines).toHaveLength(2);
+    expect(Math.abs(moved.lines[1]!.dy - 1.68)).toBeLessThan(0.15);
+  });
+
+  test("行を縦に動かしても字の点と本体を分けず、2 行の位置を測る", async () => {
+    for (const text of ["jumping", "...", "二"]) {
+      const at = (y: number) => frame("t", 100, y, 300, 100, [[text, 14], [text, 14]], { family: "Noto Sans JP" });
+      for (const dy of [-6, 6]) {
+        const r = await measure([at(100)], [at(100 + dy)]);
+        expect(r.unmeasured).toEqual([]);
+        expect(r.kinds).toEqual(["moved"]);
+        expect(r.lines).toHaveLength(2);
+        for (const line of r.lines) expect(Math.abs(line.dy - dy)).toBeLessThan(0.1);
+      }
+    }
+  });
+
+  test("同じ行の上付き文字や上下の記号も、行全体で測る", async () => {
+    for (const text of ["m²", "“...”", "一、"]) {
+      const at = (y: number) => frame("t", 100, y, 300, 100, [[text, 14]], { family: "Noto Sans JP" });
+      const same = await measure([at(100)]);
+      expect({ text, unmeasured: same.unmeasured, findings: same.findings }).toEqual({ text, unmeasured: [], findings: [] });
+      expect(same.lines).toHaveLength(1);
+      const svg = toSvg(page([at(100)]), 0, { metrics: fontMetrics(fonts) });
+      const [pixels, bare] = await Promise.all([draw(svg), draw(bareSvg(svg))]);
+      const ink = mismatch(pixels, bare, 0, 0);
+      const xs: number[] = [], ys: number[] = [];
+      for (let i = 0; i < ink.length; i++) if (ink[i]) { xs.push(i % 1600); ys.push(Math.floor(i / 1600)); }
+      const b = same.lines[0]!.local;
+      for (const [got, want] of [[b.x0, Math.min(...xs) * 0.6], [b.x1, (Math.max(...xs) + 1) * 0.6],
+        [b.y0, Math.min(...ys) * 0.6], [b.y1, (Math.max(...ys) + 1) * 0.6]]) expect(Math.abs(got! - want!)).toBeLessThanOrEqual(0.6);
+      const moved = await measure([at(100)], [at(106)]);
+      expect(moved.unmeasured).toEqual([]);
+      expect(moved.kinds).toEqual(["moved"]);
+      expect(moved.lines).toHaveLength(1);
+      expect(Math.abs(moved.lines[0]!.dy - 6)).toBeLessThan(0.1);
+    }
+  });
+
+  test("墨から推定した行数が手元の実際の行数と違えば、自己比較でも測れないとする", async () => {
+    const el = frame("t", 100, 100, 300, 100, [["m         ²", 14]], { family: "Noto Sans JP" });
+    expect(lines(el)).toHaveLength(1);
+    const r = await measure([el]);
+    expect(r.unmeasured.map((u) => u.reason)).toEqual(["手元の行と墨の分割が合わない"]);
+    expect([r.findings, r.lines]).toEqual([[], []]);
+  });
+
+  test.each([16, 24])("%i 行の密な英文でも、同じ字の組を結合のたびに全探索しない", async (count) => {
+    const prose = "Initial findings indicate a limited increase in the incidence of shipping delays during this period.";
+    const frames: TextFrame[] = [];
+    const el = frame("t", 60, 60, 840, 390, Array.from({ length: count }, () => [prose, 11]), { family: "Noto Sans JP" });
+    const svg = toSvg(page([el]), 0, { metrics: fontMetrics(fonts), frames });
+    const [pixels, bare] = await Promise.all([draw(svg), draw(bareSvg(svg))]);
+    const start = performance.now();
+    const { report } = textLines(pixels, pixels, bare, frames, [1600 / 960, 900 / 540], new Uint8Array(1600 * 900));
+    const ms = performance.now() - start;
+    expect([report.unmeasured, report.findings]).toEqual([[], []]);
+    expect(report.lines).toHaveLength(count);
+    expect(report.lines.every((l) => Math.max(Math.abs(l.dx), Math.abs(l.dy), Math.abs(l.dw)) < 1e-9)).toBe(true);
+    expect(ms).toBeLessThan(5_000);
+  }, 60_000);
+
+  test("幅の差がある 1 行も対応が確かなら端・重心・差を残す", async () => {
+    const metrics = fontMetrics(fonts), frames: TextFrame[] = [];
+    const svg = toSvg(page([frame("t", 100, 100, 300, 30, [["minimum minimum minimum", 14]], { family: "Noto Sans JP" })]), 0, { metrics, frames });
+    const stretched = svg.replace(/<text\b/g, '<text transform="translate(-8 0) scale(1.08 1)"');
+    const [g, l, b] = await Promise.all([draw(stretched), draw(svg), draw(bareSvg(svg))]);
+    const { report } = textLines(g, l, b, frames, [1600 / 960, 900 / 540], mismatch(g, l, 4, 4));
+    expect(report.findings.map((f) => f.kind)).toEqual(["width"]);
+    expect(report.lines).toHaveLength(1);
+    expect(report.lines[0]!.dw).toBeGreaterThan(14);
+    expect(report.lines[0]!.google.x1).toBeGreaterThan(report.lines[0]!.local.x1);
+  });
+
+  test("片側だけの下線と取り消し線は文字の印に含め、独立した罫線は残す", async () => {
+    const at = (o = {}) => frame("t", 100, 100, 300, 30, [["minimum minimum minimum", 14]], { family: "Noto Sans JP", ...o });
+    for (const o of [{ underline: true }, { strikethrough: true }]) {
+      for (const [a, b] of [[at(), at(o)], [at(o), at()]]) {
+        const r = await measure([a!], [b!]);
+        expect({ o, outside: r.outsideText, unmeasured: r.unmeasured }).toEqual({ o, outside: 0, unmeasured: [] });
+      }
+    }
+    for (const rule of [fill("long", 90, 119, 330, 1), fill("near", 100, 128, 300, 1)]) {
+      const r = await measure([at()], [at(), rule]);
+      expect(r.outsideText).toBeGreaterThan(0);
+    }
+  });
+
+  test("ページ外の文字枠は、ページ内の図形の差を文字の印で隠さない", () => {
+    const local = { width: 100, height: 100, rgba: new Uint8Array(100 * 100 * 4).fill(255) };
+    const google = { ...local, rgba: local.rgba.slice() };
+    for (let y = 40; y < 60; y++) for (let x = 40; x < 60; x++) google.rgba.set([0, 0, 0, 255], (y * 100 + x) * 4);
+    const diff = mismatch(google, local, 0, 0);
+    for (const [x, y] of [[-50, -8], [110, 0], [0, -50], [0, 110], [-50, 110], [110, -50]]) {
+      const frames: TextFrame[] = [];
+      toSvg(page([frame("t", x!, y!, 100, 30, [["abc", 14]])]), 0, { frames, metrics: fontMetrics(fonts) });
+      const r = textLines(google, local, local, frames, [1, 1], diff);
+      expect({ x, y, area: r.outsideArea, difference: r.outsideText }).toEqual({ x, y, area: 1, difference: 0.04 });
+      expect(r.report.unmeasured).toHaveLength(1);
+    }
+  });
+
+  test("文字枠の表示用の先頭は、絵文字を分断せず 20 文字にする", () => {
+    const frames: TextFrame[] = [];
+    toSvg(page([frame("t", 100, 100, 500, 30, [["abcdefghijklmnopqrs😀続き", 14]])]), 0, { frames });
+    expect(frames[0]!.text).toBe("abcdefghijklmnopqrs😀");
+  });
+
+  test("箱を 0.4 pt 右に置いた写しは dx に出し、ほかの差を出さない", async () => {
+    const r = await measure([frame("t", 100, 100, 300, 60, [[TEXT, 14]])], [frame("t", 100.4, 100, 300, 60, [[TEXT, 14]])]);
+    expect(r.unmeasured).toEqual([]);
+    expect(r.findings).toEqual([]);
+    expect(Math.abs(r.dx.START! - 0.4)).toBeLessThan(0.1);
+    expect(Math.abs(r.dy.START!)).toBeLessThan(0.1);
+  });
+
+  test("1 pt ずらした写しは moved に出す", async () => {
+    const r = await measure([frame("t", 100, 100, 300, 60, [[TEXT, 14]])], [frame("t", 100, 101, 300, 60, [[TEXT, 14]])]);
+    expect(r.kinds).toEqual(["moved"]);
+  });
+
+  test("対応する全行の端・重心・差を pt で残し、改行が違う枠には対応を作らない", async () => {
+    const at = (x: number) => frame("t", x, 100, 300, 100, [["数字を見比べる", 14], ["表と図を並べる", 14], ["色で分ける", 14]]);
+    const google = at(100.6), elements = (google.shape as { text?: { textElements: { paragraphMarker?: { style: object } }[] } }).text!.textElements;
+    Object.assign(elements[2]!.paragraphMarker!.style, { spaceAbove: { magnitude: 1.2, unit: "PT" } });
+    Object.assign(elements[4]!.paragraphMarker!.style, { spaceAbove: { magnitude: 2.4, unit: "PT" } });
+    const r = await measure([at(100)], [google]);
+    expect(r.lines).toHaveLength(3);
+    r.lines.forEach((l, j) => {
+      expect([l.frame, l.line, l.align]).toEqual([1, j + 1, "START"]);
+      expect(Math.abs(l.dx - 0.6)).toBeLessThan(0.1);
+      expect(Math.abs(l.dy - [0, 1.2, 3.6][j]!)).toBeLessThan(0.1);
+      expect(l.dw).toBeCloseTo(l.google.x1 - l.google.x0 - l.local.x1 + l.local.x0);
+      expect(l.dx).toBeCloseTo(l.google.cx - l.local.cx);
+      expect(l.dy).toBeCloseTo(l.google.cy - l.local.cy);
+      expect(l.google.y1).toBeGreaterThan(l.google.y0);
+    });
+    const wrap = await measure([frame("w", 100, 100, 400, 100, [[TEXT, 14]])], [frame("w", 100, 100, 200, 100, [[TEXT, 14]])]);
+    expect(wrap.kinds).toEqual(["wrap"]);
+    expect(wrap.lines).toEqual([]);
+  });
+
+  test("探索領域の左右・上下で切れた行は、幅や位置を確定せず range にする", async () => {
+    const at = (x: number, y: number) => frame("t", x, y, 300, 60, [[TEXT, 14]], { family: "Noto Sans JP" });
+    for (const [dx, dy] of [[-20, 0], [20, 0], [0, -20], [0, 60]]) {
+      const r = await measure([at(100, 100)], [at(100 + dx!, 100 + dy!)]);
+      expect({ dx, dy, kinds: r.kinds, unmeasured: r.unmeasured }).toEqual({ dx, dy, kinds: ["range"], unmeasured: [] });
+    }
+  });
+
+  test("同じ行に混ざる文字サイズは、折り返しても縮小と取り違えない", async () => {
+    for (const heading of [24, 32]) {
+      const at = (w: number) => box("t", 100, 100, w, 120, { shape: { shapeType: "TEXT_BOX", text: { textElements: [
+        { paragraphMarker: { style: {} } },
+        ...[["数字", heading], ["を見比べて、表と図を並べる補足の説明", 12]].map(([content, size]) => ({ textRun: { content, style: { fontFamily: "Noto Sans JP", fontSize: { magnitude: size, unit: "PT" } } } })),
+      ] } } });
+      const r = await measure([at(400)], [at(250)]);
+      expect(r.unmeasured).toEqual([]);
+      expect(r.kinds).toEqual(["wrap"]);
+      expect(r.findings[0]!.what).toContain("字の比は不明");
+    }
+  });
+
+  test("箱を狭めて行が増えた写しは wrap。増えた行が手元の行の 1 行下でも見つける", async () => {
+    const at = (w: number) => frame("t", 100, 100, w, 40, [[TEXT, 14]]);
+    expect(lines(at(300))).toHaveLength(2);
+    let w = 300;
+    while (lines(at(w)).length < 3) w -= 5;
+    const r = await measure([at(300)], [at(w)]);
+    expect(r.findings).toEqual([{ cause: "engine", kind: "wrap", text: r.findings[0]!.text, what: expect.stringMatching(/^Google 3 行、手元 2 行（墨の量 (0\.9\d|1\.0\d) 倍）$/) }]);
+  });
+
+  test("行の数は同じで 1 語が次の行に移った写しは wrap?", async () => {
+    const words = "alpha beta gamma delta epsilon zeta eta theta iota kappa";
+    const at = (w: number) => frame("t", 100, 100, w, 40, [[words, 14]], { family: "Noto Sans JP" });
+    let w = 400;
+    while (lines(at(w)).length !== 2) w -= 5;
+    const first = lines(at(w))[0]!.x1 - lines(at(w))[0]!.x0;
+    let n = w;
+    while (lines(at(n))[0]!.x1 - lines(at(n))[0]!.x0 === first || lines(at(n)).length !== 2) n -= 1;
+    expect(lines(at(n))).toHaveLength(2);
+    const r = await measure([at(w)], [at(n)]);
+    expect(r.kinds).toEqual(["wrap?"]);
+  });
+
+  test("字を 0.9 倍にした写しは、1 行の枠も 3 行の枠も shrink?（幅が縮んでも width にしない）", async () => {
+    for (const paras of [[["数字を見比べる"]], [["数字を見比べる"], ["表と図を並べる"], ["色で分ける"]]] as [string][][]) {
+      const at = (size: number) => frame("t", 100, 100, 100, 80, paras.map(([t]) => [t, size]));
+      const r = await measure([at(12)], [at(10.8)]);
+      expect(r.kinds).toEqual(["shrink?"]);
+      expect(r.lines).toHaveLength(paras.length);
+      expect(Math.abs(Number(/字 ([\d.]+) 倍/.exec(r.findings[0]!.what)![1]) - 0.9)).toBeLessThanOrEqual(0.03);
+    }
+  });
+
+  test("字を 0.9 倍にして行が減った写しは、wrap に字の比を書き添える", async () => {
+    const at = (w: number, size: number) => frame("t", 100, 100, w, 80, [[TEXT, size]]);
+    let w = 300;
+    while (!(lines(at(w, 12)).length === 3 && lines(at(w, 10.8)).length === 2)) w -= 2;
+    const r = await measure([at(w, 12)], [at(w, 10.8)]);
+    expect(r.kinds).toEqual(["wrap"]);
+    expect(r.findings[0]!.what).toMatch(/^Google 2 行、手元 3 行。字は 0\.\d\d 倍の疑い/);
+  });
+
+  test("大きさの違う見出しだけが折り返した写しは wrap（字の比は不明）で、shrink? を出さない", async () => {
+    const at = (w: number) => frame("t", 100, 100, w, 80, [["数字を見比べる表", 24], ["その下の補足の行", 12]]);
+    let w = 300;
+    while (lines(at(w)).length < 3) w -= 5;
+    const r = await measure([at(300)], [at(w)]);
+    expect(r.findings.map((f) => `${f.kind} ${f.what}`)).toEqual([expect.stringMatching(/^wrap Google 3 行、手元 2 行。字の比は不明/)]);
+  });
+
+  test("12 pt の iii を 0.9 倍にした写しは shrink? で、測れないにしない。0.97 倍は分解能より小さく出さない", async () => {
+    const at = (size: number) => frame("t", 100, 100, 100, 30, [["iii", size]], { family: "Noto Sans JP" });
+    const r = await measure([at(12)], [at(10.8)]);
+    expect(r.unmeasured).toEqual([]);
+    expect(r.kinds).toEqual(["shrink?"]);
+    const s = await measure([frame("t", 100, 100, 200, 30, [["数字を見比べる", 12]])], [frame("t", 100, 100, 200, 30, [["数字を見比べる", 11.64]])]);
+    expect(s.kinds).not.toContain("shrink?");
+  });
+
+  test("上下に近い 2 つの枠は両方を測り、上の枠が下の枠まで伸びたら range か wrap にする", async () => {
+    const top = (w: number) => frame("a", 100, 100, w, 20, [[TEXT, 14]]), bottom = frame("b", 100, 122, 300, 20, [["その下の補足の行", 14]]);
+    const same = await measure([top(400), bottom]);
+    expect(same.unmeasured).toEqual([]);
+    expect(same.findings).toEqual([]);
+    const r = await measure([top(400), bottom], [top(200), bottom]);
+    expect(r.unmeasured).toEqual([]);
+    expect(r.findings.filter((f) => f.text.startsWith("表と図")).map((f) => f.kind)).toEqual([expect.stringMatching(/^(range|wrap)$/)]);
+  });
+
+  test("文字の下の罫線と、字と同じ色の縦線は行に数えず、ずれは文字の外の画素に出す", async () => {
+    const one = frame("o", 100, 100, 300, 20, [["数字を見比べる", 14]]);
+    const rule = await measure([one], [one, fill("r", 100, 128, 300, 1)]); // 行の下端（124 pt）の 4 pt 下
+    expect(rule.findings).toEqual([]);
+    const t = frame("t", 100, 100, 300, 40, [[TEXT, 14]]);
+    const at = (x: number) => [t, fill("v", x, 90, 1, 60)];
+    const same = await measure(at(150)), moved = await measure(at(150), at(155));
+    expect([same.findings, moved.findings]).toEqual([[], []]);
+    expect(moved.outsideText).toBeGreaterThan(same.outsideText);
+  });
+
+  test("9 pt の細い字（i 一 二 |）を 0.15 pt ずつ動かしても、行の差にしない", async () => {
+    const at = (x: number) => frame("t", x, 100, 200, 20, [["i 一 二 | i 一 二 |", 9]]);
+    for (const d of [0, 0.15, 0.3, 0.45, 0.6]) {
+      const r = await measure([at(100)], [at(100 + d)]);
+      expect({ d, unmeasured: r.unmeasured, kinds: r.kinds }).toEqual({ d, unmeasured: [], kinds: d > 0.5 ? ["moved"] : [] }); // moved は 0.5 pt を超えた所だけ
+    }
+  });
+
+  test("Google の写しだけ字の色が違えば測れないにし、wrap を出さない", async () => {
+    const r = await measure([frame("t", 100, 100, 300, 40, [[TEXT, 14]])], [frame("t", 100, 100, 300, 40, [[TEXT, 14]], { color: { red: 0.9, green: 0.2, blue: 0.1 } })]);
+    expect(r.findings).toEqual([]);
+    expect(r.unmeasured.map((u) => u.reason)).toEqual([expect.stringMatching(/^墨の量が 0\.\d\d 倍/)]);
+  });
+
+  test("下線のある英字と日本語は、同じ画像どうしで測れて差を出さない", async () => {
+    const r = await measure([frame("a", 100, 100, 300, 30, [["minimum", 12]], { underline: true, family: "Noto Sans JP" }), frame("b", 100, 200, 300, 30, [["数字を見比べる", 12]], { underline: true })]);
+    expect(r.unmeasured).toEqual([]);
+    expect(r.findings).toEqual([]);
+  });
+
+  test("1 画素の縞の下地の上の字は、下地と字を分けられないので測れないにする", async () => {
+    const stripes = Array.from({ length: 300 }, (_, i) => fill(`s${i}`, 100 + i * 1.2, 90, 0.6, 50));
+    const r = await measure([...stripes, frame("t", 100, 100, 300, 40, [[TEXT, 14]])]);
+    expect(r.findings).toEqual([]);
+    expect(r.unmeasured.map((u) => u.reason)).toEqual(["下地と字を分けられない"]);
+  });
+
+  test("文字のない枠線と文字のあるカードの枠線のずれは、許容値を超えれば文字の外の画素に出す", async () => {
+    // 許容値の中のずれは、縁のぼかしの色が変わらない 2 画素（1.2 pt）で見る
+    const t = frame("t", 110, 110, 280, 40, [[TEXT, 14]]);
+    const base = await measure([border("b", 500, 100, 200, 100), border("c", 100, 100, 300, 60), t]);
+    const far = await measure([border("b", 500, 100, 200, 100), border("c", 100, 100, 300, 60), t], [border("b", 505, 100, 200, 100), border("c", 100, 100, 300, 60), t]);
+    const near = await measure([border("b", 500, 100, 200, 100), border("c", 100, 100, 300, 60), t], [border("b", 501.2, 100, 200, 100), border("c", 100, 100, 300, 60), t]);
+    const card = await measure([border("b", 500, 100, 200, 100), border("c", 100, 100, 300, 60), t], [border("b", 500, 100, 200, 100), border("c", 105, 100, 300, 60), t]);
+    expect(base.outsideText).toBe(0);
+    expect(near.outsideText).toBe(0);
+    expect(far.outsideText).toBeGreaterThan(0);
+    expect(card.outsideText).toBeGreaterThan(0);
+    expect([far.findings, near.findings, card.findings]).toEqual([[], [], []]);
+  });
+
+  test("compare は large の保存画像で行を比べ、small・medium では止める", async () => {
+    const p = await load("parity"), dir = join(ROOT, "fixtures/compare/parity");
+    const resolveImage = await imageResolver(p, p.images);
+    const [r] = await compare(p, { ...readReference(join(dir, "large"), [19]), presentation: readReference(join(dir, "medium")).presentation }, { fonts, resolveImage, text: true });
+    expect(r!.text!.frames).toBeGreaterThan(10);
+    expect(r!.text!.unmeasured).toEqual([]);
+    expect(r!.text!.findings.filter((f) => f.kind !== "moved")).toEqual([]);
+    expect(r!.pixels.outsideText!).toBeLessThan(r!.pixels.local);
+    await expect(compare(p, readReference(join(dir, "medium"), [19]), { fonts, resolveImage, text: true })).rejects.toThrow("large（幅 1600 px）の画像で測る");
+  }, 60_000);
 });

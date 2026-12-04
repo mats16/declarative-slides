@@ -1,6 +1,7 @@
 // presentations.get の形のデッキを、1 ページずつ SVG にする（DOM もファイルもネットも使わない。node でもブラウザでも同じに動く）。
 // 行・ベースライン・字の書体は scene.ts が決め、ここは描くだけ（CLI の画像とブラウザーが同じ行になる）。
 import type { Metrics } from "@od/core/font";
+import { chars } from "@od/core/py";
 import { Faces, LINE, TEXT_X, drawSize, layoutText, paragraphs, pt, shapeTextFrame, size, type Piece } from "./scene.ts";
 
 export { pt };
@@ -9,6 +10,11 @@ export { pt };
 type Obj = Record<string, any>;
 export type Presentation = { slides?: Obj[]; masters?: Obj[]; layouts?: Obj[]; pageSize?: Obj; [k: string]: unknown };
 export type ResolveImage = (url: string) => string | null | undefined;
+/** 描いた文字の枠（compare の行の比較）。座標はページの pt。lines は字のある手元の行（上端・下端、箇条書きの印を含む左右の端、いちばん大きい字） */
+export type TextFrame = {
+  x: number; y: number; w: number; h: number; valign: string; text: string; colors: string[]; uniformSize: boolean;
+  lines: { top: number; bottom: number; x0: number; x1: number; size: number; align: string }[];
+};
 export interface SvgOptions {
   /** 画像の参照（contentUrl・sourceUrl）→ 表示に使う URL。返したものだけを SVG に書く。null なら枠だけ描く */
   resolveImage?: ResolveImage;
@@ -21,6 +27,8 @@ export interface SvgOptions {
   fonts?: Set<string>;
   /** 描く書体の字幅（readFont）。行をこの字幅で決める。渡さなければ字幅の見積もりで決める（書体のない下書き） */
   metrics?: Metrics[];
+  /** 描いた文字の枠をここに足す */
+  frames?: TextFrame[];
 }
 
 const EMU_PT = 12700;
@@ -179,6 +187,16 @@ function drawText(ctx: Ctx, text: Obj | undefined, x: number, y: number, w: numb
   if (!lines.some((l) => l.pieces.some((q) => q.text.trim()))) return "";
   const dflt = ctx.scheme.get("DARK1") ?? "#000000";
   const off = valign === "MIDDLE" ? (h - height) / 2 : valign === "BOTTOM" ? h - height : 0;
+  if (ctx.opts.frames) {
+    const colors = new Set(lines.flatMap((l) => l.pieces.map((q) => ctx.color(q.st.foregroundColor?.opaqueColor) ?? dflt)));
+    const uniformSize = new Set(lines.flatMap((l) => l.pieces.filter((q) => q.text.trim()).map((q) => drawSize(q.st)))).size === 1;
+    ctx.opts.frames.push({ x, y, w, h, valign: valign ?? "TOP", colors: [...colors], uniformSize, text: chars(lines.map((l) => l.pieces.map((q) => q.text).join("")).join(" ").trim()).slice(0, 20).join(""),
+      lines: lines.filter((l) => l.pieces.some((q) => q.text.trim())).map((l) => {
+        const left = x + l.indent, al = l.para.ps.alignment ?? "START";
+        const x0 = al === "CENTER" ? (left + x + w - l.w) / 2 : al === "END" ? x + w - l.w : left;
+        return { top: y + off + l.top, bottom: y + off + l.top + l.height, x0: l.first && l.para.bullet ? Math.min(x0, x + pt(l.para.ps.indentFirstLine) - l.big * 0.54) : x0, x1: x0 + l.w, size: l.big, align: al };
+      }) });
+  }
   return lines.map((l) => {
     const by = y + off + l.base, ps = l.para.ps, left = x + l.indent;
     const al = ps.alignment ?? "START";

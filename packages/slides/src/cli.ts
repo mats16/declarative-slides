@@ -45,10 +45,11 @@ const USAGE = `usage: d2slides <コマンド> [引数]
     plan <デッキ> <deck.json> [<ページのファイル>…]                      build が書くもの（書かない）
     build <デッキ> <deck.json> [<ページのファイル>…] [--force]           変わったページだけを組む
     thumbnails <デッキ> [--size …] [--pages 3,5] [--lossless] (--out <フォルダ> | --base64)
-    compare <deck.json> (--presentation <デッキ> | --google <フォルダ>) [--size …] [--pages 3,5] [--tolerance 0.0025] [--browser <Chrome>] [--out <フォルダ>]
+    compare <deck.json> (--presentation <デッキ> | --google <フォルダ>) [--size …] [--pages 3,5] [--tolerance 0.0025] [--browser <Chrome>] [--text] [--out <フォルダ>]
                                                  Google の画像の幅・高さで手元を描いて比べる。--presentation は Google の画像と形を <out>/google/<size> に保存し、
                                                  デッキのリビジョンが同じなら次から取り直さない。--google は保存したもの（thumbnails --out の
-                                                 p-NN.png・webp と presentation.json）を読む（Google を呼ばない）
+                                                 p-NN.png・webp と presentation.json）を読む（Google を呼ばない）。--text は文字を行の単位（改行・位置・字の比）で比べ、
+                                                 文字の外の画素の割合も出す（large だけ）
     template audit <テンプレート>                                       元にするテンプレートを読んで確かめる
     template save <テンプレート> --out <フォルダ>                        masters・layouts と装飾の画像を保存する（--template で手元に描く）
     template <テーマ> --presentation <テンプレート>                     テーマに合わせ直す（ID は変わらない）
@@ -63,7 +64,7 @@ const USAGE = `usage: d2slides <コマンド> [引数]
     --template <フォルダ>  template save で保存したテンプレート。その masters・layouts で組み、表紙・扉の装飾も手元で描く`;
 
 type Args = { pos: string[]; flags: Map<string, string[]>; bools: Set<string> };
-const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--v2"]);
+const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--v2", "--text"]);
 const OPTIONAL = new Set(["--from-base"]);
 
 function parse(argv: string[]): Args {
@@ -254,7 +255,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const ref = saved ? readReference(saved, pages(a)) : await googleReference(fileId(pid!), { size: size(a), pages: pages(a), out: join(dir, "google", size(a)) });
       const tol = one(a, "--tolerance");
       if (tol !== undefined && !(Number(tol) >= 0 && Number(tol) < 1)) throw new OdError(`--tolerance はページの幅・高さに対する割合（0 以上 1 未満）: ${tol}`);
-      return out(await compare(p, ref, { fonts: await deckFonts(a, l, p, ref.images.map((r) => r.page)), resolveImage: await imageResolver(p, l.deck.images), tolerance: tol === undefined ? undefined : Number(tol), browser: one(a, "--browser"), out: dir }));
+      return out(await compare(p, ref, { fonts: await deckFonts(a, l, p, ref.images.map((r) => r.page)), resolveImage: await imageResolver(p, l.deck.images), tolerance: tol === undefined ? undefined : Number(tol), browser: one(a, "--browser"), out: dir, text: a.bools.has("--text") }));
     }
     case "template": {
       need(a, 2);
