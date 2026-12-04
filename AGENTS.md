@@ -26,6 +26,7 @@ OD_LIVE_FOLDER=<Drive folder ID> bun test packages/slides/test/live.test.ts   # 
 OD_LIVE_FOLDER=<Drive folder ID> bun test packages/docs/test/live.test.ts     # the same for d2docs
 bun packages/slides/tools/gen_viewer.ts   # rerun after editing browser.ts, viewer.ts, svg.ts, html-entry.ts
 bun packages/slides/tools/gen_skill_gallery.ts   # rerun after editing skills/declarative-slides/examples/gallery or the local rendering
+bun packages/slides/tools/gen_fonts.ts   # rerun after adding a font to TEXT or MONO (the fonts a theme's font and mono accept)
 ```
 
 Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. Also run `bun run test:node` when touching the public entry or packaging. Releases follow [docs/release.md](docs/release.md).

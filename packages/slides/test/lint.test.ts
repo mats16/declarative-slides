@@ -27,6 +27,20 @@ const FIXTURES: [string, string][] = [["cases", "fixtures/lint/cases.json"], ["c
   ...["navy", "white", "blue"].map((t): [string, string] => [t, `fixtures/python/${t}/local.json`])];
 const OPTS = { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures/assets")] };
 
+test("保存済みの目印の等幅書体が許可リストになくても調べ、和文を検出する", async () => {
+  for (const mono of ["Courier New", "Consolas", "Unknown Mono"]) {
+    const p = {
+      masters: [{ pageElements: [{ description: `ai-deck-factory theme=navy ${JSON.stringify({ mono })}` }] }],
+      slides: [{ objectId: "legacy", pageElements: [] as any[] }],
+    };
+    expect(Array.isArray(await lint(p))).toBe(true);
+    p.slides[0]!.pageElements.push({ objectId: "code", shape: { shapeType: "TEXT_BOX", text: { textElements: [
+      { paragraphMarker: { style: {} } }, { textRun: { content: "和文\n", style: { fontFamily: mono } } },
+    ] } } });
+    expect((await lint(p)).some((d) => d.rule === "json/mono-ja")).toBe(true);
+  }
+});
+
 /** Python の指摘の頭（「p3: 」「p3 の見出し: 」「p1 が」）のページ。デッキ全体の指摘は 0 */
 const pyPage = (h: string) => Number(/^p(\d+)(?=[: ])/u.exec(h)?.[1] ?? 0);
 /** Python の誤りで、TS では出さない指摘。Python は <br> を消して前後の行をつないで見るので、行をまたいで和欧の間の空きがないと出す */

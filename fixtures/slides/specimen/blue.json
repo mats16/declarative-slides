@@ -24098,8 +24098,2614 @@
    }
   },
   {
-   "createShape": {
+   "createSlide": {
     "objectId": "r0_0496",
+    "slideLayoutReference": {
+     "layoutId": "@LAYOUT"
+    },
+    "placeholderIdMappings": [
+     {
+      "layoutPlaceholder": {
+       "type": "SLIDE_NUMBER"
+      },
+      "objectId": "r0_0496_n"
+     }
+    ]
+   }
+  },
+  {
+   "updatePageProperties": {
+    "objectId": "r0_0496",
+    "pageProperties": {
+     "pageBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT1"
+       }
+      }
+     }
+    },
+    "fields": "pageBackgroundFill"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0497",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 11274552,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 457200,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 457200,
+      "translateY": 566928,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0497",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0497",
+    "shapeProperties": {
+     "contentAlignment": "TOP"
+    },
+    "fields": "contentAlignment"
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "r0_0497",
+    "insertionIndex": 0,
+    "text": "本文と等幅の書体は、テーマの font と mono で選ぶ"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0497",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontFamily": "Noto Sans JP",
+     "fontSize": {
+      "magnitude": 24,
+      "unit": "PT"
+     },
+     "bold": true,
+     "foregroundColor": {
+      "opaqueColor": {
+       "rgbColor": {
+        "red": 0.047058823529411764,
+        "green": 0.3333333333333333,
+        "blue": 0.6078431372549019
+       }
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0497",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "alignment": "START",
+     "lineSpacing": 100,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0498",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 11274552,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 310896,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 457200,
+      "translateY": 1097280,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0498",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0498",
+    "shapeProperties": {
+     "contentAlignment": "TOP"
+    },
+    "fields": "contentAlignment"
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "r0_0498",
+    "insertionIndex": 0,
+    "text": "本文は Noto Sans JP、コードは Cascadia Mono。和文と英文、太字の幅と改行をここで見る。"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0498",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontFamily": "Noto Sans JP",
+     "fontSize": {
+      "magnitude": 12,
+      "unit": "PT"
+     },
+     "bold": false,
+     "foregroundColor": {
+      "opaqueColor": {
+       "rgbColor": {
+        "red": 0.2627450980392157,
+        "green": 0.2627450980392157,
+        "blue": 0.2627450980392157
+       }
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0498",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "alignment": "START",
+     "lineSpacing": 100,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0499",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0499",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 0.8470588235294118,
+         "green": 0.8745098039215686,
+         "blue": 0.9058823529411765
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0500",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 5774436,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0500",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 0.8470588235294118,
+         "green": 0.8745098039215686,
+         "blue": 0.9058823529411765
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0501",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640,
+      "translateY": 2899410,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0501",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 0.8470588235294118,
+         "green": 0.8745098039215686,
+         "blue": 0.9058823529411765
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0502",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 5774436,
+      "translateY": 2899410,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0502",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 0.8470588235294118,
+         "green": 0.8745098039215686,
+         "blue": 0.9058823529411765
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0503",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5225796,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1454658,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 640080,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0503",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 0.8470588235294118,
+         "green": 0.8745098039215686,
+         "blue": 0.9058823529411765
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0504",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5408676,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1271778,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640,
+      "translateY": 1719072,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0504",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 0.8470588235294118,
+         "green": 0.8745098039215686,
+         "blue": 0.9058823529411765
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0505",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 163830,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 163830,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 558165,
+      "translateY": 1637157,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0505",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 1,
+         "green": 1,
+         "blue": 1
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0506",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 163830,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 163830,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 5783961,
+      "translateY": 1637157,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0506",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 1,
+         "green": 1,
+         "blue": 1
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0507",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 163830,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 163830,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 558165,
+      "translateY": 2908935,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0507",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 1,
+         "green": 1,
+         "blue": 1
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0508",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 163830,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 163830,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 5783961,
+      "translateY": 2908935,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0508",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 1,
+         "green": 1,
+         "blue": 1
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0509",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5225796,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1435608,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 640080,
+      "translateY": 1637157,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0509",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 1,
+         "green": 1,
+         "blue": 1
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0510",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5389626,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1271778,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 558165,
+      "translateY": 1719072,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0510",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 1,
+         "green": 1,
+         "blue": 1
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0512",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5408676,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1454658,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 548640,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0512",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0514",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5262372,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 295656,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 621792,
+      "translateY": 1801368,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0514",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0514",
+    "shapeProperties": {
+     "contentAlignment": "TOP"
+    },
+    "fields": "contentAlignment"
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "r0_0514",
+    "insertionIndex": 0,
+    "text": "本文の書体（font）"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0514",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontFamily": "Noto Sans JP",
+     "fontSize": {
+      "magnitude": 11,
+      "unit": "PT"
+     },
+     "bold": true,
+     "foregroundColor": {
+      "opaqueColor": {
+       "rgbColor": {
+        "red": 0.047058823529411764,
+        "green": 0.3333333333333333,
+        "blue": 0.6078431372549019
+       }
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0514",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "alignment": "START",
+     "lineSpacing": 100,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0515",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5262372,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 838962,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 621792,
+      "translateY": 2151888,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0515",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0515",
+    "shapeProperties": {
+     "contentAlignment": "TOP"
+    },
+    "fields": "contentAlignment"
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "r0_0515",
+    "insertionIndex": 0,
+    "text": "宣言的に書いたページを、手元と Google で同じ改行で組む。\nSame positions and line breaks in SVG and Google Slides.\nPack my box with five dozen liquor jugs. 0123456789"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0515",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontFamily": "Noto Sans JP",
+     "fontSize": {
+      "magnitude": 11,
+      "unit": "PT"
+     },
+     "bold": false,
+     "foregroundColor": {
+      "opaqueColor": {
+       "rgbColor": {
+        "red": 0.2627450980392157,
+        "green": 0.2627450980392157,
+        "blue": 0.2627450980392157
+       }
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0515",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "alignment": "START",
+     "lineSpacing": 125,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0515",
+    "textRange": {
+     "type": "FIXED_RANGE",
+     "startIndex": 90,
+     "endIndex": 141
+    },
+    "style": {
+     "bold": true
+    },
+    "fields": "bold"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0517",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0517",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0518",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 11457432,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0518",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0519",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 2899410,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0519",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0520",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 11457432,
+      "translateY": 2899410,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0520",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0521",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5225796,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1454658,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6323076,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0521",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0522",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5408676,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1271778,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1719072,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0522",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0524",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5408676,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1454658,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0524",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0526",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1901952,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0526",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "DARK1"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0527",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 11457432,
+      "translateY": 1901952,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0527",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "DARK1"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0528",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 2899410,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0528",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "DARK1"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0529",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 11457432,
+      "translateY": 2899410,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0529",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "DARK1"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0530",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5225796,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1180338,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6323076,
+      "translateY": 1901952,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0530",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "DARK1"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0531",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5408676,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 997458,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1993392,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0531",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "DARK1"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0533",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5408676,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1180338,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1901952,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0533",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0535",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5408676,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 91440,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1901952,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0535",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "DARK1"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0536",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0536",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0537",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 11457432,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0537",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0538",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1719072,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0538",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0539",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 182880,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 11457432,
+      "translateY": 1719072,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0539",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0540",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5225796,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 274320,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6323076,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0540",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0541",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5408676,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 91440,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1719072,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0541",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "themeColor": "LIGHT2"
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0543",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5408676,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 274320,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6231636,
+      "translateY": 1627632,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0543",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0543",
+    "shapeProperties": {
+     "contentAlignment": "MIDDLE"
+    },
+    "fields": "contentAlignment"
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "r0_0543",
+    "insertionIndex": 0,
+    "text": "等幅の書体（mono）"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0543",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontFamily": "Noto Sans JP",
+     "fontSize": {
+      "magnitude": 9,
+      "unit": "PT"
+     },
+     "bold": true,
+     "foregroundColor": {
+      "opaqueColor": {
+       "rgbColor": {
+        "red": 0.047058823529411764,
+        "green": 0.3333333333333333,
+        "blue": 0.6078431372549019
+       }
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0543",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "alignment": "CENTER",
+     "lineSpacing": 100,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0545",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 100584,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 100584,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6318504,
+      "translateY": 1714500,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0545",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 1,
+         "green": 0.37254901960784315,
+         "blue": 0.3411764705882353
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0546",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 100584,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 100584,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6473952,
+      "translateY": 1714500,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0546",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 0.996078431372549,
+         "green": 0.7372549019607844,
+         "blue": 0.1803921568627451
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0547",
+    "shapeType": "ELLIPSE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 100584,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 100584,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6629400,
+      "translateY": 1714500,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0547",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "solidFill": {
+       "color": {
+        "rgbColor": {
+         "red": 0.1568627450980392,
+         "green": 0.7843137254901961,
+         "blue": 0.25098039215686274
+        }
+       }
+      }
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0548",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 5225796,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 1143762,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 6341364,
+      "translateY": 1938528,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0548",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0548",
+    "shapeProperties": {
+     "contentAlignment": "TOP"
+    },
+    "fields": "contentAlignment"
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "r0_0548",
+    "insertionIndex": 0,
+    "text": "$ dslides html deck.json --out site\nconst ok = (x) => x !== null && x >= 0;\ntotal = sum(rows[i].price * qty for i in ids)"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0548",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontFamily": "Noto Sans JP",
+     "fontSize": {
+      "magnitude": 11,
+      "unit": "PT"
+     },
+     "bold": false,
+     "foregroundColor": {
+      "opaqueColor": {
+       "rgbColor": {
+        "red": 0.8470588235294118,
+        "green": 0.8745098039215686,
+        "blue": 0.9058823529411765
+       }
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0548",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "alignment": "START",
+     "lineSpacing": 110,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0548",
+    "textRange": {
+     "type": "FIXED_RANGE",
+     "startIndex": 0,
+     "endIndex": 36
+    },
+    "style": {
+     "bold": true,
+     "foregroundColor": {
+      "opaqueColor": {
+       "rgbColor": {
+        "red": 1,
+        "green": 1,
+        "blue": 1
+       }
+      }
+     }
+    },
+    "fields": "bold,foregroundColor"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0548",
+    "textRange": {
+     "type": "FIXED_RANGE",
+     "startIndex": 0,
+     "endIndex": 35
+    },
+    "style": {
+     "fontFamily": "Cascadia Mono"
+    },
+    "fields": "fontFamily"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0548",
+    "textRange": {
+     "type": "FIXED_RANGE",
+     "startIndex": 36,
+     "endIndex": 75
+    },
+    "style": {
+     "fontFamily": "Cascadia Mono"
+    },
+    "fields": "fontFamily"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0548",
+    "textRange": {
+     "type": "FIXED_RANGE",
+     "startIndex": 76,
+     "endIndex": 121
+    },
+    "style": {
+     "fontFamily": "Cascadia Mono"
+    },
+    "fields": "fontFamily"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0550",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 11274552,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 594360,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 457200,
+      "translateY": 3448050,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0550",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0550",
+    "shapeProperties": {
+     "contentAlignment": "TOP"
+    },
+    "fields": "contentAlignment"
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "r0_0550",
+    "insertionIndex": 0,
+    "text": "Declarative slides, rendered twice"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0550",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontFamily": "Noto Sans JP",
+     "fontSize": {
+      "magnitude": 32,
+      "unit": "PT"
+     },
+     "bold": true,
+     "foregroundColor": {
+      "opaqueColor": {
+       "rgbColor": {
+        "red": 0.047058823529411764,
+        "green": 0.3333333333333333,
+        "blue": 0.6078431372549019
+       }
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0550",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "alignment": "START",
+     "lineSpacing": 100,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0551",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 11274552,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 411480,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 457200,
+      "translateY": 4133850,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0551",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0551",
+    "shapeProperties": {
+     "contentAlignment": "TOP"
+    },
+    "fields": "contentAlignment"
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "r0_0551",
+    "insertionIndex": 0,
+    "text": "Body text at 18pt: the theme font sets every letter width and line break."
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0551",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontFamily": "Noto Sans JP",
+     "fontSize": {
+      "magnitude": 18,
+      "unit": "PT"
+     },
+     "bold": false,
+     "foregroundColor": {
+      "opaqueColor": {
+       "themeColor": "ACCENT5"
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0551",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "alignment": "START",
+     "lineSpacing": 100,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0552",
     "shapeType": "RECTANGLE",
     "elementProperties": {
      "pageObjectId": "r0_0001",
@@ -24125,7 +26731,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0496",
+    "objectId": "r0_0552",
     "shapeProperties": {
      "shapeBackgroundFill": {
       "propertyState": "NOT_RENDERED"
@@ -24139,7 +26745,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0496",
+    "objectId": "r0_0552",
     "shapeProperties": {
      "contentAlignment": "TOP"
     },
@@ -24148,14 +26754,14 @@
   },
   {
    "insertText": {
-    "objectId": "r0_0496",
+    "objectId": "r0_0552",
     "insertionIndex": 0,
     "text": "© Example"
    }
   },
   {
    "updateTextStyle": {
-    "objectId": "r0_0496",
+    "objectId": "r0_0552",
     "textRange": {
      "type": "ALL"
     },
@@ -24181,7 +26787,7 @@
   },
   {
    "updateParagraphStyle": {
-    "objectId": "r0_0496",
+    "objectId": "r0_0552",
     "textRange": {
      "type": "ALL"
     },
@@ -24202,7 +26808,7 @@
   },
   {
    "createShape": {
-    "objectId": "r0_0497",
+    "objectId": "r0_0553",
     "shapeType": "RECTANGLE",
     "elementProperties": {
      "pageObjectId": "r0_0006",
@@ -24228,7 +26834,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0497",
+    "objectId": "r0_0553",
     "shapeProperties": {
      "shapeBackgroundFill": {
       "propertyState": "NOT_RENDERED"
@@ -24242,7 +26848,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0497",
+    "objectId": "r0_0553",
     "shapeProperties": {
      "contentAlignment": "TOP"
     },
@@ -24251,14 +26857,14 @@
   },
   {
    "insertText": {
-    "objectId": "r0_0497",
+    "objectId": "r0_0553",
     "insertionIndex": 0,
     "text": "© Example"
    }
   },
   {
    "updateTextStyle": {
-    "objectId": "r0_0497",
+    "objectId": "r0_0553",
     "textRange": {
      "type": "ALL"
     },
@@ -24284,7 +26890,7 @@
   },
   {
    "updateParagraphStyle": {
-    "objectId": "r0_0497",
+    "objectId": "r0_0553",
     "textRange": {
      "type": "ALL"
     },
@@ -24349,7 +26955,7 @@
   },
   {
    "createShape": {
-    "objectId": "r0_0498",
+    "objectId": "r0_0554",
     "shapeType": "RECTANGLE",
     "elementProperties": {
      "pageObjectId": "r0_0021",
@@ -24375,7 +26981,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0498",
+    "objectId": "r0_0554",
     "shapeProperties": {
      "shapeBackgroundFill": {
       "propertyState": "NOT_RENDERED"
@@ -24389,7 +26995,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0498",
+    "objectId": "r0_0554",
     "shapeProperties": {
      "contentAlignment": "TOP"
     },
@@ -24398,14 +27004,14 @@
   },
   {
    "insertText": {
-    "objectId": "r0_0498",
+    "objectId": "r0_0554",
     "insertionIndex": 0,
     "text": "© Example"
    }
   },
   {
    "updateTextStyle": {
-    "objectId": "r0_0498",
+    "objectId": "r0_0554",
     "textRange": {
      "type": "ALL"
     },
@@ -24427,7 +27033,7 @@
   },
   {
    "updateParagraphStyle": {
-    "objectId": "r0_0498",
+    "objectId": "r0_0554",
     "textRange": {
      "type": "ALL"
     },
@@ -24488,7 +27094,7 @@
   },
   {
    "createShape": {
-    "objectId": "r0_0499",
+    "objectId": "r0_0555",
     "shapeType": "RECTANGLE",
     "elementProperties": {
      "pageObjectId": "r0_0143",
@@ -24514,7 +27120,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0499",
+    "objectId": "r0_0555",
     "shapeProperties": {
      "shapeBackgroundFill": {
       "propertyState": "NOT_RENDERED"
@@ -24528,7 +27134,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0499",
+    "objectId": "r0_0555",
     "shapeProperties": {
      "contentAlignment": "TOP"
     },
@@ -24537,14 +27143,14 @@
   },
   {
    "insertText": {
-    "objectId": "r0_0499",
+    "objectId": "r0_0555",
     "insertionIndex": 0,
     "text": "© Example"
    }
   },
   {
    "updateTextStyle": {
-    "objectId": "r0_0499",
+    "objectId": "r0_0555",
     "textRange": {
      "type": "ALL"
     },
@@ -24566,7 +27172,7 @@
   },
   {
    "updateParagraphStyle": {
-    "objectId": "r0_0499",
+    "objectId": "r0_0555",
     "textRange": {
      "type": "ALL"
     },
@@ -24627,7 +27233,7 @@
   },
   {
    "createShape": {
-    "objectId": "r0_0500",
+    "objectId": "r0_0556",
     "shapeType": "RECTANGLE",
     "elementProperties": {
      "pageObjectId": "r0_0266",
@@ -24653,7 +27259,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0500",
+    "objectId": "r0_0556",
     "shapeProperties": {
      "shapeBackgroundFill": {
       "propertyState": "NOT_RENDERED"
@@ -24667,7 +27273,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0500",
+    "objectId": "r0_0556",
     "shapeProperties": {
      "contentAlignment": "TOP"
     },
@@ -24676,14 +27282,14 @@
   },
   {
    "insertText": {
-    "objectId": "r0_0500",
+    "objectId": "r0_0556",
     "insertionIndex": 0,
     "text": "© Example"
    }
   },
   {
    "updateTextStyle": {
-    "objectId": "r0_0500",
+    "objectId": "r0_0556",
     "textRange": {
      "type": "ALL"
     },
@@ -24705,7 +27311,7 @@
   },
   {
    "updateParagraphStyle": {
-    "objectId": "r0_0500",
+    "objectId": "r0_0556",
     "textRange": {
      "type": "ALL"
     },
@@ -24766,7 +27372,7 @@
   },
   {
    "createShape": {
-    "objectId": "r0_0501",
+    "objectId": "r0_0557",
     "shapeType": "RECTANGLE",
     "elementProperties": {
      "pageObjectId": "r0_0398",
@@ -24792,7 +27398,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0501",
+    "objectId": "r0_0557",
     "shapeProperties": {
      "shapeBackgroundFill": {
       "propertyState": "NOT_RENDERED"
@@ -24806,7 +27412,7 @@
   },
   {
    "updateShapeProperties": {
-    "objectId": "r0_0501",
+    "objectId": "r0_0557",
     "shapeProperties": {
      "contentAlignment": "TOP"
     },
@@ -24815,14 +27421,14 @@
   },
   {
    "insertText": {
-    "objectId": "r0_0501",
+    "objectId": "r0_0557",
     "insertionIndex": 0,
     "text": "© Example"
    }
   },
   {
    "updateTextStyle": {
-    "objectId": "r0_0501",
+    "objectId": "r0_0557",
     "textRange": {
      "type": "ALL"
     },
@@ -24844,7 +27450,7 @@
   },
   {
    "updateParagraphStyle": {
-    "objectId": "r0_0501",
+    "objectId": "r0_0557",
     "textRange": {
      "type": "ALL"
     },
@@ -24886,6 +27492,145 @@
   {
    "updateParagraphStyle": {
     "objectId": "r0_0398_n",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "lineSpacing": 100,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "r0_0558",
+    "shapeType": "RECTANGLE",
+    "elementProperties": {
+     "pageObjectId": "r0_0496",
+     "size": {
+      "width": {
+       "magnitude": 9994392,
+       "unit": "EMU"
+      },
+      "height": {
+       "magnitude": 256032,
+       "unit": "EMU"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 457200,
+      "translateY": 6473952,
+      "unit": "EMU"
+     }
+    }
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0558",
+    "shapeProperties": {
+     "shapeBackgroundFill": {
+      "propertyState": "NOT_RENDERED"
+     },
+     "outline": {
+      "propertyState": "NOT_RENDERED"
+     }
+    },
+    "fields": "shapeBackgroundFill,outline"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "r0_0558",
+    "shapeProperties": {
+     "contentAlignment": "TOP"
+    },
+    "fields": "contentAlignment"
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "r0_0558",
+    "insertionIndex": 0,
+    "text": "© Example"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0558",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontFamily": "Noto Sans JP",
+     "fontSize": {
+      "magnitude": 9,
+      "unit": "PT"
+     },
+     "bold": false,
+     "foregroundColor": {
+      "opaqueColor": {
+       "themeColor": "ACCENT5"
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0558",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "alignment": "START",
+     "lineSpacing": 100,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "r0_0496_n",
+    "textRange": {
+     "type": "ALL"
+    },
+    "style": {
+     "fontSize": {
+      "magnitude": 9,
+      "unit": "PT"
+     },
+     "foregroundColor": {
+      "opaqueColor": {
+       "themeColor": "ACCENT5"
+      }
+     }
+    },
+    "fields": "fontSize,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "r0_0496_n",
     "textRange": {
      "type": "ALL"
     },
@@ -25935,6 +28680,125 @@
    }
   },
   {
+   "groupObjects": {
+    "groupObjectId": "r0_0511",
+    "childrenObjectIds": [
+     "r0_0499",
+     "r0_0500",
+     "r0_0501",
+     "r0_0502",
+     "r0_0503",
+     "r0_0504",
+     "r0_0505",
+     "r0_0506",
+     "r0_0507",
+     "r0_0508",
+     "r0_0509",
+     "r0_0510"
+    ]
+   }
+  },
+  {
+   "groupObjects": {
+    "groupObjectId": "r0_0513",
+    "childrenObjectIds": [
+     "r0_0511",
+     "r0_0512"
+    ]
+   }
+  },
+  {
+   "groupObjects": {
+    "groupObjectId": "r0_0516",
+    "childrenObjectIds": [
+     "r0_0513",
+     "r0_0514",
+     "r0_0515"
+    ]
+   }
+  },
+  {
+   "groupObjects": {
+    "groupObjectId": "r0_0523",
+    "childrenObjectIds": [
+     "r0_0517",
+     "r0_0518",
+     "r0_0519",
+     "r0_0520",
+     "r0_0521",
+     "r0_0522"
+    ]
+   }
+  },
+  {
+   "groupObjects": {
+    "groupObjectId": "r0_0525",
+    "childrenObjectIds": [
+     "r0_0523",
+     "r0_0524"
+    ]
+   }
+  },
+  {
+   "groupObjects": {
+    "groupObjectId": "r0_0532",
+    "childrenObjectIds": [
+     "r0_0526",
+     "r0_0527",
+     "r0_0528",
+     "r0_0529",
+     "r0_0530",
+     "r0_0531"
+    ]
+   }
+  },
+  {
+   "groupObjects": {
+    "groupObjectId": "r0_0534",
+    "childrenObjectIds": [
+     "r0_0532",
+     "r0_0533"
+    ]
+   }
+  },
+  {
+   "groupObjects": {
+    "groupObjectId": "r0_0542",
+    "childrenObjectIds": [
+     "r0_0536",
+     "r0_0537",
+     "r0_0538",
+     "r0_0539",
+     "r0_0540",
+     "r0_0541"
+    ]
+   }
+  },
+  {
+   "groupObjects": {
+    "groupObjectId": "r0_0544",
+    "childrenObjectIds": [
+     "r0_0542",
+     "r0_0543"
+    ]
+   }
+  },
+  {
+   "groupObjects": {
+    "groupObjectId": "r0_0549",
+    "childrenObjectIds": [
+     "r0_0525",
+     "r0_0534",
+     "r0_0535",
+     "r0_0544",
+     "r0_0545",
+     "r0_0546",
+     "r0_0547",
+     "r0_0548"
+    ]
+   }
+  },
+  {
    "deleteObject": {
     "objectId": "r0_0001_n"
    }
@@ -25946,7 +28810,8 @@
   "r0_0021": "テーマ「blue」の 11 の枠です。キッカーは、このページのように役割を示すときだけ置きます。BG は地と同じ色なので、見本だけ罫線を付けています。値はテーマのファイルの colors に書く形（# を付けない 6 桁）です。",
   "r0_0143": "テーマ「blue」の、テーマに入れない 10 の色です。HEAD・CARD・SUB_ON_NAVY・ON_RED は、書かなければ NAVY・白・RULE・白と同じ色です。DECOR は build_slides.py の章の扉が使い、ページには書きません。",
   "r0_0266": "部品の見本です。カード、パネル、大きな数字、札、正円の番号（小・中・大の 3 つ）、表と 1 列の強調の囲み（赤の 2pt）、矢印、結論バンド、出典の行を置いています。結論バンドは、だから何をするかを言うページにだけ置きます。",
-  "r0_0398": "項目のカード、箇条書き、塗りのない角丸の囲み、強調の点線の囲みの見本です。塗りのない角丸の囲みは辺と弧を線でつないで描くので、部品を直したら、継ぎ目に段が出ていないかと、点線の囲みの角が中のカードと同じ丸みになっているかを、ここで見ます。"
+  "r0_0398": "項目のカード、箇条書き、塗りのない角丸の囲み、強調の点線の囲みの見本です。塗りのない角丸の囲みは辺と弧を線でつないで描くので、部品を直したら、継ぎ目に段が出ていないかと、点線の囲みの角が中のカードと同じ丸みになっているかを、ここで見ます。",
+  "r0_0496": "書体の見本です。左は本文の書体で、和文、英文、太字の英文を並べています。右は等幅の書体で、=>・!==・>= が矢印や記号 1 字にならず、2・3 字のまま並ぶ（リガチャが出ない）かを見ます。下の大きな英文で、本文の書体の欧文の字形と幅を見ます。"
  },
  "slides": [
   "r0_0001",
@@ -25954,7 +28819,8 @@
   "r0_0021",
   "r0_0143",
   "r0_0266",
-  "r0_0398"
+  "r0_0398",
+  "r0_0496"
  ],
  "images": [],
  "warnings": []
