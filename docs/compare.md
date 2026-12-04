@@ -69,7 +69,7 @@ d2slides compare fixtures/parity/deck.json --google fixtures/compare/parity/larg
 
 | 名前 | 組んだもの | テンプレート |
 |---|---|---|
-| `parity` | `fixtures/parity/deck.json`（20 ページ） | `template navy --from-base` |
+| `parity` | `fixtures/parity/deck.json`（21 ページ） | `template navy --from-base` |
 | `samples` | `fixtures/samples/deck.json`（22 ページ） | `template navy --from-base` |
 | `parity-white`・`parity-blue` | `fixtures/parity/deck_themes.json`（8 ページ。テーマを書かない） | `template white --from-base`・`template blue --from-base` |
 | `parity-layouts` | `fixtures/parity/deck_layouts.json`（10 ページ。版面・フッター・領域・背景・画像の fit。テーマは `fixtures/parity/themes/layouts.json`） | `template layouts --from-base`。2026-12-03 に組んだ |

@@ -212,6 +212,24 @@
     }
    ],
    "large": 0.0018
+  },
+  "21": {
+   "small": 0.0353,
+   "medium": 0.0123,
+   "large": 0.0017,
+   "structure": [
+    "google google-only Google だけにある placeholder SLIDE_NUMBER"
+   ],
+   "notes": [
+    {
+     "cause": "google",
+     "note": "Google だけにページ番号の placeholder がある。帯とカードの位置・大きさの構造差はない。"
+    },
+    {
+     "cause": "svg",
+     "note": "帯は既存の矩形を重ねて描く。文字と図形の輪郭に画素差が残る（large 0.17%）。"
+    }
+   ]
   }
  },
  "samples": {

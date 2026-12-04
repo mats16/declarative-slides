@@ -7,7 +7,7 @@ import { state } from "@od/core/text";
 import { COLOR_NAMES } from "../src/consts.ts";
 import { loadDeck } from "../src/engine.ts";
 import { specSchema } from "../src/spec/schema.ts";
-import { schemaV2, V2_NAMES } from "../src/spec/v2.ts";
+import { fromV2, schemaV2, toV2, V2_NAMES, type Unresolved } from "../src/spec/v2.ts";
 import { readTheme } from "../src/theme.ts";
 import { upgradeDeckV2, upgradeThemeV2 } from "../src/upgrade.ts";
 
@@ -18,6 +18,21 @@ const copy = () => {
   cpSync(join(root, "fixtures/samples"), d, { recursive: true });
   return d;
 };
+
+test("カードの帯の色は v1・v2 を往復でき、組む要求も同じ", async () => {
+  for (const [v1Color, v2Color] of [["RED", "ACCENT"], ["NAVY", "INVERSE"]]) {
+    const body = [{ type: "card", text: "帯の見本", edge: "left", edge_color: v1Color }];
+    const unresolved: Unresolved[] = [];
+    const v2 = toV2(body, true, unresolved);
+    expect(v2[0]!.edge_color).toBe(v2Color);
+    expect(unresolved).toEqual([]);
+    expect(fromV2(v2, "page")).toEqual(body);
+    const page = { kind: "page", title: "帯" };
+    const before = await loadDeck({ ...page, apiVersion: "slides/v1", body }, opts);
+    const after = await loadDeck({ ...page, apiVersion: "slides/v2", body: v2 }, opts);
+    expect(after.requests).toEqual(before.requests);
+  }
+});
 
 for (const theme of ["navy", "white", "blue"])
   test(`v2 に書き換えても組む要求は同じ（${theme}）`, async () => {

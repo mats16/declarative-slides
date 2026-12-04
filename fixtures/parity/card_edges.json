@@ -1,0 +1,9 @@
+{"apiVersion": "slides/v2", "kind": "page", "title": "カードの左と上の帯", "body": [
+ {"type": "row", "items": [
+  {"type": "card", "edge": "left", "head": "左の帯", "text": "枠の内側に帯を重ねる"},
+  {"type": "card", "edge": "top", "edge_color": "INVERSE", "head": "上の帯", "text": "カードの幅いっぱいに引く"}]},
+ {"type": "row", "items": [
+  {"type": "card", "edge": "left", "fill": "PANEL", "num": 1, "head": "番号つき", "text": "印があるカードにも使える"},
+  {"type": "card", "edge": "top", "fill": "INVERSE", "head": "濃い地", "text": "濃い地でも帯を引ける"}]},
+ {"type": "card", "edge": "left", "items": [["間隔つき", "項目ごとに間隔を指定"], ["四角の角", "帯と角丸は併用しない"]], "step": 0.4}
+]}

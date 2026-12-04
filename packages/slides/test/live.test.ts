@@ -110,19 +110,19 @@ test("後片付けは失敗しても全ファイルを試し、失敗した ID �
 describe.skipIf(!FOLDER)("Google の実環境", () => {
   let tpl = "", pid = "";
 
-  test("template --from-base と new: 見本の 20 ページを組み、画像を運ぶ仮のファイルを残さない", async () => {
+  test("template --from-base と new: 見本の 21 ページを組み、画像を運ぶ仮のファイルを残さない", async () => {
     tpl = (await cli("template", "navy", "--from-base", "--folder", FOLDER!)).presentationId;
     made.push(tpl);
     const r = await cli("new", tpl, FOLDER!, `${day}_od-live`, deck);
     pid = r.presentationId;
     made.push(pid);
-    expect(r.slides).toBe(20);
-    expect(r.rebuilt).toHaveLength(20);
+    expect(r.slides).toBe(21);
+    expect(r.rebuilt).toHaveLength(21);
     expect(await tmpImages()).toEqual([]);
   }, LONG);
 
   test("変えていなければ、何も作り直さない", async () => {
-    expect(await cli("plan", pid, deck, "--theme-file", theme)).toMatchObject({ theme: [], rebuild: [], kept: 20, notes: [], screen: [] });
+    expect(await cli("plan", pid, deck, "--theme-file", theme)).toMatchObject({ theme: [], rebuild: [], kept: 21, notes: [], screen: [] });
   }, LONG);
 
   test("1 ページの中身と別のページのノートを変えると、そのページだけを作り直し、ほかのページの ID・ノートは残り、目印が進む", async () => {
@@ -156,7 +156,7 @@ describe.skipIf(!FOLDER)("Google の実環境", () => {
     await request("POST", `${SLIDES}/${pid}:batchUpdate`, shapeReq(first));
     await expect(build(pid)).rejects.toThrow("前に組んだあとに画面で直されている");
     expect((await cli("plan", pid, deck, "--theme-file", theme)).screen).toEqual(["前に組んだあとに画面で直されている"]);
-    expect((await build(pid, "--force")).rebuilt).toHaveLength(20);
+    expect((await build(pid, "--force")).rebuilt).toHaveLength(21);
     const b = await snap(pid);
     expect(b.slides.flatMap((s: any) => s.els).some((e: string) => e.startsWith("live_"))).toBe(false);
     expect(b.stamp).toBe((await revision(pid))!);
@@ -188,7 +188,7 @@ describe.skipIf(!FOLDER)("Google の実環境", () => {
     expect(b.slides[4].notes).toBe(a.slides[4].notes);
     expect(b.slides.map((s: any) => s.id)).toEqual(a.slides.map((s: any) => s.id));
     expect((await cli("plan", pid, deck, "--theme-file", theme)).screen).toEqual(["前に組んだあとに画面で直されている"]);
-    expect((await build(pid, "--force")).rebuilt).toHaveLength(20);
+    expect((await build(pid, "--force")).rebuilt).toHaveLength(21);
   }, LONG);
 
   test("組めなければ、new は作った複製をゴミ箱に移し、仮のファイルを残さない", async () => {

@@ -41,7 +41,7 @@ export const DECK_PARAMS: Record<string, string[]> = {
   num: ["n", "cx", "cy", "size", "fill", "shape"],
   label: ["v", "x", "y", "w", "h", "fill", "color", "size", "bold", "align", "radius", "pad", "mono"],
   code: ["x", "y", "w", "h", "lines", "hot", "size"],
-  card: ["x", "y", "w", "h", "head", "body", "items", "fill", "line", "step", "bullets", "corner", "size", "head_size"],
+  card: ["x", "y", "w", "h", "head", "body", "items", "fill", "line", "step", "bullets", "corner", "size", "head_size", "edge", "edge_color"],
   table: ["x", "y", "widths", "rows", "size", "row_h", "header", "first_col", "zebra", "align", "mono_cols", "fills", "vlines", "valign", "borders"],
   arrow: ["x1", "y1", "x2", "y2", "color", "head", "dash", "weight", "link", "bent"],
   image: ["src", "x", "y", "w", "h", "alt"],
@@ -136,7 +136,7 @@ export class SpecPage {
       const ps = DECK_PARAMS[call]!;
       const bad = Object.keys(raw).filter((k) => !ps.includes(k));
       if (bad.length) throw new OdError(`${loc}（${e!.type}）.raw: ${call} の引数にない ${bad.join(", ")}（書けるもの: ${ps.join("・")}）`);
-      kw = { ...kw, ...Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, ["fill", "line", "color", "bg"].includes(k) ? specColor(v) : v])) };
+      kw = { ...kw, ...Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, ["fill", "line", "color", "bg", "edge_color"].includes(k) ? specColor(v) : v])) };
       this.esc.push(...Object.keys(raw).map((k) => [loc, `${e!.type}.raw.${k}`] as [string, string]));
     }
     this.out.push({ call, loc, ...Object.fromEntries(Object.entries(kw).map(([k, v]) => [k, typeof v === "number" ? pyRound(v, 4) : v])) });
@@ -156,6 +156,8 @@ export class SpecPage {
       if (bad) throw new OdError(`${loc}（stat）.${bad}: 記法（{48:…}・**・リンク・<br>・\`）は書けない。数字の大きさは size で決める`);
     }
     if (kind === "card" && has(e, "shape") && !has(e, "num")) throw new OdError(`${loc}（card）.shape: 番号（num）の形なので、num を書いたカードで使う`);
+    if (kind === "card" && has(e, "edge_color") && !has(e, "edge")) throw new OdError(`${loc}（card）.edge_color: 帯の色なので、edge を書いたカードで使う`);
+    if (kind === "card" && has(e, "edge") && has(e, "corner") && e.corner !== "square") throw new OdError(`${loc}（card）: 帯（edge）のあるカードの角は四角だけ。corner '${e.corner}' を外す`);
     if (kind === "list")
       (e.items as unknown[]).forEach((it0, i) => {
         const l = `${loc}（list）.items[${i}]`;
@@ -771,6 +773,11 @@ export class SpecPage {
     return ms[0] ?? null;
   }
 
+  /** カードの角と帯の、書いたときだけ渡す Deck の引数。 */
+  cardEdge(e: Obj): Obj {
+    return { ...(has(e, "corner") ? { corner: e.corner } : {}), ...(has(e, "edge") ? { edge: e.edge, edge_color: specColor(e.edge_color ?? "RED") } : {}) };
+  }
+
   /** 濃い地の印のないカード。 */
   darkCard(e: Obj, loc: string): boolean {
     if (!has(ON_FILL, e.fill)) return false;
@@ -809,7 +816,7 @@ export class SpecPage {
       this.warns.push(`${loc}（card）: 中身の高さ ${fixed(hi - lo)} in がカードの高さ ${fixed(h)} in の半分までで、上寄せのため下が上より ${fixed(h - need)} in 広く空く。`
         + '"valign": "middle" にするか、h を外して中身に合わせる（隣のカードと見出しの高さをそろえるなら "valign": "top" を書く）');
     this.index.push([loc, specPlain(head) + specPlain(body ?? "")]);
-    this.emit("card", loc, e, { x, y, w, h, fill: specColor(fill), line: specColor(e.line ?? (fill === "CARD" ? "RULE" : null)), ...(has(e, "corner") ? { corner: e.corner } : {}) });
+    this.emit("card", loc, e, { x, y, w, h, fill: specColor(fill), line: specColor(e.line ?? (fill === "CARD" ? "RULE" : null)), ...this.cardEdge(e) });
     const mx = center ? x + (w - mw) / 2 : x + MARK_IN;
     let uy: number;
     if (top) uy = start + lo;
@@ -996,7 +1003,7 @@ export class SpecPage {
     }
     if (kind === "card") {
       if ((e.align || e.valign) && !this.mark(e)) throw new OdError(`${loc}（card）: align・valign は、印（icon・num・image）のあるカードで使う`);
-      const colors = { fill: specColor(e.fill ?? "CARD"), line: specColor(e.line ?? ((e.fill ?? "CARD") === "CARD" ? "RULE" : null)), ...(has(e, "corner") ? { corner: e.corner } : {}) };
+      const colors = { fill: specColor(e.fill ?? "CARD"), line: specColor(e.line ?? ((e.fill ?? "CARD") === "CARD" ? "RULE" : null)), ...this.cardEdge(e) };
       const sizes = Object.fromEntries(["size", "head_size"].filter((k) => has(e, k)).map((k) => [k, e[k]])); // 書いたときだけ渡す
       if (has(e, "step")) {
         if (!truth(e.items) || (e.items as string[][]).some(([, b]) => /\*\*|\]\(|<br>|\{\p{Nd}/u.test(b!))) throw new OdError(`${loc}（card）: step は items と使い、items に記法を書かない`);

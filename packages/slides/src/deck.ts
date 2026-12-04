@@ -7,7 +7,7 @@ import { OdError } from "@od/core/errors";
 import { strip, sum } from "@od/core/py";
 import { emWidth, estLines, phraseParts, wrapLines, type Part, type Parts } from "@od/core/text";
 import {
-  ALIGN, BAND_PAD_X, BG, CARD, CARD_DOWN, CORNER_RADIUS, CORNERS, EMPH_PT, HEAD, INSET, NAVY, NUM, NUM_SHAPES, ON_RED, PANEL, RED, RED_ON_NAVY,
+  ALIGN, BAND_PAD_X, BG, CARD, CARD_DOWN, CARD_EDGE_W, CARD_EDGES, CORNER_RADIUS, CORNERS, EMPH_PT, HEAD, INSET, NAVY, NUM, NUM_SHAPES, ON_RED, PANEL, RED, RED_ON_NAVY,
   RED_TEXT, RULE, SHAPES, SITE, SUB, SUB_ON_NAVY, TERM_BAR, TERM_GAP, TERM_LIGHTS, TONES, VALIGN, W, X,
 } from "./consts.ts";
 import { BUILTIN, COVER_TITLE_GAP, footerFrames, LEAD_AT, PAGE_W, pageLayoutOf, SECTION_SUB_GAP, SECTION_TITLE_GAP, snap, TITLE_GAP, type Block, type LayoutDefs, type PageLayout } from "./layouts.ts";
@@ -93,7 +93,7 @@ export type TableOpts = {
 };
 export type CardOpts = {
   x: Num; y: Num; w: Num; h?: Num | null; head?: string | null; body?: Parts | null; items?: [string, string][] | null; fill?: Color | null; line?: Color | null; step?: Num | null;
-  bullets?: boolean; corner?: string; size?: Num; head_size?: Num | null;
+  bullets?: boolean; corner?: string; size?: Num; head_size?: Num | null; edge?: string | null; edge_color?: Color;
 };
 
 export class Deck {
@@ -489,15 +489,20 @@ export class Deck {
 
   /** 見出しと本文の箱。h を省くと中身から決める（card_h）。戻りは箱の下端（in）。 */
   card(sid: string, o: CardOpts): number {
-    const { x, y, w, head = null, body = null, items = null, fill = CARD, line = RULE, step = null, bullets = false, corner = "round", size = 11, head_size = null } = o;
+    const { x, y, w, head = null, body = null, items = null, fill = CARD, line = RULE, step = null, bullets = false, edge = null, edge_color = RED, size = 11, head_size = null } = o;
+    const corner = o.corner ?? (edge ? "square" : "round");
     let h = o.h ?? null;
     if (!(CORNERS as readonly string[]).includes(corner)) throw new OdError(`カードの角 '${corner}' は書けない（${CORNERS.join("・")}）`);
+    if (edge !== null && !(CARD_EDGES as readonly string[]).includes(edge)) throw new OdError(`カードの帯 '${edge}' は書けない（${CARD_EDGES.join("・")}）`);
+    // 角丸の箱に四角の帯を重ねると角が欠けて見え、帯を角丸に沿わせる図形も Slides にない
+    if (edge !== null && corner !== "square") throw new OdError(`帯（edge）のあるカードの角は四角だけ（corner '${corner}'）`);
     if (h === null) {
       if (!(truthy(head) || truthy(body) || truthy(items))) throw new OdError("中身を自分で組むカードは h を渡す");
       h = cardH(w, { head, body, items, step, bullets, size, hs: head_size });
     }
     const m = this.mark(sid);
     const a = this.box(sid, { x, y, w, h, fill, line, kind: ({ square: "RECTANGLE", pill: "ROUND_RECTANGLE" } as Record<string, string>)[corner] ?? null, radius: corner === "pill" ? Math.min(w, h) / 2 : CORNER_RADIUS });
+    if (edge !== null) this.box(sid, { x, y, w: edge === "left" ? CARD_EDGE_W : w, h: edge === "top" ? CARD_EDGE_W : h, fill: edge_color, kind: "RECTANGLE" });
     const hs = head_size || size;
     const big = head ? Math.max(hs, size) : size;
     const g = cardGrow(big), px = cardPx(big), top = y + cardTop(w, head, hs, big);
