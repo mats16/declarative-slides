@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { OdError } from "@od/core/errors";
 import { net } from "dslides/google";
+import { main as dslides } from "../../slides/src/cli.ts";
 import { main } from "../src/cli.ts";
 import { fakeApi } from "./fake.ts";
 
@@ -96,6 +97,16 @@ describe("CLI", () => {
     expect(bad).toBe(1);
     expect(out).toContain("[置き換え忘れ] 段落 2: 「TODO を書く。」");
     expect((await quiet(() => main(["lint", join(d, "b.json")])))[0]).toBe(0);
+    rmSync(d, { recursive: true });
+  });
+
+  test("dslides は頭が apiVersion: docs/v1 の doc.md を文書として扱う", async () => {
+    const d = work();
+    writeFileSync(join(d, "doc.md"), "---\napiVersion: docs/v1\nname: x\n---\n本文\n");
+    writeFileSync(join(d, "plain.md"), "---\nname: x\n---\n本文\n");
+    fakeApi();
+    await expect(dslides(["new", "folder", "x", join(d, "doc.md"), "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_"); // d2docs の new（引数 3 つ）として止まる
+    await expect(dslides(["build", "doc1", join(d, "plain.md")])).rejects.toThrow("apiVersion: docs/v1 がない");
     rmSync(d, { recursive: true });
   });
 

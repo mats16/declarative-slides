@@ -11,7 +11,7 @@
 | `dslides` | JSON のページ（`slides/v1`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `dslides` |
 | `@od/core` | 公開しない共通の部分（字幅の表、和文の改行、BudouX、色のコントラスト、Python と同じ丸め方） |
 
-`d2docs` は `doc.md`（markdown）を Google Docs に組み、組んだ文書を点検して元の文書と照らす。CLI は `d2docs`。npm にはまだ公開しない（[packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)）。
+`d2docs` は `doc.md`（markdown）を Google Docs に組み、組んだ文書を点検して元の文書と照らす。CLI は `d2docs`。npm にはまだ公開しない。頭に `apiVersion: docs/v1` と書いた `doc.md` を渡せば、`dslides` でも同じコマンド（`new`・`build`・`check`・`init`）が動く（[packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)）。
 
 手元の描画は、書体のファイルの字幅で行を決めてから描く（CLI・ブラウザー・`index.html` で同じ行）。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
 
@@ -65,7 +65,7 @@ const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "
 
 全部のコマンドは `dslides` を引数なしで動かすと出る。Google のトークンは `GOOGLE_OAUTH_ACCESS_TOKEN`、なければ `GOOGLE_APPLICATION_CREDENTIALS` か gcloud の ADC から取る。
 
-AI エージェント（Claude Code など）にスライドを組ませるときは、利用者向けのスキル [skills/declarative-slides](skills/declarative-slides/SKILL.md) を入れる（JSON を書き、lint と WebP で確かめ、頼まれたら Google Slides に公開する）。
+AI エージェント（Claude Code など）にスライドを組ませるときは、利用者向けのスキル [skills/declarative-slides](skills/declarative-slides/SKILL.md) を入れる（JSON を書き、lint と WebP で確かめ、頼まれたら Google Slides に公開する）。文書は [skills/declarative-docs](skills/declarative-docs/SKILL.md)（doc.md を書き、Google Docs に組んで check で確かめる）。
 
 ## 開発
 

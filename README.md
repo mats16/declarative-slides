@@ -11,7 +11,7 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 | `dslides` | Resolves and lays out JSON pages (`slides/v1`), then draws them as SVG, WebP and `index.html`, or builds them in Google Slides. The CLI is `dslides` |
 | `@od/core` | Shared internals, not published (glyph width tables, Japanese line breaking, BudouX, color contrast, shared text lint rules, Python-compatible rounding) |
 
-`d2docs` compiles Markdown documents (`doc.md`) into Google Docs, checks the built document, and compares it with the source. Its CLI is `d2docs`; it is not yet published to npm ([packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)).
+`d2docs` compiles Markdown documents (`doc.md`) into Google Docs, checks the built document, and compares it with the source. Its CLI is `d2docs`; it is not yet published to npm. `dslides` runs the same commands (`new`, `build`, `check`, `init`) when the `doc.md` passed to it has `apiVersion: docs/v1` in its front matter ([packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)).
 
 Local rendering decides the lines from the glyph widths in the font files before drawing (the same lines in the CLI, the browser and `index.html`). How it works and the measured values are in [docs/rendering.md](docs/rendering.md).
 
@@ -65,7 +65,7 @@ Change the title position, body area and footer position with the theme's `pageL
 
 Run `dslides` with no arguments to list every command. The Google token comes from `GOOGLE_OAUTH_ACCESS_TOKEN`, or else from `GOOGLE_APPLICATION_CREDENTIALS` or gcloud ADC.
 
-To have an AI agent (such as Claude Code) build slides, install the user skill [skills/declarative-slides](skills/declarative-slides/SKILL.md) (it writes the JSON, checks it with lint and WebP, and publishes to Google Slides when asked).
+To have an AI agent (such as Claude Code) build slides, install the user skill [skills/declarative-slides](skills/declarative-slides/SKILL.md) (it writes the JSON, checks it with lint and WebP, and publishes to Google Slides when asked). For documents, install [skills/declarative-docs](skills/declarative-docs/SKILL.md) (it writes doc.md, builds it in Google Docs and checks it with `check`).
 
 ## Development
 

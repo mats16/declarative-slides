@@ -12,8 +12,8 @@ import { compareSkeleton, conform, fidelity, skeleton, textOf } from "./check.ts
 import type { Doc } from "./doc.ts";
 import { build, builtFonts, exportDoc, newDoc } from "./google.ts";
 import { lintDoc, RULES, type Diagnostic } from "./lint.ts";
-import { fromMd, type MdOpts } from "./md.ts";
-import { DEFAULT_NOTE, readTheme, STANDARD, themeIndex } from "./theme.ts";
+import { fromMd, metaOf, type MdOpts } from "./md.ts";
+import { API_VERSION, DEFAULT_NOTE, readTheme, STANDARD, themeIndex } from "./theme.ts";
 
 const USAGE = `usage: d2docs <コマンド> [引数]
   d2docs --version
@@ -126,6 +126,10 @@ function lint(a: Args, doc: any, md: Doc | null, font = FONT, mono = MONO_DEFAUL
   say(`\n== 本文の字数: ${r.bodyChars} 字（見出し・表・図表の題・出典・引用を除く）、1 行 約 ${pyRound(r.perLine)} 字 ==`);
   return show(r.diagnostics);
 }
+
+/** dslides が文書として組むファイルか（doc.md の頭の apiVersion が docs/v1）。 */
+export const isDoc = (path: string) =>
+  metaOf(/^---\n(.*?)\n---\n/s.exec(readFileSync(path, "utf8").replace(/\r\n?/g, "\n"))?.[1] ?? "").apiVersion === API_VERSION;
 
 const has = (cmd: string) => spawnSync(cmd, ["-v"], { stdio: "ignore" }).error === undefined;
 

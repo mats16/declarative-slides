@@ -61,7 +61,8 @@ const USAGE = `usage: dslides <コマンド> [引数]
     --theme-file <パス>  ワークスペースのテーマのファイル（何度でも）
     --assets <フォルダ>  asset() で探すフォルダ（何度でも）
     --fonts <フォルダ>   書体のファイルを置く・取ってくるフォルダ（既定 ~/.cache/d2slides/fonts）
-    --template <フォルダ>  template save で保存したテンプレート。その masters・layouts で組み、表紙・扉の装飾も手元で描く`;
+    --template <フォルダ>  template save で保存したテンプレート。その masters・layouts で組み、表紙・扉の装飾も手元で描く
+  文書: 頭に apiVersion: docs/v1 と書いた doc.md を渡すと、d2docs のコマンド（new・build・check・init）として動く`;
 
 type Args = { pos: string[]; flags: Map<string, string[]>; bools: Set<string> };
 const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--v2", "--text"]);
@@ -170,6 +171,13 @@ const out = (o: unknown) => console.log(typeof o === "string" ? o : JSON.stringi
 export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (argv[0] === "--version") return out(version);
   const a = parse(argv);
+  const md = a.pos.find((f) => f.endsWith(".md") && existsSync(f));
+  if (md) {
+    const docs = await import("../../docs/src/cli.ts"); // d2docs は dslides に依存するので、パッケージの依存にすると循環する
+    if (!docs.isDoc(md)) throw new OdError(`${md} の頭に apiVersion: docs/v1 がない（文書として組むなら --- で挟んだ頭に書く）`);
+    process.exitCode = await docs.main(argv);
+    return;
+  }
   const cmd = a.pos[0];
   switch (cmd) {
     case "schema":
