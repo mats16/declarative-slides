@@ -144,6 +144,8 @@ Keys: `head`, `text` (markup), `items` (`[["heading", "text"], …]` instead of 
 
 `align` and `valign` work on cards with an `icon`, `num` or `image`, or with a dark fill such as `INVERSE`. Do not combine `align: "center"` and `valign: "middle"`. `step` requires `items` with plain text and a light fill such as `CARD` or `PANEL`.
 
+`upgrade` leaves `raw.edge` and `raw.edge_color` untouched. Use the declarative keys above when authoring new cards.
+
 ### `stat`
 
 One big number with its unit and what it counts. [stat.json](../examples/gallery/stat.json)
