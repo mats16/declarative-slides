@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 20",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "streaming と セキュリティを",
+     "x": 0,
+     "y": 0,
+     "w": 1.1424,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームは",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.7239,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "data, latency serverless network governance throughput",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.2634,
+     "size": 11,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスはaccess で コンピューティングで",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.038,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "クラスターにクラスター",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.9894,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "ネットワークオーケストレーション",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.662,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "keep governance data, region AWS",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.3266,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "移行計画を速さを半分に数分で口座に部署ごとに",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.481,
+     "size": 11,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Unity に",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.391,
+     "size": 14,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region は model に",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.4606,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションの",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 0.997,
+     "size": 12,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューは",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.7475,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "速さを",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.24,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform simple WAVE model Spark Tableau serverless Spark dashboard notebook and with to dashboard streaming",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.4539,
+     "size": 11,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下。費用は月 ¥480,000（税別）。",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.051,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングを",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.039,
+     "size": 12,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

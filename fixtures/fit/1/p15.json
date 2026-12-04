@@ -1,0 +1,138 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 15",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 0,
+     "w": 5.9481,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 1.1,
+     "w": 5.9446,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 6.245,
+     "y": 1.1,
+     "w": 1.7193,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 8.264,
+     "y": 1.1,
+     "w": 1.7158,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 10.28,
+     "y": 1.1,
+     "w": 1.7124,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 0,
+     "y": 2.2,
+     "w": 1.7089,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 2.009,
+     "y": 2.2,
+     "w": 1.7054,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 4.014,
+     "y": 2.2,
+     "w": 1.7019,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 6.016,
+     "y": 2.2,
+     "w": 1.6985,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 8.015,
+     "y": 2.2,
+     "w": 1.695,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 10.01,
+     "y": 2.2,
+     "w": 1.6915,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 0,
+     "y": 3.3,
+     "w": 1.6881,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 1.988,
+     "y": 3.3,
+     "w": 1.6846,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 3.973,
+     "y": 3.3,
+     "w": 5.6923,
+     "size": 24,
+     "bold": true
+    }
+   ]
+  }
+ ]
+}

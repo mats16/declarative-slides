@@ -1,0 +1,163 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 18",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "数分で移行計画をデータは管理する。",
+     "x": 0,
+     "y": 0,
+     "w": 2.756,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションからpipeline と **Tableau で**",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.791,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.357,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理の分けて共有する。数分で設定を設定を権限は",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.317,
+     "size": 11,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "社内の部署ごとに監査のまとめる。監査の権限は抑えながら、記録を残る。権限は",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.401,
+     "size": 10,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "監査のデータは夜間の記録を処理の分けて自社の利用者のデータは抑えながら、",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.729,
+     "size": 11,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "設定を通り、通信は",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.125,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "access",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.196,
+     "size": 16,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）、",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.064,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスターの",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.009,
+     "size": 14,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "半分にデータは",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.277,
+     "size": 10,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "自社の「本番環境」の終える。管理する。保つ。通り、口座に監査の一か所に抑えながら、",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.447,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "WAVE の notebook は simple で パイプラインでprivate の jobs に サーバーレスと",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.9079,
+     "size": 9,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "Azure cluster pipeline",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.5093,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "warehouse と",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.2631,
+     "size": 18,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 0.987,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { emWidth, estLines, lineBreaks, phraseParts, state, useFont, wrapLines } from "../src/text.ts";
+import { emWidth, estLines, lineBreaks, phraseParts, state, useFont, useMono, wrapLines } from "../src/text.ts";
+import { FONT, MONO_DEFAULT, themeFont, themeMono } from "../src/brand.ts";
 import { chars, fsum, pyRound } from "../src/py.ts";
 import fx from "../../../fixtures/python/text.json";
 
@@ -23,4 +24,35 @@ test("字幅と改行は Python と同じ", () => {
   }
   useFont("Noto Sans JP");
   expect(bad).toBe(0);
+});
+
+test("テーマの書体は字幅を測った書体だけを受け付け、字幅はその書体のものを使う", () => {
+  expect(themeFont({ font: "Klee One" })).toBe("Klee One");
+  expect(() => themeFont({ font: "Arial" })).toThrow("使える書体にない");
+  expect(themeMono({ mono: " Roboto Mono " })).toBe("Roboto Mono");
+  expect(() => themeMono({ mono: "Fira Code" })).toThrow("使える等幅の書体にない");
+  useMono("Roboto Mono");
+  expect(emWidth("abc", true)).toBeCloseTo(1.8);
+  useMono(MONO_DEFAULT);
+  expect(emWidth("abc", true)).toBeCloseTo(1.758);
+  useFont("Klee One");
+  const klee = emWidth("Hello");
+  useFont(FONT);
+  expect(klee).not.toBe(emWidth("Hello"));
+});
+
+test("継承された名前は書体として受け付けず、直接の字幅設定でも数値に戻す", () => {
+  try {
+    for (const name of ["constructor", "toString", "__proto__"]) {
+      expect(() => themeFont({ font: name })).toThrow("使える書体にない");
+      expect(() => themeMono({ mono: name })).toThrow("使える等幅の書体にない");
+      useFont(name);
+      useMono(name);
+      expect(emWidth("echo", true)).toBeCloseTo(4 * 0.586);
+      expect(emWidth("A", false, false, name)).toBe(0.61);
+    }
+  } finally {
+    useFont(FONT);
+    useMono(MONO_DEFAULT);
+  }
 });

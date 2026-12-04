@@ -1,0 +1,160 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 3",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "セキュリティを",
+     "x": 0,
+     "y": 0,
+     "w": 2.343,
+     "size": 18,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "権限はデータは共有する。費用を一か所に決めて通信は保つ。通信は管理する。分けて記録を",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.504,
+     "size": 10,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "streaming",
+     "x": 6.05,
+     "y": 0,
+     "w": 0.6303,
+     "size": 10,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "notebook and Tableau fast dashboard WAVE governance, jobs",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.476,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Azure は",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.9553,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "部署ごとに自社の設定を",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 0.982,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "model を build に streaming に マテリアライズドビューで",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.632,
+     "size": 11,
+     "bold": true,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスは",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.63,
+     "size": 14,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ、費用は月 ¥480,000（税別）。費用は月 ¥480,000（税別）、費用は月 ¥480,000（税別）。",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.645,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーのアプリケーションから",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.3313,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "every AWS",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.0482,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "team と API を",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 0.8881,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "終える。データは保つ。残る。夜間の「本番環境」の口座に社内の",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.671,
+     "size": 11,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "AWS の catalog は セキュリティの",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.1161,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "移行計画を監査の管理する。",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.033,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "スループットにノートブックとthe で",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.719,
+     "size": 12,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

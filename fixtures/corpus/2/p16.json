@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 16",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "serverless API team and",
+     "x": 0,
+     "y": 0,
+     "w": 1.3776,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "共有する。",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.089,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "設定を移行計画を分けて権限は",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.955,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）。",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.399,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）、",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.352,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "SQL pipeline, every notebook model,",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.9951,
+     "size": 10,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクスループットで",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.235,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスにwarehouse に セキュリティは",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.1076,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "残る。部署ごとに通信は分けて半分に設定を道だけを",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.367,
+     "size": 11,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 0.977,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ クラスター データウェアハウス",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.735,
+     "size": 9,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Unity platform jobs, and keep every dashboard private pipeline access and pipeline access lakehouse fast",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.488,
+     "size": 9,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "設定を監査の",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.806,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "見直す（2",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.013,
+     "size": 18,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "WAVE warehouse dashboard region warehouse jobs",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.212,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "**レイテンシーに** **カタログを**",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.717,
+     "size": 10
+    }
+   ]
+  }
+ ]
+}

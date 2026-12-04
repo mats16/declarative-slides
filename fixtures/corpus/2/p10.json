@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 10",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "warehouse の",
+     "x": 0,
+     "y": 0,
+     "w": 1.2363,
+     "size": 12,
+     "bold": true,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "of for platform cluster notebook simple dashboard throughput Unity",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.0409,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円。",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.171,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスと",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.1579,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "governance of model AWS build",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.842,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "Tableau warehouse",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.734,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse WAVE simple governance throughput throughput",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.771,
+     "size": 9,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region Azure,",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.3214,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクをレイテンシー データウェアハウス",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.9499,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.114,
+     "size": 14,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "集計を",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.067,
+     "size": 20,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "通信は通信は",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.005,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用を移行計画を自社の保つ。まとめる。",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.472,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクレイテンシーでチェックポイント レイテンシースループットレイテンシーは",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.6094,
+     "size": 9,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "社内の通り、夜間の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.396,
+     "size": 16,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミング オーケストレーションに",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.061,
+     "size": 11,
+     "bold": true,
+     "spacing": 150
+    }
+   ]
+  }
+ ]
+}

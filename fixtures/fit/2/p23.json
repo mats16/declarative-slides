@@ -1,0 +1,50 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 23",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 0,
+     "w": 6.4305,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 1.1,
+     "w": 6.427,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 2.2,
+     "w": 6.4235,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 3.3,
+     "w": 6.42,
+     "size": 24,
+     "mono": true
+    }
+   ]
+  }
+ ]
+}

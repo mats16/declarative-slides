@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 17",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "dashboard governance build model API fast access data, simple, Spark the jobs",
+     "x": 0,
+     "y": 0,
+     "w": 2.717,
+     "size": 10,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "口座に",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.791,
+     "size": 18,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログはクラスター",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.363,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "API で build に move は fast に コンピューティングのマテリアライズドビューをplatform に keep から",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.432,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "ノートブックからパイプラインから",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.3037,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "catalog から",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.938,
+     "size": 16,
+     "align": "right",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "速さを来月までに口座に社内の保つ。",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.936,
+     "size": 12,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "見直す（2 回目）。半分に費用を記録を",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 0.961,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "simple と オーケストレーションと",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.712,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Spark the build simple",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 0.95,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "パイプラインでthroughput の",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.126,
+     "size": 12,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.352,
+     "size": 18,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "latency を セキュリティは",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.954,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "残る。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.555,
+     "size": 14,
+     "align": "right",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログワークスペースプライベートリンク",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.8137,
+     "size": 12,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースはbuild から パイプラインのpipeline の",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.292,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

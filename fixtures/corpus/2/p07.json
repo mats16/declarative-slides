@@ -1,0 +1,170 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 7",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "記録を分けて口座に数分で記録を速さを道だけを見直す（2 回目）。処理の",
+     "x": 0,
+     "y": 0,
+     "w": 1.876,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングのマテリアライズドビューの データウェアハウスで",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.267,
+     "size": 10,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "ノートブック",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.3191,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円、",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.313,
+     "size": 18,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションから モニタリングの",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.549,
+     "size": 20,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "モニタリング サーバーレス",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.2006,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で。",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.469,
+     "size": 11,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "team",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.252,
+     "size": 18,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "夜間の費用を通信は費用を費用を共有する。通り、通信は見直す（2 回目）。",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.272,
+     "size": 10,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスをAWS から マテリアライズドビューからwith の アプリケーションをAPI を team は セキュリティで",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.2631,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "ノートブック コンピューティングの",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.462,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "review から serverless で",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.5756,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）",
+     "x": 0,
+     "y": 3.563,
+     "w": 0.943,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.483,
+     "size": 12,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.875,
+     "size": 20,
+     "bold": true,
+     "align": "center",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワークはprivate に",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.2344,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

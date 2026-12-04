@@ -1,0 +1,126 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 10",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 0,
+     "y": 0,
+     "w": 1.6164,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 1.916,
+     "y": 0,
+     "w": 1.6129,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 3.829,
+     "y": 0,
+     "w": 1.6094,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 5.739,
+     "y": 0,
+     "w": 1.6059,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 7.645,
+     "y": 0,
+     "w": 1.6025,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 9.547,
+     "y": 0,
+     "w": 1.599,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 0,
+     "y": 1.1,
+     "w": 1.5955,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 1.896,
+     "y": 1.1,
+     "w": 1.5921,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 3.788,
+     "y": 1.1,
+     "w": 1.5886,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.676,
+     "y": 1.1,
+     "w": 5.3946,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 2.2,
+     "w": 5.3912,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.691,
+     "y": 2.2,
+     "w": 5.3877,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 3.3,
+     "w": 5.3842,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.684,
+     "y": 3.3,
+     "w": 5.3807,
+     "size": 24
+    }
+   ]
+  }
+ ]
+}

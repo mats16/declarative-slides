@@ -42,10 +42,10 @@ beforeEach(() => {
 
 // ---- template.py --selftest ----
 describe("selftest", () => {
-  test("見本: 6 枚、手元の画像なし、全ページにノート", async () => {
+  test("見本: 7 枚、手元の画像なし、全ページにノート", async () => {
     for (const name of themeNames()) {
       const d = await specimen(name, theme(name));
-      expect(d.slides.length).toBe(6);
+      expect(d.slides.length).toBe(7);
       expect(d.images).toEqual([]);
       expect(d.slides.every((s) => s in d.notes)).toBe(true);
     }
@@ -376,7 +376,7 @@ describe("template", () => {
     expect(g.reqs("updatePageElementTransform").map((x) => x.updatePageElementTransform.objectId)).toEqual(["lc_logo", "m1_n", "lb_n", "lc_n"]);
     // 見本のページを組んだ（表紙は表紙のレイアウト）。keep_slide は消えた
     const made = g.reqs("createSlide").slice(1);
-    expect(made.length).toBe(6);
+    expect(made.length).toBe(7);
     expect(made[0]!.createSlide.slideLayoutReference.layoutId).toBe("lc");
     expect(made.slice(1).every((x) => x.createSlide.slideLayoutReference.layoutId === "lb")).toBe(true);
     expect(g.pres.slides.map((s: Dict) => s.objectId)).not.toContain("keep_slide");

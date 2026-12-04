@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 6",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "and workspace every lakehouse",
+     "x": 0,
+     "y": 0,
+     "w": 1.6143,
+     "size": 12,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "secure で アプリケーションと",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.767,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "governance,",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.377,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "ノートブックとnetwork で",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.88,
+     "size": 11,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "処理時間を",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.766,
+     "size": 18,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "private, AWS governance",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.0999,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスは",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.5219,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングモニタリング ダッシュボード",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 0.92,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "利用者のデータは",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.953,
+     "size": 12,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "パイプラインを",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.84,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "private secure WAVE platform platform build WAVE jobs of WAVE every for for, model keep",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.4814,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングとネットワークから",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.631,
+     "size": 11,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードをモニタリングダッシュボードは",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.447,
+     "size": 9,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "一か所に",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.05,
+     "size": 11,
+     "bold": true,
+     "align": "right",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペース",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.3185,
+     "size": 16,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "network",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.67,
+     "size": 24,
+     "bold": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 14",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "notebook の",
+     "x": 0,
+     "y": 0,
+     "w": 1.418,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "region pipeline build jobs",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.507,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスと",
+     "x": 6.05,
+     "y": 0,
+     "w": 0.985,
+     "size": 14,
+     "bold": true,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "model",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.031,
+     "size": 14,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティング",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.2371,
+     "size": 18,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "決めて決めて自社の",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.948,
+     "size": 18,
+     "bold": true,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングでプライベートリンクは",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.685,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Tableau region for of simple governance cost governance",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.943,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "共有する。",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.825,
+     "size": 20,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "every cluster latency streaming region",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.934,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "設定を",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.256,
+     "size": 20,
+     "align": "center",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "for throughput catalog catalog platform Unity secure Tableau every Tableau",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.3444,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "コンピューティング",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.4294,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "simple は ノートブックの",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 0.933,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "半分に処理の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.658,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "every query Delta secure every pipeline pipeline",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.3734,
+     "size": 14,
+     "bold": true,
+     "mono": true
+    }
+   ]
+  }
+ ]
+}

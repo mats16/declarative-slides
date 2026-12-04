@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 7",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "半分に見直す（2 回目）。",
+     "x": 0,
+     "y": 0,
+     "w": 1.776,
+     "size": 11,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "dashboard workspace Python",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.49,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "team team API network private Azure build to, private WAVE SQL every notebook, every",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.1467,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ノートブックにモニタリングにワークスペースでモニタリングと",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.585,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "費用は月",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.249,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "移行計画を",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.376,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "throughput と",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.2046,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.187,
+     "size": 10,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 %",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.853,
+     "size": 24,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "cluster",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 0.949,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "region access Python latency cost",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.3613,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "data and Python Tableau simple AWS fast workspace,",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.047,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングに",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.0941,
+     "size": 16,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 0.91,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.1205,
+     "size": 11,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングでsecure に",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.1535,
+     "size": 12,
+     "bold": true,
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}

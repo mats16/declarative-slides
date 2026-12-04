@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 7",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "review lakehouse, Delta",
+     "x": 0,
+     "y": 0,
+     "w": 0.935,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "Azure data, warehouse",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.847,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションをcatalog に",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.654,
+     "size": 11,
+     "bold": true,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "every に レイテンシーと",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.335,
+     "size": 14,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "スループット",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.5295,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通り、決めて監査の処理の",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.506,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.594,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューと",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.73,
+     "size": 10,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "dashboard の **Python と** **Delta に** **cluster を** Python で **データウェアハウスは**",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.967,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースから",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.294,
+     "size": 18,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "ガバナンス ガバナンスにネットワークをストリーミング マテリアライズドビュー",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.848,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームから",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.298,
+     "size": 20,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "パイプラインと",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.9828,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "with から",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.076,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "jobs of, Tableau jobs fast, throughput",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.969,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォーム サーバーレスで",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.036,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "spacing": 115,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

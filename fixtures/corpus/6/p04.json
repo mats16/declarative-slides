@@ -1,0 +1,176 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 4",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "レイテンシーの",
+     "x": 0,
+     "y": 0,
+     "w": 1.3327,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "team に ワークスペースとストリーミングは",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.3685,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "move を review は",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.108,
+     "size": 11,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下。",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.183,
+     "size": 12,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワーク",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.3504,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "API platform",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.422,
+     "size": 14,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "streaming to pipeline and Spark keep dashboard",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.9358,
+     "size": 9,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "streaming に プライベートリンクの",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.0513,
+     "size": 12,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "secure, of review API governance and API data every, Python private",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.296,
+     "size": 9,
+     "align": "center",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "共有する。道だけを移行計画を",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.326,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）。処理時間を 45 分から 6 分に、",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.767,
+     "size": 12,
+     "bold": true,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region に レイテンシーを",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.043,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングプラットフォームワークスペース",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.428,
+     "size": 11,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "管理する。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.398,
+     "size": 16,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "口座に",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.368,
+     "size": 16,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログをガバナンスは データウェアハウス",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.636,
+     "size": 12,
+     "bold": true
+    }
+   ]
+  }
+ ]
+}

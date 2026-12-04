@@ -1,0 +1,163 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 17",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "「本番環境」の道だけを利用者の",
+     "x": 0,
+     "y": 0,
+     "w": 1.531,
+     "size": 10,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "セキュリティのコンピューティングで",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.608,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "every keep, secure AWS latency",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.626,
+     "size": 14,
+     "spacing": 115,
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "抑えながら、見直す（2 回目）。決めて速さを残る。速さを処理の一か所に",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.64,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "移行計画を設定を通信はデータは",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.511,
+     "size": 14,
+     "align": "right",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "抑えながら、権限は来月までに通り、",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.034,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "with で アプリケーションをserverless は ストリーミングで",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.2534,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "管理する。設定を費用を",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 0.942,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "パイプラインはカタログ ノートブック カタログチェックポイント",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.559,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "notebook and to AWS build access",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.462,
+     "size": 16,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "モニタリング スループットに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.066,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "fast の コンピューティングで",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.5168,
+     "size": 14,
+     "align": "right",
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "latency every lakehouse",
+     "x": 0,
+     "y": 3.563,
+     "w": 0.9269,
+     "size": 11,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "ノートブック",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 0.966,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "部署ごとに道だけを",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.748,
+     "size": 20,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "cluster",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.571,
+     "size": 14,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

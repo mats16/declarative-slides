@@ -1,0 +1,113 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 17",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 0,
+     "w": 5.6611,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.961,
+     "y": 0,
+     "w": 5.6576,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 0,
+     "y": 1.1,
+     "w": 3.6626,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 3.963,
+     "y": 1.1,
+     "w": 3.6592,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 7.922,
+     "y": 1.1,
+     "w": 3.6557,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 0,
+     "y": 2.2,
+     "w": 3.6522,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 3.952,
+     "y": 2.2,
+     "w": 3.6488,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 7.901,
+     "y": 2.2,
+     "w": 3.6453,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 0,
+     "y": 3.3,
+     "w": 3.6418,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 3.942,
+     "y": 3.3,
+     "w": 3.6383,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 7.88,
+     "y": 3.3,
+     "w": 3.6349,
+     "size": 24,
+     "bold": true
+    }
+   ]
+  }
+ ]
+}

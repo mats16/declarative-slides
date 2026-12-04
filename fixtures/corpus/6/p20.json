@@ -1,0 +1,160 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 20",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "network から model と to を Azure の",
+     "x": 0,
+     "y": 0,
+     "w": 1.7591,
+     "size": 12,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "for workspace keep, of private",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.0271,
+     "size": 14,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "with と simple は WAVE と Unity と for は",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.135,
+     "size": 10,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスに",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.9648,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "notebook の",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.748,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイント",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.027,
+     "size": 18,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "every は",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.3259,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.689,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "Delta, AWS model API with",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.152,
+     "size": 11,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "アプリケーション ノートブック ストリーミング ガバナンス サーバーレスダッシュボードに",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.3844,
+     "size": 9,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "まとめる。「本番環境」の自社の終える。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.476,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "WAVE と API に",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.9688,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "review は and から",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.404,
+     "size": 12,
+     "bold": true,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "the から dashboard の データウェアハウスの",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.572,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウス プライベートリンク ストリーミングで マテリアライズドビュー",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.5422,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.237,
+     "size": 16,
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

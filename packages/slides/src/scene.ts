@@ -1,6 +1,6 @@
 // 文字の行を決める（presentations.get の形の文字 → 行・ベースライン・字の書体と幅）。SVG・ブラウザー・lint はこの結果を描くだけで、形式ごとに折り返さない。
 // 字幅は渡した書体のファイルから読む（Metrics）。書体を渡さないとき（書体のないアプリの下書き）だけ、字幅の見積もり（emWidth）を使う。
-import { FONT, MONO_DEFAULT } from "@od/core/brand";
+import { FONT, MONO_DEFAULT, MONO_ESTIMATE_EM } from "@od/core/brand";
 import type { Metrics } from "@od/core/font";
 import { NO_HEAD, OPEN_BRACKET, emWidth } from "@od/core/text";
 
@@ -19,13 +19,16 @@ export function shapeTextFrame(type: string | undefined, b: { x: number; y: numb
 export const TEXT_X = 6.79;
 
 export const LINE = 1.2; // 行の高さ（字の大きさに対する倍率。measure.ts の specTextH と同じ）
-const MONO = new Set([MONO_DEFAULT, "Cascadia Code", "Fira Code", "JetBrains Mono", "Roboto Mono", "Source Code Pro", "Courier New", "Consolas"]);
 // 行頭に置かない字。Google は小書きのかなと長音も行頭に置かない（parity p19 の Google の画像。Chrome の既定より厳しい）
 const NO_START = new Set(NO_HEAD);
-const NO_END = new Set(OPEN_BRACKET);
-// Google は kern を入れた行の幅が箱を 0.5 pt 超えても収め、1.0 pt 超えると送る（parity p20 の Google の画像。行の長さによらない）。その間を取る
+// 通貨の記号も行末に置かない。Google は「¥」と続く数字の間で切らない（UAX #14 の PR × NU。差分テストの見本で見た）
+const NO_END = new Set([...OPEN_BRACKET, ..."¥￥＄£￡€₩￦₹"]);
+// Google は行に収めるかを決めるとき、kern を書体の値の KERN_FIT 倍だけ数え、その幅が箱（余白 7.2 pt）を 0.89 pt 超えるまで収める。
+// 行の幅を engine より o pt 狭くした 396 枠（fixtures/fit、書体・太さ・9〜24 pt・英字とカタカナ）を Google で組み、kern を 0.7〜1 倍で振った。
+// Google と送る枠が違うのは 1 倍で 25 枠、0.81〜0.85 倍で 8〜9 枠（2026-12-04。docs/rendering.md）。描く幅は書体の kern のまま（描く側が字を詰める）
+const KERN_FIT = 0.83;
 // 余白の 7.2 pt から TEXT_X に広げた幅は、収める余裕から引く（行の切れ目は変えない）
-const FIT = 0.75 - 2 * (7.2 - TEXT_X);
+const FIT = 0.89 - 2 * (7.2 - TEXT_X);
 
 export type Run = { text: string; st: Obj };
 export type Para = { runs: Run[]; ps: Obj; bullet: boolean };
@@ -47,7 +50,9 @@ export function paragraphs(text: Obj | undefined): Para[] {
 }
 export const family = (st: Obj): string => (st.weightedFontFamily?.fontFamily ?? st.fontFamily ?? FONT).replace(/['"\\;]/g, "");
 export const size = (st: Obj): number => pt(st.fontSize) || 14;
-export const weight = (st: Obj): number => ((st.weightedFontFamily?.weight ?? 400) >= 600 || st.bold ? 700 : 400);
+// Google が太字を普通の太さで描く書体（fixtures/fit の等幅の太字。9〜24 pt で同じ。2026-12-04）
+const NO_BOLD = new Set([MONO_DEFAULT]);
+export const weight = (st: Obj): number => (!NO_BOLD.has(family(st)) && ((st.weightedFontFamily?.weight ?? 400) >= 600 || st.bold) ? 700 : 400);
 /** 描く字の大きさ（上付き・下付きは小さくする） */
 export const drawSize = (st: Obj): number => (st.baselineOffset === "SUPERSCRIPT" || st.baselineOffset === "SUBSCRIPT" ? size(st) * 0.6 : size(st));
 
@@ -66,7 +71,7 @@ export class Faces {
   /** 字 c を描く書体、1 pt あたりの幅、選んだ太さ */
   glyph(c: string, fam: string, w: number): [string, number, number] {
     const own = this.by.get(`${fam}:${w}`);
-    if (!own) return [fam, emWidth(c, MONO.has(fam), w >= 700), w]; // 書体がない（書体の確かめで止まる）か、書体を渡していない下書き
+    if (!own) return [fam, emWidth(c, fam in MONO_ESTIMATE_EM, w >= 700, fam), w]; // 書体がない（書体の確かめで止まる）か、書体を渡していない下書き
     if (c in own.widths) return [fam, own.widths[c]! / own.upem, w];
     const alt = this.list.find((m) => m.weight === w && c in m.widths) ?? this.list.find((m) => c in m.widths);
     if (alt) return [alt.family, alt.widths[c]! / alt.upem, alt.weight];
@@ -74,7 +79,7 @@ export class Faces {
       this.missing.add(c);
       this.warn(`字「${c}」（U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}）を描ける書体がない（${fam}）`);
     }
-    return [fam, emWidth(c, MONO.has(fam), w >= 700), w];
+    return [fam, emWidth(c, fam in MONO_ESTIMATE_EM, w >= 700, fam), w];
   }
   /** glyph で選んだ書体 fam・太さ w で、字 a に b が続くときの a の送り幅の増減（1 pt あたり。GPOS の kern） */
   kern(a: string, b: string, fam: string, w: number): number {
@@ -96,7 +101,10 @@ export type Line = { pieces: Piece[]; w: number; big: number; top: number; heigh
 /** runs を幅 avail（pt）で折り返す。英数字の語は、行より長いときだけ字で切る。字の幅は続く字との kern を含む（行の終わりの字は含まない） */
 function wrap(faces: Faces, runs: Run[], avail: number): Piece[][] {
   // kr は最後の字の幅に含めた、続く字との kern。行の終わりに来たら引く
-  type Tok = { pieces: Piece[]; w: number; space: boolean; head: string; tail: string; kr: number };
+  // brk: 行より長い語を字で切った最初の字。Google は語を次の行の頭から置き、そこでも入らない分だけ字で切る（CSS の overflow-wrap: break-word と同じ）
+  // k は w に含めた kern の和（収めるかの判定で KERN_FIT 倍にする）
+  type Tok = { pieces: Piece[]; w: number; k: number; space: boolean; head: string; tail: string; kr: number; brk?: boolean };
+  const over = (w: number, k: number) => w - (1 - KERN_FIT) * k > avail + FIT;
   const toks: (Tok | null)[] = []; // null は手の改行
   const kr = new Map<Piece, number>();
   for (const r of runs) {
@@ -110,23 +118,23 @@ function wrap(faces: Faces, runs: Run[], avail: number): Piece[][] {
       at += n;
       if (s === "\v" || s === "\n") { toks.push(null); continue; }
       const cs = [...s].map((c, j) => { const [f, em, weight] = gs[i0 + j]!; return { c, f, weight, w: em * sz + ks[i0 + j]!, k: ks[i0 + j]! }; });
-      const tw = cs.reduce((a, x) => a + x.w, 0) - cs[cs.length - 1]!.k;
+      const kl = cs[cs.length - 1]!.k, tw = cs.reduce((a, x) => a + x.w, 0) - kl, tk = cs.reduce((a, x) => a + x.k, 0) - kl;
       // 行に収まらない語は字で切れるようにする（Google も字で切る）
-      const parts = tw > avail + FIT && cs.length > 1 && s.trim() ? cs.map((x) => [x]) : [cs];
-      for (const p of parts) {
+      const parts = over(tw, tk) && cs.length > 1 && s.trim() ? cs.map((x) => [x]) : [cs];
+      parts.forEach((p, j0) => {
         const pieces: Piece[] = p.map((x) => ({ text: x.c, st: r.st, family: x.f, weight: x.weight, w: x.w }));
         pieces.forEach((q, j) => kr.set(q, p[j]!.k));
-        toks.push({ pieces, w: p.reduce((a, x) => a + x.w, 0), space: !s.trim(), head: p[0]!.c, tail: p[p.length - 1]!.c, kr: p[p.length - 1]!.k });
-      }
+        toks.push({ pieces, w: p.reduce((a, x) => a + x.w, 0), k: p.reduce((a, x) => a + x.k, 0), space: !s.trim(), head: p[0]!.c, tail: p[p.length - 1]!.c, kr: p[p.length - 1]!.k, brk: parts.length > 1 && j0 === 0 });
+      });
     }
   }
   const lines: Tok[][] = [[]];
-  let cur = 0, soft = false; // soft: 折り返して始めた行（先頭の空白は描かない）
+  let cur = 0, curK = 0, soft = false; // soft: 折り返して始めた行（先頭の空白は描かない）
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i];
-    if (!t) { lines.push([]); cur = 0; soft = false; continue; }
+    if (!t) { lines.push([]); cur = curK = 0; soft = false; continue; }
     const ln = lines[lines.length - 1]!;
-    if (!t.space && cur > 0 && cur + t.w - t.kr > avail + FIT) {
+    if (!t.space && cur > 0 && ((t.brk && ln.some((q) => !q.space && !NO_END.has(q.tail))) || over(cur + t.w - t.kr, curK + t.k - t.kr))) {
       // 行頭に置かない字の前・行末に置かない字の後では切らず、切れる所まで戻って次の行に送る。戻れなければその場で切る
       const head = (k: number) => (k === ln.length ? t : ln[k]!).head;
       let k = ln.length;
@@ -134,19 +142,21 @@ function wrap(faces: Faces, runs: Run[], avail: number): Piece[][] {
       const next = [...ln.splice(k || ln.length), t];
       while (next[0]!.space) next.shift();
       // 禁則で送った字が語の場所を狭めたときは、語を字ごとに戻して次の行で判定し直す
-      if (next.reduce((a, x) => a + x.w, 0) - t.kr > avail + FIT && t.pieces.length > 1) {
+      if (over(next.reduce((a, x) => a + x.w, 0) - t.kr, next.reduce((a, x) => a + x.k, 0) - t.kr) && t.pieces.length > 1) {
         next.pop();
-        toks.splice(i, 1, ...t.pieces.map((p) => ({ pieces: [p], w: p.w, space: false, head: p.text, tail: p.text, kr: kr.get(p)! })));
+        toks.splice(i, 1, ...t.pieces.map((p) => ({ pieces: [p], w: p.w, k: kr.get(p)!, space: false, head: p.text, tail: p.text, kr: kr.get(p)! })));
         i--;
       }
       lines.push(next);
       cur = next.reduce((a, x) => a + x.w, 0);
+      curK = next.reduce((a, x) => a + x.k, 0);
       soft = true;
       continue;
     }
     if (soft && cur === 0 && t.space) continue;
     ln.push(t);
     cur += t.w;
+    curK += t.k;
   }
   return lines.map((ln) => {
     const out: Piece[] = [], ps = ln.flatMap((t) => t.pieces);

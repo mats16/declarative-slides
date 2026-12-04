@@ -1,0 +1,163 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 9",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "ネットワークに",
+     "x": 0,
+     "y": 0,
+     "w": 1.0048,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングから",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.0636,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクに",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.1698,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "notebook で Azure の",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.8894,
+     "size": 10,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログ パイプライン モニタリング オーケストレーションは クラスターはプラットフォーム モニタリング コンピューティング",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.501,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "and と プライベートリンクに",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.263,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "latency に streaming の pipeline の serverless は",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.605,
+     "size": 12,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "一か所に",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.715,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.608,
+     "size": 20,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "夜間の",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.441,
+     "size": 14,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.1587,
+     "size": 14,
+     "align": "right",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "集計を来月までに集計を終える。集計を費用を",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.367,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "残る。まとめる。監査の口座に共有する。まとめる。夜間の来月までに夜間の自社の",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.784,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "社内の数分で終える。費用を集計を分けて「本番環境」の見直す（2 回目）。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.655,
+     "size": 11,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "review から workspace を ストリーミングをdashboard の オーケストレーションに",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.9662,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "catalog with",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.988,
+     "size": 14,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 1",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "WAVE で レイテンシーの",
+     "x": 0,
+     "y": 0,
+     "w": 1.435,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通信は夜間の",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.753,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションに",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.103,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "**クラスターから** **build の** WAVE を",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.722,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスをcatalog は データウェアハウスとthe に",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.755,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "記録を自社の残る。自社の口座に",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.992,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントは",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.5402,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォーム セキュリティ",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.483,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションと",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.208,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "move with",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 0.7478,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "データは利用者の",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.901,
+     "size": 18,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "Tableau に API と",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.058,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理の口座に夜間の道だけを一か所に処理の「本番環境」の",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.833,
+     "size": 9,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースを",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.0479,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "region は Tableau の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 0.7876,
+     "size": 11,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.1514,
+     "size": 14,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

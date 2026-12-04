@@ -1,0 +1,160 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 18",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で。",
+     "x": 0,
+     "y": 0,
+     "w": 1.904,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクは",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.37,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーション",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.214,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "費用を残る。",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.979,
+     "size": 9,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースレイテンシー ガバナンスに ガバナンスで",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.057,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "セキュリティモニタリング",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.406,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションと オーケストレーションネットワークは",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.644,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "処理の通り、まとめる。「本番環境」の速さを通り、部署ごとに利用者の",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.999,
+     "size": 10,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "処理の管理する。分けて設定を一か所に集計を権限は費用を通り、保つ。",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.584,
+     "size": 12,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.841,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "部署ごとに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.068,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "move で data に アプリケーションにスループットで",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.689,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "fast",
+     "x": 0,
+     "y": 3.563,
+     "w": 0.921,
+     "size": 16,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューマテリアライズドビュー",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.5291,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "まとめる。権限は記録を来月までに部署ごとに数分で社内の見直す（2 回目）。",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.073,
+     "size": 9,
+     "bold": true,
+     "align": "right",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "secure cost simple keep and every to AWS with dashboard Python",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.6273,
+     "size": 12,
+     "align": "right",
+     "spacing": 125
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 21",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 0,
+     "y": 0,
+     "w": 1.857,
+     "size": 12,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "通り、数分で",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.21,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "team を **serverless に**",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.884,
+     "size": 12,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "通り、残る。決めて抑えながら、処理の権限は口座に口座に夜間の共有する。数分で半分に自社の見直す（2 回目）。権限は口座に費用をデータは移行計画を集計を",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.738,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "**and から** with を **move を** アプリケーションをlakehouse から",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.424,
+     "size": 10,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "streaming serverless API latency, access catalog",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 0.8478,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 %",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.234,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "for, warehouse Delta warehouse",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.58,
+     "size": 10,
+     "bold": true,
+     "align": "center",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスのパイプラインで",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.857,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "セキュリティに**cluster から**",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.131,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "共有する。自社の通り、まとめる。集計を夜間の残る。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.667,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "to dashboard",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.557,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワークにworkspace で オーケストレーションと",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.636,
+     "size": 12,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "Azure から streaming は クラスターで",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.449,
+     "size": 12,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "API build keep, and WAVE pipeline lakehouse",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.343,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "catalog catalog simple Spark cluster platform fast catalog throughput",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.61,
+     "size": 11
+    }
+   ]
+  }
+ ]
+}

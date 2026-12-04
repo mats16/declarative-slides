@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 5",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "集計を移行計画を権限は保つ。集計をまとめる。",
+     "x": 0,
+     "y": 0,
+     "w": 2.569,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "設定を保つ。設定を",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.907,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "権限は利用者のデータは通信は",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.557,
+     "size": 14,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "残る。分けて監査の費用を残る。見直す（2 回目）。移行計画を",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.255,
+     "size": 9,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "利用者の保つ。終える。通り、通り、",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.443,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "the, Spark WAVE latency review Azure serverless, the",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.6486,
+     "size": 9,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.358,
+     "size": 14,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データは「本番環境」の一か所に数分で利用者の数分で",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.065,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "集計をまとめる。利用者の",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.168,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "WAVE の クラスターを",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.854,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "サーバーレス",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.252,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "for Spark catalog",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.397,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.119,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイント",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 0.9821,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "共有する。抑えながら、",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.717,
+     "size": 18,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円。",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.192,
+     "size": 18,
+     "spacing": 125
+    }
+   ]
+  }
+ ]
+}

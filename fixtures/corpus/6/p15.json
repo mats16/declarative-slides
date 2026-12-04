@@ -1,0 +1,166 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 15",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "network",
+     "x": 0,
+     "y": 0,
+     "w": 1.463,
+     "size": 16,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンク",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.3654,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウス",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.068,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "pipeline で",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.0443,
+     "size": 11,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "every に ガバナンスとkeep と",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.993,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースを",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.698,
+     "size": 18,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "Tableau keep for of, throughput",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.3083,
+     "size": 10,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.176,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "分けてまとめる。数分で利用者の",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.061,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングとモニタリングに",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.1691,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "集計をまとめる。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.403,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "半分に記録を残る。夜間の権限は部署ごとに権限は集計を道だけを保つ。決めて速さを",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.712,
+     "size": 9,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログとSpark から streaming に",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.064,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "keep fast",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 0.965,
+     "size": 18,
+     "bold": true,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "simple で コンピューティングは",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.9083,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "集計を監査の自社の決めて夜間の半分に社内の口座に来月までに",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.257,
+     "size": 12
+    }
+   ]
+  }
+ ]
+}

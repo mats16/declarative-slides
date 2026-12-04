@@ -1,0 +1,159 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 3",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "処理時間を 45",
+     "x": 0,
+     "y": 0,
+     "w": 1.2,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "model data simple",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.344,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "集計を通信は",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.079,
+     "size": 11,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "serverless AWS for Spark",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.878,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスで チェックポイントに ストリーミング",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.618,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "data は カタログにセキュリティに",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.234,
+     "size": 14,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "管理する。道だけを社内の見直す（2 回目）。処理の保つ。自社の社内の速さを来月までに一か所に設定を",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.072,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。応答は 99.9 % の月で 120 ms 以下、",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.923,
+     "size": 9,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.141,
+     "size": 14,
+     "align": "right",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下、処理時間を 45 分から 6 分に。",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.272,
+     "size": 10,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 0.915,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "network から",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.0174,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "分けて速さを残る。抑えながら、分けて移行計画を",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.962,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下、売上は前年比 +12.5 % で 3,200 万円。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.524,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で。",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.548,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.624,
+     "size": 16,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

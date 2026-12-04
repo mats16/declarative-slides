@@ -1,0 +1,59 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 18",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 0,
+     "y": 0,
+     "w": 3.6314,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 3.931,
+     "y": 0,
+     "w": 3.6279,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 1.1,
+     "w": 5.9793,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 2.2,
+     "w": 5.9758,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 3.3,
+     "w": 5.9724,
+     "size": 24,
+     "bold": true
+    }
+   ]
+  }
+ ]
+}

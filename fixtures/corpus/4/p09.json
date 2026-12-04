@@ -1,0 +1,168 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 9",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "残る。夜間の保つ。社内の数分で監査のデータは道だけを費用を自社の",
+     "x": 0,
+     "y": 0,
+     "w": 1.719,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "まとめる。夜間の",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.278,
+     "size": 10,
+     "bold": true,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse Azure warehouse",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.0269,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Tableau の warehouse は",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.674,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "pipeline を throughput と",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.462,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "残る。",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.218,
+     "size": 16,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "jobs, Azure fast, warehouse Azure",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.3613,
+     "size": 11,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "jobs の cost から",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.26,
+     "size": 10,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "WAVE に ガバナンスと",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.097,
+     "size": 14,
+     "align": "center",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "利用者の一か所に自社の半分に",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.684,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "通り、設定を集計を部署ごとに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.334,
+     "size": 11,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "ノートブックで",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.3558,
+     "size": 20,
+     "bold": true,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "catalog",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.3292,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "data の データウェアハウスは",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.177,
+     "size": 20,
+     "align": "right",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "カタログとチェックポイントパイプラインノートブックに",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.6644,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "スループットを",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.747,
+     "size": 14,
+     "spacing": 115,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,167 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 17",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "**and の** ワークスペースと**モニタリングは** プライベートリンクとof から ワークスペースの",
+     "x": 0,
+     "y": 0,
+     "w": 2.435,
+     "size": 11,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "catalog serverless keep network Delta Python Tableau serverless lakehouse pipeline fast",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.852,
+     "size": 11,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "利用者の処理の権限は管理する。集計を処理の記録をデータは設定を",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.478,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "クラスターから",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.245,
+     "size": 12,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.754,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "数分で残る。部署ごとに費用を",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.129,
+     "size": 16,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "道だけを",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.865,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に、",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.473,
+     "size": 10,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "move with query latency secure platform for dashboard",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.8692,
+     "size": 10,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "model で コンピューティングの",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.0492,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "自社の半分にまとめる。権限は処理の自社の",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.138,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "workspace pipeline for for move keep",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.4862,
+     "size": 12,
+     "spacing": 125,
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスはdata に サーバーレスに",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.3998,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "残る。「本番環境」の社内のまとめる。共有する。終える。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.669,
+     "size": 11,
+     "align": "right",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "半分に終える。移行計画を通信は速さを処理の数分で",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.53,
+     "size": 10,
+     "bold": true,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "道だけを保つ。",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.499,
+     "size": 14,
+     "spacing": 150
+    }
+   ]
+  }
+ ]
+}

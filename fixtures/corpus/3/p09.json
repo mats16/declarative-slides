@@ -1,0 +1,159 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 9",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "jobs で **プライベートリンクは**",
+     "x": 0,
+     "y": 0,
+     "w": 1.201,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Azure を アプリケーションにネットワークのアプリケーションを",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.788,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングノートブックと ネットワーク ストリーミング ネットワーク",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.2054,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "pipeline pipeline the query keep catalog SQL pipeline simple private the",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.3448,
+     "size": 9,
+     "spacing": 125,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "secure platform",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.279,
+     "size": 11,
+     "bold": true,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスター",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.64,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "設定を記録を通信は利用者の社内の分けて集計を通信は",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.822,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "data の with に パイプラインにbuild に",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.228,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "catalog",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.629,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "API region for lakehouse of the",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.665,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "every latency SQL",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.1228,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "Tableau から サーバーレスとsecure に クラスターとteam を",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.267,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.59,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "every の",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.385,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "notebook と",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.4123,
+     "size": 18,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "社内の保つ。費用を",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.396,
+     "size": 18,
+     "bold": true
+    }
+   ]
+  }
+ ]
+}

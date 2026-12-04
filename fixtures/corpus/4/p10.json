@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 10",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "残る。処理の",
+     "x": 0,
+     "y": 0,
+     "w": 2.542,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.464,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**ガバナンスを**",
+     "x": 6.05,
+     "y": 0,
+     "w": 0.955,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "API Spark workspace and serverless SQL AWS cost the streaming Azure private",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.8733,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**pipeline を** **ワークスペースは**",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.139,
+     "size": 10,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "管理する。分けて「本番環境」の一か所に",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.65,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "移行計画を通信は部署ごとに",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 0.955,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "応答は",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.324,
+     "size": 18,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "決めて処理の夜間の抑えながら、抑えながら、残る。通信はデータは数分で利用者の利用者の速さを社内の通り、",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.158,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.183,
+     "size": 24,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームを",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.099,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "dashboard warehouse governance",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.671,
+     "size": 9,
+     "align": "center",
+     "spacing": 115,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta を セキュリティからデータウェアハウスはmove は レイテンシーは",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.775,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "保つ。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.404,
+     "size": 24,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "WAVE Delta every cluster review streaming",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.5676,
+     "size": 10,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下、",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.237,
+     "size": 12,
+     "spacing": 150
+    }
+   ]
+  }
+ ]
+}

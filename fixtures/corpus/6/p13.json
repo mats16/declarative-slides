@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 13",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。",
+     "x": 0,
+     "y": 0,
+     "w": 1.236,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "fast jobs WAVE",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.84,
+     "size": 16,
+     "align": "center",
+     "spacing": 150,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.196,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "パイプラインでteam と simple を platform と",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.651,
+     "size": 9,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "and review catalog jobs data every AWS Unity",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.3147,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーション チェックポイントからプラットフォーム",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.154,
+     "size": 10,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "SQL の パイプラインに",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.3708,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "保つ。記録を",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.067,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションは",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.071,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "ノートブックと",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.394,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "keep を lakehouse から",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.372,
+     "size": 14,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "スループット パイプライン プラットフォームとマテリアライズドビューに",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.051,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "of keep region",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.979,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスターはpipeline に セキュリティにアプリケーションにスループットのdashboard に ネットワークとプラットフォームの",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.584,
+     "size": 11,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "dashboard streaming",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.19,
+     "size": 9,
+     "align": "right",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "serverless and throughput move keep AWS the governance catalog private",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.6086,
+     "size": 12
+    }
+   ]
+  }
+ ]
+}

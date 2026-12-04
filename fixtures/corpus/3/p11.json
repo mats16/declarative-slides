@@ -1,0 +1,163 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 11",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "オーケストレーションの",
+     "x": 0,
+     "y": 0,
+     "w": 2.134,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワークチェックポイントチェックポイントで データウェアハウスを",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.095,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "まとめる。",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.74,
+     "size": 16,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下、",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.487,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "権限は抑えながら、",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.556,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "data の",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.567,
+     "size": 18,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "review, network",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.713,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下。応答は 99.9 % の月で 120 ms 以下。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.837,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "記録を数分で通り、分けて",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.259,
+     "size": 20,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "workspace simple network query warehouse and keep data",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.052,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "dashboard",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.571,
+     "size": 18,
+     "bold": true,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "共有する。通り、終える。まとめる。",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.102,
+     "size": 11,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "cluster を",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.697,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "見直す（2 回目）。道だけを口座に半分に",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.767,
+     "size": 18,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "Azure catalog",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 0.998,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の見直す（2 回目）。",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.511,
+     "size": 12,
+     "spacing": 125
+    }
+   ]
+  }
+ ]
+}

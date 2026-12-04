@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 14",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "team に ストリーミングを",
+     "x": 0,
+     "y": 0,
+     "w": 1.721,
+     "size": 16,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "access cluster throughput fast WAVE warehouse,",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.6811,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "口座に移行計画を共有する。集計を",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.975,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティのノートブックとガバナンスで",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.138,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "the の クラスターでthroughput は サーバーレスを",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.544,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "見直す（2 回目）。残る。利用者の通信は速さをデータは夜間の「本番環境」の道だけを",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.274,
+     "size": 9,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "パイプラインでgovernance から",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.582,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "to, Spark team",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.015,
+     "size": 18,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "and に private は ストリーミングに",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.116,
+     "size": 10,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "ノートブックの",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.7317,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "AWS は ノートブックを",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.07,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "dashboard platform Tableau every move notebook notebook, SQL API streaming",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.573,
+     "size": 12,
+     "align": "right",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "every に region の レイテンシーはand から",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.3,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーにクラスターのteam で ワークスペースをマテリアライズドビューに",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.745,
+     "size": 12,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "ストリーミング",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.688,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォーム",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.725,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

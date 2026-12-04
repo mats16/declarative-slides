@@ -1,0 +1,68 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 20",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 0,
+     "w": 5.955,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 1.1,
+     "w": 5.9515,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 2.2,
+     "w": 5.9481,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 3.3,
+     "w": 5.9446,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 6.245,
+     "y": 3.3,
+     "w": 1.9591,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 8.504,
+     "y": 3.3,
+     "w": 1.9556,
+     "size": 24,
+     "mono": true
+    }
+   ]
+  }
+ ]
+}

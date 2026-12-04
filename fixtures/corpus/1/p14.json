@@ -1,0 +1,166 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 14",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "WAVE",
+     "x": 0,
+     "y": 0,
+     "w": 0.974,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）。",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.133,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "レイテンシー",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.003,
+     "size": 18,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.271,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "1 日",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.186,
+     "size": 20,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスパイプラインクラスター カタログノートブックオーケストレーション",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.1989,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングでアプリケーションをregion で クラスターからスループットに",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.05,
+     "size": 11,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "WAVE",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.257,
+     "size": 18,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントから",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.501,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通り、道だけを来月までに残る。終える。来月までに",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.194,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "keep keep serverless keep every move build jobs",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.8183,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ、1 日 8 億件のイベントを 0.2 秒で。費用は月 ¥480,000（税別） 処理時間を 45 分から 6 分に",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.658,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.29,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "スループットとサーバーレスと",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.1302,
+     "size": 9,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューとストリーミングから",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.3102,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクは",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.328,
+     "size": 11,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

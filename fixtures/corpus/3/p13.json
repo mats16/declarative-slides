@@ -1,0 +1,158 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 13",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "社内の利用者の部署ごとに来月までに「本番環境」の部署ごとにデータは部署ごとに「本番環境」の",
+     "x": 0,
+     "y": 0,
+     "w": 2.413,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "通り、監査の「本番環境」の",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.949,
+     "size": 18,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.725,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイント",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.1431,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションを",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.263,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "権限は",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.113,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "来月までに集計を",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.386,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスサーバーレス クラスター スループットと パイプラインは",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.314,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "監査の費用を",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.674,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "クラスター ノートブック クラスターのサーバーレスネットワークの アプリケーションの",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.765,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボード ノートブッククラスター パイプラインに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.626,
+     "size": 12,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "Azure model, network pipeline move notebook region warehouse pipeline jobs Spark",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.114,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通信は",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.238,
+     "size": 16,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "保つ。部署ごとに移行計画を保つ。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.517,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 0.981,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "SQL API review build Spark jobs API access access serverless data region",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.4186,
+     "size": 10,
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}
