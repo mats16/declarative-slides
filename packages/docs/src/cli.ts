@@ -12,7 +12,7 @@ import { compareSkeleton, conform, fidelity, skeleton, textOf } from "./check.ts
 import type { Doc } from "./doc.ts";
 import { build, builtFonts, exportDoc, newDoc } from "./google.ts";
 import { lintDoc, RULES, type Diagnostic } from "./lint.ts";
-import { fromMd, readMd, type MdOpts } from "./md.ts";
+import { fromMd, omitMeta, readMd, type MdOpts } from "./md.ts";
 import { API_VERSION, DEFAULT_NOTE, readTheme, STANDARD, themeIndex } from "./theme.ts";
 
 const USAGE = `usage: d2docs <コマンド> [引数]
@@ -84,12 +84,8 @@ function init(path: string): void {
   const { head: front, body } = readMd(path);
   if (front === null) throw new OdError(`${path} の先頭に --- で挟んだ頭がない`);
   const name = basename(dirname(resolve(path)));
-  let keep = true;
-  const head = front.split("\n").filter((x) => {
-    if (!x.startsWith(" ")) keep = !/^(name|source|skeleton_ok|template)\s*:/.test(x);
-    return keep;
-  });
-  writeFileSync("doc.md", `---\nname: <資料名>\ntemplate: ${name}\n${head.join("\n")}\n---\n${body}`);
+  const head = omitMeta(front, ["name", "source", "skeleton_ok", "template"]);
+  writeFileSync("doc.md", `---\nname: <資料名>\ntemplate: ${name}\n${head}\n---\n${body}`);
   say("doc.md を作った。name: を直し、本文の [ ] の札と > <担当: …> の注記を中身に置き換える");
 }
 

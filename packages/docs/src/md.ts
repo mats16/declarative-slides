@@ -33,21 +33,43 @@ function dimensions(text: string, multiple = false): [string, number[] | null] {
 
 export type Meta = Record<string, string | string[]>;
 
+function* metaLines(head: string) {
+  let key: string | null = null;
+  for (const line of head.split("\n")) {
+    if (!line.trim() || line.trimStart().startsWith("#")) {
+      yield { line, key: null, item: false };
+      continue;
+    }
+    const item = line.trimStart().startsWith("- ") && !!key;
+    if (!item) key = line.split(":", 1)[0]!.trim();
+    yield { line, key, item };
+  }
+}
+
 /** front matter の「名前: 値」と、その下の「  - 値」の並び（YAML の一部だけ）。 */
 export function metaOf(head: string): Meta {
   const m: Meta = {};
-  let key: string | null = null;
-  for (const ln of head.split("\n")) {
-    if (!ln.trim() || ln.trimStart().startsWith("#")) continue;
-    if (ln.trimStart().startsWith("- ") && key) {
+  for (const { line: ln, key, item } of metaLines(head)) {
+    if (key === null) continue;
+    if (item) {
       m[key] = [...((m[key] || []) as string[]), ln.trimStart().slice(2).trim()];
     } else {
       const i = ln.indexOf(":");
-      key = (i < 0 ? ln : ln.slice(0, i)).trim();
       m[key] = (i < 0 ? "" : ln.slice(i + 1)).replace(/\s+#\s.*$/u, "").trim().replace(/^"+|"+$/g, ""); // 行末の「  # 覚え書き」は値に入れない
     }
   }
   return m;
+}
+
+/** 解釈したキーと項目を外す。コメントはキーの途中や複数行にも置けるので、原文の行では判定しない。 */
+export function omitMeta(head: string, keys: string[]): string {
+  const parts = head.split(/(<!--.*?-->)/gs);
+  const drop = [...metaLines(parts.filter((_, i) => i % 2 === 0).join(""))].map(({ key }) => key !== null && keys.includes(key));
+  let line = 0;
+  return parts.map((part, i) => i % 2 ? part : part.split("\n").map((text, j) => {
+    if (j) line++;
+    return drop[line] ? "" : text;
+  }).join("\n")).join("");
 }
 
 /** 頭はコメントを除いて解釈し、テンプレートを写すために頭と本文の原文も返す。 */

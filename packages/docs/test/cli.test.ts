@@ -3,12 +3,12 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { OdError } from "@od/core/errors";
 import { net } from "dslides/google";
 import { main as dslides } from "../../slides/src/cli.ts";
 import { isDoc, main } from "../src/cli.ts";
-import { fromMd } from "../src/md.ts";
+import { fromMd, readMd } from "../src/md.ts";
 import { fakeApi } from "./fake.ts";
 
 const realNet = { ...net };
@@ -153,14 +153,19 @@ describe("CLI", () => {
   });
 
   test("init は振り分けが読める区切りを受け入れ、頭と本文の注記を残す", () => {
-    const metadata = "apiVersion: docs/v1\nname: x\nsource: original\nskeleton_ok:\n  - 要旨: 確認済み\n";
+    const metadata = [
+      "apiVersion: docs/v1\nname: x\nsource: original\nskeleton_ok:\n  - 要旨: 確認済み\n",
+      "apiVersion: docs/v1\n<!-- 題 -->name: x\n<!-- 出典 -->source: original\n<!-- 型 -->template: old\n<!-- 差 -->skeleton_ok:\n<!-- 項目 -->  - 要旨: 確認済み\n",
+      "apiVersion: docs/v1\nna<!-- 題の途中 -->me: x\nsou<!-- 複数行\n---\nの注記 -->rce: original\ntemplate: old <!-- 行末 -->\nskeleton_ok:\n\n# 差の注記\n<!-- リストの注記 -->\n- 要旨: 確認済み\n",
+      "apiVersion: docs/v1\n  name: x\n\tsource: original\n template: old\n skeleton_ok:\n\t- 要旨: 確認済み\nname: 最後の題\n",
+    ].map((head) => head + "custom: 値<!-- 保持する値の注記 -->\ncustom_list:\n<!-- 保持するリストの注記 -->  - 項目\n");
     const body = "<!-- 書き手への注記\n---\nここも残す -->\n本文\n";
-    const templates = [
+    const templates = metadata.flatMap((metadata) => [
       `---<!-- 頭 -->\n${metadata}---\n${body}`,
       `---\n${metadata}---<!-- 頭の終わり -->\n${body}`,
       `---\n${metadata}---<!-- 頭の終わり\n複数行の注記 -->\n${body}`,
       `---\n${metadata}# 頭の注記\n<!-- 頭の注記\n---\nここも残す -->\n---\n${body}`,
-    ];
+    ]);
     for (const template of templates) {
       const d = work(), path = join(d, "template.md");
       try {
@@ -170,9 +175,11 @@ describe("CLI", () => {
         expect(r.status).toBe(0);
         const output = join(d, "doc.md"), doc = fromMd(output);
         expect(isDoc(output)).toBe(true);
-        expect(doc.meta.source).toBeUndefined();
-        expect(doc.meta.skeleton_ok).toBeUndefined();
-        expect(readFileSync(output, "utf8")).toContain(body);
+        const { name, source, skeleton_ok, template: oldTemplate, ...retained } = readMd(path).meta;
+        expect(doc.meta).toEqual({ ...retained, name: "<資料名>", template: basename(d) });
+        const generated = readFileSync(output, "utf8");
+        expect(generated).toContain(body);
+        for (const comment of readMd(path).head!.matchAll(/<!--.*?-->/gs)) expect(generated).toContain(comment[0]);
         if (template.includes("# 頭の注記")) {
           expect(readFileSync(output, "utf8")).toContain("# 頭の注記");
           expect(readFileSync(output, "utf8")).toContain("<!-- 頭の注記\n---\nここも残す -->");
