@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // dslides の CLI。JSON のページを解いて、手元に描く（SVG・WebP・index.html）か、Google Slides に組む。
 import { existsSync, readFileSync, watch, writeFileSync, mkdirSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { version } from "../package.json";
 import { serializedRebuild } from "./rebuild.ts";
@@ -37,7 +39,7 @@ const USAGE = `usage: dslides <コマンド> [引数]
     requests <deck.json>                      Google Slides の batchUpdate の要求
     render <deck.json> [--size large|medium|small] [--pages 3,5] (--out <フォルダ> | --base64)
     html <deck.json> [--out <フォルダ>]       JSON・JS・書体を埋め込んだ index.html を 1 つ書く
-    serve <deck.json> [--port 8080]           JSON が変わったら描き直すページを開く
+    serve <deck.json> [--port 8080] [--no-open]   JSON が変わったら描き直すページをブラウザーで開く（--no-open は URL を出すだけ）
     upgrade <ファイル>…                       raw を形のキーに書き換える（組む要求が変わらなければ保存）
     upgrade --v2 <deck.json> [<テーマのファイル>…]   slides/v2 に書き換える（組む要求が変わらないことを確かめてから書く）
   Google（トークンは GOOGLE_OAUTH_ACCESS_TOKEN か、GOOGLE_APPLICATION_CREDENTIALS・gcloud の ADC）:
@@ -65,7 +67,7 @@ const USAGE = `usage: dslides <コマンド> [引数]
   文書: 頭に apiVersion: docs/v1 と書いた doc.md を渡すと、d2docs のコマンド（new・build・check・init）として動く`;
 
 type Args = { pos: string[]; flags: Map<string, string[]>; bools: Set<string> };
-const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--v2", "--text"]);
+const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--v2", "--text", "--no-open"]);
 const OPTIONAL = new Set(["--from-base"]);
 
 function parse(argv: string[]): Args {
@@ -317,7 +319,7 @@ async function serve(a: Args): Promise<void> {
     timer = setTimeout(make, 150);
   });
   const port = Number(one(a, "--port") ?? 8080);
-  createServer((req, res) => {
+  const server = createServer((req, res) => {
     if (req.url === "/events") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
       clients.add(res);
@@ -329,7 +331,18 @@ async function serve(a: Args): Promise<void> {
       res.writeHead(error ? 500 : 200, { "content-type": "text/html; charset=utf-8" });
       res.end(error ? `<pre>${error.replace(/[<&]/g, (c) => (c === "<" ? "&lt;" : "&amp;"))}</pre><script src="/reload.js"></script>` : page);
     }
-  }).listen(port, "127.0.0.1", () => console.error(`http://127.0.0.1:${port}/ （${file} を見張る）`));
+  });
+  server.listen(port, "127.0.0.1", () => {
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+    console.error(`${url} （${file} を見張る）`);
+    if (!a.bools.has("--no-open")) openBrowser(url);
+  });
+}
+
+/** 画面のない環境では開けないので、失敗は捨てる（URL は出してある）。 */
+function openBrowser(url: string): void {
+  const [cmd, args]: [string, string[]] = process.platform === "darwin" ? ["open", [url]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : ["xdg-open", [url]];
+  spawn(cmd, args, { stdio: "ignore", detached: true }).on("error", () => {}).unref();
 }
 
 if (import.meta.main ?? process.argv[1] === new URL(import.meta.url).pathname)

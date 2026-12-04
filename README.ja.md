@@ -43,7 +43,7 @@ dslides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "
 dslides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける。書体は使う字だけの WOFF2）
 dslides template save <テンプレートの URL> --out tpl                # masters・layouts と装飾の画像を保存する
 dslides render deck.json --copyright … --template tpl --out render  # 保存したテンプレートで、表紙・扉の装飾まで手元で描く
-dslides serve deck.json --copyright …                            # JSON を直すたびに描き直す
+dslides serve deck.json --copyright …                            # ブラウザーで開き、JSON を直すたびに描き直す（--no-open は URL を出すだけ）
 dslides build <Google Slides の URL> deck.json --copyright …     # 変わったページだけを組む
 dslides thumbnails <Google Slides の URL> --size large --lossless --out img
 dslides compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
