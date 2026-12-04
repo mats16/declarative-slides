@@ -45,7 +45,7 @@ test("raw の色を昇格すると、使い方の名前で書く", async () => {
   ] }));
   const before = await loadDeck(file, opts);
   expect(await upgradeRaw([file], opts, () => {})).toBe(3);
-  expect(JSON.parse(readFileSync(file, "utf8")).body).toEqual([{ type: "card", text: "本文", fill: "PANEL", line: "RULE" }, { type: "text", text: "文字", color: "ACCENT" }]);
+  expect(JSON.parse(readFileSync(file, "utf8")).body).toEqual([{ type: "card", text: "本文", fill: "PANEL", borderColor: "RULE" }, { type: "text", text: "文字", color: "ACCENT" }]);
   expect((await loadDeck(file, opts)).requests).toEqual(before.requests);
 });
 
@@ -98,10 +98,36 @@ test("テーマの pageLayouts・footer とページの pageLayout・areas・bac
   writeFileSync(join(d, "lay.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "theme", footer: { pageNumber: { x: 11.5 } }, pageLayouts: { photo: { extends: "page", areas: { a: { x: 0, y: 0, w: 6, h: 6 } } } } }));
   const img = join(root, "fixtures/assets/gcp/bigquery.png");
   const page = (color: string) => ({ apiVersion: "slides/v2", kind: "page", type: "page", title: "見出し", pageLayout: "photo", areas: { a: [{ type: "image", src: img }] },
-    background: { image: img, overlay: { color, opacity: 0.5 } } });
+    background: { src: img, overlay: { color, opacity: 0.5 } } });
   const o = { ...opts, theme: "lay", themeFiles: [join(d, "lay.json")] };
   const inverse = await loadDeck(page("INVERSE"), o), accent = await loadDeck(page("ACCENT"), o);
   expect(inverse.requests).not.toEqual(accent.requests);
   await expect(loadDeck(page("NAVY"), o)).rejects.toThrow("古い名前。INVERSE と書く");
   expect(readTheme(join(d, "lay.json")).footer).toEqual({ pageNumber: { x: 11.5 } });
+});
+
+test("改名する前のキーと型は、新しい名前を添えて止める", async () => {
+  const page = (o: object) => loadDeck([{ apiVersion: "slides/v2", kind: "page", title: "t", ...o }], opts);
+  for (const [el, want] of [
+    [{ type: "text", text: "a", size: 14 }, "（text）.size: fontSize に変わった"],
+    [{ type: "text", text: "a", para_gap: 4 }, "（text）.para_gap: paragraphGap に変わった"],
+    [{ type: "card", head: "a", border_left_color: "ACCENT" }, "（card）.border_left_color: borderLeftColor に変わった"],
+    [{ type: "card", head: "a", items: [["a", "b"]], step: 0.5 }, "（card）.step: itemGap に変わった"],
+    [{ type: "stat", value: "1", label: "a" }, "（stat）.label: caption に変わった"],
+    [{ type: "bars", items: [["a", 1]], hot: [1] }, "（bars）.hot: highlight に変わった"],
+    [{ type: "bars", items: [["a", 1]], line: { values: [1] } }, "（bars）.line: lineChart に変わった"],
+    [{ type: "gantt", cols: ["1 月"], rows: [{ head: "a" }] }, "（gantt）.cols: periods に変わった"],
+    [{ type: "grid", cols: 2, items: [{ type: "text", text: "a" }] }, "（grid）.cols: columns に変わった"],
+    [{ type: "icon", name: "tabler:cloud" }, "（icon）.name: icon に変わった"],
+    [{ type: "num", n: 1 }, "（num）.n: num に変わった"],
+    [{ type: "list", items: ["a"], fill: "ACCENT" }, "（list）.fill: markFill に変わった"],
+    [{ type: "table", rows: [["a"]], first_col: false }, "（table）.first_col: headerColumn に変わった"],
+    [{ type: "label", text: "GA" }, "type label は tag に変わった"],
+  ] as const) await expect(page({ body: [el] })).rejects.toThrow(want);
+  await expect(page({ band: "結論" })).rejects.toThrow("（page）.band: takeaway に変わった");
+  await expect(page({ type: "cover", kicker: "k", sub: "s" })).rejects.toThrow("（cover）.sub: subtitle に変わった");
+  await expect(page({ type: "slide" })).rejects.toThrow("type slide は blank に変わった");
+  await expect(page({ type: "blank", bg: "INVERSE" })).rejects.toThrow("（blank）.bg: backgroundColor に変わった");
+  await expect(page({ body: [{ type: "text", text: "a", fill: "PANEL", shape: "round_rectangle" }] })).rejects.toThrow("round-rectangle");
+  await expect(page({ body: [{ type: "gantt", periods: ["1 月"], rows: [{ head: "a", bars: [{ from: 1, to: 1, status: "hot" }] }] }] })).rejects.toThrow("critical");
 });

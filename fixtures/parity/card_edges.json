@@ -1,9 +1,9 @@
 {"apiVersion": "slides/v2", "kind": "page", "title": "カードの左と上の帯", "body": [
  {"type": "row", "items": [
-  {"type": "card", "border_left_color": "ACCENT", "head": "左の帯", "text": "枠の内側に帯を重ねる"},
-  {"type": "card", "border_top_color": "INVERSE", "head": "上の帯", "text": "カードの幅いっぱいに引く"}]},
+  {"type": "card", "borderLeftColor": "ACCENT", "head": "左の帯", "text": "枠の内側に帯を重ねる"},
+  {"type": "card", "borderTopColor": "INVERSE", "head": "上の帯", "text": "カードの幅いっぱいに引く"}]},
  {"type": "row", "items": [
-  {"type": "card", "border_left_color": "ACCENT", "fill": "PANEL", "num": 1, "head": "番号つき", "text": "印があるカードにも使える"},
-  {"type": "card", "border_top_color": "ACCENT", "fill": "INVERSE", "head": "濃い地", "text": "濃い地でも帯を引ける"}]},
- {"type": "card", "border_left_color": "ACCENT", "items": [["間隔つき", "項目ごとに間隔を指定"], ["四角の角", "帯と角丸は併用しない"]], "step": 0.4}
+  {"type": "card", "borderLeftColor": "ACCENT", "fill": "PANEL", "num": 1, "head": "番号つき", "text": "印があるカードにも使える"},
+  {"type": "card", "borderTopColor": "ACCENT", "fill": "INVERSE", "head": "濃い地", "text": "濃い地でも帯を引ける"}]},
+ {"type": "card", "borderLeftColor": "ACCENT", "items": [["間隔つき", "項目ごとに間隔を指定"], ["四角の角", "帯と角丸は併用しない"]], "itemGap": 0.4}
 ]}

@@ -31,7 +31,7 @@
      "text": "業務の DB",
      "shape": "can",
      "fill": "CARD",
-     "line": "MUTED",
+     "borderColor": "MUTED",
      "align": "center",
      "valign": "middle",
      "x": 0.295,
@@ -40,7 +40,7 @@
      "h": 0.75
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "saas",
      "text": "SaaS（CRM）",
      "x": 0.295,
@@ -50,7 +50,7 @@
      "fill": "CARD"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "file",
      "text": "ファイル（CSV）",
      "x": 0.295,
@@ -60,7 +60,7 @@
      "fill": "CARD"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "iot",
      "text": "機器の記録",
      "x": 0.295,
@@ -71,7 +71,7 @@
     },
     {
      "type": "icon",
-     "name": "tabler:broadcast",
+     "icon": "tabler:broadcast",
      "x": 0.344,
      "y": 3.95,
      "size": 0.4,
@@ -80,7 +80,7 @@
     {
      "type": "text",
      "text": "流れで届く",
-     "size": 10,
+     "fontSize": 10,
      "color": "MUTED",
      "x": 0.787,
      "y": 4.07,
@@ -93,10 +93,10 @@
      "y": 0,
      "w": 6.296,
      "h": 4.75,
-     "line": "INVERSE",
+     "borderColor": "INVERSE",
      "dash": true,
-     "weight": 1.25,
-     "shape": "round_rectangle",
+     "borderWidth": 1.25,
+     "shape": "round-rectangle",
      "raw": {"radius": 0.15}
     },
     {
@@ -107,7 +107,7 @@
      "w": 2.951
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "ing",
      "text": "取り込み（一括と流れ）",
      "x": 3.246,
@@ -154,7 +154,7 @@
      "valign": "middle"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "uc",
      "text": "Unity Catalog（権限・系譜・監査）",
      "x": 3.246,
@@ -166,7 +166,7 @@
     {
      "type": "text",
      "text": "どの段の表も同じ権限の決まりで守る",
-     "size": 10,
+     "fontSize": 10,
      "color": "MUTED",
      "align": "center",
      "x": 3.246,
@@ -257,7 +257,7 @@
       1.875
      ],
      "color": "MUTED",
-     "head": false
+     "arrowhead": false
     },
     {
      "type": "arrow",
@@ -270,7 +270,7 @@
       2.675
      ],
      "color": "MUTED",
-     "head": false
+     "arrowhead": false
     },
     {
      "type": "arrow",
@@ -284,7 +284,7 @@
      ],
      "color": "MUTED",
      "dash": true,
-     "head": false
+     "arrowhead": false
     },
     {
      "type": "arrow",

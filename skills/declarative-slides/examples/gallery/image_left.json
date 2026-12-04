@@ -2,4 +2,4 @@
  "kicker": "pageLayout", "title": "左の半分に画像、右に本文",
  "areas": {"image": [{"type": "image", "src": "img/tall.png", "fit": "cover", "alt": "色の帯の縦長の画像"}]},
  "body": [{"type": "list", "items": [{"head": "画像", "text": "areas の image に置き、fit を cover にして領域を埋める"}, {"head": "本文", "text": "右の半分に流れる。image-right なら左右が入れ替わる"}, {"head": "結論バンド", "text": "本文の幅で折り返す"}]}],
- "band": "狭い版面の結論バンドは、短い文にする"}
+ "takeaway": "狭い版面の結論バンドは、短い文にする"}

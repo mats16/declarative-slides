@@ -21,7 +21,7 @@
      "h": 1.0
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "vpn",
      "text": "社内の VPN",
      "x": 0.0,
@@ -42,14 +42,14 @@
      "y": 0,
      "w": 6.493,
      "h": 4.75,
-     "line": "MUTED",
-     "weight": 1,
+     "borderColor": "MUTED",
+     "borderWidth": 1,
      "dash": true
     },
     {
      "type": "text",
      "text": "**自社の AWS の口座**",
-     "size": 11,
+     "fontSize": 11,
      "color": "MUTED",
      "x": 2.509,
      "y": 0.05,
@@ -63,13 +63,13 @@
      "w": 6.001,
      "h": 2.85,
      "fill": "PANEL",
-     "shape": "round_rectangle",
+     "shape": "round-rectangle",
      "raw": {"radius": 0.1}
     },
     {
      "type": "text",
      "text": "**VPC**（10.0.0.0/16）",
-     "size": 11,
+     "fontSize": 11,
      "x": 2.755,
      "y": 0.5,
      "w": 2.951
@@ -81,19 +81,19 @@
      "w": 2.656,
      "h": 2.15,
      "fill": "CARD",
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "プライベート A",
-     "size": 10,
+     "fontSize": 10,
      "color": "MUTED",
      "x": 2.902,
      "y": 1.0,
      "w": 2.459
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "ep",
      "text": "PrivateLink の口",
      "x": 3.001,
@@ -103,7 +103,7 @@
      "fill": "INVERSE"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "nat",
      "text": "出口（NAT）",
      "x": 3.001,
@@ -118,12 +118,12 @@
      "w": 2.656,
      "h": 2.15,
      "fill": "CARD",
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "プライベート B",
-     "size": 10,
+     "fontSize": 10,
      "color": "MUTED",
      "x": 5.853,
      "y": 1.0,
@@ -147,7 +147,7 @@
      "text": "**S3**<br>データの保管",
      "shape": "can",
      "fill": "CARD",
-     "line": "MUTED",
+     "borderColor": "MUTED",
      "align": "center",
      "valign": "middle",
      "x": 5.952,
@@ -156,7 +156,7 @@
      "h": 0.95
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "kms",
      "text": "鍵（KMS）",
      "x": 2.804,
@@ -173,20 +173,20 @@
      "w": 2.784,
      "h": 4.75,
      "fill": "INVERSE",
-     "shape": "round_rectangle",
+     "shape": "round-rectangle",
      "raw": {"radius": 0.12}
     },
     {
      "type": "text",
      "text": "**コントロールプレーン**",
-     "size": 11,
+     "fontSize": 11,
      "color": "ON_INVERSE",
      "x": 9.493,
      "y": 0.1,
      "w": 2.558
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "web",
      "text": "画面",
      "x": 9.592,
@@ -196,7 +196,7 @@
      "fill": "CARD"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "api",
      "text": "REST API",
      "x": 9.592,
@@ -206,7 +206,7 @@
      "fill": "CARD"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "job",
      "text": "ジョブの管理",
      "x": 9.592,
@@ -216,7 +216,7 @@
      "fill": "CARD"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "meta",
      "text": "表の目録",
      "x": 9.592,
@@ -279,7 +279,7 @@
      ],
      "color": "MUTED",
      "label": "暗号化",
-     "label_side": "bottom"
+     "labelSide": "bottom"
     },
     {
      "type": "arrow",
@@ -291,7 +291,7 @@
      "type": "arrow",
      "from": "nat.bottom",
      "to": "kms.top",
-     "head": false,
+     "arrowhead": false,
      "dash": true,
      "color": "RULE"
     }

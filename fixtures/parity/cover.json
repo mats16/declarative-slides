@@ -1,3 +1,3 @@
 {"apiVersion": "slides/v2", "kind": "page", "type": "cover",
- "kicker": "od-slides の見本", "title": "手元の描画を Google にそろえる", "sub": "記法の網羅と、組み合わせた構成図",
+ "kicker": "od-slides の見本", "title": "手元の描画を Google にそろえる", "subtitle": "記法の網羅と、組み合わせた構成図",
  "speakerNotes": "表紙。kicker・title・sub と、左下の社名。"}

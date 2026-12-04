@@ -85,10 +85,10 @@
      "type": "string",
      "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
     },
-    "size": {
+    "fontSize": {
      "type": "number",
      "exclusiveMinimum": 0,
-     "description": "pt"
+     "description": "文字の大きさ（pt）"
     },
     "color": {
      "enum": [
@@ -130,20 +130,20 @@
     "mono": {
      "type": "boolean"
     },
-    "pad": {
+    "padding": {
      "type": "number",
      "minimum": 0,
      "description": "箱の端と文字の間（in）"
     },
-    "spacing": {
+    "lineSpacing": {
      "type": "number",
      "exclusiveMinimum": 0,
-     "description": "行間（%）"
+     "description": "行間（%。100 で 1 行の高さ）"
     },
-    "para_gap": {
+    "paragraphGap": {
      "type": "number",
      "minimum": 0,
-     "description": "段落の間（pt）"
+     "description": "段落の間（pt。文字の大きさと同じ単位）"
     },
     "fill": {
      "enum": [
@@ -172,7 +172,7 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "line": {
+    "borderColor": {
      "enum": [
       "TEXT",
       "BACKGROUND",
@@ -202,18 +202,19 @@
     "dash": {
      "type": "boolean"
     },
-    "weight": {
+    "borderWidth": {
      "type": "number",
-     "exclusiveMinimum": 0
+     "exclusiveMinimum": 0,
+     "description": "枠の線の太さ（pt）"
     },
     "shape": {
      "enum": [
       "rectangle",
-      "round_rectangle",
+      "round-rectangle",
       "ellipse",
       "chevron",
-      "home_plate",
-      "folded_corner",
+      "home-plate",
+      "folded-corner",
       "can",
       "pill"
      ],
@@ -240,7 +241,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "h": {
      "type": "number",
@@ -268,11 +269,11 @@
    ],
    "additionalProperties": false
   },
-  "el_label": {
+  "el_tag": {
    "type": "object",
    "properties": {
     "type": {
-     "const": "label"
+     "const": "tag"
     },
     "apiVersion": {
      "const": "slides/v2"
@@ -284,10 +285,10 @@
      "type": "string",
      "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
     },
-    "size": {
+    "fontSize": {
      "type": "number",
      "exclusiveMinimum": 0,
-     "description": "pt"
+     "description": "文字の大きさ（pt）"
     },
     "color": {
      "enum": [
@@ -329,7 +330,7 @@
     "mono": {
      "type": "boolean"
     },
-    "pad": {
+    "padding": {
      "type": "number",
      "minimum": 0,
      "description": "箱の端と文字の間（in）"
@@ -364,10 +365,10 @@
     "shape": {
      "enum": [
       "rectangle",
-      "round_rectangle",
+      "round-rectangle",
       "pill"
      ],
-     "description": "既定は round_rectangle。pill は短い辺の半分の丸み"
+     "description": "既定は round-rectangle。pill は短い辺の半分の丸み"
     },
     "id": {
      "type": "string",
@@ -383,7 +384,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "h": {
      "type": "number",
@@ -469,7 +470,7 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "line": {
+    "borderColor": {
      "enum": [
       "TEXT",
       "BACKGROUND",
@@ -496,20 +497,20 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "step": {
+    "itemGap": {
      "type": "number",
      "exclusiveMinimum": 0,
-     "description": "項目の間隔（in）"
+     "description": "items の項目の上端から次の項目の上端まで（in）。items と使い、説明に記法を書かず、淡い地（CARD・PANEL）のカードだけ。部品の間の gap とは別"
     },
-    "size": {
+    "fontSize": {
      "type": "number",
      "exclusiveMinimum": 0,
      "description": "本文の大きさ（pt。既定 11）"
     },
-    "head_size": {
+    "headFontSize": {
      "type": "number",
      "exclusiveMinimum": 0,
-     "description": "見出しの大きさ（pt。既定は size と同じ大きさの太字）"
+     "description": "見出しの大きさ（pt。既定は fontSize と同じ大きさの太字）"
     },
     "icon": {
      "type": "string"
@@ -523,10 +524,10 @@
     "image": {
      "type": "string"
     },
-    "num_shape": {
+    "numShape": {
      "enum": [
       "ellipse",
-      "round_rectangle"
+      "round-rectangle"
      ],
      "description": "番号（num）の形"
     },
@@ -545,12 +546,12 @@
     "shape": {
      "enum": [
       "rectangle",
-      "round_rectangle",
+      "round-rectangle",
       "pill"
      ],
-     "description": "カードの輪郭（既定は round_rectangle。帯を書けば rectangle）。pill は短い辺の半分の丸み"
+     "description": "カードの輪郭（既定は round-rectangle。帯を書けば rectangle）。pill は短い辺の半分の丸み"
     },
-    "border_left_color": {
+    "borderLeftColor": {
      "enum": [
       "TEXT",
       "BACKGROUND",
@@ -577,7 +578,7 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "border_top_color": {
+    "borderTopColor": {
      "enum": [
       "TEXT",
       "BACKGROUND",
@@ -618,7 +619,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "h": {
      "type": "number",
@@ -664,16 +665,18 @@
      "type": "string",
      "description": "単位（数字の半分の大きさ）"
     },
-    "label": {
-     "type": "string"
+    "caption": {
+     "type": "string",
+     "description": "何の数か（数字の下の 1 行）"
     },
-    "sub": {
-     "type": "string"
+    "subtitle": {
+     "type": "string",
+     "description": "補足（caption の下の小さな文字）"
     },
-    "size": {
+    "fontSize": {
      "type": "number",
      "exclusiveMinimum": 0,
-     "description": "pt"
+     "description": "文字の大きさ（pt）"
     },
     "color": {
      "enum": [
@@ -729,7 +732,7 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "line": {
+    "borderColor": {
      "enum": [
       "TEXT",
       "BACKGROUND",
@@ -776,7 +779,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "h": {
      "type": "number",
@@ -819,7 +822,7 @@
     "text": {
      "type": "string"
     },
-    "hot": {
+    "highlight": {
      "type": "array",
      "items": {
       "type": "integer",
@@ -827,10 +830,10 @@
      },
      "description": "1 から始まる番号"
     },
-    "size": {
+    "fontSize": {
      "type": "number",
      "exclusiveMinimum": 0,
-     "description": "pt"
+     "description": "文字の大きさ（pt）"
     },
     "title": {
      "type": "string",
@@ -850,7 +853,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "h": {
      "type": "number",
@@ -943,7 +946,7 @@
              "ON_INVERSE",
              "DECORATION"
             ],
-            "description": "そのセルの塗り（濃い色なら文字は白）。行か列の全部は表の fills"
+            "description": "そのセルの塗り（濃い色なら文字は ON_INVERSE）。行か列の全部は表の fills"
            },
            "color": {
             "enum": [
@@ -1049,7 +1052,7 @@
             "ON_INVERSE",
             "DECORATION"
            ],
-           "description": "そのセルの塗り（濃い色なら文字は白）。行か列の全部は表の fills"
+           "description": "そのセルの塗り（濃い色なら文字は ON_INVERSE）。行か列の全部は表の fills"
           },
           "color": {
            "enum": [
@@ -1114,7 +1117,7 @@
      },
      "description": "比"
     },
-    "header": {
+    "headerRows": {
      "anyOf": [
       {
        "type": "boolean"
@@ -1126,8 +1129,9 @@
      ],
      "description": "見出しの行の数（true は 1、false は 0）"
     },
-    "first_col": {
-     "type": "boolean"
+    "headerColumn": {
+     "type": "boolean",
+     "description": "1 列目を見出しの列にする（既定 true）"
     },
     "zebra": {
      "type": "boolean"
@@ -1160,7 +1164,7 @@
      ],
      "description": "罫線。rows は横の罫線だけ（既定）、grid は縦横と外枠（結合したセルの区切りを見せるとき）、none はなし"
     },
-    "mono_cols": {
+    "monoColumns": {
      "type": "array",
      "items": {
       "type": "integer",
@@ -1168,12 +1172,12 @@
      },
      "description": "1 から始まる番号"
     },
-    "size": {
+    "fontSize": {
      "type": "number",
      "exclusiveMinimum": 0,
-     "description": "pt"
+     "description": "文字の大きさ（pt）"
     },
-    "row_h": {
+    "rowHeight": {
      "anyOf": [
       {
        "type": "number",
@@ -1263,7 +1267,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "h": {
      "type": "number",
@@ -1330,7 +1334,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "h": {
      "type": "number",
@@ -1370,13 +1374,14 @@
     "kind": {
      "const": "component"
     },
-    "name": {
-     "type": "string"
+    "icon": {
+     "type": "string",
+     "description": "Iconify の名前（tabler:cloud）"
     },
     "size": {
      "type": "number",
      "exclusiveMinimum": 0,
-     "description": "in"
+     "description": "アイコンの大きさ（in）"
     },
     "color": {
      "enum": [
@@ -1426,7 +1431,7 @@
    },
    "required": [
     "type",
-    "name"
+    "icon"
    ],
    "additionalProperties": false
   },
@@ -1442,11 +1447,12 @@
     "kind": {
      "const": "component"
     },
-    "n": {
+    "num": {
      "type": [
       "string",
       "integer"
-     ]
+     ],
+     "description": "丸の中の番号"
     },
     "size": {
      "enum": [
@@ -1487,7 +1493,7 @@
     "shape": {
      "enum": [
       "ellipse",
-      "round_rectangle"
+      "round-rectangle"
      ]
     },
     "id": {
@@ -1511,7 +1517,7 @@
    },
    "required": [
     "type",
-    "n"
+    "num"
    ],
    "additionalProperties": false
   },
@@ -1606,7 +1612,7 @@
     "shape": {
      "enum": [
       "ellipse",
-      "round_rectangle"
+      "round-rectangle"
      ]
     },
     "gap": {
@@ -1614,7 +1620,7 @@
      "minimum": 0,
      "description": "項目の間（in。既定 0.16）"
     },
-    "color": {
+    "markColor": {
      "enum": [
       "TEXT",
       "BACKGROUND",
@@ -1641,7 +1647,7 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "fill": {
+    "markFill": {
      "enum": [
       "TEXT",
       "BACKGROUND",
@@ -1682,7 +1688,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "x": {
      "type": "number",
@@ -1740,7 +1746,7 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "line": {
+    "borderColor": {
      "enum": [
       "TEXT",
       "BACKGROUND",
@@ -1770,18 +1776,19 @@
     "dash": {
      "type": "boolean"
     },
-    "weight": {
+    "borderWidth": {
      "type": "number",
-     "exclusiveMinimum": 0
+     "exclusiveMinimum": 0,
+     "description": "枠の線の太さ（pt）"
     },
     "shape": {
      "enum": [
       "rectangle",
-      "round_rectangle",
+      "round-rectangle",
       "ellipse",
       "chevron",
-      "home_plate",
-      "folded_corner",
+      "home-plate",
+      "folded-corner",
       "can",
       "pill"
      ],
@@ -1801,7 +1808,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "h": {
      "type": "number",
@@ -1899,15 +1906,17 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "head": {
-     "type": "boolean"
+    "arrowhead": {
+     "type": "boolean",
+     "description": "矢じり（既定 true）"
     },
     "dash": {
      "type": "boolean"
     },
-    "weight": {
+    "lineWidth": {
      "type": "number",
-     "exclusiveMinimum": 0
+     "exclusiveMinimum": 0,
+     "description": "線の太さ（pt）"
     },
     "route": {
      "enum": [
@@ -1920,7 +1929,7 @@
      "type": "string",
      "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
     },
-    "label_side": {
+    "labelSide": {
      "enum": [
       "top",
       "bottom",
@@ -1981,7 +1990,7 @@
     "kind": {
      "const": "component"
     },
-    "cols": {
+    "periods": {
      "type": "array",
      "items": {
       "type": "string"
@@ -2021,9 +2030,9 @@
             "plan",
             "tbd",
             "done",
-            "hot"
+            "critical"
            ],
-           "description": "plan（決まった予定。既定、濃紺）・tbd（未定。点線の枠）・done（終わった。淡い灰色）・hot（遅らせられないもの。淡い赤の地に赤の文字）"
+           "description": "plan（決まった予定。既定、濃紺）・tbd（未定。点線の枠）・done（終わった。淡い灰色）・critical（遅らせられないもの。淡い強調の地に強調の文字）"
           }
          },
          "required": [
@@ -2086,7 +2095,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "x": {
      "type": "number",
@@ -2105,7 +2114,7 @@
    },
    "required": [
     "type",
-    "cols",
+    "periods",
     "rows"
    ],
    "additionalProperties": false
@@ -2159,7 +2168,7 @@
      "type": "string",
      "description": "数のあとに付ける単位"
     },
-    "label": {
+    "caption": {
      "type": "string",
      "description": "何の数か（棒の上の中央の 1 行。見出しやリードで言えていれば書かない）"
     },
@@ -2176,7 +2185,7 @@
      "type": "boolean",
      "description": "横の棒（名前が長い・順位）。既定は縦の棒（時の流れ）"
     },
-    "hot": {
+    "highlight": {
      "type": "array",
      "items": {
       "type": "integer",
@@ -2205,7 +2214,7 @@
      },
      "description": "確定していない数（仮・見込み・予想）の棒の番号（1 から）。series を書いたら [棒の番号, 系列の番号] で 1 系列だけを指せる（[4, 3] は 4 番目の名前の 3 つ目の系列）"
     },
-    "line": {
+    "lineChart": {
      "type": "object",
      "properties": {
       "values": {
@@ -2220,7 +2229,7 @@
       "unit": {
        "type": "string"
       },
-      "label": {
+      "caption": {
        "type": "string",
        "description": "何の数か（段の左上に書く）"
       }
@@ -2247,7 +2256,7 @@
       "value"
      ],
      "additionalProperties": false,
-     "description": "目標・上限などの直線（いつも棒と同じ目盛り。赤の点線）。折れ線の目盛りの線は引けない"
+     "description": "目標・上限などの直線（いつも棒と同じ目盛り。ACCENT の点線）。折れ線の目盛りの線は引けない"
     },
     "series": {
      "type": "array",
@@ -2260,7 +2269,7 @@
      "uniqueItems": true,
      "description": "系列の名前（凡例に書く）"
     },
-    "stack": {
+    "stacked": {
      "type": "boolean",
      "description": "積み上げる（series と書く）。合計を棒の上に、段の数を段の中に書く。既定は束ねて並べる"
     },
@@ -2278,7 +2287,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "h": {
      "type": "number",
@@ -2361,7 +2370,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "x": {
      "type": "number",
@@ -2418,7 +2427,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "x": {
      "type": "number",
@@ -2456,9 +2465,10 @@
      },
      "minItems": 1
     },
-    "cols": {
+    "columns": {
      "type": "integer",
-     "minimum": 1
+     "minimum": 1,
+     "description": "列の数"
     },
     "gap": {
      "type": "number",
@@ -2479,7 +2489,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "x": {
      "type": "number",
@@ -2495,7 +2505,7 @@
    "required": [
     "type",
     "items",
-    "cols"
+    "columns"
    ],
    "additionalProperties": false
   },
@@ -2537,7 +2547,7 @@
        "const": "fit"
       }
      ],
-     "description": "幅（in）。label は \"fit\" で中身の文字の幅"
+     "description": "幅（in）。tag は \"fit\" で中身の文字の幅"
     },
     "x": {
      "type": "number",
@@ -2584,7 +2594,7 @@
       "$ref": "#/$defs/element"
      }
     },
-    "band": {
+    "takeaway": {
      "anyOf": [
       {
        "type": "string"
@@ -2595,7 +2605,7 @@
         "text": {
          "type": "string"
         },
-        "sub": {
+        "subtitle": {
          "type": "string"
         }
        },
@@ -2604,7 +2614,8 @@
        ],
        "additionalProperties": false
       }
-     ]
+     ],
+     "description": "ページの下の濃い帯に書く結論（\"文字\" か {\"text\": 結論, \"subtitle\": 補足}）"
     },
     "source": {
      "type": "string",
@@ -2640,7 +2651,7 @@
     "background": {
      "type": "object",
      "properties": {
-      "image": {
+      "src": {
        "type": "string",
        "description": "image の src と同じ書き方"
       },
@@ -2702,7 +2713,7 @@
       }
      },
      "required": [
-      "image"
+      "src"
      ],
      "additionalProperties": false,
      "description": "ページ全面に敷く背景の画像。文字は画像の上に載る"
@@ -2731,8 +2742,9 @@
     "kicker": {
      "type": "string"
     },
-    "sub": {
-     "type": "string"
+    "subtitle": {
+     "type": "string",
+     "description": "副題（見出しの下の 1 行）"
     },
     "speaker": {
      "type": "string",
@@ -2769,7 +2781,7 @@
     "background": {
      "type": "object",
      "properties": {
-      "image": {
+      "src": {
        "type": "string",
        "description": "image の src と同じ書き方"
       },
@@ -2831,7 +2843,7 @@
       }
      },
      "required": [
-      "image"
+      "src"
      ],
      "additionalProperties": false,
      "description": "ページ全面に敷く背景の画像。文字は画像の上に載る"
@@ -2862,8 +2874,9 @@
     "title": {
      "type": "string"
     },
-    "sub": {
-     "type": "string"
+    "subtitle": {
+     "type": "string",
+     "description": "副題（見出しの下の 1 行）"
     },
     "variant": {
      "type": "integer",
@@ -2896,7 +2909,7 @@
     "background": {
      "type": "object",
      "properties": {
-      "image": {
+      "src": {
        "type": "string",
        "description": "image の src と同じ書き方"
       },
@@ -2958,7 +2971,7 @@
       }
      },
      "required": [
-      "image"
+      "src"
      ],
      "additionalProperties": false,
      "description": "ページ全面に敷く背景の画像。文字は画像の上に載る"
@@ -2971,11 +2984,11 @@
    ],
    "additionalProperties": false
   },
-  "page_slide": {
+  "page_blank": {
    "type": "object",
    "properties": {
     "type": {
-     "const": "slide"
+     "const": "blank"
     },
     "apiVersion": {
      "const": "slides/v2"
@@ -2983,7 +2996,7 @@
     "kind": {
      "const": "page"
     },
-    "bg": {
+    "backgroundColor": {
      "enum": [
       "TEXT",
       "BACKGROUND",
@@ -3010,8 +3023,9 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "foot": {
-     "type": "boolean"
+    "footer": {
+     "type": "boolean",
+     "description": "false でフッターとページ番号を外す"
     },
     "body": {
      "type": "array",
@@ -3053,7 +3067,7 @@
     "background": {
      "type": "object",
      "properties": {
-      "image": {
+      "src": {
        "type": "string",
        "description": "image の src と同じ書き方"
       },
@@ -3115,7 +3129,7 @@
       }
      },
      "required": [
-      "image"
+      "src"
      ],
      "additionalProperties": false,
      "description": "ページ全面に敷く背景の画像。文字は画像の上に載る"
@@ -3132,7 +3146,7 @@
      "$ref": "#/$defs/el_text"
     },
     {
-     "$ref": "#/$defs/el_label"
+     "$ref": "#/$defs/el_tag"
     },
     {
      "$ref": "#/$defs/el_card"
@@ -3196,7 +3210,7 @@
      "$ref": "#/$defs/page_divider"
     },
     {
-     "$ref": "#/$defs/page_slide"
+     "$ref": "#/$defs/page_blank"
     }
    ]
   },
@@ -3265,7 +3279,7 @@
     "cornerRadius": {
      "type": "number",
      "minimum": 0,
-     "description": "角丸（shape: round_rectangle と、塗りの箱の既定）の半径（in。既定 0.1。pill には効かない）"
+     "description": "角丸（shape: round-rectangle と、塗りの箱の既定）の半径（in。既定 0.1。pill には効かない）"
     },
     "colors": {
      "type": "object",

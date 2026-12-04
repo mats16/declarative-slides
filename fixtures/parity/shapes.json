@@ -3,22 +3,22 @@
  "body": [
   {"type": "row", "gap": 0.2, "items": [
     {"type": "text", "text": "**四角**", "shape": "rectangle", "fill": "PANEL", "align": "center", "valign": "middle", "h": 1.1},
-    {"type": "text", "text": "**角丸**", "shape": "round_rectangle", "fill": "PANEL", "align": "center", "valign": "middle", "h": 1.1},
-    {"type": "text", "text": "**丸み 0.4**", "shape": "round_rectangle", "raw": {"radius": 0.4}, "fill": "INVERSE", "align": "center", "valign": "middle", "h": 1.1},
+    {"type": "text", "text": "**角丸**", "shape": "round-rectangle", "fill": "PANEL", "align": "center", "valign": "middle", "h": 1.1},
+    {"type": "text", "text": "**丸み 0.4**", "shape": "round-rectangle", "raw": {"radius": 0.4}, "fill": "INVERSE", "align": "center", "valign": "middle", "h": 1.1},
     {"type": "text", "text": "**楕円**", "shape": "ellipse", "fill": "ACCENT_SOFT", "align": "center", "valign": "middle", "h": 1.1},
-    {"type": "text", "text": "**円柱**", "shape": "can", "fill": "PANEL", "line": "MUTED", "align": "center", "valign": "middle", "h": 1.1},
-    {"type": "text", "text": "**折れた角**", "shape": "folded_corner", "fill": "PANEL", "align": "center", "valign": "middle", "h": 1.1}]},
+    {"type": "text", "text": "**円柱**", "shape": "can", "fill": "PANEL", "borderColor": "MUTED", "align": "center", "valign": "middle", "h": 1.1},
+    {"type": "text", "text": "**折れた角**", "shape": "folded-corner", "fill": "PANEL", "align": "center", "valign": "middle", "h": 1.1}]},
   {"type": "row", "gap": 0.12, "items": [
-    {"type": "text", "text": "**五角形**", "shape": "home_plate", "fill": "INVERSE", "align": "center", "valign": "middle", "h": 0.7},
+    {"type": "text", "text": "**五角形**", "shape": "home-plate", "fill": "INVERSE", "align": "center", "valign": "middle", "h": 0.7},
     {"type": "text", "text": "**矢羽 1**", "shape": "chevron", "fill": "INVERSE_BLOCK", "align": "center", "valign": "middle", "h": 0.7},
     {"type": "text", "text": "**矢羽 2**", "shape": "chevron", "fill": "PANEL", "align": "center", "valign": "middle", "h": 0.7},
-    {"type": "text", "text": "**左寄せの五角形**", "shape": "home_plate", "fill": "ACCENT_SOFT", "align": "left", "valign": "middle", "h": 0.7}]},
+    {"type": "text", "text": "**左寄せの五角形**", "shape": "home-plate", "fill": "ACCENT_SOFT", "align": "left", "valign": "middle", "h": 0.7}]},
   {"type": "row", "gap": 0.2, "items": [
-    {"type": "text", "text": "枠線 1pt", "line": "RULE", "weight": 1, "align": "center", "valign": "middle", "h": 0.8},
-    {"type": "text", "text": "枠線 3pt 赤", "line": "ACCENT", "weight": 3, "align": "center", "valign": "middle", "h": 0.8},
-    {"type": "text", "text": "点線 2pt", "line": "MUTED", "dash": true, "weight": 2, "align": "center", "valign": "middle", "h": 0.8},
-    {"type": "text", "text": "塗りと点線", "fill": "PANEL", "line": "INVERSE", "dash": true, "weight": 1.5, "shape": "round_rectangle", "align": "center", "valign": "middle", "h": 0.8},
+    {"type": "text", "text": "枠線 1pt", "borderColor": "RULE", "borderWidth": 1, "align": "center", "valign": "middle", "h": 0.8},
+    {"type": "text", "text": "枠線 3pt 赤", "borderColor": "ACCENT", "borderWidth": 3, "align": "center", "valign": "middle", "h": 0.8},
+    {"type": "text", "text": "点線 2pt", "borderColor": "MUTED", "dash": true, "borderWidth": 2, "align": "center", "valign": "middle", "h": 0.8},
+    {"type": "text", "text": "塗りと点線", "fill": "PANEL", "borderColor": "INVERSE", "dash": true, "borderWidth": 1.5, "shape": "round-rectangle", "align": "center", "valign": "middle", "h": 0.8},
     {"type": "text", "text": "上に寄せた文字", "fill": "PANEL", "valign": "top", "h": 0.8},
     {"type": "text", "text": "下に寄せた文字", "fill": "PANEL", "valign": "bottom", "align": "right", "h": 0.8}]}],
- "band": {"text": "形の中の文字は、形ごとの文字の枠に収まる", "sub": "楕円・五角形・矢羽は文字の枠が形より狭い"},
+ "takeaway": {"text": "形の中の文字は、形ごとの文字の枠に収まる", "subtitle": "楕円・五角形・矢羽は文字の枠が形より狭い"},
  "authorNotes": ["text の shape をすべて並べ、塗り・枠線・点線・太さ・丸み・上下と左右の寄せを変える。"]}

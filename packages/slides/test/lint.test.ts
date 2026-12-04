@@ -316,7 +316,7 @@ test("同じ中身でもファイル名キーで元ページを区別し、一�
     const file = join(dir, "deck.json");
     writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
     for (const name of ["first", "second"])
-      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v2", kind: "page", type: "slide", foot: false, body: [{ type: "text", text: "同じ本文" }] }));
+      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v2", kind: "page", type: "blank", footer: false, body: [{ type: "text", text: "同じ本文" }] }));
     const l = await loadDeck(file, { ...OPTS, run: "same" }), local = presentationOf(l);
     const [, hashes, , withNotes] = pagesOf(l.deck as never, l.requests as never);
     const [first, second] = l.deck.slides as [string, string];

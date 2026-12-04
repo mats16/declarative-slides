@@ -14,7 +14,7 @@
      "x": 0,
      "y": 0,
      "w": 6.4339,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -24,7 +24,7 @@
      "x": 0,
      "y": 1.1,
      "w": 6.4305,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -34,7 +34,7 @@
      "x": 0,
      "y": 2.2,
      "w": 6.427,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -44,7 +44,7 @@
      "x": 0,
      "y": 3.3,
      "w": 6.4235,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     }

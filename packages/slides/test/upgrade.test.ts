@@ -12,7 +12,7 @@ const opts = { copyright: "", run: "r0" };
 test("raw の塗りを昇格すると既定の枠線が消えるカードを書き換えない", async () => {
   const dir = mkdtempSync(join(tmpdir(), "od-raw-upgrade-")), file = join(dir, "page.json");
   for (const card of [
-    { text: "本文" }, { num: 1, text: "印つき" }, { items: [["項目", "説明"]], step: 0.5 },
+    { text: "本文" }, { num: 1, text: "印つき" }, { items: [["項目", "説明"]], itemGap: 0.5 },
   ]) {
     const source = JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "カード", body: [
       { type: "card", ...card, raw: { fill: "PANEL" } },
@@ -56,7 +56,7 @@ test("相対参照したページと画像を同じ場所で読み、安全な�
   const before = await loadDeck(deck, opts), said: string[] = [];
   expect(await upgradeRaw([deck, page], { ...opts, theme: "white" }, (s) => said.push(s))).toBe(2);
   expect((await loadDeck(deck, opts)).requests).toEqual(before.requests);
-  expect(JSON.parse(readFileSync(page, "utf8")).body[0]).toEqual({ type: "card", text: "本文", fill: "PANEL", line: "RULE" });
+  expect(JSON.parse(readFileSync(page, "utf8")).body[0]).toEqual({ type: "card", text: "本文", fill: "PANEL", borderColor: "RULE" });
   expect(said).toEqual([`${deck}: 0 個を形のキーに書き換えた`, `${page}: 2 個を形のキーに書き換えた`]);
 });
 

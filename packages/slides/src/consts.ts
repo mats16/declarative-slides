@@ -17,8 +17,8 @@ export const CORNERS = ["round", "square", "pill"] as const;
 /** カードの帯（edge）を置ける辺と、帯の太さ（in）。 */
 export const CARD_EDGES = ["left", "top"] as const;
 export const CARD_EDGE_W = 0.06;
-/** card・label の JSON の shape の値。pill は短い辺の半分の丸み。 */
-export const BOX_SHAPES = ["rectangle", "round_rectangle", "pill"] as const;
+/** card・tag の JSON の shape の値。pill は短い辺の半分の丸み。 */
+export const BOX_SHAPES = ["rectangle", "round-rectangle", "pill"] as const;
 export const PILL_MAX = 1.2;
 export const EMPH_PT = 2;
 
@@ -93,9 +93,12 @@ export const ON_FILL: Record<string, [string, string]> = { NAVY: ["WHITE", "RED_
 export const ALIGN: Record<string, string> = { left: "START", center: "CENTER", right: "END" };
 export const VALIGN: Record<string, string> = { top: "TOP", middle: "MIDDLE", bottom: "BOTTOM" };
 export const SHAPES: Record<string, string> = Object.fromEntries(["RECTANGLE", "ROUND_RECTANGLE", "ELLIPSE", "CHEVRON", "HOME_PLATE", "FOLDED_CORNER", "CAN"].map((k) => [k.toLowerCase(), k]));
+/** JSON の shape の値（kebab-case）を、Deck の引数（Python から写した snake_case）にする。 */
+export const deckShape = (s: string): string => s.replaceAll("-", "_");
+export const kebab = (s: string): string => s.replaceAll("_", "-");
 export const GAP_BODY = 0.3, GAP = 0.24, GAP_ARROW = 0.6, ARROW_PAD = 0.08;
 export const BOX_IN = 0.08;
-export const EDGED = ["card", "box", "label", "code", "stat", "table"] as const;
+export const EDGED = ["card", "box", "tag", "code", "stat", "table"] as const;
 export const MARK_CLEAR = 0.03, U_GAP = 0.25, NUM_END = 0.15, HEAD_IN = 0.09, LABEL_GAP = 0.04;
 export const MARK = 0.36, MARK_IMG = 0.5, MARK_IN = 0.18, MARK_GAP = 0.14;
 export const STAT_PAD = 0.2, HEAD_GAP = 0.06;
@@ -109,14 +112,14 @@ export const B_VMAX = 1e15, B_DRAW = 1e-4;
 export const B_SERIES: [string, string][] = [["NAVY", "WHITE"], ["OSS", "WHITE"], ["GA", "STAGE_TEXT"], ["SUB", "WHITE"]];
 export const TABLE_BORDERS = ["rows", "grid", "none"] as const;
 export const SITE: Record<string, number> = { top: 0, left: 1, bottom: 2, right: 3 };
-export const CONNECT = ["text", "label", "card", "stat", "code", "box"] as const;
+export const CONNECT = ["text", "tag", "card", "stat", "code", "box"] as const;
 export const OUTLINE = ["text", "box"] as const;
 export const NO_SIZE = ["icon", "num", "arrow"] as const;
 export const VALIGN_LAST = '"valign": "middle" は、ページの本文の最後の row だけに書ける（余った高さの真ん中に置く）';
 export const CONTAINERS = ["row", "stack", "grid", "frame"] as const;
 export const NO_ESC = [...CONTAINERS, "list"] as const;
 export const NO_H = ["row", "stack", "grid", "gantt", "list"] as const;
-export const STRETCH = ["card", "stat", "box", "label", "code", "frame", "stack"] as const;
-export const GANTT_STATUS: Record<string, string> = { plan: "NAVY", tbd: "CARD", done: "PANEL", hot: "RED_SOFT" };
+export const STRETCH = ["card", "stat", "box", "tag", "code", "frame", "stack"] as const;
+export const GANTT_STATUS: Record<string, string> = { plan: "NAVY", tbd: "CARD", done: "PANEL", critical: "RED_SOFT" };
 export const HEAD_PT = 11;
 export const CARD_DOWN = 0.09, CARD_END = 0.13;

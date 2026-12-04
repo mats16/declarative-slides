@@ -219,9 +219,9 @@ describe("spec", () => {
     });
 
   for (const [name, arrow] of [["まっすぐ", {}], ["辺の指定", { from: "a.right", to: "b.left" }], ["折れ線", { route: "bent" }]] as const)
-    test(`余白のある左寄せの label と text の間の矢印（${name}）は、箱と同じ大きさの図形につなぐ`, async () => {
+    test(`余白のある左寄せの tag と text の間の矢印（${name}）は、箱と同じ大きさの図形につなぐ`, async () => {
       const { reqs, g } = await load([{ type: "frame", h: 2, items: [
-        { type: "label", id: "a", text: "a", x: 0, y: 0, w: 1.5, h: 0.8, align: "left" },
+        { type: "tag", id: "a", text: "a", x: 0, y: 0, w: 1.5, h: 0.8, align: "left" },
         { type: "text", id: "b", text: "b", x: 3, y: 1, w: 1.5, h: 0.8, fill: "PANEL" },
         { type: "arrow", from: "a", to: "b", ...arrow }] }]);
       const c = connections(reqs);

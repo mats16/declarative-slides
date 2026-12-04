@@ -53,7 +53,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 | キー | 書くところ | 意味 |
 |---|---|---|
 | `pageLayouts` | テーマ | 版面の名前 → 版面。Google のテンプレートのレイアウト（テーマの `cover`・`section` の `layout`）とは別のもの |
-| `pageLayout` | ページ（`page`・`slide`）、テーマの `cover`・`section` の各パターン | 使う版面の名前 |
+| `pageLayout` | ページ（`page`・`blank`）、テーマの `cover`・`section` の各パターン | 使う版面の名前 |
 | `extends` | `pageLayouts` の各版面 | 元にする組み込みの版面（`page`・`cover`・`section`）。書かなかった値を受け継ぐ |
 | `title` | 版面 | タイトルのかたまり（本文のページはキッカー・タイトル・リード、表紙はキッカー・タイトル・サブタイトル、扉は章番号・タイトル・サブタイトル） |
 | `body` | 版面（`page` 系） | 本文の領域 |
@@ -62,7 +62,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 | `areas` | 版面（`page` 系・`cover` 系・`section` 系）、ページ | 名前つきの追加の領域。版面には位置を、ページには中身の部品を書く |
 | `footer` | テーマ | デッキ全体のフッター |
 | `copyright`・`pageNumber` | `footer` | 著作権表示・ページ番号 |
-| `background` | ページ（`page`・`slide`・`cover`・`divider`） | ページ全面に敷く背景の画像。`image`・`fit`・`overlay`・`tone` を持つ |
+| `background` | ページ（`page`・`blank`・`cover`・`divider`） | ページ全面に敷く背景の画像。`src`・`fit`・`overlay`・`tone` を持つ |
 | `fit` | 部品の `image`、`background` | 画像の収め方。`contain`（全体を見せる。余白が出る）か `cover`（枠を埋める。はみ出しを切る）。CSS の `object-fit` と同じ意味 |
 | `overlay` | `background` | 画像の上に重ねる半透明の色。`color`（色の役割の名前）と `opacity`（0〜1） |
 | `tone` | `background` | 背景の明るさ（`dark`・`light`）。文字とフッターの色を決める。テーマの表紙と扉のパターンの `tone` と同じ意味 |
@@ -75,7 +75,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 | ところ | 置き方 | 決めているところ |
 |---|---|---|
 | 本文のページ（`type: "page"`） | キッカー 0.4 in、タイトル 0.62 in、リード 1.2 in。本文は 1.62 in から（リードがあれば 1.78 in）、下端は 6.6 in（結論バンドがあればその上 0.2 in）。出典 6.68 in。左右は `X = 0.6`・`W = 12.13` | `deck.ts` の `page()`・`band()`・`source()`、`spec/files.ts` の `specPage()` |
-| 型のないページ（`type: "slide"`） | タイトルなし。本文は本文のページと同じ 1.62 in から | `spec/files.ts` の `specPage()` |
+| 型のないページ（`type: "blank"`） | タイトルなし。本文は本文のページと同じ 1.62 in から | `spec/files.ts` の `specPage()` |
 | 表紙（`type: "cover"`） | キッカー 2.3 in、タイトル 2.7 in、サブタイトルはタイトルの行数で下がる。会社名 6.7 in。幅はパターン（variant）の `w` | `deck.ts` の `cover()` |
 | 扉（`type: "divider"`） | 章番号 1.9 in、タイトル 3.45 in、サブタイトル 4.2 in | `deck.ts` の `divider()` |
 | 著作権表示 | `foot: false` を除く全ページ（表紙も含む）に、文字の枠 `x = X − INSET`・`y = 7.08`・`w = W − 1.2`・`h = 0.28`（9pt）を置く | `deck.ts` の `finish()` |
@@ -191,7 +191,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 | | `areas` | `cover` と同じ（第 6 段で足す） |
 | `image-left`・`image-right` | `page` と同じ ＋ `areas.image` | ページの左（右）半分を `image` にし、反対の半分に `title` と `body` を置く。`image` の下端はフッターの上で止める（第 3 段で足す） |
 
-`type: "slide"` は版面の `body` と `areas` だけを使う（タイトルを置かないので `title` は使わない）。
+`type: "blank"` は版面の `body` と `areas` だけを使う（タイトルを置かないので `title` は使わない）。
 
 本文の下端は、コードの中では今と同じく `bottom`（6.6）で持つ。JSON の `h` は、読むときに `bottom = y + h` にする。組み込みの値は `bottom` で持ち、`y + h` の丸めに頼らない。
 
@@ -221,7 +221,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 }
 ```
 
-- `pageLayout` は `page`・`slide` に書ける。書かなければ `page`。`page` 系の版面だけを選べる。表紙と扉の版面は、パターン（`variant`）がテーマで選ぶ。
+- `pageLayout` は `page`・`blank` に書ける。書かなければ `page`。`page` 系の版面だけを選べる。表紙と扉の版面は、パターン（`variant`）がテーマで選ぶ。
 - `areas` の部品は、その領域の左上から、本文と同じ決まり（`SpecPage.flow`）で積む。領域の下端を越えたら、本文と同じように警告する。
 - 矢印は、本文と `areas` の部品のあいだもつなげる（同じ `SpecPage` で解く）。
 - ない版面や、版面にない `areas` の名前を書いたら止める。メッセージには選べる名前を並べる。
@@ -301,16 +301,16 @@ Google のテンプレートのレイアウトにある置き物（ロゴ、線�
   "kicker": "…",
   "title": "…",
   "background": {
-    "image": "hero.jpg",
+    "src": "hero.jpg",
     "fit": "cover",
-    "overlay": { "color": "NAVY", "opacity": 0.55 },
+    "overlay": { "color": "INVERSE", "opacity": 0.55 },
     "tone": "dark"
   }
 }
 ```
 
-- `page`・`slide`・`cover`・`divider` に書ける。
-- `image` は、部品の `image` の `src` と同じ書き方（手元のパス、URL、`png(…)`）。
+- `page`・`blank`・`cover`・`divider` に書ける。
+- `src` は、部品の `image` の `src` と同じ書き方（手元のパス、URL、`png(…)`）。
 - `fit` の既定は `cover`（全面を埋める）。`contain` にすると、余白にはページの地の色が見える。
 - 置き方:
   1. ページの全面（13.33 × 7.5 in）に画像を置く。
@@ -320,7 +320,7 @@ Google のテンプレートのレイアウトにある置き物（ロゴ、線�
   ページの要素は Google のテンプレートのレイアウトの置き物より上に描かれるので、背景はテンプレートの置き物を隠す。
 - `tone` は、タイトルなどの文字とフッターの色を決める（`TONES`）。書かなければ、`overlay` があればその色の明るさ（`@od/core` の `lum`）で決め、なければ今のページの決め方（表紙と扉はパターンの `tone`、本文のページは明るい地）にする。
 - 代替テキストは付けない（装飾なので、スクリーンリーダーに読ませない）。
-- `slide` の `bg`（地の色）と一緒に書ける。地の色の上に画像を敷く。
+- `blank` の `backgroundColor`（地の色）と一緒に書ける。地の色の上に画像を敷く。
 
 ### build（変わったページだけを作り直す、画像の使い回し）
 
@@ -435,7 +435,7 @@ Google のデッキに目印は書かない。手元のデッキの版面を、�
 
 | ところ | 変えること |
 |---|---|
-| `spec/schema.ts` | 部品の `image` に `fit`、ページの `page`・`slide`・`cover`・`divider` に `background`、`cover`・`divider` に `areas` を足す |
+| `spec/schema.ts` | 部品の `image` に `fit`、ページの `page`・`blank`・`cover`・`divider` に `background`、`cover`・`divider` に `areas` を足す |
 | `spec/page.ts` | 領域の中の画像で `w`・`h` がなければ、領域の大きさにする（縦横の比を求めない） |
 | `spec/files.ts` | `background` を解く。表紙と扉の `areas` を、タイトルより先に置く |
 | `deck.ts` | `image()` に `fit` を足す。`cover` なら、枠と同じ比の仮の PNG で `createImage` し、本物の画像で `replaceImage`（`CENTER_CROP`）を足す。仮の PNG を作る関数を足す。背景を置き、いちばん下に送るメソッドを足す。`cover()`・`divider()`・`page()` の文字の色を `background.tone` で決める |

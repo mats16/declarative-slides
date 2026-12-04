@@ -18,7 +18,7 @@
     {
      "type": "card",
      "num": "02",
-     "num_shape": "round_rectangle",
+     "numShape": "round-rectangle",
      "head": "角丸の番号",
      "text": "0 で埋めた 2 桁"
     },
@@ -44,10 +44,10 @@
     {
      "type": "card",
      "head": "大きな見出し",
-     "head_size": 16,
+     "headFontSize": 16,
      "text": "枠線を赤に",
      "shape": "rectangle",
-     "line": "ACCENT"
+     "borderColor": "ACCENT"
     },
     {
      "type": "card",
@@ -66,9 +66,9 @@
        "画面と API"
       ]
      ],
-     "step": 0.42,
-     "line": "RULE",
-     "size": 10
+     "itemGap": 0.42,
+     "borderColor": "RULE",
+     "fontSize": 10
     },
     {
      "type": "card",
@@ -79,11 +79,11 @@
     },
     {
      "type": "card",
-     "num_shape": "ellipse",
+     "numShape": "ellipse",
      "num": 3,
      "head": "楕円の印",
      "text": "本文 13pt",
-     "size": 13,
+     "fontSize": 13,
      "align": "center"
     },
     {

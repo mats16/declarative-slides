@@ -6,7 +6,7 @@
    "foo": 1
   },
   "ok": false,
-  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・band・source・speakerNotes・authorNotes・pageLayout・areas・background。新しい形のキーなら、プラグインを update する）",
+  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・takeaway・source・speakerNotes・authorNotes・pageLayout・areas・background。新しい形のキーなら、プラグインを update する）",
   "warnings": []
  },
  {
@@ -35,7 +35,7 @@
    "title": "t"
   },
   "ok": false,
-  "error": "spec: type「poster」はない（ページは page・cover・divider・slide、部品は text・label・card・stat・code・table・image・icon・num・list・box・arrow・gantt・bars・row・stack・grid・frame）",
+  "error": "spec: type「poster」はない（ページは page・cover・divider・blank、部品は text・tag・card・stat・code・table・image・icon・num・list・box・arrow・gantt・bars・row・stack・grid・frame）",
   "warnings": []
  },
  {
@@ -56,7 +56,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]: 部品は {\"type\": …} で書き、type は text・label・card・stat・code・table・image・icon・num・list・box・arrow・gantt・bars・row・stack・grid・frame",
+  "error": "spec.body[0]: 部品は {\"type\": …} で書き、type は text・tag・card・stat・code・table・image・icon・num・list・box・arrow・gantt・bars・row・stack・grid・frame",
   "warnings": []
  },
  {
@@ -70,7 +70,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]: 部品は {\"type\": …} で書き、type は text・label・card・stat・code・table・image・icon・num・list・box・arrow・gantt・bars・row・stack・grid・frame",
+  "error": "spec.body[0]: 部品は {\"type\": …} で書き、type は text・tag・card・stat・code・table・image・icon・num・list・box・arrow・gantt・bars・row・stack・grid・frame",
   "warnings": []
  },
  {
@@ -86,7 +86,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphGap・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
   "warnings": []
  },
  {
@@ -159,12 +159,12 @@
     {
      "type": "text",
      "text": "文字",
-     "size": true
+     "fontSize": true
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.size: True は書けない（0 より大きい数）",
+  "error": "spec.body[0]（text）.fontSize: True は書けない（0 より大きい数）",
   "warnings": []
  },
  {
@@ -175,12 +175,12 @@
     {
      "type": "text",
      "text": "文字",
-     "size": -1
+     "fontSize": -1
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.size: -1 は書けない（0 より大きい数）",
+  "error": "spec.body[0]（text）.fontSize: -1 は書けない（0 より大きい数）",
   "warnings": []
  },
  {
@@ -214,7 +214,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphGap・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
   "warnings": []
  },
  {
@@ -245,13 +245,13 @@
    "body": [
     {
      "type": "icon",
-     "name": "tabler:x",
+     "icon": "tabler:x",
      "w": 1
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（icon）: 知らないキー w（書けるもの: type・name・size・color・id・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（icon）: 知らないキー w（書けるもの: type・icon・size・color・id・raw。新しい形のキーなら、プラグインを update する）",
   "warnings": []
  },
  {
@@ -296,13 +296,13 @@
   "name": "band bad",
   "src": {
    "title": "t",
-   "band": {
+   "takeaway": {
     "text": "a",
     "foo": "b"
    }
   },
   "ok": false,
-  "error": "spec（page）.band: {'text': 'a', 'foo': 'b'} は書けない（\"文字\" か {\"text\": …, \"sub\": …}）",
+  "error": "spec（page）.takeaway: {'text': 'a', 'foo': 'b'} は書けない（\"文字\" か {\"text\": …, \"subtitle\": …}）",
   "warnings": []
  },
  {
@@ -647,7 +647,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（stat）.value: 記法（{48:…}・**・リンク・<br>・`）は書けない。数字の大きさは size で決める",
+  "error": "spec.body[0]（stat）.value: 記法（{48:…}・**・リンク・<br>・`）は書けない。数字の大きさは fontSize で決める",
   "warnings": []
  },
  {
@@ -659,12 +659,12 @@
      "type": "card",
      "head": "見出し",
      "text": "本文",
-     "num_shape": "round_rectangle"
+     "numShape": "round-rectangle"
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（card）.num_shape: 番号（num）の形なので、num を書いたカードで使う",
+  "error": "spec.body[0]（card）.numShape: 番号（num）の形なので、num を書いたカードで使う",
   "warnings": []
  },
  {
@@ -735,7 +735,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.w: \"fit\"（中身の幅）は label だけ",
+  "error": "spec.body[0]（text）.w: \"fit\"（中身の幅）は tag だけ",
   "warnings": []
  },
  {
@@ -844,7 +844,7 @@
    "body": [
     {
      "type": "grid",
-     "cols": 1,
+     "columns": 1,
      "items": [
       {
        "type": "row",
@@ -914,7 +914,7 @@
    "body": [
     {
      "type": "card",
-     "step": 0.5,
+     "itemGap": 0.5,
      "items": [
       [
        "a",
@@ -925,7 +925,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（card）: step は items と使い、items に記法を書かない",
+  "error": "spec.body[0]（card）: itemGap は items と使い、items に記法を書かない",
   "warnings": []
  },
  {
@@ -936,7 +936,7 @@
     {
      "type": "card",
      "fill": "INVERSE",
-     "step": 0.5,
+     "itemGap": 0.5,
      "items": [
       [
        "a",
@@ -947,7 +947,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（card）: 濃い地（NAVY）のカードに step は使えない（文字の色を地に合わせられない）。地を CARD・PANEL にするか、step を外す",
+  "error": "spec.body[0]（card）: 濃い地（NAVY）のカードに itemGap は使えない（文字の色を地に合わせられない）。地を CARD・PANEL にするか、itemGap を外す",
   "warnings": []
  },
  {
@@ -1053,7 +1053,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0].items[1]（text）: spec.body[0].items[0] の塗りの箱の中に、文字だけを重ねた。塗りの箱と文字は、1 つの label か、fill のある text にする（アイコンも置くなら印のあるカード）",
+  "error": "spec.body[0].items[1]（text）: spec.body[0].items[0] の塗りの箱の中に、文字だけを重ねた。塗りの箱と文字は、1 つの tag か、fill のある text にする（アイコンも置くなら印のあるカード）",
   "warnings": []
  },
  {
@@ -1292,7 +1292,7 @@
   ],
   "hits": [
    "p1: text.raw.kind（spec.body[0]）。形の shape で書ける（dslides upgrade で書き換える）",
-   "p1: text.raw.gap（spec.body[0]）。形の para_gap で書ける（dslides upgrade で書き換える）",
+   "p1: text.raw.gap（spec.body[0]）。形の paragraphGap で書ける（dslides upgrade で書き換える）",
    "p1: text.raw.color（spec.body[0]）。形の color で書ける（dslides upgrade で書き換える）",
    "p1: box.raw.fill（spec.body[1]）。形の fill で書ける（dslides upgrade で書き換える）",
    "p1: box.raw.kind（spec.body[1]）。形の shape で書ける（dslides upgrade で書き換える）"
@@ -1481,12 +1481,12 @@
        "a"
       ]
      ],
-     "header": 2
+     "headerRows": 2
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（table）.header: 見出しの行の数（2）が行の数（1）より多い",
+  "error": "spec.body[0]（table）.headerRows: 見出しの行の数（2）が行の数（1）より多い",
   "warnings": []
  },
  {
@@ -1527,14 +1527,14 @@
        "b"
       ]
      ],
-     "row_h": [
+     "rowHeight": [
       0.4
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（table）.row_h: 行ごとに書くなら、行の数（2）だけ並べる",
+  "error": "spec.body[0]（table）.rowHeight: 行ごとに書くなら、行の数（2）だけ並べる",
   "warnings": []
  },
  {
@@ -1638,7 +1638,7 @@
        "ACCENT_SOFT"
       ]
      ],
-     "mono_cols": [
+     "monoColumns": [
       2
      ],
      "widths": [
@@ -1646,7 +1646,7 @@
       1,
       1
      ],
-     "row_h": [
+     "rowHeight": [
       0.4,
       0.4,
       0.4,
@@ -1796,7 +1796,7 @@
    "body": [
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "**1 月**"
      ],
      "rows": [
@@ -1808,7 +1808,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（gantt）.cols: ガントの列の名前には記法を書けない: '**1 月**'",
+  "error": "spec.body[0]（gantt）.periods: ガントの列の名前には記法を書けない: '**1 月**'",
   "warnings": []
  },
  {
@@ -1818,7 +1818,7 @@
    "body": [
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "1 月"
      ],
      "rows": [
@@ -1840,7 +1840,7 @@
    "body": [
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "1",
       "2"
      ],
@@ -1859,7 +1859,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（gantt）.rows[0].bars[0]: from・to は 1〜2（cols の何列目か。両端を含む）で、from ≤ to",
+  "error": "spec.body[0]（gantt）.rows[0].bars[0]: from・to は 1〜2（periods の何列目か。両端を含む）で、from ≤ to",
   "warnings": []
  },
  {
@@ -1869,7 +1869,7 @@
    "body": [
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "1",
       "2"
      ],
@@ -1899,7 +1899,7 @@
    "body": [
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "1",
       "2"
      ],
@@ -1928,7 +1928,7 @@
    "body": [
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "1",
       "2"
      ],
@@ -1957,7 +1957,7 @@
    "body": [
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "1",
       "2"
      ],
@@ -1981,7 +1981,7 @@
    "body": [
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "0",
       "1",
       "2",
@@ -2042,7 +2042,7 @@
    "body": [
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "10 月",
       "11 月",
       "12 月",
@@ -2063,7 +2063,7 @@
          "from": 2,
          "to": 3,
          "text": "重なる",
-         "status": "hot"
+         "status": "critical"
         }
        ],
        "marks": [
@@ -2340,14 +2340,14 @@
       "x",
       "y"
      ],
-     "hot": [
+     "highlight": [
       1
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.hot: series と一緒には書けない（色が系列を表す。横の棒と折れ線は 1 系列だけ）",
+  "error": "spec.body[0]（bars）.highlight: series と一緒には書けない（色が系列を表す。横の棒と折れ線は 1 系列だけ）",
   "warnings": []
  },
  {
@@ -2445,12 +2445,12 @@
        1
       ]
      ],
-     "stack": true
+     "stacked": true
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.stack: 積み上げるのは 2 系列以上。series に系列の名前を書く",
+  "error": "spec.body[0]（bars）.stacked: 積み上げるのは 2 系列以上。series に系列の名前を書く",
   "warnings": []
  },
  {
@@ -2515,7 +2515,7 @@
        1
       ]
      ],
-     "hot": [
+     "highlight": [
       2,
       3
      ]
@@ -2523,7 +2523,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.hot: 棒の数（1）より大きい番号 [2, 3]",
+  "error": "spec.body[0]（bars）.highlight: 棒の数（1）より大きい番号 [2, 3]",
   "warnings": []
  },
  {
@@ -2569,7 +2569,7 @@
        2
       ]
      ],
-     "hot": [
+     "highlight": [
       2,
       1
      ],
@@ -2581,7 +2581,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.tentative: 番号 [1, 2] が hot にもある（確定していない数を強調しない。赤は確定した数だけ）",
+  "error": "spec.body[0]（bars）.tentative: 番号 [1, 2] が highlight にもある（確定していない数を強調しない。強調は確定した数だけ）",
   "warnings": []
  },
  {
@@ -2598,7 +2598,7 @@
       ]
      ],
      "horizontal": true,
-     "line": {
+     "lineChart": {
       "values": [
        1
       ]
@@ -2607,7 +2607,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.line: 折れ線は縦の棒（時の流れ）だけに重ねる。横の棒には書けない",
+  "error": "spec.body[0]（bars）.lineChart: 折れ線は縦の棒（時の流れ）だけに重ねる。横の棒には書けない",
   "warnings": []
  },
  {
@@ -2623,7 +2623,7 @@
        1
       ]
      ],
-     "line": {
+     "lineChart": {
       "values": [
        1,
        2
@@ -2633,7 +2633,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.line.values: 数の数（2）が棒の数（1）と違う（items の順に 1 つずつ）",
+  "error": "spec.body[0]（bars）.lineChart.values: 数の数（2）が棒の数（1）と違う（items の順に 1 つずつ）",
   "warnings": []
  },
  {
@@ -2649,7 +2649,7 @@
        1
       ]
      ],
-     "line": {
+     "lineChart": {
       "values": [
        1
       ],
@@ -2659,7 +2659,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.line: 知らないキー color（書けるもの: type・values・unit・label。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（bars）.lineChart: 知らないキー color（書けるもの: type・values・unit・caption。新しい形のキーなら、プラグインを update する）",
   "warnings": []
  },
  {
@@ -2703,7 +2703,7 @@
       "x",
       "y"
      ],
-     "stack": true,
+     "stacked": true,
      "max": 100
     }
    ]
@@ -2749,12 +2749,12 @@
        1
       ]
      ],
-     "label": "a\nb"
+     "caption": "a\nb"
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.label: 何の数かは 1 行に書く（改行しない）: 'a\\nb'",
+  "error": "spec.body[0]（bars）.caption: 何の数かは 1 行に書く（改行しない）: 'a\\nb'",
   "warnings": []
  },
  {
@@ -2828,11 +2828,11 @@
       ]
      ],
      "h": 1,
-     "line": {
+     "lineChart": {
       "values": [
        1
       ],
-      "label": "率"
+      "caption": "率"
      }
     }
    ]
@@ -4110,7 +4110,7 @@
       "国内",
       "海外"
      ],
-     "stack": true,
+     "stacked": true,
      "unit": "億円",
      "threshold": {
       "value": 0.3,
@@ -4550,7 +4550,7 @@
       "value": 18
      },
      "ticks": true,
-     "label": "件数"
+     "caption": "件数"
     }
    ]
   },
@@ -4565,7 +4565,7 @@
     "els": [
      {
       "call": "text",
-      "loc": "spec.body[0].label",
+      "loc": "spec.body[0].caption",
       "x": 0.6,
       "y": 1.62,
       "w": 12.13,
@@ -4589,7 +4589,7 @@
       "call": "box",
       "loc": "spec.body[0].series[0]",
       "x": 0.6,
-      "y": 2.0,
+      "y": 2,
       "w": 0.14,
       "h": 0.14,
       "fill": "DARK1",
@@ -4613,7 +4613,7 @@
       "call": "box",
       "loc": "spec.body[0].series[1]",
       "x": 1.2332,
-      "y": 2.0,
+      "y": 2,
       "w": 0.14,
       "h": 0.14,
       "fill": "ACCENT6",
@@ -4637,7 +4637,7 @@
       "call": "box",
       "loc": "spec.body[0].series[2]",
       "x": 1.874,
-      "y": 2.0,
+      "y": 2,
       "w": 0.14,
       "h": 0.14,
       "fill": "ACCENT2",
@@ -4854,7 +4854,7 @@
       "x": 4.4181,
       "y": 2.52,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "ACCENT2",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -4903,7 +4903,7 @@
       "x": 7.6719,
       "y": 3.52,
       "w": 1.2,
-      "h": 1.0,
+      "h": 1,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -5103,10 +5103,10 @@
        160
       ]
      ],
-     "hot": [
+     "highlight": [
       4
      ],
-     "line": {
+     "lineChart": {
       "values": [
        12.5,
        13,
@@ -5114,7 +5114,7 @@
        20
       ],
       "unit": "%",
-      "label": "率"
+      "caption": "率"
      },
      "tentative": [
       3
@@ -5290,7 +5290,7 @@
       "x": 9.9349,
       "y": 3.02,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "HYPERLINK",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -5379,7 +5379,7 @@
      },
      {
       "call": "text",
-      "loc": "spec.body[0].line.label",
+      "loc": "spec.body[0].lineChart.caption",
       "x": 0.6,
       "y": 1.62,
       "w": 11.3542,
@@ -5400,7 +5400,7 @@
      },
      {
       "call": "arrow",
-      "loc": "spec.body[0].line.seg[0]",
+      "loc": "spec.body[0].lineChart.seg[0]",
       "x1": 2.0193,
       "y1": 2.4895,
       "x2": 4.8578,
@@ -5412,7 +5412,7 @@
      },
      {
       "call": "arrow",
-      "loc": "spec.body[0].line.seg[1]",
+      "loc": "spec.body[0].lineChart.seg[1]",
       "x1": 4.8578,
       "y1": 2.4749,
       "x2": 7.6964,
@@ -5424,7 +5424,7 @@
      },
      {
       "call": "arrow",
-      "loc": "spec.body[0].line.seg[2]",
+      "loc": "spec.body[0].lineChart.seg[2]",
       "x1": 7.6964,
       "y1": 2.57,
       "x2": 10.5349,
@@ -5436,7 +5436,7 @@
      },
      {
       "call": "box",
-      "loc": "spec.body[0].line.values[0]",
+      "loc": "spec.body[0].lineChart.values[0]",
       "x": 1.9693,
       "y": 2.4395,
       "w": 0.1,
@@ -5446,7 +5446,7 @@
      },
      {
       "call": "text",
-      "loc": "spec.body[0].line.values[0].value",
+      "loc": "spec.body[0].lineChart.values[0].value",
       "x": 0.6,
       "y": 2.1395,
       "w": 2.8385,
@@ -5469,7 +5469,7 @@
      },
      {
       "call": "box",
-      "loc": "spec.body[0].line.values[1]",
+      "loc": "spec.body[0].lineChart.values[1]",
       "x": 4.8078,
       "y": 2.4249,
       "w": 0.1,
@@ -5479,7 +5479,7 @@
      },
      {
       "call": "text",
-      "loc": "spec.body[0].line.values[1].value",
+      "loc": "spec.body[0].lineChart.values[1].value",
       "x": 3.4385,
       "y": 2.1249,
       "w": 2.8385,
@@ -5502,7 +5502,7 @@
      },
      {
       "call": "box",
-      "loc": "spec.body[0].line.values[2]",
+      "loc": "spec.body[0].lineChart.values[2]",
       "x": 7.6464,
       "y": 2.52,
       "w": 0.1,
@@ -5514,7 +5514,7 @@
      },
      {
       "call": "text",
-      "loc": "spec.body[0].line.values[2].value",
+      "loc": "spec.body[0].lineChart.values[2].value",
       "x": 6.2771,
       "y": 2.22,
       "w": 2.8385,
@@ -5537,7 +5537,7 @@
      },
      {
       "call": "box",
-      "loc": "spec.body[0].line.values[3]",
+      "loc": "spec.body[0].lineChart.values[3]",
       "x": 10.4849,
       "y": 2.22,
       "w": 0.1,
@@ -5547,7 +5547,7 @@
      },
      {
       "call": "text",
-      "loc": "spec.body[0].line.values[3].value",
+      "loc": "spec.body[0].lineChart.values[3].value",
       "x": 9.1156,
       "y": 1.92,
       "w": 2.8385,
@@ -5582,7 +5582,7 @@
      "Q1 100 Q2 140 Q3 90 Q4 160 計画 120"
     ],
     [
-     "spec.body[0].line",
+     "spec.body[0].lineChart",
      "率 12.5 % 13 % 9.75 % 20 %"
     ]
    ]
@@ -5607,7 +5607,7 @@
        2
       ]
      ],
-     "line": {
+     "lineChart": {
       "values": [
        5,
        5
@@ -5631,7 +5631,7 @@
       "x": 3.0325,
       "y": 3.72,
       "w": 1.2,
-      "h": 1.0,
+      "h": 1,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -5680,7 +5680,7 @@
       "x": 9.0975,
       "y": 2.72,
       "w": 1.2,
-      "h": 2.0,
+      "h": 2,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -5736,7 +5736,7 @@
      },
      {
       "call": "arrow",
-      "loc": "spec.body[0].line.seg[0]",
+      "loc": "spec.body[0].lineChart.seg[0]",
       "x1": 3.6325,
       "y1": 2.12,
       "x2": 9.6975,
@@ -5748,7 +5748,7 @@
      },
      {
       "call": "box",
-      "loc": "spec.body[0].line.values[0]",
+      "loc": "spec.body[0].lineChart.values[0]",
       "x": 3.5825,
       "y": 2.07,
       "w": 0.1,
@@ -5758,7 +5758,7 @@
      },
      {
       "call": "text",
-      "loc": "spec.body[0].line.values[0].value",
+      "loc": "spec.body[0].lineChart.values[0].value",
       "x": 0.6,
       "y": 1.77,
       "w": 6.065,
@@ -5781,7 +5781,7 @@
      },
      {
       "call": "box",
-      "loc": "spec.body[0].line.values[1]",
+      "loc": "spec.body[0].lineChart.values[1]",
       "x": 9.6475,
       "y": 2.07,
       "w": 0.1,
@@ -5791,7 +5791,7 @@
      },
      {
       "call": "text",
-      "loc": "spec.body[0].line.values[1].value",
+      "loc": "spec.body[0].lineChart.values[1].value",
       "x": 6.665,
       "y": 1.77,
       "w": 6.065,
@@ -5826,7 +5826,7 @@
      "a 1 b 2"
     ],
     [
-     "spec.body[0].line",
+     "spec.body[0].lineChart",
      "5 5"
     ]
    ]
@@ -5860,7 +5860,7 @@
       "value": 90,
       "label": "上限"
      },
-     "hot": [
+     "highlight": [
       1
      ],
      "tentative": [
@@ -7252,7 +7252,7 @@
          2
         ]
        ],
-       "label": "何の数かをとても長く書いて折り返す"
+       "caption": "何の数かをとても長く書いて折り返す"
       },
       {
        "type": "text",
@@ -7266,7 +7266,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-   "[p1] spec.body[0].items[0]: 何の数か（label）「何の数かをとても長く書いて折り返す」が折り返す見込み（幅 2.39 in）。短くする",
+   "[p1] spec.body[0].items[0]: 何の数か（caption）「何の数かをとても長く書いて折り返す」が折り返す見込み（幅 2.39 in）。短くする",
    "[p1] spec.body[0].items[0].items[0]: 棒の名前か数字「名前がとても長い棒」が折り返す見込み（1 本の幅 1.20 in）。短くするか、横の棒（horizontal）にする"
   ],
   "resolved": [
@@ -7277,7 +7277,7 @@
     "els": [
      {
       "call": "text",
-      "loc": "spec.body[0].items[0].label",
+      "loc": "spec.body[0].items[0].caption",
       "x": 0.6,
       "y": 1.62,
       "w": 2.39,
@@ -7303,7 +7303,7 @@
       "x": 0.839,
       "y": 3.22,
       "w": 0.717,
-      "h": 1.0,
+      "h": 1,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -7352,7 +7352,7 @@
       "x": 2.034,
       "y": 2.22,
       "w": 0.717,
-      "h": 2.0,
+      "h": 2,
       "fill": "DARK1",
       "kind": "RECTANGLE",
       "title": "ai-deck-factory bar",
@@ -7710,7 +7710,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -7741,7 +7741,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -7750,7 +7750,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -7781,7 +7781,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -7812,7 +7812,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -7846,7 +7846,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -7855,7 +7855,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -7886,7 +7886,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -7895,7 +7895,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -7927,7 +7927,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -7936,7 +7936,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -7969,7 +7969,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -7978,7 +7978,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -8019,7 +8019,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -8038,7 +8038,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0].items[2]（arrow）.route: 折れ線（bent）は、両端を id でつなげる部品（card・code・box・label・stat と、塗りか枠線のある text。shape は四角か角丸）に引く",
+  "error": "spec.body[0].items[2]（arrow）.route: 折れ線（bent）は、両端を id でつなげる部品（card・code・box・tag・stat と、塗りか枠線のある text。shape は四角か角丸）に引く",
   "warnings": []
  },
  {
@@ -8051,7 +8051,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8060,7 +8060,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 1,
@@ -8091,7 +8091,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8100,7 +8100,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -8132,7 +8132,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8141,7 +8141,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -8153,14 +8153,14 @@
        "type": "arrow",
        "from": "a",
        "to": "b",
-       "label_side": "top"
+       "labelSide": "top"
       }
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0].items[2]（arrow）.label_side: label がない",
+  "error": "spec.body[0].items[2]（arrow）.labelSide: label がない",
   "warnings": []
  },
  {
@@ -8173,7 +8173,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8182,7 +8182,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -8214,7 +8214,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8223,7 +8223,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -8236,14 +8236,14 @@
        "from": "a",
        "to": "b",
        "label": "x",
-       "label_side": "left"
+       "labelSide": "left"
       }
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0].items[2]（arrow）.label_side: left は縦の線の置き場所。札を置く区間は横の線なので、top か bottomにする",
+  "error": "spec.body[0].items[2]（arrow）.labelSide: left は縦の線の置き場所。札を置く区間は横の線なので、top か bottomにする",
   "warnings": []
  },
  {
@@ -8256,7 +8256,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8265,7 +8265,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -8296,7 +8296,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8305,7 +8305,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -8427,7 +8427,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8436,7 +8436,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 0,
@@ -8558,7 +8558,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8592,7 +8592,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8601,7 +8601,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 1.505,
@@ -8633,7 +8633,7 @@
      "h": 3.5,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -8642,7 +8642,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -8651,7 +8651,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "c",
        "text": "c",
        "x": 3,
@@ -8660,7 +8660,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "d",
        "text": "d",
        "x": 6,
@@ -8710,7 +8710,7 @@
        "from": "a.bottom",
        "to": "e.left",
        "dash": true,
-       "weight": 2
+       "lineWidth": 2
       },
       {
        "type": "arrow",
@@ -8722,9 +8722,9 @@
         2,
         3
        ],
-       "head": false,
+       "arrowhead": false,
        "label": "点から点",
-       "label_side": "bottom"
+       "labelSide": "bottom"
       },
       {
        "type": "arrow",
@@ -9087,7 +9087,7 @@
      "h": 3,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -9096,7 +9096,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 2.5,
@@ -9105,7 +9105,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "c",
        "text": "c",
        "x": 5,
@@ -9120,10 +9120,10 @@
        "y": 0,
        "w": 4.5,
        "h": 2.4,
-       "line": "RULE"
+       "borderColor": "RULE"
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "p",
        "text": "p",
        "x": 7.3,
@@ -9132,7 +9132,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "q",
        "text": "q",
        "x": 9.2,
@@ -9169,7 +9169,7 @@
        "to": "a.top",
        "depth": 0.3,
        "label": "上へ",
-       "label_side": "bottom"
+       "labelSide": "bottom"
       },
       {
        "type": "arrow",
@@ -9605,7 +9605,7 @@
      "h": 1.0,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -9614,7 +9614,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 2.5,
@@ -9635,7 +9635,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-   "[p1] spec.body[0].items[2]: U 字の矢印の底と札が frame の外に 0.29 in 出る。frame を広げて図を内に寄せるか、札を U 字の内に置く（label_side）"
+   "[p1] spec.body[0].items[2]: U 字の矢印の底と札が frame の外に 0.29 in 出る。frame を広げて図を内に寄せるか、札を U 字の内に置く（labelSide）"
   ],
   "resolved": [
    {
@@ -9763,7 +9763,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -9772,7 +9772,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 1.8,
@@ -9781,7 +9781,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "c",
        "text": "c",
        "x": 0,
@@ -9790,7 +9790,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "d",
        "text": "d",
        "x": 1.8,
@@ -9821,7 +9821,7 @@
         1.65,
         2
        ],
-       "head": false
+       "arrowhead": false
       }
      ]
     }
@@ -9832,8 +9832,8 @@
   "warnings": [
    "[p1] spec.body[0].items[4]（arrow）.num: 番号の丸を置ける長さの区間がない（矢じり（0.11 in）を除いた長さが、いちばん長いもので 0.19 in）。丸が線の端か矢じりに近づく見込み。区間のどれかの矢じり（0.11 in）を除いた長さが 0.52 in 以上になるよう、箱をその区間の向きに離す",
    "[p1] spec.body[0].items[5]（arrow）.num: 番号の丸を置ける長さの区間がない（矢じり（0.11 in）を除いた長さが、いちばん長いもので 0.19 in）。丸が線の端か矢じりに近づく見込み。区間のどれかの矢じり（0.11 in）を除いた長さが 0.52 in 以上になるよう、箱をその区間の向きに離す",
-   "[p1] spec.body[0].items[0]（label）と spec.body[0].items[4].label（text）が一部だけ重なる。離すか、一方をもう一方の中に収める",
-   "[p1] spec.body[0].items[1]（label）と spec.body[0].items[4].label（text）が一部だけ重なる。離すか、一方をもう一方の中に収める",
+   "[p1] spec.body[0].items[0]（tag）と spec.body[0].items[4].label（text）が一部だけ重なる。離すか、一方をもう一方の中に収める",
+   "[p1] spec.body[0].items[1]（tag）と spec.body[0].items[4].label（text）が一部だけ重なる。離すか、一方をもう一方の中に収める",
    "[p1] spec.body[0].items[6]: 矢印の線が spec.body[0].items[4].num（num）の上を通る。部品か矢印の端を動かす",
    "[p1] spec.body[0].items[6]: 矢印の線が spec.body[0].items[4].label（text）の上を通る。部品か矢印の端を動かす",
    "[p1] spec.body[0].items[6]: 矢印の線が spec.body[0].items[5].num（num）の上を通る。部品か矢印の端を動かす"
@@ -10032,7 +10032,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -10041,7 +10041,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 0,
@@ -10050,7 +10050,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "c",
        "text": "c",
        "x": 3,
@@ -10194,7 +10194,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -10203,7 +10203,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -10310,7 +10310,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -10319,7 +10319,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -10427,7 +10427,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -10436,7 +10436,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "m",
        "text": "m",
        "x": 2,
@@ -10445,7 +10445,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 4,
@@ -10465,8 +10465,8 @@
   "ok": true,
   "error": null,
   "warnings": [
-   "[p1] spec.body[0].items: 横 1 列に並べて矢印でつないだ図は、row の \"arrows\": true に印のあるカードか label を並べて書ける（幅を本文いっぱいに使い、高さと矢印の位置がそろう）",
-   "[p1] spec.body[0].items[3]: 矢印の線が spec.body[0].items[1]（label）の上を通る。部品か矢印の端を動かす"
+   "[p1] spec.body[0].items: 横 1 列に並べて矢印でつないだ図は、row の \"arrows\": true に印のあるカードか tag を並べて書ける（幅を本文いっぱいに使い、高さと矢印の位置がそろう）",
+   "[p1] spec.body[0].items[3]: 矢印の線が spec.body[0].items[1]（tag）の上を通る。部品か矢印の端を動かす"
   ],
   "resolved": [
    {
@@ -10571,7 +10571,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -10580,7 +10580,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -10711,7 +10711,7 @@
      "h": 1,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -10720,7 +10720,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 2,
@@ -10729,7 +10729,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "c",
        "text": "c",
        "x": 4,
@@ -10754,7 +10754,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-   "[p1] spec.body[0].items: 横 1 列に並べて矢印でつないだ図は、row の \"arrows\": true に印のあるカードか label を並べて書ける（幅を本文いっぱいに使い、高さと矢印の位置がそろう）"
+   "[p1] spec.body[0].items: 横 1 列に並べて矢印でつないだ図は、row の \"arrows\": true に印のあるカードか tag を並べて書ける（幅を本文いっぱいに使い、高さと矢印の位置がそろう）"
   ],
   "resolved": [
    {
@@ -10890,7 +10890,7 @@
        "num": 2
       },
       {
-       "type": "label",
+       "type": "tag",
        "text": "札",
        "w": "fit"
       }
@@ -11131,7 +11131,7 @@
      "text": "行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 "
     }
    ],
-   "band": "結論"
+   "takeaway": "結論"
   },
   "ok": true,
   "error": null,
@@ -11443,7 +11443,7 @@
      "行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 行 "
     ],
     [
-     "spec.band",
+     "spec.takeaway",
      "結論"
     ]
    ]
@@ -11528,7 +11528,7 @@
      "items": [
       {
        "type": "num",
-       "n": 1
+       "num": 1
       },
       {
        "type": "text",
@@ -11639,7 +11639,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-   "[p1] spec.body[0]（row）: 同じ形の stack を並べたが、段の高さがそろわず、下の段の上端がずれる。段の順に grid（cols: 2）に並べる（grid は行ごとに高さをそろえる。slides-visual-024、deck-design）"
+   "[p1] spec.body[0]（row）: 同じ形の stack を並べたが、段の高さがそろわず、下の段の上端がずれる。段の順に grid（columns: 2）に並べる（grid は行ごとに高さをそろえる。slides-visual-024、deck-design）"
   ],
   "resolved": [
    {
@@ -11758,12 +11758,12 @@
      "type": "stat",
      "value": "62",
      "unit": "%",
-     "label": "割合",
-     "sub": "補足",
+     "caption": "割合",
+     "subtitle": "補足",
      "h": 0.3
     },
     {
-     "type": "label",
+     "type": "tag",
      "text": "札",
      "h": 0.2
     }
@@ -11774,7 +11774,7 @@
   "warnings": [
    "[p1] spec.body[0]（card）: h 0.3 in では中身が収まらない見込み（中身に要る高さ 1.10 in。h を省くと 1.13 in）。h を外すか、文字を短くする",
    "[p1] spec.body[1]（stat）: h 0.3 in では中身が収まらない見込み（中身に要る高さ 1.21 in。h を省くと 1.51 in）。h を外すか、文字を短くする",
-   "[p1] spec.body[2]（label）: h 0.2 in では中身が収まらない見込み（中身に要る高さ 0.38 in。h を省くと 0.49 in）。h を外すか、文字を短くする"
+   "[p1] spec.body[2]（tag）: h 0.2 in では中身が収まらない見込み（中身に要る高さ 0.38 in。h を省くと 0.49 in）。h を外すか、文字を短くする"
   ],
   "resolved": [
    {
@@ -12071,7 +12071,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -12080,7 +12080,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 1,
@@ -12095,7 +12095,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-   "[p1] spec.body[0].items[0]（label）と spec.body[0].items[1]（label）が一部だけ重なる。離すか、一方をもう一方の中に収める"
+   "[p1] spec.body[0].items[0]（tag）と spec.body[0].items[1]（tag）が一部だけ重なる。離すか、一方をもう一方の中に収める"
   ],
   "resolved": [
    {
@@ -12278,7 +12278,7 @@
      "items": [
       {
        "type": "num",
-       "n": 1,
+       "num": 1,
        "x": 0,
        "y": 0.2
       },
@@ -12626,7 +12626,7 @@
    "body": [
     {
      "type": "grid",
-     "cols": 3,
+     "columns": 3,
      "items": [
       {
        "type": "card",
@@ -12639,9 +12639,9 @@
        "head": "見出し",
        "text": "本文",
        "num": "12",
-       "size": 14,
-       "head_size": 16,
-       "num_shape": "round_rectangle"
+       "fontSize": 14,
+       "headFontSize": 16,
+       "numShape": "round-rectangle"
       },
       {
        "type": "card",
@@ -13043,7 +13043,7 @@
       },
       {
        "type": "card",
-       "step": 0.6,
+       "itemGap": 0.6,
        "items": [
         [
          "a",
@@ -13054,7 +13054,7 @@
          "d"
         ]
        ],
-       "head_size": 14,
+       "headFontSize": 14,
        "shape": "rectangle"
       }
      ]
@@ -13160,7 +13160,7 @@
      "start": 3,
      "digits": 2,
      "size": "small",
-     "shape": "round_rectangle",
+     "shape": "round-rectangle",
      "gap": 0.1,
      "items": [
       "本文だけ",
@@ -13379,12 +13379,12 @@
  {
   "name": "list dark",
   "src": {
-   "type": "slide",
-   "bg": "INVERSE",
+   "type": "blank",
+   "backgroundColor": "INVERSE",
    "body": [
     {
      "type": "list",
-     "fill": "STAGE_OSS",
+     "markFill": "STAGE_OSS",
      "items": [
       {
        "head": "見出し",
@@ -13497,7 +13497,7 @@
        "type": "code",
        "text": "$ uv run a.py\n出力\n$ ls",
        "title": "zsh",
-       "hot": [
+       "highlight": [
         2
        ]
       },
@@ -13507,7 +13507,7 @@
        "unit": "件",
        "fill": "INVERSE",
        "align": "center",
-       "label": "件数"
+       "caption": "件数"
       }
      ]
     }
@@ -13614,17 +13614,17 @@
      "type": "row",
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "text": "**札**<br>2 行目",
        "w": "fit",
        "mono": true
       },
       {
-       "type": "label",
+       "type": "tag",
        "text": "幅",
        "w": "fit",
        "bold": false,
-       "size": 14
+       "fontSize": 14
       },
       {
        "type": "text",
@@ -13735,17 +13735,17 @@
      "type": "text",
      "text": "文字",
      "fill": "PANEL",
-     "pad": 0.05,
+     "padding": 0.05,
      "align": "right",
-     "spacing": 150,
-     "para_gap": 6,
+     "lineSpacing": 150,
+     "paragraphGap": 6,
      "mono": true,
      "bold": true,
-     "line": "RULE",
+     "borderColor": "RULE",
      "dash": true,
-     "weight": 2,
+     "borderWidth": 2,
      "valign": "bottom",
-     "shape": "round_rectangle"
+     "shape": "round-rectangle"
     }
    ]
   },
@@ -13812,7 +13812,7 @@
     },
     {
      "type": "gantt",
-     "cols": [
+     "periods": [
       "1",
       "2",
       "3"
@@ -14066,9 +14066,9 @@
  {
   "name": "slide plain",
   "src": {
-   "type": "slide",
-   "foot": false,
-   "bg": "PANEL",
+   "type": "blank",
+   "footer": false,
+   "backgroundColor": "PANEL",
    "body": [
     {
      "type": "text",
@@ -14447,7 +14447,7 @@
   "name": "file bad json ok_escapes.json",
   "src": "ok_escapes.json",
   "ok": false,
-  "error": "ok_escapes.json.body[0]（text）: 知らないキー __proto__（書けるもの: type・text・size・color・bold・align・mono・pad・spacing・para_gap・fill・line・dash・weight・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "ok_escapes.json.body[0]（text）.size: fontSize に変わった",
   "warnings": []
  },
  {
@@ -14476,7 +14476,7 @@
     {
      "type": "code",
      "text": "a",
-     "hot": [
+     "highlight": [
       1,
       2.0
      ]
@@ -14484,7 +14484,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（code）.hot: [1, 2.0] は書けない（1 から始まる番号の並び）",
+  "error": "spec.body[0]（code）.highlight: [1, 2.0] は書けない（1 から始まる番号の並び）",
   "warnings": []
  },
  {
@@ -14595,7 +14595,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -14604,7 +14604,7 @@
        "h": 0.8
       },
       {
-       "type": "label",
+       "type": "tag",
        "id": "b",
        "text": "b",
        "x": 3,
@@ -14636,7 +14636,7 @@
      "h": 2,
      "items": [
       {
-       "type": "label",
+       "type": "tag",
        "id": "a",
        "text": "a",
        "x": 0,
@@ -14668,12 +14668,12 @@
     {
      "type": "text",
      "text": "文字",
-     "size": NaN
+     "fontSize": NaN
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.size: nan は書けない（0 より大きい数）",
+  "error": "spec.body[0]（text）.fontSize: nan は書けない（0 より大きい数）",
   "warnings": []
  },
  {
@@ -14684,12 +14684,12 @@
     {
      "type": "text",
      "text": "文字",
-     "size": Infinity
+     "fontSize": Infinity
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.size: inf は書けない（0 より大きい数）",
+  "error": "spec.body[0]（text）.fontSize: inf は書けない（0 より大きい数）",
   "warnings": []
  }
 ]

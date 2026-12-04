@@ -14,8 +14,8 @@
      "ticks": true,
      "max": 100,
      "unit": "%",
-     "label": "使っている割合",
-     "hot": [
+     "caption": "使っている割合",
+     "highlight": [
       2
      ],
      "items": [
@@ -43,7 +43,7 @@
       "一括",
       "流れ"
      ],
-     "stack": true,
+     "stacked": true,
      "unit": "TB",
      "items": [
       [
@@ -101,7 +101,7 @@
      "tentative": [
       4
      ],
-     "line": {
+     "lineChart": {
       "values": [
        12,
        14,
@@ -109,7 +109,7 @@
        19
       ],
       "unit": "%",
-      "label": "伸び"
+      "caption": "伸び"
      },
      "h": 2.2
     }

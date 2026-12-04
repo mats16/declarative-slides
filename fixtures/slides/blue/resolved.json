@@ -1,0 +1,7118 @@
+[
+ {
+  "type": "cover",
+  "loc": "cover.json",
+  "title": "JSON のページの\n見本",
+  "kicker": "AI Desk Tools｜slides/v1",
+  "sub": "一通りの書き方を 1 本に",
+  "variant": 1,
+  "els": [],
+  "speakerNotes": "見本の表紙。title の改行は文節の切れ目に入れる。"
+ },
+ {
+  "type": "divider",
+  "loc": "divider.json",
+  "num": "01",
+  "title": "部品と並べ方",
+  "sub": "文字・カード・数字・表・図",
+  "variant": 1,
+  "els": [],
+  "speakerNotes": "章の扉。"
+ },
+ {
+  "type": "page",
+  "loc": "text.json",
+  "title": "文字と札の書き方",
+  "lead": "記法で書式を書き、塗りや枠線は部品の既定にまかせる",
+  "kicker": "text・label",
+  "els": [
+   {
+    "call": "text",
+    "loc": "text.json.body[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 12.13,
+    "h": 1.1381,
+    "parts": [
+     [
+      "太字",
+      {
+       "bold": true
+      }
+     ],
+     "、",
+     [
+      "赤の太字",
+      {
+       "bold": true,
+       "color": "ACCENT3"
+      }
+     ],
+     "、",
+     [
+      "大きな文字",
+      {
+       "size": 20
+      }
+     ],
+     "、",
+     [
+      "外のリンク",
+      {
+       "link": "https://docs.databricks.com/"
+      }
+     ],
+     "、",
+     [
+      "構成図のページ",
+      {
+       "link": {
+        "page": "diagram"
+       }
+      }
+     ],
+     "へのリンク。uv run は地の文の書体のまま\u000b段落の中の改行\n2 つ目の段落"
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "mono": false,
+    "fill": null,
+    "spacing": 125,
+    "gap": 4
+   },
+   {
+    "call": "text",
+    "loc": "text.json.body[1].items[0]",
+    "x": 0.6,
+    "y": 3.2181,
+    "w": 3.8433,
+    "h": 0.8639,
+    "parts": "箇条書きの 1 つ目\n箇条書きの 2 つ目",
+    "line": null,
+    "bullets": true,
+    "edge": false,
+    "valign": "MIDDLE",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "mono": false,
+    "fill": "LIGHT2",
+    "pad": 0.2,
+    "radius": 0.15
+   },
+   {
+    "call": "text",
+    "loc": "text.json.body[1].items[1]",
+    "x": 4.7433,
+    "y": 3.2181,
+    "w": 3.8433,
+    "h": 0.8639,
+    "parts": "枠線だけの箱（点線）",
+    "line": "DCE0E2",
+    "bullets": false,
+    "edge": false,
+    "valign": "MIDDLE",
+    "dash": true,
+    "weight": 1,
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "text",
+    "loc": "text.json.body[1].items[2].items[0]",
+    "x": 8.8867,
+    "y": 3.2181,
+    "w": 3.8433,
+    "h": 0.22,
+    "parts": "全体を太字にした補足",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 12,
+    "color": "ACCENT5",
+    "align": "END",
+    "mono": false,
+    "fill": null,
+    "bold": true
+   },
+   {
+    "call": "text",
+    "loc": "text.json.body[1].items[2].items[1]",
+    "x": 8.8867,
+    "y": 3.6781,
+    "w": 3.8433,
+    "h": 0.2033,
+    "parts": "python3 build_slides.py lint --all",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "mono": true,
+    "fill": null
+   },
+   {
+    "call": "label",
+    "loc": "text.json.body[2].items[0]",
+    "x": 0.6,
+    "y": 4.3819,
+    "w": 0.5733,
+    "h": 0.5333,
+    "v": "GA",
+    "size": 11,
+    "color": "0B2026",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "ACCENT2"
+   },
+   {
+    "call": "label",
+    "loc": "text.json.body[2].items[1]",
+    "x": 1.4133,
+    "y": 4.3819,
+    "w": 1.4869,
+    "h": 0.5333,
+    "v": "Public Preview",
+    "size": 11,
+    "color": "0B2026",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "99DDC7"
+   },
+   {
+    "call": "label",
+    "loc": "text.json.body[2].items[2]",
+    "x": 3.1403,
+    "y": 4.3819,
+    "w": 0.9027,
+    "h": 0.5333,
+    "v": "uv run",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": true,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "text.json.body[2].items[3]",
+    "x": 4.283,
+    "y": 4.3819,
+    "w": 8.447,
+    "h": 0.5333,
+    "v": "左寄せの札",
+    "size": 12,
+    "color": "HEAD",
+    "align": "START",
+    "mono": false,
+    "fill": "LIGHT2",
+    "bold": false,
+    "pad": 0.2,
+    "radius": 0.2
+   },
+   {
+    "call": "text",
+    "loc": "text.json.body[3].items[0]",
+    "x": 0.6,
+    "y": 5.2153,
+    "w": 3.9633,
+    "h": 0.5889,
+    "parts": [
+     [
+      "準備",
+      {
+       "bold": true
+      }
+     ]
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": false,
+    "valign": "MIDDLE",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2",
+    "kind": "HOME_PLATE"
+   },
+   {
+    "call": "text",
+    "loc": "text.json.body[3].items[1]",
+    "x": 4.6833,
+    "y": 5.2153,
+    "w": 3.9633,
+    "h": 0.5889,
+    "parts": [
+     [
+      "試し",
+      {
+       "bold": true
+      }
+     ]
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": false,
+    "valign": "MIDDLE",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2",
+    "kind": "CHEVRON"
+   },
+   {
+    "call": "text",
+    "loc": "text.json.body[3].items[2]",
+    "x": 8.7667,
+    "y": 5.2153,
+    "w": 3.9633,
+    "h": 0.5889,
+    "parts": [
+     [
+      "定着",
+      {
+       "bold": true
+      }
+     ]
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": false,
+    "valign": "MIDDLE",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "FFFFFF",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "DARK1",
+    "kind": "CHEVRON"
+   }
+  ],
+  "speakerNotes": "記法は太字、赤の太字、一部の大きさ、リンク、段落の中の改行。箇条書きは別の text に分ける。"
+ },
+ {
+  "type": "page",
+  "loc": "cards.json",
+  "title": "印のあるカードを並べる",
+  "lead": "アイコン・番号・ロゴを左か上に置き、row の矢印でつなぐ",
+  "kicker": "card",
+  "els": [
+   {
+    "call": "card",
+    "loc": "cards.json.body[0].items[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 3.6433,
+    "h": 1.5725,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "icon",
+    "loc": "cards.json.body[0].items[0].icon",
+    "name": "tabler:database",
+    "x": 0.78,
+    "y": 1.9817,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "cards.json.body[0].items[0].head",
+    "x": 1.28,
+    "y": 2.07,
+    "w": 2.7833,
+    "h": 0.2,
+    "parts": [
+     [
+      "取り込む",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "text",
+    "loc": "cards.json.body[0].items[0].text",
+    "x": 1.28,
+    "y": 2.3133,
+    "w": 2.7833,
+    "h": 0.2292,
+    "parts": "届いたままの形で残す",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "START"
+   },
+   {
+    "call": "arrow",
+    "loc": "cards.json.body[0].arrows[0]",
+    "x1": 4.3233,
+    "y1": 2.5663,
+    "x2": 4.7633,
+    "y2": 2.5663
+   },
+   {
+    "call": "card",
+    "loc": "cards.json.body[0].items[1]",
+    "x": 4.8433,
+    "y": 1.78,
+    "w": 3.6433,
+    "h": 1.5725,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "num",
+    "loc": "cards.json.body[0].items[1].num",
+    "n": 2,
+    "cx": 5.2033,
+    "cy": 2.1617,
+    "size": "medium",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "text",
+    "loc": "cards.json.body[0].items[1].head",
+    "x": 5.5233,
+    "y": 2.07,
+    "w": 2.7833,
+    "h": 0.2,
+    "parts": [
+     [
+      "整える",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "text",
+    "loc": "cards.json.body[0].items[1].text",
+    "x": 5.5233,
+    "y": 2.3133,
+    "w": 2.7833,
+    "h": 0.4583,
+    "parts": "型をそろえる\n重複を外す",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 125,
+    "edge": true,
+    "bullets": true,
+    "align": "START"
+   },
+   {
+    "call": "arrow",
+    "loc": "cards.json.body[0].arrows[1]",
+    "x1": 8.5667,
+    "y1": 2.5663,
+    "x2": 9.0067,
+    "y2": 2.5663
+   },
+   {
+    "call": "card",
+    "loc": "cards.json.body[0].items[2]",
+    "x": 9.0867,
+    "y": 1.78,
+    "w": 3.6433,
+    "h": 1.5725,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "image",
+    "loc": "cards.json.body[0].items[2].image",
+    "src": "<assets>/gcp/bigquery.png",
+    "x": 10.6583,
+    "y": 2.02,
+    "w": 0.5,
+    "h": 0.5,
+    "alt": "BigQuery"
+   },
+   {
+    "call": "text",
+    "loc": "cards.json.body[0].items[2].head",
+    "x": 9.2667,
+    "y": 2.66,
+    "w": 3.2833,
+    "h": 0.2,
+    "parts": [
+     [
+      "BigQuery",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "CENTER"
+   },
+   {
+    "call": "text",
+    "loc": "cards.json.body[0].items[2].text",
+    "x": 9.2667,
+    "y": 2.9033,
+    "w": 3.2833,
+    "h": 0.2292,
+    "parts": "集計を置く",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "CENTER"
+   },
+   {
+    "call": "card",
+    "loc": "cards.json.body[1].items[0]",
+    "x": 0.6,
+    "y": 3.6525,
+    "w": 2.8525,
+    "h": 1.8617,
+    "head": "今",
+    "items": [
+     [
+      "取り込み",
+      "手で回す"
+     ],
+     [
+      "確かめ",
+      "目で見る"
+     ]
+    ],
+    "step": 0.5,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "card",
+    "loc": "cards.json.body[1].items[1]",
+    "x": 3.6925,
+    "y": 3.6525,
+    "w": 2.8525,
+    "h": 1.8617,
+    "head": "これから",
+    "items": [
+     [
+      "取り込み",
+      "毎日の定時に回す"
+     ],
+     [
+      "確かめ",
+      "lint と画像で見る"
+     ]
+    ],
+    "step": 0.5,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "card",
+    "loc": "cards.json.body[1].items[2].items[0]",
+    "x": 6.785,
+    "y": 3.6525,
+    "w": 2.8525,
+    "h": 0.72,
+    "fill": "LIGHT2",
+    "line": null
+   },
+   {
+    "call": "icon",
+    "loc": "cards.json.body[1].items[2].items[0].icon",
+    "name": "tabler:server",
+    "x": 6.965,
+    "y": 3.8325,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "cards.json.body[1].items[2].items[0].head",
+    "x": 7.465,
+    "y": 3.9208,
+    "w": 1.9925,
+    "h": 0.2,
+    "parts": [
+     [
+      "業務のデータベース",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "card",
+    "loc": "cards.json.body[1].items[2].items[1]",
+    "x": 6.785,
+    "y": 4.6125,
+    "w": 2.8525,
+    "h": 0.72,
+    "fill": "DARK1",
+    "line": null
+   },
+   {
+    "call": "icon",
+    "loc": "cards.json.body[1].items[2].items[1].icon",
+    "name": "tabler:cloud",
+    "x": 6.965,
+    "y": 4.7925,
+    "size": 0.36,
+    "color": "FFFFFF"
+   },
+   {
+    "call": "text",
+    "loc": "cards.json.body[1].items[2].items[1].head",
+    "x": 7.465,
+    "y": 4.8808,
+    "w": 1.9925,
+    "h": 0.2,
+    "parts": [
+     [
+      "データレイク",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "FFFFFF",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "card",
+    "loc": "cards.json.body[1].items[3]",
+    "x": 9.8775,
+    "y": 3.6525,
+    "w": 2.8525,
+    "h": 1.8617,
+    "head": "地の色を替えたカード",
+    "body": "PANEL の地には枠線が付かない",
+    "bullets": false,
+    "fill": "LIGHT2",
+    "line": null
+   }
+  ],
+  "band": {
+   "text": "印のあるカードは、見出しと本文を印の横にそろえる",
+   "sub": "番号の円は地によらず赤"
+  }
+ },
+ {
+  "type": "page",
+  "loc": "choices.json",
+  "title": "どの入口から始めるか",
+  "lead": "同格の選択肢を横 1 列のカードに並べ、本文の上下の中央に置く",
+  "kicker": "row valign",
+  "els": [
+   {
+    "call": "card",
+    "loc": "choices.json.body[0].items[0]",
+    "x": 0.6,
+    "y": 3.0956,
+    "w": 3.8833,
+    "h": 2.1889,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "icon",
+    "loc": "choices.json.body[0].items[0].icon",
+    "name": "tabler:message-circle",
+    "x": 2.3617,
+    "y": 3.4467,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "choices.json.body[0].items[0].head",
+    "x": 0.8911,
+    "y": 3.9467,
+    "w": 3.3011,
+    "h": 0.3333,
+    "parts": [
+     [
+      "会話から",
+      {
+       "bold": true,
+       "size": 20,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 20,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "CENTER"
+   },
+   {
+    "call": "text",
+    "loc": "choices.json.body[0].items[0].text",
+    "x": 0.8911,
+    "y": 4.34,
+    "w": 3.3011,
+    "h": 0.5833,
+    "parts": "問いを\n言葉で投げる",
+    "size": 14,
+    "color": "303F47",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "CENTER"
+   },
+   {
+    "call": "card",
+    "loc": "choices.json.body[0].items[1]",
+    "x": 4.7233,
+    "y": 3.0956,
+    "w": 3.8833,
+    "h": 2.1889,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "icon",
+    "loc": "choices.json.body[0].items[1].icon",
+    "name": "tabler:layout-dashboard",
+    "x": 6.485,
+    "y": 3.4467,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "choices.json.body[0].items[1].head",
+    "x": 5.0144,
+    "y": 3.9467,
+    "w": 3.3011,
+    "h": 0.3333,
+    "parts": [
+     [
+      "ダッシュボードから",
+      {
+       "bold": true,
+       "size": 20,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 20,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "CENTER"
+   },
+   {
+    "call": "text",
+    "loc": "choices.json.body[0].items[1].text",
+    "x": 5.0144,
+    "y": 4.34,
+    "w": 3.3011,
+    "h": 0.5833,
+    "parts": "いつもの指標を\n見に行く",
+    "size": 14,
+    "color": "303F47",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "CENTER"
+   },
+   {
+    "call": "card",
+    "loc": "choices.json.body[0].items[2]",
+    "x": 8.8467,
+    "y": 3.0956,
+    "w": 3.8833,
+    "h": 2.1889,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "icon",
+    "loc": "choices.json.body[0].items[2].icon",
+    "name": "tabler:code",
+    "x": 10.6083,
+    "y": 3.4467,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "choices.json.body[0].items[2].head",
+    "x": 9.1378,
+    "y": 3.9467,
+    "w": 3.3011,
+    "h": 0.3333,
+    "parts": [
+     [
+      "コードから",
+      {
+       "bold": true,
+       "size": 20,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 20,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "CENTER"
+   },
+   {
+    "call": "text",
+    "loc": "choices.json.body[0].items[2].text",
+    "x": 9.1378,
+    "y": 4.34,
+    "w": 3.3011,
+    "h": 0.5833,
+    "parts": "ノートブックで\n深く掘る",
+    "size": 14,
+    "color": "303F47",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "CENTER"
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "corners.json",
+  "title": "カードの角は 3 つから選ぶ",
+  "lead": "既定の角丸のほか、元の資料をなぞるときはピルか四角にする（丸みの数は書かない）",
+  "kicker": "card の corner",
+  "els": [
+   {
+    "call": "card",
+    "loc": "corners.json.body[0].items[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 3.6433,
+    "h": 0.9825,
+    "fill": "CARD",
+    "line": "DCE0E2",
+    "corner": "pill"
+   },
+   {
+    "call": "icon",
+    "loc": "corners.json.body[0].items[0].icon",
+    "name": "tabler:database",
+    "x": 0.78,
+    "y": 2.0563,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "corners.json.body[0].items[0].head",
+    "x": 1.28,
+    "y": 2.035,
+    "w": 2.7833,
+    "h": 0.2,
+    "parts": [
+     [
+      "取り込む",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "text",
+    "loc": "corners.json.body[0].items[0].text",
+    "x": 1.28,
+    "y": 2.2783,
+    "w": 2.7833,
+    "h": 0.2292,
+    "parts": "取り込みと変換",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "START"
+   },
+   {
+    "call": "arrow",
+    "loc": "corners.json.body[0].arrows[0]",
+    "x1": 4.3233,
+    "y1": 2.2713,
+    "x2": 4.7633,
+    "y2": 2.2713
+   },
+   {
+    "call": "card",
+    "loc": "corners.json.body[0].items[1]",
+    "x": 4.8433,
+    "y": 1.78,
+    "w": 3.6433,
+    "h": 0.9825,
+    "fill": "DARK1",
+    "line": null,
+    "corner": "pill"
+   },
+   {
+    "call": "icon",
+    "loc": "corners.json.body[0].items[1].icon",
+    "name": "tabler:chart-bar",
+    "x": 5.0233,
+    "y": 2.0563,
+    "size": 0.36,
+    "color": "FFFFFF"
+   },
+   {
+    "call": "text",
+    "loc": "corners.json.body[0].items[1].head",
+    "x": 5.5233,
+    "y": 2.035,
+    "w": 2.7833,
+    "h": 0.2,
+    "parts": [
+     [
+      "見る",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "FFFFFF",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "text",
+    "loc": "corners.json.body[0].items[1].text",
+    "x": 5.5233,
+    "y": 2.2783,
+    "w": 2.7833,
+    "h": 0.2292,
+    "parts": "ダッシュボード",
+    "size": 11,
+    "color": "FFFFFF",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "START"
+   },
+   {
+    "call": "arrow",
+    "loc": "corners.json.body[0].arrows[1]",
+    "x1": 8.5667,
+    "y1": 2.2713,
+    "x2": 9.0067,
+    "y2": 2.2713
+   },
+   {
+    "call": "card",
+    "loc": "corners.json.body[0].items[2]",
+    "x": 9.0867,
+    "y": 1.78,
+    "w": 3.6433,
+    "h": 0.9825,
+    "fill": "LIGHT2",
+    "line": null,
+    "corner": "pill"
+   },
+   {
+    "call": "icon",
+    "loc": "corners.json.body[0].items[2].icon",
+    "name": "tabler:message",
+    "x": 9.2667,
+    "y": 2.0563,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "corners.json.body[0].items[2].head",
+    "x": 9.7667,
+    "y": 2.035,
+    "w": 2.7833,
+    "h": 0.2,
+    "parts": [
+     [
+      "聞く",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "text",
+    "loc": "corners.json.body[0].items[2].text",
+    "x": 9.7667,
+    "y": 2.2783,
+    "w": 2.7833,
+    "h": 0.2292,
+    "parts": "自然な言葉で聞く",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "START"
+   },
+   {
+    "call": "card",
+    "loc": "corners.json.body[1].items[0]",
+    "x": 0.6,
+    "y": 3.0625,
+    "w": 2.8525,
+    "h": 1.3617,
+    "head": "Bronze",
+    "body": "届いたままのファイル",
+    "bullets": false,
+    "fill": "CARD",
+    "line": "DCE0E2",
+    "corner": "square"
+   },
+   {
+    "call": "card",
+    "loc": "corners.json.body[1].items[1]",
+    "x": 3.6925,
+    "y": 3.0625,
+    "w": 2.8525,
+    "h": 1.3617,
+    "head": "Silver",
+    "body": "型をそろえる\n重複を外す",
+    "bullets": true,
+    "fill": "CARD",
+    "line": "DCE0E2",
+    "corner": "square"
+   },
+   {
+    "call": "card",
+    "loc": "corners.json.body[1].items[2]",
+    "x": 6.785,
+    "y": 3.0625,
+    "w": 2.8525,
+    "h": 1.3617,
+    "head": "Gold",
+    "body": "業務で使う、信頼できるデータ",
+    "bullets": false,
+    "fill": "LIGHT2",
+    "line": null,
+    "corner": "square"
+   },
+   {
+    "call": "card",
+    "loc": "corners.json.body[1].items[3]",
+    "x": 9.8775,
+    "y": 3.0625,
+    "w": 2.8525,
+    "h": 1.3617,
+    "head": "既定の角丸",
+    "body": "corner を書かないカード",
+    "bullets": false,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "card",
+    "loc": "corners.json.body[2]",
+    "x": 0.6,
+    "y": 4.7242,
+    "w": 12.13,
+    "h": 1.1325,
+    "head": "全体の決まり",
+    "body": "権限・監査・系譜をまとめて見る",
+    "bullets": false,
+    "fill": "LIGHT2",
+    "line": null,
+    "corner": "pill"
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "list.json",
+  "title": "印と文字を並べる",
+  "lead": "番号かアイコンの中心を、項目の 1 行目の中心にそろえる",
+  "kicker": "list",
+  "els": [
+   {
+    "call": "num",
+    "loc": "list.json.body[0].items[0].items[0].num",
+    "n": 1,
+    "cx": 0.78,
+    "cy": 1.96,
+    "size": "medium",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[0].items[0].text",
+    "x": 1.1,
+    "y": 1.8683,
+    "w": 5.445,
+    "h": 0.2,
+    "parts": "利用者数・最大同時接続数・読み書きの比率は",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "list.json.body[0].items[0].items[1].num",
+    "n": 2,
+    "cx": 0.78,
+    "cy": 2.48,
+    "size": "medium",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[0].items[1].text",
+    "x": 1.1,
+    "y": 2.3883,
+    "w": 5.445,
+    "h": 0.4583,
+    "parts": "いまのデータベースと、運用・スケール・リリースの課題は。長い項目は 2 行に折り返し、2 行目は文字の左端にそろえる",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "icon",
+    "loc": "list.json.body[0].items[0].items[2].icon",
+    "name": "tabler:database",
+    "x": 0.6,
+    "y": 3.0067,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[0].items[2].text",
+    "x": 1.1,
+    "y": 3.095,
+    "w": 5.445,
+    "h": 0.2,
+    "parts": [
+     "アイコンを交ぜても、本文の ",
+     [
+      "左端",
+      {
+       "bold": true
+      }
+     ],
+     " がそろう"
+    ],
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "list.json.body[0].items[0].items[3].num",
+    "n": 4,
+    "cx": 0.78,
+    "cy": 3.7067,
+    "size": "medium",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[0].items[3].head",
+    "x": 1.1,
+    "y": 3.615,
+    "w": 5.445,
+    "h": 0.2,
+    "parts": [
+     [
+      "見出しのある項目",
+      {
+       "bold": true,
+       "size": 11
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "HEAD",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[0].items[3].text",
+    "x": 1.1,
+    "y": 3.8583,
+    "w": 5.445,
+    "h": 0.2,
+    "parts": "本文は灰色の補足になり、見出しの下に置く",
+    "size": 11,
+    "color": "ACCENT5",
+    "edge": true
+   },
+   {
+    "call": "icon",
+    "loc": "list.json.body[0].items[1].items[0].items[0].icon",
+    "name": "tabler:circle-check",
+    "x": 6.785,
+    "y": 1.78,
+    "size": 0.3,
+    "color": "C53A00"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[1].items[0].items[0].text",
+    "x": 7.225,
+    "y": 1.8383,
+    "w": 5.505,
+    "h": 0.2,
+    "parts": "同じアイコンは list に 1 回だけ書く",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "list.json.body[0].items[1].items[0].items[1].num",
+    "n": 9,
+    "cx": 6.935,
+    "cy": 2.33,
+    "size": "small",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[1].items[0].items[1].text",
+    "x": 7.225,
+    "y": 2.2383,
+    "w": 5.505,
+    "h": 0.2,
+    "parts": "項目に書いた番号が勝つ",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "image",
+    "loc": "list.json.body[0].items[1].items[0].items[2].image",
+    "src": "<assets>/gcp/bigquery.png",
+    "x": 6.785,
+    "y": 2.58,
+    "w": 0.3,
+    "h": 0.3,
+    "alt": "ロゴも印に置ける"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[1].items[0].items[2].text",
+    "x": 7.225,
+    "y": 2.6383,
+    "w": 5.505,
+    "h": 0.2,
+    "parts": "ロゴも印に置ける",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "list.json.body[0].items[1].items[1].items[0].num",
+    "n": 5,
+    "cx": 6.965,
+    "cy": 3.3,
+    "size": "medium",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[1].items[1].items[0].text",
+    "x": 7.285,
+    "y": 3.2083,
+    "w": 5.445,
+    "h": 0.2,
+    "parts": "5 から数える",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "list.json.body[0].items[1].items[1].items[1].num",
+    "n": 6,
+    "cx": 6.965,
+    "cy": 3.82,
+    "size": "medium",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[1].items[1].items[1].text",
+    "x": 7.285,
+    "y": 3.7283,
+    "w": 5.445,
+    "h": 0.2,
+    "parts": "左の列の続きの番号",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "list.json.body[0].items[1].items[2].items[0].num",
+    "n": "09",
+    "cx": 6.9897,
+    "cy": 4.42,
+    "size": "medium",
+    "fill": "HYPERLINK",
+    "shape": "round_rectangle"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[1].items[2].items[0].text",
+    "x": 7.3344,
+    "y": 4.3283,
+    "w": 5.3956,
+    "h": 0.2,
+    "parts": "角丸の札で、0 で埋めて 2 桁にする",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "list.json.body[0].items[1].items[2].items[1].num",
+    "n": "10",
+    "cx": 6.9897,
+    "cy": 4.94,
+    "size": "medium",
+    "fill": "HYPERLINK",
+    "shape": "round_rectangle"
+   },
+   {
+    "call": "text",
+    "loc": "list.json.body[0].items[1].items[2].items[1].text",
+    "x": 7.3344,
+    "y": 4.8483,
+    "w": 5.3956,
+    "h": 0.2,
+    "parts": "09 と 10 の本文の左端がそろう",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "stat.json",
+  "title": "数字を強調する",
+  "lead": "大きな数字と単位、何の数かを 1 つの箱に組む",
+  "kicker": "stat",
+  "els": [
+   {
+    "call": "text",
+    "loc": "stat.json.body[0].items[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 2.8525,
+    "h": 1.5106,
+    "parts": [
+     [
+      "16",
+      {
+       "size": 32,
+       "bold": true,
+       "color": "ACCENT3"
+      }
+     ],
+     [
+      " モデル",
+      {
+       "size": 16,
+       "bold": true,
+       "color": "ACCENT3"
+      }
+     ],
+     [
+      "\n本番で動いている数",
+      {
+       "size": 12,
+       "bold": true,
+       "color": "HEAD"
+      }
+     ],
+     [
+      "\n見本の値",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "size": 11,
+    "valign": "MIDDLE",
+    "spacing": 110,
+    "gap": 2,
+    "pad": 0.2,
+    "align": "START",
+    "fill": "CARD",
+    "line": "DCE0E2",
+    "color": "303F47"
+   },
+   {
+    "call": "text",
+    "loc": "stat.json.body[0].items[1]",
+    "x": 3.6925,
+    "y": 1.78,
+    "w": 2.8525,
+    "h": 1.5106,
+    "parts": [
+     [
+      "3",
+      {
+       "size": 32,
+       "bold": true,
+       "color": "ACCENT3"
+      }
+     ],
+     [
+      " 部署",
+      {
+       "size": 16,
+       "bold": true,
+       "color": "ACCENT3"
+      }
+     ],
+     [
+      "\n使っている部署",
+      {
+       "size": 12,
+       "bold": true,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "valign": "MIDDLE",
+    "spacing": 110,
+    "gap": 2,
+    "pad": 0.2,
+    "align": "START",
+    "fill": "LIGHT2",
+    "line": null,
+    "color": "303F47"
+   },
+   {
+    "call": "text",
+    "loc": "stat.json.body[0].items[2]",
+    "x": 6.785,
+    "y": 1.78,
+    "w": 2.8525,
+    "h": 1.5106,
+    "parts": [
+     [
+      "40",
+      {
+       "size": 32,
+       "bold": true,
+       "color": "DARK2"
+      }
+     ],
+     [
+      " %",
+      {
+       "size": 16,
+       "bold": true,
+       "color": "DARK2"
+      }
+     ],
+     [
+      "\n減った作業の時間",
+      {
+       "size": 12,
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "size": 11,
+    "valign": "MIDDLE",
+    "spacing": 110,
+    "gap": 2,
+    "pad": 0.2,
+    "align": "CENTER",
+    "fill": "DARK1",
+    "line": null,
+    "color": "FFFFFF"
+   },
+   {
+    "call": "text",
+    "loc": "stat.json.body[0].items[3]",
+    "x": 9.8775,
+    "y": 1.78,
+    "w": 2.8525,
+    "h": 1.5106,
+    "parts": [
+     [
+      "2",
+      {
+       "size": 28,
+       "bold": true,
+       "color": "DARK1"
+      }
+     ],
+     [
+      " 倍",
+      {
+       "size": 14,
+       "bold": true,
+       "color": "DARK1"
+      }
+     ],
+     [
+      "\n画面の表示の速さ",
+      {
+       "size": 12,
+       "bold": true,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "valign": "MIDDLE",
+    "spacing": 110,
+    "gap": 2,
+    "pad": 0.2,
+    "align": "START",
+    "fill": "CARD",
+    "line": "DCE0E2",
+    "color": "303F47"
+   }
+  ],
+  "source": "見本の値（実の数字ではない）。[Medallion Architecture](https://docs.databricks.com/aws/en/lakehouse/medallion)"
+ },
+ {
+  "type": "page",
+  "loc": "table.json",
+  "title": "表とコードを並べる",
+  "lead": "表は見出しの行から数えて塗る行を決め、コードは赤くする行を番号で書く",
+  "kicker": "table・code",
+  "els": [
+   {
+    "call": "table",
+    "loc": "table.json.body[0].items[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "widths": [
+     1.6985714285714286,
+     3.3971428571428572,
+     2.0382857142857143
+    ],
+    "rows": [
+     [
+      {
+       "text": "段",
+       "bullets": false
+      },
+      {
+       "text": "置くもの",
+       "bullets": false
+      },
+      {
+       "text": "コマンド",
+       "bullets": false
+      }
+     ],
+     [
+      {
+       "text": "Bronze",
+       "bullets": false
+      },
+      {
+       "text": "届いたまま",
+       "bullets": false
+      },
+      {
+       "text": "load",
+       "bullets": false
+      }
+     ],
+     [
+      {
+       "text": "Silver",
+       "bullets": false
+      },
+      {
+       "text": "型と重複を整えたもの",
+       "bullets": false
+      },
+      {
+       "text": "clean",
+       "bullets": false
+      }
+     ],
+     [
+      {
+       "text": "Gold",
+       "bullets": false
+      },
+      {
+       "text": "集計",
+       "bullets": false
+      },
+      {
+       "text": "aggregate",
+       "bullets": false
+      }
+     ]
+    ],
+    "size": 11,
+    "header": true,
+    "first_col": true,
+    "zebra": true,
+    "align": [
+     "left",
+     "left",
+     "center"
+    ],
+    "valign": "middle",
+    "borders": "rows",
+    "mono_cols": [
+     2
+    ],
+    "row_h": [
+     0.42,
+     0.4,
+     0.4,
+     0.4
+    ],
+    "fills": [
+     [
+      2,
+      null,
+      "FFECE8"
+     ]
+    ]
+   },
+   {
+    "call": "code",
+    "loc": "table.json.body[0].items[1].items[0]",
+    "x": 7.974,
+    "y": 1.78,
+    "w": 4.756,
+    "h": 0.885,
+    "lines": [
+     "cd build",
+     "python3 build_slides.py lint --all",
+     "python3 build_slides.py build <URL>"
+    ],
+    "hot": [
+     1
+    ],
+    "size": 11
+   },
+   {
+    "call": "code",
+    "loc": "table.json.body[0].items[1].items[1]",
+    "x": 7.974,
+    "y": 2.905,
+    "w": 4.756,
+    "h": 1.6717,
+    "lines": [
+     "$ databricks auth login",
+     "Profile DEFAULT was saved",
+     "$ databricks clusters list",
+     "ID          NAME   STATE",
+     "0123-abcd   etl    RUNNING"
+    ],
+    "hot": [],
+    "size": 11,
+    "title": "ターミナル"
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "table_merge.json",
+  "title": "セルを結合した比べる表",
+  "lead": "見出しの行を 2 段にし、セルに記法・塗り・寄せを書く",
+  "kicker": "table のセル",
+  "els": [
+   {
+    "call": "table",
+    "loc": "table_merge.json.body[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "widths": [
+     1.9061428571428571,
+     2.599285714285714,
+     3.8122857142857143,
+     3.8122857142857143
+    ],
+    "rows": [
+     [
+      {
+       "text": "観点",
+       "bullets": false,
+       "rowspan": 2,
+       "valign": "middle"
+      },
+      {
+       "text": "項目",
+       "bullets": false,
+       "rowspan": 2,
+       "valign": "middle"
+      },
+      {
+       "text": "仕組みの比較",
+       "bullets": false,
+       "colspan": 2,
+       "align": "center"
+      }
+     ],
+     [
+      {
+       "text": "今の仕組み",
+       "bullets": false
+      },
+      {
+       "text": "新しい仕組み",
+       "bullets": false,
+       "fill": "HYPERLINK",
+       "color": "ON_RED"
+      }
+     ],
+     [
+      {
+       "text": "運用",
+       "bullets": false,
+       "rowspan": 2,
+       "valign": "middle"
+      },
+      {
+       "text": "障害の対応",
+       "bullets": false
+      },
+      {
+       "text": "手で切り替える",
+       "bullets": false
+      },
+      {
+       "text": [
+        [
+         "自動で切り替える",
+         {
+          "bold": true
+         }
+        ]
+       ],
+       "bullets": false
+      }
+     ],
+     [
+      {
+       "text": "保守",
+       "bullets": false
+      },
+      {
+       "text": "対象外",
+       "bullets": false,
+       "color": "ACCENT5"
+      },
+      {
+       "text": "バージョンの更新\n監視の設定",
+       "bullets": true,
+       "align": "left"
+      }
+     ],
+     [
+      {
+       "text": "手間",
+       "bullets": false
+      },
+      {
+       "text": "夜間の当番",
+       "bullets": false
+      },
+      {
+       "text": "要る",
+       "bullets": false
+      },
+      {
+       "text": [
+        [
+         "要らない",
+         {
+          "bold": true,
+          "color": "ACCENT3"
+         }
+        ]
+       ],
+       "bullets": false,
+       "fill": "FFECE8"
+      }
+     ],
+     [
+      {
+       "text": "資料",
+       "bullets": false
+      },
+      {
+       "text": "詳しいこと",
+       "bullets": false
+      },
+      {
+       "text": [
+        [
+         "docs",
+         {
+          "link": "https://docs.databricks.com/"
+         }
+        ]
+       ],
+       "bullets": false
+      },
+      {
+       "text": [
+        [
+         "構成図のページ",
+         {
+          "link": {
+           "page": "diagram"
+          }
+         }
+        ]
+       ],
+       "bullets": false
+      }
+     ]
+    ],
+    "size": 11,
+    "header": 2,
+    "first_col": true,
+    "zebra": true,
+    "align": [
+     "left",
+     "left",
+     "center",
+     "center"
+    ],
+    "valign": "top",
+    "borders": "grid",
+    "mono_cols": [],
+    "row_h": 0.36,
+    "fills": []
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "diagram.json",
+  "title": "row で書けない図は frame に置く",
+  "lead": "囲みと枝分かれは位置で置き、矢印は id で箱につなぐ（枝分かれは折れ線、線の名前は label）",
+  "kicker": "frame・grid",
+  "els": [
+   {
+    "call": "box",
+    "loc": "diagram.json.body[0].items[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 5.6,
+    "h": 2.4,
+    "fill": "LIGHT2",
+    "line": null,
+    "dash": false,
+    "weight": null
+   },
+   {
+    "call": "text",
+    "loc": "diagram.json.body[0].items[1]",
+    "x": 0.8,
+    "y": 1.93,
+    "w": 3,
+    "h": 0.2033,
+    "parts": [
+     [
+      "社内のネットワーク",
+      {
+       "bold": true
+      }
+     ]
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "label",
+    "loc": "diagram.json.body[0].items[2]",
+    "x": 0.9,
+    "y": 2.88,
+    "w": 2.2,
+    "h": 0.6,
+    "v": "業務のデータベース",
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "CARD"
+   },
+   {
+    "call": "label",
+    "loc": "diagram.json.body[0].items[3]",
+    "x": 3.7,
+    "y": 2.88,
+    "w": 2.2,
+    "h": 0.6,
+    "v": "取り込み",
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "CARD"
+   },
+   {
+    "call": "label",
+    "loc": "diagram.json.body[0].items[4]",
+    "x": 7.2,
+    "y": 2.88,
+    "w": 2.4,
+    "h": 0.6,
+    "v": "データレイク",
+    "size": 11,
+    "color": "FFFFFF",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "DARK1"
+   },
+   {
+    "call": "label",
+    "loc": "diagram.json.body[0].items[5]",
+    "x": 10.35,
+    "y": 1.98,
+    "w": 2.1,
+    "h": 0.6,
+    "v": "画面と報告",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "diagram.json.body[0].items[6]",
+    "x": 10.35,
+    "y": 3.38,
+    "w": 2.1,
+    "h": 0.6,
+    "v": "予測のモデル",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "icon",
+    "loc": "diagram.json.body[0].items[7]",
+    "name": "tabler:cloud",
+    "x": 8.15,
+    "y": 2.13,
+    "size": 0.5,
+    "color": "0C559B"
+   },
+   {
+    "call": "image",
+    "loc": "diagram.json.body[0].items[8]",
+    "src": "<assets>/gcp/bigquery.png",
+    "x": 12.1,
+    "y": 2.73,
+    "w": 0.4,
+    "h": 0.4,
+    "alt": "BigQuery"
+   },
+   {
+    "call": "num",
+    "loc": "diagram.json.body[0].items[9]",
+    "n": 1,
+    "cx": 1.05,
+    "cy": 2.63,
+    "size": "small",
+    "fill": "DARK1"
+   },
+   {
+    "call": "box",
+    "loc": "diagram.json.body[0].items[10]",
+    "x": 10.1,
+    "y": 1.78,
+    "w": 2.6,
+    "h": 2.4,
+    "fill": null,
+    "line": "ACCENT5",
+    "dash": true,
+    "weight": 1,
+    "kind": "ROUND_RECTANGLE",
+    "radius": 0.15
+   },
+   {
+    "call": "text",
+    "loc": "diagram.json.body[1].items[0]",
+    "x": 0.6,
+    "y": 4.48,
+    "w": 3.8833,
+    "h": 0.8639,
+    "parts": [
+     [
+      "取り込み",
+      {
+       "bold": true
+      }
+     ],
+     "\u000b1 日 1 回"
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": false,
+    "valign": "MIDDLE",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "text",
+    "loc": "diagram.json.body[1].items[1]",
+    "x": 4.7233,
+    "y": 4.48,
+    "w": 3.8833,
+    "h": 0.8639,
+    "parts": [
+     [
+      "変換",
+      {
+       "bold": true
+      }
+     ],
+     "\u000b段ごとに"
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": false,
+    "valign": "MIDDLE",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "text",
+    "loc": "diagram.json.body[1].items[2]",
+    "x": 8.8467,
+    "y": 4.48,
+    "w": 3.8833,
+    "h": 0.8639,
+    "parts": [
+     [
+      "配る",
+      {
+       "bold": true
+      }
+     ],
+     "\u000b画面と API"
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": false,
+    "valign": "MIDDLE",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "arrow",
+    "loc": "diagram.json.body[0].items[11]",
+    "x1": 3.1,
+    "y1": 3.18,
+    "x2": 3.7,
+    "y2": 3.18,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "diagram.json.body[0].items[2]",
+     "right",
+     "diagram.json.body[0].items[3]",
+     "left"
+    ],
+    "bent": false
+   },
+   {
+    "call": "arrow",
+    "loc": "diagram.json.body[0].items[12]",
+    "x1": 5.9,
+    "y1": 3.18,
+    "x2": 7.2,
+    "y2": 3.18,
+    "color": "HYPERLINK",
+    "head": true,
+    "dash": false,
+    "weight": 2,
+    "link": [
+     "diagram.json.body[0].items[3]",
+     "right",
+     "diagram.json.body[0].items[4]",
+     "left"
+    ],
+    "bent": false
+   },
+   {
+    "call": "text",
+    "loc": "diagram.json.body[0].items[12].label",
+    "x": 6.3672,
+    "y": 2.9367,
+    "w": 0.3656,
+    "h": 0.2033,
+    "parts": "毎晩",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "ACCENT5",
+    "align": "CENTER",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "arrow",
+    "loc": "diagram.json.body[0].items[13]",
+    "x1": 9.6,
+    "y1": 3.18,
+    "x2": 10.35,
+    "y2": 2.28,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "diagram.json.body[0].items[4]",
+     "right",
+     "diagram.json.body[0].items[5]",
+     "left"
+    ],
+    "bent": true
+   },
+   {
+    "call": "arrow",
+    "loc": "diagram.json.body[0].items[14]",
+    "x1": 9.6,
+    "y1": 3.18,
+    "x2": 10.35,
+    "y2": 3.68,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": true,
+    "weight": 1.25,
+    "link": [
+     "diagram.json.body[0].items[4]",
+     "right",
+     "diagram.json.body[0].items[6]",
+     "left"
+    ],
+    "bent": true
+   },
+   {
+    "call": "arrow",
+    "loc": "diagram.json.body[0].items[15]",
+    "x1": 8.4,
+    "y1": 2.66,
+    "x2": 8.4,
+    "y2": 2.86,
+    "color": "ACCENT5",
+    "head": false,
+    "dash": false,
+    "weight": 1.25
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "arrows.json",
+  "title": "矢印は上下にも引き、枝分かれは折れ線にする",
+  "lead": "上下に離れた箱は縦に引き、1 つから分かれる枝は折れ線にする（1 本の流れは、箱を並べてまっすぐ引く）",
+  "kicker": "arrow",
+  "els": [
+   {
+    "call": "label",
+    "loc": "arrows.json.body[0].items[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 2.2,
+    "h": 0.6,
+    "v": "上の箱",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[0].items[1]",
+    "x": 0.6,
+    "y": 3.98,
+    "w": 2.2,
+    "h": 0.6,
+    "v": "下の箱",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "card",
+    "loc": "arrows.json.body[0].items[2]",
+    "x": 4.2,
+    "y": 1.78,
+    "w": 2.6,
+    "h": 0.8,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "icon",
+    "loc": "arrows.json.body[0].items[2].icon",
+    "name": "tabler:git-fork",
+    "x": 4.38,
+    "y": 2,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "arrows.json.body[0].items[2].head",
+    "x": 4.88,
+    "y": 2.0883,
+    "w": 1.74,
+    "h": 0.2,
+    "parts": [
+     [
+      "分ける",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[0].items[3]",
+    "x": 3.5,
+    "y": 3.98,
+    "w": 1.8,
+    "h": 0.6,
+    "v": "左の枝",
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "CARD"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[0].items[4]",
+    "x": 5.7,
+    "y": 3.98,
+    "w": 1.8,
+    "h": 0.6,
+    "v": "右の枝",
+    "size": 11,
+    "color": "FFFFFF",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "DARK1"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[0].items[5]",
+    "x": 8.2,
+    "y": 2.88,
+    "w": 2,
+    "h": 0.6,
+    "v": "左の箱",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[0].items[6]",
+    "x": 10.6,
+    "y": 1.78,
+    "w": 2,
+    "h": 0.6,
+    "v": "右上の箱",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[0].items[7]",
+    "x": 10.6,
+    "y": 3.98,
+    "w": 2,
+    "h": 0.6,
+    "v": "右下の箱",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[1].items[0]",
+    "x": 0.6,
+    "y": 5.13,
+    "w": 2.6,
+    "h": 0.8,
+    "v": "ワークスペース",
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[1].items[1]",
+    "x": 5.6,
+    "y": 5.13,
+    "w": 2.6,
+    "h": 0.8,
+    "v": "プラグイン",
+    "size": 11,
+    "color": "FFFFFF",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "DARK1"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[1].items[4]",
+    "x": 8.5,
+    "y": 4.88,
+    "w": 1,
+    "h": 0.4,
+    "v": "出る",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[1].items[5]",
+    "x": 9.6,
+    "y": 5.78,
+    "w": 1,
+    "h": 0.4,
+    "v": "入る",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[1].items[7]",
+    "x": 11.1,
+    "y": 4.88,
+    "w": 1.6,
+    "h": 0.4,
+    "v": "指摘",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "arrows.json.body[1].items[8]",
+    "x": 11.1,
+    "y": 5.78,
+    "w": 1.6,
+    "h": 0.4,
+    "v": "決まり",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "arrow",
+    "loc": "arrows.json.body[0].items[8]",
+    "x1": 1.7,
+    "y1": 2.38,
+    "x2": 1.7,
+    "y2": 3.98,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrows.json.body[0].items[0]",
+     "bottom",
+     "arrows.json.body[0].items[1]",
+     "top"
+    ],
+    "bent": false
+   },
+   {
+    "call": "arrow",
+    "loc": "arrows.json.body[0].items[9]",
+    "x1": 5.5,
+    "y1": 2.58,
+    "x2": 4.4,
+    "y2": 3.98,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrows.json.body[0].items[2]",
+     "bottom",
+     "arrows.json.body[0].items[3]",
+     "top"
+    ],
+    "bent": true
+   },
+   {
+    "call": "arrow",
+    "loc": "arrows.json.body[0].items[10]",
+    "x1": 5.5,
+    "y1": 2.58,
+    "x2": 6.6,
+    "y2": 3.98,
+    "color": "HYPERLINK",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrows.json.body[0].items[2]",
+     "bottom",
+     "arrows.json.body[0].items[4]",
+     "top"
+    ],
+    "bent": true
+   },
+   {
+    "call": "arrow",
+    "loc": "arrows.json.body[0].items[11]",
+    "x1": 10.2,
+    "y1": 3.18,
+    "x2": 10.6,
+    "y2": 2.08,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrows.json.body[0].items[5]",
+     "right",
+     "arrows.json.body[0].items[6]",
+     "left"
+    ],
+    "bent": true
+   },
+   {
+    "call": "arrow",
+    "loc": "arrows.json.body[0].items[12]",
+    "x1": 10.2,
+    "y1": 3.18,
+    "x2": 10.6,
+    "y2": 4.28,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": true,
+    "weight": 1.25,
+    "link": [
+     "arrows.json.body[0].items[5]",
+     "right",
+     "arrows.json.body[0].items[7]",
+     "left"
+    ],
+    "bent": true
+   },
+   {
+    "call": "arrow",
+    "loc": "arrows.json.body[1].items[2]",
+    "x1": 3.2,
+    "y1": 5.33,
+    "x2": 5.6,
+    "y2": 5.33,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "text",
+    "loc": "arrows.json.body[1].items[2].label",
+    "x": 3.8651,
+    "y": 5.0867,
+    "w": 1.0699,
+    "h": 0.2033,
+    "parts": "Issue で上げる",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "ACCENT5",
+    "align": "CENTER",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "arrow",
+    "loc": "arrows.json.body[1].items[3]",
+    "x1": 5.6,
+    "y1": 5.73,
+    "x2": 3.2,
+    "y2": 5.73,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "text",
+    "loc": "arrows.json.body[1].items[3].label",
+    "x": 3.8689,
+    "y": 5.77,
+    "w": 1.0622,
+    "h": 0.2033,
+    "parts": "update で届く",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "ACCENT5",
+    "align": "CENTER",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "arrow",
+    "loc": "arrows.json.body[1].items[6]",
+    "x1": 9.5,
+    "y1": 5.08,
+    "x2": 10.1,
+    "y2": 5.78,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrows.json.body[1].items[4]",
+     "right",
+     "arrows.json.body[1].items[5]",
+     "top"
+    ],
+    "bent": true
+   },
+   {
+    "call": "arrow",
+    "loc": "arrows.json.body[1].items[9]",
+    "x1": 11.9,
+    "y1": 5.28,
+    "x2": 11.9,
+    "y2": 5.78,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrows.json.body[1].items[7]",
+     "bottom",
+     "arrows.json.body[1].items[8]",
+     "top"
+    ],
+    "bent": false
+   },
+   {
+    "call": "text",
+    "loc": "arrows.json.body[1].items[9].label",
+    "x": 11.4544,
+    "y": 5.4283,
+    "w": 0.3656,
+    "h": 0.2033,
+    "parts": "戻す",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "ACCENT5",
+    "align": "END",
+    "mono": false,
+    "fill": null
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "arrow_steps.json",
+  "title": "手順の多い流れは、線に番号を付けて下で説明する",
+  "kicker": "arrow num",
+  "els": [
+   {
+    "call": "label",
+    "loc": "arrow_steps.json.body[0].items[0]",
+    "x": 9,
+    "y": 1.62,
+    "w": 2.4,
+    "h": 0.5,
+    "v": "キャッシュ",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "card",
+    "loc": "arrow_steps.json.body[0].items[1]",
+    "x": 0.6,
+    "y": 2.82,
+    "w": 2.4,
+    "h": 0.8,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "icon",
+    "loc": "arrow_steps.json.body[0].items[1].icon",
+    "name": "tabler:device-mobile",
+    "x": 0.78,
+    "y": 3.04,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[0].items[1].head",
+    "x": 1.28,
+    "y": 3.1283,
+    "w": 1.54,
+    "h": 0.2,
+    "parts": [
+     [
+      "アプリ",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "card",
+    "loc": "arrow_steps.json.body[0].items[2]",
+    "x": 4.8,
+    "y": 2.82,
+    "w": 2.4,
+    "h": 0.8,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "icon",
+    "loc": "arrow_steps.json.body[0].items[2].icon",
+    "name": "tabler:server",
+    "x": 4.98,
+    "y": 3.04,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[0].items[2].head",
+    "x": 5.48,
+    "y": 3.1283,
+    "w": 1.54,
+    "h": 0.2,
+    "parts": [
+     [
+      "サーバー",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "card",
+    "loc": "arrow_steps.json.body[0].items[3]",
+    "x": 9,
+    "y": 2.82,
+    "w": 2.4,
+    "h": 0.8,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "icon",
+    "loc": "arrow_steps.json.body[0].items[3].icon",
+    "name": "tabler:arrows-exchange",
+    "x": 9.18,
+    "y": 3.04,
+    "size": 0.36,
+    "color": "434343"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[0].items[3].head",
+    "x": 9.68,
+    "y": 3.1283,
+    "w": 1.54,
+    "h": 0.2,
+    "parts": [
+     [
+      "プロキシ",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "label",
+    "loc": "arrow_steps.json.body[0].items[4]",
+    "x": 4.8,
+    "y": 4.32,
+    "w": 2.4,
+    "h": 0.6,
+    "v": "配信の DB",
+    "size": 11,
+    "color": "HEAD",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[1].items[0].items[0].num",
+    "n": 1,
+    "cx": 0.71,
+    "cy": 5.33,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[1].items[0].items[0].text",
+    "x": 0.96,
+    "y": 5.2383,
+    "w": 5.585,
+    "h": 0.2,
+    "parts": "アプリが API を呼ぶ",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[1].items[0].items[1].num",
+    "n": 2,
+    "cx": 0.71,
+    "cy": 5.65,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[1].items[0].items[1].text",
+    "x": 0.96,
+    "y": 5.5583,
+    "w": 5.585,
+    "h": 0.2,
+    "parts": "サーバーが DB に配信中かを問い合わせる",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[1].items[0].items[2].num",
+    "n": 3,
+    "cx": 0.71,
+    "cy": 5.97,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[1].items[0].items[2].text",
+    "x": 0.96,
+    "y": 5.8783,
+    "w": 5.585,
+    "h": 0.2,
+    "parts": "サーバーがプロキシに結果を頼む",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[1].items[1].items[0].num",
+    "n": 4,
+    "cx": 6.895,
+    "cy": 5.33,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[1].items[1].items[0].text",
+    "x": 7.145,
+    "y": 5.2383,
+    "w": 5.585,
+    "h": 0.2,
+    "parts": "プロキシがキャッシュを見る",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[1].items[1].items[1].num",
+    "n": 5,
+    "cx": 6.895,
+    "cy": 5.65,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[1].items[1].items[1].text",
+    "x": 7.145,
+    "y": 5.5583,
+    "w": 5.585,
+    "h": 0.2,
+    "parts": "プロキシが結果を返す",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[1].items[1].items[2].num",
+    "n": 6,
+    "cx": 6.895,
+    "cy": 5.97,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[1].items[1].items[2].text",
+    "x": 7.145,
+    "y": 5.8783,
+    "w": 5.585,
+    "h": 0.2,
+    "parts": "サーバーがアプリに応える",
+    "size": 11,
+    "color": "303F47",
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_steps.json.body[0].items[5]",
+    "x1": 3,
+    "y1": 3.02,
+    "x2": 4.8,
+    "y2": 3.02,
+    "color": "DARK1",
+    "head": true,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_steps.json.body[0].items[6]",
+    "x1": 6,
+    "y1": 3.62,
+    "x2": 6,
+    "y2": 4.32,
+    "color": "DARK1",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrow_steps.json.body[0].items[2]",
+     "bottom",
+     "arrow_steps.json.body[0].items[4]",
+     "top"
+    ],
+    "bent": false
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_steps.json.body[0].items[7]",
+    "x1": 7.2,
+    "y1": 3.02,
+    "x2": 9,
+    "y2": 3.02,
+    "color": "DARK1",
+    "head": true,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_steps.json.body[0].items[8]",
+    "x1": 10.2,
+    "y1": 2.82,
+    "x2": 10.2,
+    "y2": 2.12,
+    "color": "DARK1",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrow_steps.json.body[0].items[3]",
+     "top",
+     "arrow_steps.json.body[0].items[0]",
+     "bottom"
+    ],
+    "bent": false
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_steps.json.body[0].items[9]",
+    "x1": 9,
+    "y1": 3.42,
+    "x2": 7.2,
+    "y2": 3.42,
+    "color": "DARK1",
+    "head": true,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_steps.json.body[0].items[10]",
+    "x1": 4.8,
+    "y1": 3.42,
+    "x2": 3,
+    "y2": 3.42,
+    "color": "DARK1",
+    "head": true,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[0].items[5].num",
+    "n": 1,
+    "cx": 3.8438,
+    "cy": 3.02,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[0].items[6].num",
+    "n": 2,
+    "cx": 6,
+    "cy": 3.9138,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[0].items[7].num",
+    "n": 3,
+    "cx": 8.0437,
+    "cy": 3.02,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "text",
+    "loc": "arrow_steps.json.body[0].items[7].label",
+    "x": 7.8098,
+    "y": 2.6667,
+    "w": 0.4679,
+    "h": 0.2033,
+    "parts": "mTLS",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "ACCENT5",
+    "align": "CENTER",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[0].items[8].num",
+    "n": 4,
+    "cx": 10.2,
+    "cy": 2.5263,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[0].items[9].num",
+    "n": 5,
+    "cx": 8.1562,
+    "cy": 3.42,
+    "size": "xsmall",
+    "fill": "DARK1"
+   },
+   {
+    "call": "num",
+    "loc": "arrow_steps.json.body[0].items[10].num",
+    "n": 6,
+    "cx": 3.9562,
+    "cy": 3.42,
+    "size": "xsmall",
+    "fill": "DARK1"
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "arrow_return.json",
+  "title": "前の手順へ戻る線は、同じ向きの辺どうしを U 字で結ぶ",
+  "lead": "from・to に同じ向きの辺を書くと U 字になる。底の深さは、ほかの部品と線と札をよけて決まる",
+  "kicker": "arrow U",
+  "els": [
+   {
+    "call": "card",
+    "loc": "arrow_return.json.body[0].items[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 2,
+    "h": 1.5,
+    "head": "構成案",
+    "body": "ページの流れを決める",
+    "bullets": false,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "card",
+    "loc": "arrow_return.json.body[0].items[1]",
+    "x": 3.05,
+    "y": 1.78,
+    "w": 2,
+    "h": 1.5,
+    "head": "代表の 3 枚",
+    "body": "見た目の型を決める",
+    "bullets": false,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "card",
+    "loc": "arrow_return.json.body[0].items[2]",
+    "x": 5.5,
+    "y": 1.78,
+    "w": 2,
+    "h": 1.5,
+    "head": "残りと全体",
+    "body": "残りのページを組み、全体を見る",
+    "bullets": false,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "card",
+    "loc": "arrow_return.json.body[0].items[3]",
+    "x": 7.95,
+    "y": 1.78,
+    "w": 2,
+    "h": 1.5,
+    "head": "返す",
+    "body": "保存したリビジョンと照らし合わせる",
+    "bullets": false,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "label",
+    "loc": "arrow_return.json.body[0].items[9]",
+    "x": 10.3,
+    "y": 1.78,
+    "w": 1.3,
+    "h": 0.5,
+    "v": "書く",
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "arrow_return.json.body[0].items[10]",
+    "x": 10.3,
+    "y": 2.78,
+    "w": 1.3,
+    "h": 0.5,
+    "v": "レビュー",
+    "size": 11,
+    "color": "FFFFFF",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "DARK1"
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[4]",
+    "x1": 2.6,
+    "y1": 2.53,
+    "x2": 3.05,
+    "y2": 2.53,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrow_return.json.body[0].items[0]",
+     "right",
+     "arrow_return.json.body[0].items[1]",
+     "left"
+    ],
+    "bent": false
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[5]",
+    "x1": 5.05,
+    "y1": 2.53,
+    "x2": 5.5,
+    "y2": 2.53,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrow_return.json.body[0].items[1]",
+     "right",
+     "arrow_return.json.body[0].items[2]",
+     "left"
+    ],
+    "bent": false
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[6]",
+    "x1": 7.5,
+    "y1": 2.53,
+    "x2": 7.95,
+    "y2": 2.53,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrow_return.json.body[0].items[2]",
+     "right",
+     "arrow_return.json.body[0].items[3]",
+     "left"
+    ],
+    "bent": false
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[11]",
+    "x1": 10.95,
+    "y1": 2.28,
+    "x2": 10.95,
+    "y2": 2.78,
+    "color": "ACCENT5",
+    "head": true,
+    "dash": false,
+    "weight": 1.25,
+    "link": [
+     "arrow_return.json.body[0].items[9]",
+     "bottom",
+     "arrow_return.json.body[0].items[10]",
+     "top"
+    ],
+    "bent": false
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[12]",
+    "x1": 11.6,
+    "y1": 3.03,
+    "x2": 12,
+    "y2": 3.03,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[12]",
+    "x1": 12,
+    "y1": 3.03,
+    "x2": 12,
+    "y2": 2.03,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[12]",
+    "x1": 12,
+    "y1": 2.03,
+    "x2": 11.6,
+    "y2": 2.03,
+    "color": "HYPERLINK",
+    "head": true,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "text",
+    "loc": "arrow_return.json.body[0].items[12].label",
+    "x": 12.08,
+    "y": 2.4283,
+    "w": 0.5183,
+    "h": 0.2033,
+    "parts": "要修正",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "ACCENT5",
+    "align": "START",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[8]",
+    "x1": 8.6167,
+    "y1": 3.28,
+    "x2": 8.6167,
+    "y2": 3.53,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[8]",
+    "x1": 8.6167,
+    "y1": 3.53,
+    "x2": 6.5,
+    "y2": 3.53,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[8]",
+    "x1": 6.5,
+    "y1": 3.53,
+    "x2": 6.5,
+    "y2": 3.28,
+    "color": "HYPERLINK",
+    "head": true,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "text",
+    "loc": "arrow_return.json.body[0].items[8].label",
+    "x": 6.7308,
+    "y": 3.57,
+    "w": 1.655,
+    "h": 0.2033,
+    "parts": "小さく直す → 組み直す",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "ACCENT5",
+    "align": "CENTER",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[7]",
+    "x1": 9.2833,
+    "y1": 3.28,
+    "x2": 9.2833,
+    "y2": 4.0233,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[7]",
+    "x1": 9.2833,
+    "y1": 4.0233,
+    "x2": 1.6,
+    "y2": 4.0233,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "arrow",
+    "loc": "arrow_return.json.body[0].items[7]",
+    "x1": 1.6,
+    "y1": 4.0233,
+    "x2": 1.6,
+    "y2": 3.28,
+    "color": "HYPERLINK",
+    "head": true,
+    "dash": false,
+    "weight": 1.25
+   },
+   {
+    "call": "text",
+    "loc": "arrow_return.json.body[0].items[7].label",
+    "x": 4.4614,
+    "y": 4.0633,
+    "w": 1.9606,
+    "h": 0.2033,
+    "parts": "前提が変わる → 構成案から",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "ACCENT5",
+    "align": "CENTER",
+    "mono": false,
+    "fill": null
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "gantt.json",
+  "title": "移行は 12 月に終え、1 月から使い始める",
+  "lead": "月ごとの予定。濃紺は決まったもの、淡い灰色は終わったもの、点線の枠は未定のもの、淡い赤は遅らせられないもの",
+  "kicker": "gantt",
+  "els": [
+   {
+    "call": "table",
+    "loc": "gantt.json.body[0]",
+    "x": 0.6,
+    "y": 1.78,
+    "widths": [
+     2.2,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     3.9299999999999997
+    ],
+    "rows": [
+     [
+      "",
+      "10 月",
+      "11 月",
+      "12 月",
+      "1 月",
+      "2 月",
+      "3 月",
+      ""
+     ],
+     [
+      "データ基盤",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "権限は 11 月に決める"
+     ],
+     [
+      "取り込み",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "予測のモデル",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "1 月の定例で決める"
+     ],
+     [
+      "使い始め",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "size": 11,
+    "header": true,
+    "first_col": true,
+    "zebra": false,
+    "align": [
+     "left",
+     "center",
+     "center",
+     "center",
+     "center",
+     "center",
+     "center",
+     "left"
+    ],
+    "mono_cols": [],
+    "row_h": [
+     0.38,
+     0.9899999999999999,
+     1.4699999999999998,
+     0.9899999999999999,
+     0.9899999999999999
+    ],
+    "fills": [],
+    "vlines": [
+     1,
+     6
+    ]
+   },
+   {
+    "call": "arrow",
+    "loc": "gantt.json.body[0].today",
+    "x1": 4.3,
+    "y1": 2.16,
+    "x2": 4.3,
+    "y2": 6.6,
+    "color": "HYPERLINK",
+    "head": false,
+    "weight": 1.5
+   },
+   {
+    "call": "text",
+    "loc": "gantt.json.body[0].rows[0].bars[0]",
+    "x": 2.84,
+    "y": 2.445,
+    "w": 0.92,
+    "h": 0.42,
+    "parts": "聞き取り",
+    "size": 9,
+    "color": "303F47",
+    "bold": true,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "fill": "LIGHT2",
+    "line": null,
+    "dash": false
+   },
+   {
+    "call": "text",
+    "loc": "gantt.json.body[0].rows[0].bars[1]",
+    "x": 3.84,
+    "y": 2.445,
+    "w": 0.92,
+    "h": 0.42,
+    "parts": "設計",
+    "size": 9,
+    "color": "FFFFFF",
+    "bold": true,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "fill": "DARK1",
+    "line": null,
+    "dash": false
+   },
+   {
+    "call": "text",
+    "loc": "gantt.json.body[0].rows[0].bars[2]",
+    "x": 4.84,
+    "y": 2.445,
+    "w": 0.92,
+    "h": 0.42,
+    "parts": "移行",
+    "size": 9,
+    "color": "ACCENT3",
+    "bold": true,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "fill": "FFECE8",
+    "line": null,
+    "dash": false
+   },
+   {
+    "call": "text",
+    "loc": "gantt.json.body[0].rows[1].bars[0]",
+    "x": 3.84,
+    "y": 3.435,
+    "w": 2.92,
+    "h": 0.42,
+    "parts": "毎日の取り込み",
+    "size": 9,
+    "color": "FFFFFF",
+    "bold": true,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "fill": "DARK1",
+    "line": null,
+    "dash": false
+   },
+   {
+    "call": "text",
+    "loc": "gantt.json.body[0].rows[1].bars[1]",
+    "x": 4.84,
+    "y": 3.915,
+    "w": 2.92,
+    "h": 0.42,
+    "parts": "確かめ",
+    "size": 9,
+    "color": "FFFFFF",
+    "bold": true,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "fill": "DARK1",
+    "line": null,
+    "dash": false
+   },
+   {
+    "call": "text",
+    "loc": "gantt.json.body[0].rows[2].bars[0]",
+    "x": 5.84,
+    "y": 4.905,
+    "w": 2.92,
+    "h": 0.42,
+    "parts": "試す\n（未定）",
+    "size": 9,
+    "color": "303F47",
+    "bold": true,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "fill": "CARD",
+    "line": "ACCENT5",
+    "dash": true
+   },
+   {
+    "call": "box",
+    "loc": "gantt.json.body[0].rows[3].marks[0]",
+    "x": 5.7,
+    "y": 6.005,
+    "w": 0.2,
+    "h": 0.2,
+    "fill": "HYPERLINK",
+    "kind": "DIAMOND"
+   },
+   {
+    "call": "text",
+    "loc": "gantt.json.body[0].rows[3].marks[0].text",
+    "x": 5.96,
+    "y": 5.895,
+    "w": 0.4056,
+    "h": 0.42,
+    "parts": "開始",
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "gantt.json.body[0].rows[3].marks[1]",
+    "x": 7.2,
+    "y": 6.005,
+    "w": 0.2,
+    "h": 0.2,
+    "fill": "HYPERLINK",
+    "kind": "DIAMOND"
+   },
+   {
+    "call": "text",
+    "loc": "gantt.json.body[0].rows[3].marks[1].text",
+    "x": 7.46,
+    "y": 5.895,
+    "w": 0.7111,
+    "h": 0.42,
+    "parts": "振り返り",
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "edge": true
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "bars.json",
+  "title": "夜間の処理は 2 年で 3 分の 1 になった",
+  "lead": "左は年ごとの夜間の処理の時間、右は部署ごとの利用者の数",
+  "kicker": "bars",
+  "els": [
+   {
+    "call": "box",
+    "loc": "bars.json.body[0].items[0].items[0]",
+    "x": 0.9963,
+    "y": 2.08,
+    "w": 1.189,
+    "h": 2,
+    "fill": "ACCENT5",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "2024 180 分"
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[0].items[0].value",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 1.9817,
+    "h": 0.26,
+    "parts": [
+     [
+      "180 分",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[0].items[0].name",
+    "x": 0.6,
+    "y": 4.14,
+    "w": 1.9817,
+    "h": 0.24,
+    "parts": "2024",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "bars.json.body[0].items[0].items[1]",
+    "x": 2.978,
+    "y": 2.7467,
+    "w": 1.189,
+    "h": 1.3333,
+    "fill": "ACCENT5",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "2025 120 分"
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[0].items[1].value",
+    "x": 2.5817,
+    "y": 2.4467,
+    "w": 1.9817,
+    "h": 0.26,
+    "parts": [
+     [
+      "120 分",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[0].items[1].name",
+    "x": 2.5817,
+    "y": 4.14,
+    "w": 1.9817,
+    "h": 0.24,
+    "parts": "2025",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "bars.json.body[0].items[0].items[2]",
+    "x": 4.9597,
+    "y": 3.4133,
+    "w": 1.189,
+    "h": 0.6667,
+    "fill": "HYPERLINK",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "2026 60 分"
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[0].items[2].value",
+    "x": 4.5633,
+    "y": 3.1133,
+    "w": 1.9817,
+    "h": 0.26,
+    "parts": [
+     [
+      "60 分",
+      {
+       "bold": true,
+       "color": "ACCENT3"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[0].items[2].name",
+    "x": 4.5633,
+    "y": 4.14,
+    "w": 1.9817,
+    "h": 0.24,
+    "parts": "2026",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "bars.json.body[0].items[0].base",
+    "x1": 0.6,
+    "y1": 4.08,
+    "x2": 6.545,
+    "y2": 4.08,
+    "color": "DCE0E2",
+    "head": false,
+    "weight": 0.75
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[1].items[0].name",
+    "x": 6.785,
+    "y": 1.78,
+    "w": 1.1694,
+    "h": 0.65,
+    "parts": "営業",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "bars.json.body[0].items[1].items[0]",
+    "x": 8.0544,
+    "y": 1.8883,
+    "w": 4.0672,
+    "h": 0.4333,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "営業 420 人"
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[1].items[0].value",
+    "x": 12.2017,
+    "y": 1.78,
+    "w": 0.5083,
+    "h": 0.65,
+    "parts": [
+     [
+      "420 人",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[1].items[1].name",
+    "x": 6.785,
+    "y": 2.43,
+    "w": 1.1694,
+    "h": 0.65,
+    "parts": "マーケティング",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "bars.json.body[0].items[1].items[1]",
+    "x": 8.0544,
+    "y": 2.5383,
+    "w": 3.002,
+    "h": 0.4333,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "マーケティング 310 人"
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[1].items[1].value",
+    "x": 11.1364,
+    "y": 2.43,
+    "w": 0.5083,
+    "h": 0.65,
+    "parts": [
+     [
+      "310 人",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[1].items[2].name",
+    "x": 6.785,
+    "y": 3.08,
+    "w": 1.1694,
+    "h": 0.65,
+    "parts": "経理",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "bars.json.body[0].items[1].items[2]",
+    "x": 8.0544,
+    "y": 3.1883,
+    "w": 1.1621,
+    "h": 0.4333,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "経理 120 人"
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[1].items[2].value",
+    "x": 9.2965,
+    "y": 3.08,
+    "w": 0.5083,
+    "h": 0.65,
+    "parts": [
+     [
+      "120 人",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[1].items[3].name",
+    "x": 6.785,
+    "y": 3.73,
+    "w": 1.1694,
+    "h": 0.65,
+    "parts": "人事",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "bars.json.body[0].items[1].items[3]",
+    "x": 8.0544,
+    "y": 3.8383,
+    "w": 0.7747,
+    "h": 0.4333,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "人事 80 人"
+   },
+   {
+    "call": "text",
+    "loc": "bars.json.body[0].items[1].items[3].value",
+    "x": 8.9092,
+    "y": 3.73,
+    "w": 0.5083,
+    "h": 0.65,
+    "parts": [
+     [
+      "80 人",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "bars.json.body[0].items[1].base",
+    "x1": 8.0544,
+    "y1": 1.78,
+    "x2": 8.0544,
+    "y2": 4.38,
+    "color": "DCE0E2",
+    "head": false,
+    "weight": 0.75
+   }
+  ],
+  "band": {
+   "text": "数字は棒の端に書き、凡例と目盛りは置かない",
+   "sub": "強調する棒は 1 本だけ赤にする"
+  }
+ },
+ {
+  "type": "page",
+  "loc": "bars_max.json",
+  "title": "自社のエージェントは、タスクの 9 割を通した",
+  "lead": "同じタスクを 3 つのエージェントに解かせて、通った割合を比べた",
+  "kicker": "bars・max・label・ticks",
+  "els": [
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].caption",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 12.13,
+    "h": 0.26,
+    "parts": [
+     [
+      "通ったタスクの割合",
+      {
+       "bold": true
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].items[0].name",
+    "x": 0.6,
+    "y": 2.08,
+    "w": 1.8142,
+    "h": 0.7,
+    "parts": "主要な AI エージェント A",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "bars_max.json.body[0].items[0]",
+    "x": 2.5142,
+    "y": 2.1967,
+    "w": 4.3667,
+    "h": 0.4667,
+    "fill": "ACCENT5",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "主要な AI エージェント A 45 %"
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].items[0].value",
+    "x": 6.9609,
+    "y": 2.08,
+    "w": 0.4121,
+    "h": 0.7,
+    "parts": [
+     [
+      "45 %",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].items[1].name",
+    "x": 0.6,
+    "y": 2.78,
+    "w": 1.8142,
+    "h": 0.7,
+    "parts": "主要な AI エージェント B",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "bars_max.json.body[0].items[1]",
+    "x": 2.5142,
+    "y": 2.8967,
+    "w": 5.6282,
+    "h": 0.4667,
+    "fill": "ACCENT5",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "主要な AI エージェント B 58 %"
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].items[1].value",
+    "x": 8.2223,
+    "y": 2.78,
+    "w": 0.4121,
+    "h": 0.7,
+    "parts": [
+     [
+      "58 %",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].items[2].name",
+    "x": 0.6,
+    "y": 3.48,
+    "w": 1.8142,
+    "h": 0.7,
+    "parts": "自社のエージェント",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "bars_max.json.body[0].items[2]",
+    "x": 2.5142,
+    "y": 3.5967,
+    "w": 8.8304,
+    "h": 0.4667,
+    "fill": "HYPERLINK",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "自社のエージェント 91 %"
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].items[2].value",
+    "x": 11.4246,
+    "y": 3.48,
+    "w": 0.4121,
+    "h": 0.7,
+    "parts": [
+     [
+      "91 %",
+      {
+       "bold": true,
+       "color": "ACCENT3"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "bars_max.json.body[0].base",
+    "x1": 2.5142,
+    "y1": 2.08,
+    "x2": 2.5142,
+    "y2": 4.18,
+    "color": "DCE0E2",
+    "head": false,
+    "weight": 0.75
+   },
+   {
+    "call": "arrow",
+    "loc": "bars_max.json.body[0].axis",
+    "x1": 2.5142,
+    "y1": 4.18,
+    "x2": 12.2179,
+    "y2": 4.18,
+    "color": "DCE0E2",
+    "head": false,
+    "weight": 0.75
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].ticks[0]",
+    "x": 2.4214,
+    "y": 4.18,
+    "w": 0.1856,
+    "h": 0.3,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "parts": [
+     [
+      "0",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].ticks[1]",
+    "x": 4.3194,
+    "y": 4.18,
+    "w": 0.2711,
+    "h": 0.3,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "parts": [
+     [
+      "20",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].ticks[2]",
+    "x": 6.2601,
+    "y": 4.18,
+    "w": 0.2711,
+    "h": 0.3,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "parts": [
+     [
+      "40",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].ticks[3]",
+    "x": 8.2009,
+    "y": 4.18,
+    "w": 0.2711,
+    "h": 0.3,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "parts": [
+     [
+      "60",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].ticks[4]",
+    "x": 10.1416,
+    "y": 4.18,
+    "w": 0.2711,
+    "h": 0.3,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "parts": [
+     [
+      "80",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "bars_max.json.body[0].ticks[5]",
+    "x": 12.0396,
+    "y": 4.18,
+    "w": 0.3567,
+    "h": 0.3,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "parts": [
+     [
+      "100",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   }
+  ],
+  "band": {
+   "text": "割合は max に 100 を書き、100 を幅いっぱいにする",
+   "sub": "強調する棒のほかは灰色になる"
+  }
+ },
+ {
+  "type": "page",
+  "loc": "series.json",
+  "title": "Q3 から計画を下回り、4 月は新しい 3 つの製品で目標を越えた",
+  "lead": "左は四半期ごとの前年・計画・実績（Q4 の実績は見込み）、右は月ごとの売上の内訳",
+  "kicker": "bars（series）",
+  "els": [
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].series[0]",
+    "x": 0.6,
+    "y": 1.86,
+    "w": 0.14,
+    "h": 0.14,
+    "fill": "DARK1",
+    "kind": "RECTANGLE"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].series[0].name",
+    "x": 0.8,
+    "y": 1.78,
+    "w": 0.4056,
+    "h": 0.3,
+    "parts": "前年",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].series[1]",
+    "x": 1.4456,
+    "y": 1.86,
+    "w": 0.14,
+    "h": 0.14,
+    "fill": "ACCENT6",
+    "kind": "RECTANGLE"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].series[1].name",
+    "x": 1.6456,
+    "y": 1.78,
+    "w": 0.4056,
+    "h": 0.3,
+    "parts": "計画",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].series[2]",
+    "x": 2.2911,
+    "y": 1.86,
+    "w": 0.14,
+    "h": 0.14,
+    "fill": "ACCENT2",
+    "kind": "RECTANGLE"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].series[2].name",
+    "x": 2.4911,
+    "y": 1.78,
+    "w": 0.4056,
+    "h": 0.3,
+    "parts": "実績",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].unit",
+    "x": 6.7937,
+    "y": 1.78,
+    "w": 0.9403,
+    "h": 0.3,
+    "parts": [
+     [
+      "単位: 千ドル",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[0][0]",
+    "x": 0.7783,
+    "y": 3.0757,
+    "w": 0.4489,
+    "h": 1.3043,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q1 前年 237.9 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[0][0].value",
+    "x": 0.7583,
+    "y": 2.7757,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "237.9",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[0][1]",
+    "x": 1.2673,
+    "y": 2.9957,
+    "w": 0.4489,
+    "h": 1.3843,
+    "fill": "ACCENT6",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q1 計画 252.5 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[0][1].value",
+    "x": 1.2473,
+    "y": 2.6957,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "252.5",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[0][2]",
+    "x": 1.7562,
+    "y": 2.965,
+    "w": 0.4489,
+    "h": 1.415,
+    "fill": "ACCENT2",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q1 実績 258.1 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[0][2].value",
+    "x": 1.7362,
+    "y": 2.665,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "258.1",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[0].name",
+    "x": 0.6,
+    "y": 4.44,
+    "w": 1.7835,
+    "h": 0.24,
+    "parts": "Q1",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[1][0]",
+    "x": 2.5619,
+    "y": 2.8356,
+    "w": 0.4489,
+    "h": 1.5444,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q2 前年 281.7 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[1][0].value",
+    "x": 2.5419,
+    "y": 2.5356,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "281.7",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[1][1]",
+    "x": 3.0508,
+    "y": 2.7934,
+    "w": 0.4489,
+    "h": 1.5866,
+    "fill": "ACCENT6",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q2 計画 289.4 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[1][1].value",
+    "x": 3.0308,
+    "y": 2.4934,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "289.4",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[1][2]",
+    "x": 3.5397,
+    "y": 2.7484,
+    "w": 0.4489,
+    "h": 1.6316,
+    "fill": "ACCENT2",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q2 実績 297.6 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[1][2].value",
+    "x": 3.5197,
+    "y": 2.4484,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "297.6",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[1].name",
+    "x": 2.3835,
+    "y": 4.44,
+    "w": 1.7835,
+    "h": 0.24,
+    "parts": "Q2",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[2][0]",
+    "x": 4.3453,
+    "y": 2.5538,
+    "w": 0.4489,
+    "h": 1.8262,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q3 前年 333.1 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[2][0].value",
+    "x": 4.3254,
+    "y": 2.2538,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "333.1",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[2][1]",
+    "x": 4.8343,
+    "y": 2.7216,
+    "w": 0.4489,
+    "h": 1.6584,
+    "fill": "ACCENT6",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q3 計画 302.5 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[2][1].value",
+    "x": 4.8143,
+    "y": 2.4216,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "302.5",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[2][2]",
+    "x": 5.3232,
+    "y": 2.7835,
+    "w": 0.4489,
+    "h": 1.5965,
+    "fill": "ACCENT2",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q3 実績 291.2 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[2][2].value",
+    "x": 5.3032,
+    "y": 2.4835,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "291.2",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[2].name",
+    "x": 4.167,
+    "y": 4.44,
+    "w": 1.7835,
+    "h": 0.24,
+    "parts": "Q3",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[3][0]",
+    "x": 6.1288,
+    "y": 2.38,
+    "w": 0.4489,
+    "h": 2,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q4 前年 364.8 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[3][0].value",
+    "x": 6.1089,
+    "y": 2.08,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "364.8",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[3][1]",
+    "x": 6.6178,
+    "y": 2.5116,
+    "w": 0.4489,
+    "h": 1.8684,
+    "fill": "ACCENT6",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q4 計画 340.8 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[3][1].value",
+    "x": 6.5978,
+    "y": 2.2116,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "340.8",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[0].items[3][2]",
+    "x": 7.1067,
+    "y": 2.5686,
+    "w": 0.4489,
+    "h": 1.8114,
+    "fill": "CARD",
+    "line": "ACCENT2",
+    "dash": true,
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "Q4 実績（仮） 330.4 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[3][2].value",
+    "x": 7.0867,
+    "y": 2.2686,
+    "w": 0.4889,
+    "h": 0.26,
+    "parts": [
+     [
+      "330.4",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[0].items[3].name",
+    "x": 5.9505,
+    "y": 4.44,
+    "w": 1.7835,
+    "h": 0.24,
+    "parts": "Q4",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "series.json.body[0].items[0].base",
+    "x1": 0.6,
+    "y1": 4.38,
+    "x2": 7.734,
+    "y2": 4.38,
+    "color": "DCE0E2",
+    "head": false,
+    "weight": 0.75
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].series[0]",
+    "x": 7.974,
+    "y": 1.86,
+    "w": 0.14,
+    "h": 0.14,
+    "fill": "DARK1",
+    "kind": "RECTANGLE"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].series[0].name",
+    "x": 8.174,
+    "y": 1.78,
+    "w": 0.4056,
+    "h": 0.3,
+    "parts": "既存",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].series[1]",
+    "x": 8.8196,
+    "y": 1.86,
+    "w": 0.14,
+    "h": 0.14,
+    "fill": "ACCENT6",
+    "kind": "RECTANGLE"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].series[1].name",
+    "x": 9.0196,
+    "y": 1.78,
+    "w": 0.5324,
+    "h": 0.3,
+    "parts": "製品 A",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].series[2]",
+    "x": 9.7919,
+    "y": 1.86,
+    "w": 0.14,
+    "h": 0.14,
+    "fill": "ACCENT2",
+    "kind": "RECTANGLE"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].series[2].name",
+    "x": 9.9919,
+    "y": 1.78,
+    "w": 0.54,
+    "h": 0.3,
+    "parts": "製品 B",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].series[3]",
+    "x": 10.7719,
+    "y": 1.86,
+    "w": 0.14,
+    "h": 0.14,
+    "fill": "ACCENT5",
+    "kind": "RECTANGLE"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].series[3].name",
+    "x": 10.9719,
+    "y": 1.78,
+    "w": 0.5369,
+    "h": 0.3,
+    "parts": "製品 C",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].unit",
+    "x": 11.7897,
+    "y": 1.78,
+    "w": 0.9403,
+    "h": 0.3,
+    "parts": [
+     [
+      "単位: 千ドル",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].items[0][0]",
+    "x": 8.2365,
+    "y": 3.8577,
+    "w": 0.7875,
+    "h": 0.5223,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "2 月 既存 22.1 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[0][0].value",
+    "x": 8.2365,
+    "y": 3.8577,
+    "w": 0.7875,
+    "h": 0.5223,
+    "parts": [
+     [
+      "22.1",
+      {
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].items[0][2]",
+    "x": 8.2365,
+    "y": 3.4352,
+    "w": 0.7875,
+    "h": 0.4025,
+    "fill": "ACCENT2",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "2 月 製品 B 16.4 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[0][2].value",
+    "x": 8.2365,
+    "y": 3.4352,
+    "w": 0.7875,
+    "h": 0.4025,
+    "parts": [
+     [
+      "16.4",
+      {
+       "bold": true,
+       "color": "0B2026"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[0].total",
+    "x": 7.974,
+    "y": 3.1352,
+    "w": 1.3125,
+    "h": 0.26,
+    "parts": [
+     [
+      "38.5",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[0].name",
+    "x": 7.974,
+    "y": 4.44,
+    "w": 1.3125,
+    "h": 0.24,
+    "parts": "2 月",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].items[1][0]",
+    "x": 9.549,
+    "y": 3.8577,
+    "w": 0.7875,
+    "h": 0.5223,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "3 月 既存 22.1 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[1][0].value",
+    "x": 9.549,
+    "y": 3.8577,
+    "w": 0.7875,
+    "h": 0.5223,
+    "parts": [
+     [
+      "22.1",
+      {
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].items[1][2]",
+    "x": 9.549,
+    "y": 3.153,
+    "w": 0.7875,
+    "h": 0.6847,
+    "fill": "ACCENT2",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "3 月 製品 B 27.9 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[1][2].value",
+    "x": 9.549,
+    "y": 3.153,
+    "w": 0.7875,
+    "h": 0.6847,
+    "parts": [
+     [
+      "27.9",
+      {
+       "bold": true,
+       "color": "0B2026"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[1].total",
+    "x": 9.2865,
+    "y": 2.853,
+    "w": 1.3125,
+    "h": 0.26,
+    "parts": [
+     [
+      "50.0",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[1].name",
+    "x": 9.2865,
+    "y": 4.44,
+    "w": 1.3125,
+    "h": 0.24,
+    "parts": "3 月",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].items[2][0]",
+    "x": 10.8614,
+    "y": 3.8577,
+    "w": 0.7875,
+    "h": 0.5223,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "4 月 既存 22.1 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[2][0].value",
+    "x": 10.8614,
+    "y": 3.8577,
+    "w": 0.7875,
+    "h": 0.5223,
+    "parts": [
+     [
+      "22.1",
+      {
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].items[2][1]",
+    "x": 10.8614,
+    "y": 3.3669,
+    "w": 0.7875,
+    "h": 0.4708,
+    "fill": "ACCENT6",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "4 月 製品 A 20.0 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[2][1].value",
+    "x": 10.8614,
+    "y": 3.3669,
+    "w": 0.7875,
+    "h": 0.4708,
+    "parts": [
+     [
+      "20.0",
+      {
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].items[2][2]",
+    "x": 10.8614,
+    "y": 2.8785,
+    "w": 0.7875,
+    "h": 0.4683,
+    "fill": "ACCENT2",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "4 月 製品 B 19.9 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[2][2].value",
+    "x": 10.8614,
+    "y": 2.8785,
+    "w": 0.7875,
+    "h": 0.4683,
+    "parts": [
+     [
+      "19.9",
+      {
+       "bold": true,
+       "color": "0B2026"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "series.json.body[0].items[1].items[2][3]",
+    "x": 10.8614,
+    "y": 2.38,
+    "w": 0.7875,
+    "h": 0.4785,
+    "fill": "ACCENT5",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "4 月 製品 C 19.5 千ドル"
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[2][3].value",
+    "x": 10.8614,
+    "y": 2.38,
+    "w": 0.7875,
+    "h": 0.4785,
+    "parts": [
+     [
+      "19.5",
+      {
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[2].total",
+    "x": 10.5989,
+    "y": 2.08,
+    "w": 1.3125,
+    "h": 0.26,
+    "parts": [
+     [
+      "81.5",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].items[2].name",
+    "x": 10.5989,
+    "y": 4.44,
+    "w": 1.3125,
+    "h": 0.24,
+    "parts": "4 月",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "series.json.body[0].items[1].base",
+    "x1": 7.974,
+    "y1": 4.38,
+    "x2": 11.9114,
+    "y2": 4.38,
+    "color": "DCE0E2",
+    "head": false,
+    "weight": 0.75
+   },
+   {
+    "call": "arrow",
+    "loc": "series.json.body[0].items[1].threshold",
+    "x1": 7.974,
+    "y1": 2.7849,
+    "x2": 11.9114,
+    "y2": 2.7849,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": true,
+    "weight": 1.25
+   },
+   {
+    "call": "text",
+    "loc": "series.json.body[0].items[1].threshold.label",
+    "x": 11.9914,
+    "y": 2.6349,
+    "w": 0.7386,
+    "h": 0.3,
+    "valign": "MIDDLE",
+    "parts": [
+     [
+      "目標 65.0",
+      {
+       "color": "ACCENT3"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   }
+  ]
+ },
+ {
+  "type": "page",
+  "loc": "charts.json",
+  "title": "補足の列のない予定表は、月の列が幅を分ける",
+  "lead": "棒の強調も補足もない形と、補足の列のないガントを並べる",
+  "kicker": "bars・gantt",
+  "els": [
+   {
+    "call": "box",
+    "loc": "charts.json.body[0].items[0].items[0]",
+    "x": 0.903,
+    "y": 2.78,
+    "w": 0.9091,
+    "h": 0.3,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "4 月 12"
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[0].value",
+    "x": 0.6,
+    "y": 2.48,
+    "w": 1.5151,
+    "h": 0.26,
+    "parts": [
+     [
+      "12",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[0].name",
+    "x": 0.6,
+    "y": 3.14,
+    "w": 1.5151,
+    "h": 0.24,
+    "parts": "4 月",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "charts.json.body[0].items[0].items[1]",
+    "x": 2.4181,
+    "y": 2.63,
+    "w": 0.9091,
+    "h": 0.45,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "5 月 18"
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[1].value",
+    "x": 2.1151,
+    "y": 2.33,
+    "w": 1.5151,
+    "h": 0.26,
+    "parts": [
+     [
+      "18",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[1].name",
+    "x": 2.1151,
+    "y": 3.14,
+    "w": 1.5151,
+    "h": 0.24,
+    "parts": "5 月",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "charts.json.body[0].items[0].items[2]",
+    "x": 3.9332,
+    "y": 2.455,
+    "w": 0.9091,
+    "h": 0.625,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "6 月 25"
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[2].value",
+    "x": 3.6302,
+    "y": 2.6278,
+    "w": 1.5151,
+    "h": 0.26,
+    "parts": [
+     [
+      "25",
+      {
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "TOP",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[2].name",
+    "x": 3.6302,
+    "y": 3.14,
+    "w": 1.5151,
+    "h": 0.24,
+    "parts": "6 月",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "charts.json.body[0].items[0].items[3]",
+    "x": 5.4484,
+    "y": 2.305,
+    "w": 0.9091,
+    "h": 0.775,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "7 月 31"
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[3].value",
+    "x": 5.1453,
+    "y": 2.4778,
+    "w": 1.5151,
+    "h": 0.26,
+    "parts": [
+     [
+      "31",
+      {
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "TOP",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[3].name",
+    "x": 5.1453,
+    "y": 3.14,
+    "w": 1.5151,
+    "h": 0.24,
+    "parts": "7 月",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "charts.json.body[0].items[0].items[4]",
+    "x": 6.9635,
+    "y": 2.08,
+    "w": 0.9091,
+    "h": 1,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "8 月 40"
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[4].value",
+    "x": 6.6604,
+    "y": 1.78,
+    "w": 1.5151,
+    "h": 0.26,
+    "parts": [
+     [
+      "40",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].items[4].name",
+    "x": 6.6604,
+    "y": 3.14,
+    "w": 1.5151,
+    "h": 0.24,
+    "parts": "8 月",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "charts.json.body[0].items[0].base",
+    "x1": 0.6,
+    "y1": 3.08,
+    "x2": 8.1756,
+    "y2": 3.08,
+    "color": "DCE0E2",
+    "head": false,
+    "weight": 0.75
+   },
+   {
+    "call": "arrow",
+    "loc": "charts.json.body[0].items[0].threshold",
+    "x1": 0.6,
+    "y1": 2.205,
+    "x2": 8.1756,
+    "y2": 2.205,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": true,
+    "weight": 1.25
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[0].threshold.label",
+    "x": 8.2556,
+    "y": 2.055,
+    "w": 0.2711,
+    "h": 0.3,
+    "valign": "MIDDLE",
+    "parts": [
+     [
+      "35",
+      {
+       "color": "ACCENT3"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[0].items[1]",
+    "x": 8.7667,
+    "y": 1.78,
+    "w": 3.9633,
+    "h": 1.6,
+    "parts": [
+     [
+      "3.3",
+      {
+       "size": 32,
+       "bold": true,
+       "color": "ACCENT3"
+      }
+     ],
+     [
+      " 倍",
+      {
+       "size": 16,
+       "bold": true,
+       "color": "ACCENT3"
+      }
+     ],
+     [
+      "\n4 か月で増えた数",
+      {
+       "size": 12,
+       "bold": true,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "valign": "MIDDLE",
+    "spacing": 110,
+    "gap": 2,
+    "pad": 0.2,
+    "align": "START",
+    "fill": "LIGHT2",
+    "line": null,
+    "color": "303F47"
+   },
+   {
+    "call": "table",
+    "loc": "charts.json.body[1]",
+    "x": 0.6,
+    "y": 3.68,
+    "widths": [
+     2.2,
+     2.4825,
+     2.4825,
+     2.4825,
+     2.4825
+    ],
+    "rows": [
+     [
+      "",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+     ],
+     [
+      "準備",
+      "",
+      "",
+      "",
+      ""
+     ],
+     [
+      "本番",
+      "",
+      "",
+      "",
+      ""
+     ]
+    ],
+    "size": 11,
+    "header": true,
+    "first_col": true,
+    "zebra": false,
+    "align": [
+     "left",
+     "center",
+     "center",
+     "center",
+     "center"
+    ],
+    "mono_cols": [],
+    "row_h": [
+     0.38,
+     0.8449999999999998,
+     0.8449999999999998
+    ],
+    "fills": [],
+    "vlines": [
+     1,
+     4
+    ]
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[1].rows[0].bars[0]",
+    "x": 2.84,
+    "y": 4.2725,
+    "w": 2.4025,
+    "h": 0.42,
+    "parts": "準備",
+    "size": 9,
+    "color": "FFFFFF",
+    "bold": true,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "fill": "DARK1",
+    "line": null,
+    "dash": false
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[1].rows[1].bars[0]",
+    "x": 5.3225,
+    "y": 5.1175,
+    "w": 4.885,
+    "h": 0.42,
+    "parts": "本番の運用",
+    "size": 9,
+    "color": "FFFFFF",
+    "bold": true,
+    "align": "CENTER",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "fill": "DARK1",
+    "line": null,
+    "dash": false
+   },
+   {
+    "call": "box",
+    "loc": "charts.json.body[1].rows[1].marks[0]",
+    "x": 12.63,
+    "y": 5.2275,
+    "w": 0.2,
+    "h": 0.2,
+    "fill": "HYPERLINK",
+    "kind": "DIAMOND"
+   },
+   {
+    "call": "text",
+    "loc": "charts.json.body[1].rows[1].marks[0].text",
+    "x": 11.7061,
+    "y": 5.1175,
+    "w": 0.8639,
+    "h": 0.42,
+    "parts": "年度の締め",
+    "size": 11,
+    "color": "303F47",
+    "align": "END",
+    "valign": "MIDDLE",
+    "spacing": 100,
+    "edge": true
+   }
+  ],
+  "band": "強調のない棒は、すべて濃紺で数字を端に書く"
+ },
+ {
+  "type": "page",
+  "loc": "combo.json",
+  "title": "売上は 4 年で 2 倍になり、利益率も上がった",
+  "lead": "左は年ごとの売上と利益率（2025 は見込み）、右は窓口ごとの 1 件の対応の時間と目標",
+  "kicker": "bars・line・threshold",
+  "els": [
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[0].items[0]",
+    "x": 0.901,
+    "y": 4.2569,
+    "w": 0.9028,
+    "h": 0.9231,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "2022 120 億円"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].items[0].value",
+    "x": 0.6,
+    "y": 3.9569,
+    "w": 1.5048,
+    "h": 0.26,
+    "parts": [
+     [
+      "120 億円",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].items[0].name",
+    "x": 0.6,
+    "y": 5.24,
+    "w": 1.5048,
+    "h": 0.24,
+    "parts": "2022",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[0].items[1]",
+    "x": 2.4057,
+    "y": 4.0262,
+    "w": 0.9028,
+    "h": 1.1538,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "2023 150 億円"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].items[1].value",
+    "x": 2.1048,
+    "y": 3.7262,
+    "w": 1.5048,
+    "h": 0.26,
+    "parts": [
+     [
+      "150 億円",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].items[1].name",
+    "x": 2.1048,
+    "y": 5.24,
+    "w": 1.5048,
+    "h": 0.24,
+    "parts": "2023",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[0].items[2]",
+    "x": 3.9104,
+    "y": 3.5646,
+    "w": 0.9028,
+    "h": 1.6154,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "2024 210 億円"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].items[2].value",
+    "x": 3.6095,
+    "y": 3.7374,
+    "w": 1.5048,
+    "h": 0.26,
+    "parts": [
+     [
+      "210 億円",
+      {
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "TOP",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].items[2].name",
+    "x": 3.6095,
+    "y": 5.24,
+    "w": 1.5048,
+    "h": 0.24,
+    "parts": "2024",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[0].items[3]",
+    "x": 5.4152,
+    "y": 3.18,
+    "w": 0.9028,
+    "h": 2,
+    "fill": "CARD",
+    "line": "DARK1",
+    "dash": true,
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "2025（仮） 260 億円"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].items[3].value",
+    "x": 5.1143,
+    "y": 2.88,
+    "w": 1.5048,
+    "h": 0.26,
+    "parts": [
+     [
+      "260 億円",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].items[3].name",
+    "x": 5.1143,
+    "y": 5.24,
+    "w": 1.5048,
+    "h": 0.24,
+    "parts": "2025",
+    "align": "CENTER",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "combo.json.body[0].items[0].base",
+    "x1": 0.6,
+    "y1": 5.18,
+    "x2": 6.619,
+    "y2": 5.18,
+    "color": "DCE0E2",
+    "head": false,
+    "weight": 0.75
+   },
+   {
+    "call": "arrow",
+    "loc": "combo.json.body[0].items[0].threshold",
+    "x1": 0.6,
+    "y1": 3.3338,
+    "x2": 6.619,
+    "y2": 3.3338,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": true,
+    "weight": 1.25
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].threshold.label",
+    "x": 6.699,
+    "y": 3.1838,
+    "w": 1.035,
+    "h": 0.3,
+    "valign": "MIDDLE",
+    "parts": [
+     [
+      "目標 240 億円",
+      {
+       "color": "ACCENT3"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].lineChart.caption",
+    "x": 0.6,
+    "y": 1.78,
+    "w": 6.019,
+    "h": 0.26,
+    "parts": [
+     [
+      "利益率",
+      {
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "combo.json.body[0].items[0].lineChart.seg[0]",
+    "x1": 1.3524,
+    "y1": 2.73,
+    "x2": 2.8571,
+    "y2": 2.6608,
+    "color": "ACCENT5",
+    "head": false,
+    "weight": 2,
+    "dash": false
+   },
+   {
+    "call": "arrow",
+    "loc": "combo.json.body[0].items[0].lineChart.seg[1]",
+    "x1": 2.8571,
+    "y1": 2.6608,
+    "x2": 4.3619,
+    "y2": 2.5454,
+    "color": "ACCENT5",
+    "head": false,
+    "weight": 2,
+    "dash": false
+   },
+   {
+    "call": "arrow",
+    "loc": "combo.json.body[0].items[0].lineChart.seg[2]",
+    "x1": 4.3619,
+    "y1": 2.5454,
+    "x2": 5.8666,
+    "y2": 2.43,
+    "color": "ACCENT5",
+    "head": false,
+    "weight": 2,
+    "dash": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[0].lineChart.values[0]",
+    "x": 1.3024,
+    "y": 2.68,
+    "w": 0.1,
+    "h": 0.1,
+    "fill": "ACCENT5",
+    "kind": "ELLIPSE"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].lineChart.values[0].value",
+    "x": 0.6,
+    "y": 2.38,
+    "w": 1.5048,
+    "h": 0.26,
+    "parts": [
+     [
+      "6.5 %",
+      {
+       "bold": true,
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[0].lineChart.values[1]",
+    "x": 2.8071,
+    "y": 2.6108,
+    "w": 0.1,
+    "h": 0.1,
+    "fill": "ACCENT5",
+    "kind": "ELLIPSE"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].lineChart.values[1].value",
+    "x": 2.1048,
+    "y": 2.3108,
+    "w": 1.5048,
+    "h": 0.26,
+    "parts": [
+     [
+      "8 %",
+      {
+       "bold": true,
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[0].lineChart.values[2]",
+    "x": 4.3119,
+    "y": 2.4954,
+    "w": 0.1,
+    "h": 0.1,
+    "fill": "ACCENT5",
+    "kind": "ELLIPSE"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].lineChart.values[2].value",
+    "x": 3.6095,
+    "y": 2.1954,
+    "w": 1.5048,
+    "h": 0.26,
+    "parts": [
+     [
+      "10.5 %",
+      {
+       "bold": true,
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[0].lineChart.values[3]",
+    "x": 5.8166,
+    "y": 2.38,
+    "w": 0.1,
+    "h": 0.1,
+    "fill": "CARD",
+    "line": "ACCENT5",
+    "weight": 1.25,
+    "kind": "ELLIPSE"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[0].lineChart.values[3].value",
+    "x": 5.1143,
+    "y": 2.08,
+    "w": 1.5048,
+    "h": 0.26,
+    "parts": [
+     [
+      "13 %",
+      {
+       "bold": true,
+       "color": "ACCENT5"
+      }
+     ]
+    ],
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[1].items[0].name",
+    "x": 7.974,
+    "y": 2.08,
+    "w": 0.7111,
+    "h": 0.42,
+    "parts": "電話",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[1].items[0]",
+    "x": 8.7851,
+    "y": 2.15,
+    "w": 2.2845,
+    "h": 0.28,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "電話 12 分"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[1].items[0].value",
+    "x": 11.1496,
+    "y": 2.08,
+    "w": 0.4182,
+    "h": 0.42,
+    "parts": [
+     [
+      "12 分",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[1].items[1].name",
+    "x": 7.974,
+    "y": 2.5,
+    "w": 0.7111,
+    "h": 0.42,
+    "parts": "メール",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[1].items[1]",
+    "x": 8.7851,
+    "y": 2.57,
+    "w": 3.4267,
+    "h": 0.28,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "メール 18 分"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[1].items[1].value",
+    "x": 12.2918,
+    "y": 2.5,
+    "w": 0.4182,
+    "h": 0.42,
+    "parts": [
+     [
+      "18 分",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[1].items[2].name",
+    "x": 7.974,
+    "y": 2.92,
+    "w": 0.7111,
+    "h": 0.42,
+    "parts": "チャット",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[1].items[2]",
+    "x": 8.7851,
+    "y": 2.99,
+    "w": 1.1422,
+    "h": 0.28,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "チャット 6 分"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[1].items[2].value",
+    "x": 10.0073,
+    "y": 2.92,
+    "w": 0.4182,
+    "h": 0.42,
+    "parts": [
+     [
+      "6 分",
+      {
+       "bold": true,
+       "color": "303F47"
+      }
+     ]
+    ],
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[1].items[3].name",
+    "x": 7.974,
+    "y": 3.34,
+    "w": 0.7111,
+    "h": 0.42,
+    "parts": "店頭",
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "box",
+    "loc": "combo.json.body[0].items[1].items[3]",
+    "x": 8.7851,
+    "y": 3.41,
+    "w": 1.7133,
+    "h": 0.28,
+    "fill": "DARK1",
+    "kind": "RECTANGLE",
+    "title": "ai-deck-factory bar",
+    "alt": "店頭 9 分"
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[1].items[3].value",
+    "x": 9.9476,
+    "y": 3.34,
+    "w": 0.3781,
+    "h": 0.42,
+    "parts": [
+     [
+      "9 分",
+      {
+       "bold": true,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "align": "END",
+    "valign": "MIDDLE",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   },
+   {
+    "call": "arrow",
+    "loc": "combo.json.body[0].items[1].base",
+    "x1": 8.7851,
+    "y1": 2.08,
+    "x2": 8.7851,
+    "y2": 3.76,
+    "color": "DCE0E2",
+    "head": false,
+    "weight": 0.75
+   },
+   {
+    "call": "arrow",
+    "loc": "combo.json.body[0].items[1].threshold",
+    "x1": 10.6888,
+    "y1": 2.08,
+    "x2": 10.6888,
+    "y2": 3.76,
+    "color": "HYPERLINK",
+    "head": false,
+    "dash": true,
+    "weight": 1.25
+   },
+   {
+    "call": "text",
+    "loc": "combo.json.body[0].items[1].threshold.label",
+    "x": 10.2905,
+    "y": 1.78,
+    "w": 0.7967,
+    "h": 0.26,
+    "align": "CENTER",
+    "valign": "BOTTOM",
+    "parts": [
+     [
+      "目標 10 分",
+      {
+       "color": "ACCENT3"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true
+   }
+  ],
+  "band": {
+   "text": "折れ線は棒の上の段に、直線は棒と同じ目盛りで引く",
+   "sub": "直線はいつも棒の目盛りで、札に棒の単位が付く"
+  }
+ },
+ {
+  "type": "slide",
+  "loc": "slide.json",
+  "bg": "LIGHT2",
+  "foot": true,
+  "els": [
+   {
+    "call": "text",
+    "loc": "slide.json.body[0].items[0]",
+    "x": 0.6,
+    "y": 1.62,
+    "w": 12.13,
+    "h": 0.4867,
+    "parts": [
+     [
+      "型のないページ",
+      {
+       "size": 28,
+       "bold": true
+      }
+     ]
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "text",
+    "loc": "slide.json.body[0].items[1]",
+    "x": 0.6,
+    "y": 2.3067,
+    "w": 8,
+    "h": 0.2033,
+    "parts": "見出しもリードもない、自由に置くページ。本文の左端と、リードのないページの上端から並べる",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "303F47",
+    "align": "START",
+    "mono": false,
+    "fill": null
+   }
+  ],
+  "source": "[AI Desk Tools](https://github.com/mats16/ai-desktools)",
+  "speakerNotes": "型のないページ。全面に画像を置く流用のページは pages.py で組む。"
+ },
+ {
+  "type": "slide",
+  "loc": "dark.json",
+  "bg": "DARK1",
+  "foot": false,
+  "els": [
+   {
+    "call": "text",
+    "loc": "dark.json.body[0]",
+    "x": 0.6,
+    "y": 1.62,
+    "w": 12.13,
+    "h": 0.4867,
+    "parts": [
+     [
+      "濃い地の型のないページ",
+      {
+       "size": 28,
+       "bold": true
+      }
+     ]
+    ],
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "FFFFFF",
+    "align": "START",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "text",
+    "loc": "dark.json.body[1]",
+    "x": 0.6,
+    "y": 2.4067,
+    "w": 12.13,
+    "h": 0.2033,
+    "parts": "塗りのない文字は、地が濃ければ白になる。カードの番号の円は、地によらず赤",
+    "line": null,
+    "bullets": false,
+    "edge": true,
+    "valign": "TOP",
+    "dash": false,
+    "weight": null,
+    "size": 11,
+    "color": "FFFFFF",
+    "align": "START",
+    "mono": false,
+    "fill": null
+   },
+   {
+    "call": "card",
+    "loc": "dark.json.body[2].items[0]",
+    "x": 0.6,
+    "y": 2.91,
+    "w": 3.8833,
+    "h": 0.9825,
+    "fill": "CARD",
+    "line": "DCE0E2"
+   },
+   {
+    "call": "num",
+    "loc": "dark.json.body[2].items[0].num",
+    "n": 1,
+    "cx": 0.96,
+    "cy": 3.2917,
+    "size": "medium",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "text",
+    "loc": "dark.json.body[2].items[0].head",
+    "x": 1.28,
+    "y": 3.2,
+    "w": 3.0233,
+    "h": 0.2,
+    "parts": [
+     [
+      "白いカード",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "HEAD"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "303F47",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "text",
+    "loc": "dark.json.body[2].items[0].text",
+    "x": 1.28,
+    "y": 3.4433,
+    "w": 3.0233,
+    "h": 0.2292,
+    "parts": "番号の円は赤",
+    "size": 11,
+    "color": "303F47",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "START"
+   },
+   {
+    "call": "card",
+    "loc": "dark.json.body[2].items[1]",
+    "x": 4.7233,
+    "y": 2.91,
+    "w": 3.8833,
+    "h": 0.9825,
+    "fill": "ACCENT1",
+    "line": null
+   },
+   {
+    "call": "num",
+    "loc": "dark.json.body[2].items[1].num",
+    "n": 10,
+    "cx": 5.1081,
+    "cy": 3.2917,
+    "size": "medium",
+    "fill": "HYPERLINK",
+    "shape": "round_rectangle"
+   },
+   {
+    "call": "text",
+    "loc": "dark.json.body[2].items[1].head",
+    "x": 5.4528,
+    "y": 3.2,
+    "w": 2.9739,
+    "h": 0.2,
+    "parts": [
+     [
+      "濃紺のカード",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "FFFFFF",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "text",
+    "loc": "dark.json.body[2].items[1].text",
+    "x": 5.4528,
+    "y": 3.4433,
+    "w": 2.9739,
+    "h": 0.2292,
+    "parts": "文字は白、番号の角丸は赤",
+    "size": 11,
+    "color": "FFFFFF",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "START"
+   },
+   {
+    "call": "card",
+    "loc": "dark.json.body[2].items[2]",
+    "x": 8.8467,
+    "y": 2.91,
+    "w": 3.8833,
+    "h": 0.9825,
+    "fill": "ACCENT1",
+    "line": null
+   },
+   {
+    "call": "text",
+    "loc": "dark.json.body[2].items[2].head",
+    "x": 9.0267,
+    "y": 3.2,
+    "w": 3.5233,
+    "h": 0.2,
+    "parts": [
+     [
+      "印のない濃いカード",
+      {
+       "bold": true,
+       "size": 11,
+       "color": "FFFFFF"
+      }
+     ]
+    ],
+    "size": 11,
+    "color": "FFFFFF",
+    "spacing": 100,
+    "edge": true,
+    "align": "START"
+   },
+   {
+    "call": "text",
+    "loc": "dark.json.body[2].items[2].text",
+    "x": 9.0267,
+    "y": 3.4433,
+    "w": 3.5233,
+    "h": 0.2292,
+    "parts": "見出しも本文も白",
+    "size": 11,
+    "color": "FFFFFF",
+    "spacing": 125,
+    "edge": true,
+    "bullets": false,
+    "align": "START"
+   },
+   {
+    "call": "label",
+    "loc": "dark.json.body[3].items[0].items[0]",
+    "x": 0.6,
+    "y": 4.1925,
+    "w": 3.8433,
+    "h": 0.4889,
+    "v": "1 つ目",
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "dark.json.body[3].items[0].items[1]",
+    "x": 4.6833,
+    "y": 4.1925,
+    "w": 3.8433,
+    "h": 0.4889,
+    "v": "2 つ目",
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "dark.json.body[3].items[0].items[2]",
+    "x": 0.6,
+    "y": 4.9214,
+    "w": 3.8433,
+    "h": 0.4889,
+    "v": "3 つ目（折り返し）",
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "LIGHT2"
+   },
+   {
+    "call": "label",
+    "loc": "dark.json.body[3].items[0].items[3]",
+    "x": 4.6833,
+    "y": 4.9214,
+    "w": 3.8433,
+    "h": 0.4889,
+    "v": "4 つ目",
+    "size": 11,
+    "color": "303F47",
+    "align": "CENTER",
+    "mono": false,
+    "fill": "FFECE8"
+   },
+   {
+    "call": "num",
+    "loc": "dark.json.body[3].items[1].items[0]",
+    "n": 10,
+    "cx": 8.9167,
+    "cy": 4.3425,
+    "size": "small",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "num",
+    "loc": "dark.json.body[3].items[1].items[1]",
+    "n": 12,
+    "cx": 9.4867,
+    "cy": 4.3725,
+    "size": "medium",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "num",
+    "loc": "dark.json.body[3].items[1].items[2]",
+    "n": 99,
+    "cx": 10.1467,
+    "cy": 4.4325,
+    "size": "large",
+    "fill": "HYPERLINK"
+   },
+   {
+    "call": "num",
+    "loc": "dark.json.body[3].items[1].items[3]",
+    "n": "01",
+    "cx": 10.8942,
+    "cy": 4.4325,
+    "size": "large",
+    "fill": "HYPERLINK",
+    "shape": "round_rectangle"
+   }
+  ]
+ }
+]

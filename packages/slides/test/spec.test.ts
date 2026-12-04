@@ -119,10 +119,8 @@ describe("samples", () => {
       env.hexOf = themeHex(themeColorsFromV2(JSON.parse(readFileSync(join(root, "packages/slides/themes", `${theme}.json`), "utf8")).colors, theme));
       const d = new FakeDeck();
       specDeck(d, join(root, "fixtures/samples/deck.json"));
-      const want = JSON.parse(readFileSync(join(root, "fixtures/python", theme, "resolved.json"), "utf8").replace(/"[^"]*\/skills\/build-slides\/assets/g, '"<assets>'));
-      const got = JSON.parse(JSON.stringify(d.resolved).replaceAll(ASSETS, "<assets>"));
-      expect(got.length).toBe(want.length);
-      for (let i = 0; i < want.length; i++) expect(got[i]).toEqual(want[i]);
+      // 解いた形は自前の期待値（場所 loc は書くキーの道筋なので、Python の resolved.json とは loc だけが違う）
+      matchFx(`slides/${theme}/resolved.json`, JSON.parse(JSON.stringify(d.resolved).replaceAll(ASSETS, "<assets>")));
       expect(d.warnings).toEqual(fx("python", theme, "meta.json").warnings);
       expect(d.slides.length).toBe(fx("python", theme, "meta.json").slides.length);
     });

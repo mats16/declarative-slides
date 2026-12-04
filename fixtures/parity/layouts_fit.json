@@ -1,6 +1,6 @@
 {"apiVersion": "slides/v2", "kind": "page", "type": "page",
  "kicker": "画像の fit", "title": "contain と cover の切り抜き",
  "body": [{"type": "row", "items": [
-   {"type": "stack", "items": [{"type": "label", "text": "contain（既定）"}, {"type": "image", "src": "img/wide.png", "h": 3.2}]},
-   {"type": "stack", "items": [{"type": "label", "text": "cover・左右が切れる"}, {"type": "image", "src": "img/wide.png", "h": 3.2, "fit": "cover"}]},
-   {"type": "stack", "items": [{"type": "label", "text": "cover・上下が切れる"}, {"type": "image", "src": "img/tall.png", "h": 1.6, "fit": "cover"}]}]}]}
+   {"type": "stack", "items": [{"type": "tag", "text": "contain（既定）"}, {"type": "image", "src": "img/wide.png", "h": 3.2}]},
+   {"type": "stack", "items": [{"type": "tag", "text": "cover・左右が切れる"}, {"type": "image", "src": "img/wide.png", "h": 3.2, "fit": "cover"}]},
+   {"type": "stack", "items": [{"type": "tag", "text": "cover・上下が切れる"}, {"type": "image", "src": "img/tall.png", "h": 1.6, "fit": "cover"}]}]}]}

@@ -4,25 +4,25 @@
   {"type": "row", "widths": [4, 1], "gap": 0.2, "items": [
     {"type": "stack", "gap": 0.12, "items": [
       {"type": "row", "gap": 0.12, "items": [
-        {"type": "text", "text": "**入口**", "size": 11, "color": "MUTED", "valign": "middle", "w": 0.9},
-        {"type": "label", "text": "画面と報告", "fill": "CARD"},
-        {"type": "label", "text": "ノートブック", "fill": "CARD"},
-        {"type": "label", "text": "業務のアプリ", "fill": "CARD"},
-        {"type": "label", "text": "言葉で聞く", "fill": "CARD"}]},
+        {"type": "text", "text": "**入口**", "fontSize": 11, "color": "MUTED", "valign": "middle", "w": 0.9},
+        {"type": "tag", "text": "画面と報告", "fill": "CARD"},
+        {"type": "tag", "text": "ノートブック", "fill": "CARD"},
+        {"type": "tag", "text": "業務のアプリ", "fill": "CARD"},
+        {"type": "tag", "text": "言葉で聞く", "fill": "CARD"}]},
       {"type": "row", "gap": 0.12, "items": [
-        {"type": "text", "text": "**計算**", "size": 11, "color": "MUTED", "valign": "middle", "w": 0.9},
-        {"type": "grid", "cols": 3, "gap": 0.12, "items": [
-          {"type": "label", "text": "SQL ウェアハウス", "fill": "INVERSE_BLOCK"},
-          {"type": "label", "text": "ジョブ", "fill": "INVERSE_BLOCK"},
-          {"type": "label", "text": "モデルの提供", "fill": "INVERSE_BLOCK"},
-          {"type": "label", "text": "流れの処理", "fill": "INVERSE_BLOCK"},
-          {"type": "label", "text": "ベクトルの検索", "fill": "INVERSE_BLOCK"},
-          {"type": "label", "text": "アプリの実行", "fill": "INVERSE_BLOCK"}]}]},
+        {"type": "text", "text": "**計算**", "fontSize": 11, "color": "MUTED", "valign": "middle", "w": 0.9},
+        {"type": "grid", "columns": 3, "gap": 0.12, "items": [
+          {"type": "tag", "text": "SQL ウェアハウス", "fill": "INVERSE_BLOCK"},
+          {"type": "tag", "text": "ジョブ", "fill": "INVERSE_BLOCK"},
+          {"type": "tag", "text": "モデルの提供", "fill": "INVERSE_BLOCK"},
+          {"type": "tag", "text": "流れの処理", "fill": "INVERSE_BLOCK"},
+          {"type": "tag", "text": "ベクトルの検索", "fill": "INVERSE_BLOCK"},
+          {"type": "tag", "text": "アプリの実行", "fill": "INVERSE_BLOCK"}]}]},
       {"type": "row", "gap": 0.12, "items": [
-        {"type": "text", "text": "**保管**", "size": 11, "color": "MUTED", "valign": "middle", "w": 0.9},
+        {"type": "text", "text": "**保管**", "fontSize": 11, "color": "MUTED", "valign": "middle", "w": 0.9},
         {"type": "text", "text": "**Delta Lake**・Iceberg（開いた形式）", "fill": "INVERSE", "align": "center", "valign": "middle", "h": 0.55},
-        {"type": "text", "text": "クラウドの保管（S3・ADLS・GCS）", "shape": "can", "fill": "PANEL", "line": "MUTED", "align": "center", "valign": "middle", "h": 0.75}]}]},
-    {"type": "card", "head": "全部の段にかかる決まり", "items": [["権限", "表・列・行"], ["系譜", "どこから来たか"], ["監査", "誰が見たか"], ["費用", "どこで使ったか"]], "step": 0.5, "fill": "PANEL"}]},
+        {"type": "text", "text": "クラウドの保管（S3・ADLS・GCS）", "shape": "can", "fill": "PANEL", "borderColor": "MUTED", "align": "center", "valign": "middle", "h": 0.75}]}]},
+    {"type": "card", "head": "全部の段にかかる決まり", "items": [["権限", "表・列・行"], ["系譜", "どこから来たか"], ["監査", "誰が見たか"], ["費用", "どこで使ったか"]], "itemGap": 0.5, "fill": "PANEL"}]},
   {"type": "row", "arrows": true, "items": [
     {"type": "card", "num": 1, "head": "ためる", "text": "開いた形式で 1 か所に"},
     {"type": "card", "num": 2, "head": "整える", "text": "段ごとに品質を上げる"},

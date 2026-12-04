@@ -59,7 +59,7 @@ test("リファレンスの JSON の例は、そのまま組める", async () =>
         else if (!o.type) page(o);
         else if (o.type === "arrow") {
           const ids = [o.from, o.to].map((s: string) => s.split(".")[0]!);
-          page({ body: [{ type: "frame", h: 3, items: [...ids.map((id, i) => ({ type: "label", id, text: id, x: i * 4, y: 1, w: 2, h: 0.6 })), o] }] });
+          page({ body: [{ type: "frame", h: 3, items: [...ids.map((id, i) => ({ type: "tag", id, text: id, x: i * 4, y: 1, w: 2, h: 0.6 })), o] }] });
         } else page({ body: [o] });
       }
     }

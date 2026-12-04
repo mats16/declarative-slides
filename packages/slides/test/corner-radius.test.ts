@@ -27,8 +27,8 @@ test("角丸の半径はテーマの cornerRadius。書かなければ 0.1 in、
   const card = { type: "card", head: "h", text: "b" };
   expect(Math.max(...(await circles(card)))).toBe(0.2);
   expect(Math.max(...(await circles(card, 0.2)))).toBe(0.4);
-  expect(new Set(await circles({ type: "label", text: "札", w: 2 }, 0.2))).toEqual(new Set([0.4]));
-  expect(await circles({ type: "label", text: "札", w: 2, h: 0.5, shape: "pill" }, 0.2)).toEqual([0.5, 0.5]);
+  expect(new Set(await circles({ type: "tag", text: "札", w: 2 }, 0.2))).toEqual(new Set([0.4]));
+  expect(await circles({ type: "tag", text: "札", w: 2, h: 0.5, shape: "pill" }, 0.2)).toEqual([0.5, 0.5]);
 });
 
 test("cornerRadius 0 は角丸を四角 1 つで描き、コードの窓も組める", async () => {
@@ -51,7 +51,7 @@ test("cornerRadius はデッキの目印に残り、テーマのファイルが�
 });
 
 test("大きな cornerRadius の丸みが文字にかかる見込みを知らせ、既定の 0.1 in では知らせない", async () => {
-  const label = { type: "label", text: "長めの札の文字", align: "left", w: 3, h: 1.2 };
+  const label = { type: "tag", text: "長めの札の文字", align: "left", w: 3, h: 1.2 };
   expect((await page(label, 0.6)).deck.warnings.join()).toContain("角丸の丸み（テーマの cornerRadius 0.60 in）が文字領域にかかる見込み");
   expect((await page(label, 0.3)).deck.warnings.join()).not.toContain("角丸の丸み");
   expect((await page(label)).deck.warnings.join()).not.toContain("角丸の丸み");
@@ -59,9 +59,9 @@ test("大きな cornerRadius の丸みが文字にかかる見込みを知らせ
 
 test("カードの大きな角丸も知らせ、四角と帯のカードは除く", async () => {
   const card = { type: "card", w: 3, h: 2, head: "MMMMMMMM", text: "body" };
-  for (const shape of [undefined, "round_rectangle"])
+  for (const shape of [undefined, "round-rectangle"])
     expect((await page({ ...card, ...(shape ? { shape } : {}) }, 1)).deck.warnings.join()).toContain("角丸の丸み");
-  for (const extra of [{ shape: "rectangle" }, { border_left_color: "ACCENT" }])
+  for (const extra of [{ shape: "rectangle" }, { borderLeftColor: "ACCENT" }])
     expect((await page({ ...card, ...extra }, 1)).deck.warnings.join()).not.toContain("角丸の丸み");
   expect((await page(card, 0.2)).deck.warnings.join()).not.toContain("角丸の丸み");
 });

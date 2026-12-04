@@ -37,7 +37,7 @@ References through symlinks and hard links share the proposed contents of their 
 | (omitted) `page` | Body page: title, lead, body, conclusion band | `title` |
 | `cover` | The cover, page 1 | `title`, `kicker` |
 | `divider` | Chapter divider | `num` ("01" etc.), `title` |
-| `slide` | Free page without a title (a full-page diagram, etc.) | — |
+| `blank` | Free page without a title (a full-page diagram, etc.) | — |
 
 Keys of a body page:
 
@@ -45,7 +45,7 @@ Keys of a body page:
 - `title`: the page's conclusion. Keep it to one line (lint warns at two lines).
 - `lead`: one sentence that supports the title. Also one line.
 - `body`: list of components, placed top to bottom.
-- `band`: conclusion in a dark band at the bottom. `"text"` or `{"text": …, "sub": …}`. Leave it out if it only repeats the title.
+- `takeaway`: conclusion in a dark band at the bottom. `"text"` or `{"text": …, "subtitle": …}`. Leave it out if it only repeats the title.
 - `source`: source line (markup allowed). Always add it, with a link, on pages that show numbers.
 - `pageLayout`: `image-left` or `image-right` reserves one side for an image (put `{"image": [{"type": "image", …}]}` in `areas`). `background` lays an image over the whole page.
 
@@ -56,19 +56,19 @@ Keys of a body page:
 | Explanatory text, bullets | `text` (paragraphs starting with `- ` become bullets) |
 | Items side by side, steps, options | `card` in a `row` or `grid`. Steps: `arrows: true` on the `row`; numbers: `num`; marks: `icon` |
 | Numbered list (vertical) | `list` |
-| Big numbers, one each | `stat` (`value`, `unit`, `label`) in a `row` |
-| Comparing numbers, trends | `bars` (vertical for time; `horizontal: true` for rankings and long names; highlight bars with `hot`) |
-| Comparing items in a table | `table` (`widths` for column ratios, `first_col` makes column 1 a header) |
+| Big numbers, one each | `stat` (`value`, `unit`, `caption`) in a `row` |
+| Comparing numbers, trends | `bars` (vertical for time; `horizontal: true` for rankings and long names; highlight bars with `highlight`) |
+| Comparing items in a table | `table` (`widths` for column ratios, `headerColumn` makes column 1 a header; on by default) |
 | Schedule, phases | `gantt` |
 | Code, commands | `code` (with `title` it becomes a terminal window) |
 | Architecture diagram | Give `box` or `card` an `id` and connect them with `arrow` `from`/`to`. Place them with `row`, `stack`, `grid`; write `x`/`y` in a `frame` only when nothing else works |
-| Small tags (GA, Preview, etc.) | `label` |
+| Small tags (GA, Preview, etc.) | `tag` |
 
 When unsure, put `card`s in a `row`. Fewer components on a page get the point across better than an elaborate diagram.
 
 ## Layout and sizes
 
-- Nest `row` (horizontal), `stack` (vertical) and `grid` (`cols` columns). Spacing is `gap` (in); horizontal ratios are `widths` on the `row`.
+- Nest `row` (horizontal), `stack` (vertical) and `grid` (`columns` columns). Spacing is `gap` (in); horizontal ratios are `widths` on the `row`.
 - Usually do not write width or height; components size themselves from their content. Never write `h` on `row`, `stack`, `grid`, `gantt`, `list`, `icon`, `num`, `arrow`.
 - The page is 16:9 (13.333 × 7.5 in). If the body is likely to exceed 8 lines (lint's `layout/body-lines`), split the page.
 - `frame` requires `h`; components inside it are placed by `x`/`y` (in, from the frame's top left). Use it only inside diagrams.
@@ -121,7 +121,7 @@ Following these from the start cuts down on lint round trips. The rules target J
 - Within a bullet list, either end every item with 「。」 or none.
 - Give large numbers a unit, and add `source` to pages with numbers.
 - Empty phrases and hype such as 「〜を実現」「シームレス」「革新的」 are warns. Say what changes and how.
-- Keep text at 11pt or larger (do not shrink `size` too far).
+- Keep text at 11pt or larger (do not shrink `fontSize` too far).
 
 ## Common mistakes
 
@@ -136,4 +136,4 @@ The messages in the first column are what the CLI prints (in Japanese).
 | `画像の縦横の比が分からないので h を書く` | Write `w` and `h` for URL images |
 | A dashed gray square appears in the image | Wrong icon name, or an image that cannot be read. Check the name on Iconify |
 | The title wraps to two lines | Shorten the statement; move details to `lead` or the body |
-| Body text overflows (`layout/text-over`, `layout/text-overflow`) | Cut text or split the page. Do not cram it in by lowering `size` |
+| Body text overflows (`layout/text-over`, `layout/text-overflow`) | Cut text or split the page. Do not cram it in by lowering `fontSize` |

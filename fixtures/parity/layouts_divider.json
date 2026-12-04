@@ -1,3 +1,3 @@
 {"apiVersion": "slides/v2", "kind": "page", "type": "divider",
- "num": "01", "title": "扉の領域に画像", "sub": "fit を書かなければ contain（全体を見せる）",
+ "num": "01", "title": "扉の領域に画像", "subtitle": "fit を書かなければ contain（全体を見せる）",
  "areas": {"image": [{"type": "image", "src": "img/wide.png"}]}}
