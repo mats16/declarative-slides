@@ -1,6 +1,6 @@
 // 文字の行を決める（presentations.get の形の文字 → 行・ベースライン・字の書体と幅）。SVG・ブラウザー・lint はこの結果を描くだけで、形式ごとに折り返さない。
 // 字幅は渡した書体のファイルから読む（Metrics）。書体を渡さないとき（書体のないアプリの下書き）だけ、字幅の見積もり（emWidth）を使う。
-import { FONT, MONO_DEFAULT, MONO_EM } from "@od/core/brand";
+import { FONT, MONO_DEFAULT, MONO_ESTIMATE_EM } from "@od/core/brand";
 import type { Metrics } from "@od/core/font";
 import { NO_HEAD, OPEN_BRACKET, emWidth } from "@od/core/text";
 
@@ -71,7 +71,7 @@ export class Faces {
   /** 字 c を描く書体、1 pt あたりの幅、選んだ太さ */
   glyph(c: string, fam: string, w: number): [string, number, number] {
     const own = this.by.get(`${fam}:${w}`);
-    if (!own) return [fam, emWidth(c, fam in MONO_EM, w >= 700, fam), w]; // 書体がない（書体の確かめで止まる）か、書体を渡していない下書き
+    if (!own) return [fam, emWidth(c, fam in MONO_ESTIMATE_EM, w >= 700, fam), w]; // 書体がない（書体の確かめで止まる）か、書体を渡していない下書き
     if (c in own.widths) return [fam, own.widths[c]! / own.upem, w];
     const alt = this.list.find((m) => m.weight === w && c in m.widths) ?? this.list.find((m) => c in m.widths);
     if (alt) return [alt.family, alt.widths[c]! / alt.upem, alt.weight];
@@ -79,7 +79,7 @@ export class Faces {
       this.missing.add(c);
       this.warn(`字「${c}」（U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}）を描ける書体がない（${fam}）`);
     }
-    return [fam, emWidth(c, fam in MONO_EM, w >= 700, fam), w];
+    return [fam, emWidth(c, fam in MONO_ESTIMATE_EM, w >= 700, fam), w];
   }
   /** glyph で選んだ書体 fam・太さ w で、字 a に b が続くときの a の送り幅の増減（1 pt あたり。GPOS の kern） */
   kern(a: string, b: string, fam: string, w: number): number {

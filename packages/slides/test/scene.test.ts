@@ -42,6 +42,17 @@ describe("行を決める（書体なし）", () => {
         expect(f.glyph("A", "Noto Sans JP", 400)[1]).toBe(0.61);
         expect(f.glyph("A", "Noto Sans JP", 700)[1]).toBe(0.64);
       }
+      for (const font of [FONT, "BIZ UDGothic"]) {
+        useFont(font);
+        for (const family of ["Courier New", "Consolas", "Cascadia Code", "Fira Code", "JetBrains Mono"]) {
+          const empty = new Faces([{ family, weight: 400, upem: 1000, widths: {}, ascent: 1000, descent: 200, lineGap: 0 }]);
+          for (const f of [faces, empty]) {
+            expect(f.glyph("W", family, 400)[1]).toBe(0.586);
+            const text = textOf([["WWWW", { fontFamily: family, fontSize: pt(10) }]]);
+            expect(layoutText(f, text, 25).lines).toHaveLength(1);
+          }
+        }
+      }
     } finally {
       useFont(FONT);
       useMono(MONO_DEFAULT);

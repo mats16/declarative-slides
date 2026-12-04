@@ -40,3 +40,19 @@ test("テーマの書体は字幅を測った書体だけを受け付け、字�
   useFont(FONT);
   expect(klee).not.toBe(emWidth("Hello"));
 });
+
+test("継承された名前は書体として受け付けず、直接の字幅設定でも数値に戻す", () => {
+  try {
+    for (const name of ["constructor", "toString", "__proto__"]) {
+      expect(() => themeFont({ font: name })).toThrow("使える書体にない");
+      expect(() => themeMono({ mono: name })).toThrow("使える等幅の書体にない");
+      useFont(name);
+      useMono(name);
+      expect(emWidth("echo", true)).toBeCloseTo(4 * 0.586);
+      expect(emWidth("A", false, false, name)).toBe(0.61);
+    }
+  } finally {
+    useFont(FONT);
+    useMono(MONO_DEFAULT);
+  }
+});

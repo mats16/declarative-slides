@@ -1,6 +1,6 @@
 // 字幅の見積もりと、和文の改行（文節の切れ目で \v を入れる）。build_slides.py の em_width・flow・auto_breaks・line_breaks・wrap_lines などを写した。
 // 文字の位置は Python と同じくコードポイントで数える（JS の文字列の添字は UTF-16 なので、chars() の並びで扱う）。
-import { FONT, FONT_EM, JA, MONO_DEFAULT, MONO_EM } from "./brand.ts";
+import { FONT, FONT_EM, JA, MONO_DEFAULT, MONO_EM, MONO_ESTIMATE_EM } from "./brand.ts";
 import { chars, isDigit, isSpace, rstrip, sum } from "./py.ts";
 
 // shortcut: Python の大域の値と同じく、組んでいるデッキの書体と文節をモジュールの値に持つ（1 つずつ組む前提）。並べて組むなら、文脈のオブジェクトに移す。
@@ -20,7 +20,7 @@ export function useFont(f: string): void {
 }
 
 export function useMono(m: string): void {
-  state.monoEm = MONO_EM[m] ?? MONO_EM[MONO_DEFAULT]!;
+  state.monoEm = MONO_ESTIMATE_EM[m] ?? MONO_EM[MONO_DEFAULT]!;
 }
 
 const SPECIAL_FULL = new Set("×÷±…※†‡");
@@ -28,7 +28,7 @@ const SPECIAL_FULL = new Set("×÷±…※†‡");
 /** 文字の幅の見積もり（em）。 */
 export function emWidth(s: string, mono = false, bold = false, family?: string): number {
   const em = (family ? FONT_EM[family]?.[bold ? 1 : 0] : undefined) ?? (bold ? state.textBoldEm : state.textEm);
-  const monoEm = (family ? MONO_EM[family] : undefined) ?? state.monoEm;
+  const monoEm = (family ? MONO_ESTIMATE_EM[family] : undefined) ?? state.monoEm;
   let t = 0;
   for (const c of s) t += c.codePointAt(0)! >= 0x2100 || SPECIAL_FULL.has(c) ? 1.0 : mono && c in em ? monoEm : (em[c] ?? 0.57);
   return t;

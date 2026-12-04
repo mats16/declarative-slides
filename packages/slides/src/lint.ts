@@ -1,7 +1,7 @@
 // 組んだデッキ（presentations.get の形）の点検。ai-desktools の lint.py・textlint.py のうち、docs/lint.md の表で TS に移した規則を写した。
 // 規則は 3 層に分ける: json（JSON の文と組み方で決まる）、layout（scene の行と位置で決まる。描く形式によらない）、google（保存したデッキの状態）。
 // 手元のデッキ（localJson）には json・layout を、Google のデッキには 3 層ともかける。結果はデータ（Diagnostic）で返し、CLI と viewer が同じものを見せる。
-import { CLASSIFICATION, COPYRIGHT_PT, FONT, MONO_DEFAULT, themeMono } from "@od/core/brand";
+import { CLASSIFICATION, COPYRIGHT_PT, FONT, MONO_DEFAULT } from "@od/core/brand";
 import { contrast, lum } from "@od/core/color";
 import type { Metrics } from "@od/core/font";
 import { chars, pyRound, strip } from "@od/core/py";
@@ -291,7 +291,8 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
     hit("json/build", m ? Number(m[1]) : 0, m ? m[2]! : w);
   }
   const reuse = String(p.title ?? "").includes("差し替え用"); // 社内資料の差し替え用は元の大きさのまま
-  const font = deckFont(p), t = markValues(p), mono = themeMono(t);
+  const font = deckFont(p), t = markValues(p);
+  const mono = typeof t.mono === "string" && t.mono.trim() ? t.mono.trim() : MONO_DEFAULT;
   let defs = o.layoutDefs;
   if (!defs) {
     try {
