@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, watch, writeFileSync, mkdirSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { version } from "../package.json";
 import { serializedRebuild } from "./rebuild.ts";
@@ -318,7 +319,7 @@ async function serve(a: Args): Promise<void> {
     timer = setTimeout(make, 150);
   });
   const port = Number(one(a, "--port") ?? 8080);
-  createServer((req, res) => {
+  const server = createServer((req, res) => {
     if (req.url === "/events") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
       clients.add(res);
@@ -330,8 +331,9 @@ async function serve(a: Args): Promise<void> {
       res.writeHead(error ? 500 : 200, { "content-type": "text/html; charset=utf-8" });
       res.end(error ? `<pre>${error.replace(/[<&]/g, (c) => (c === "<" ? "&lt;" : "&amp;"))}</pre><script src="/reload.js"></script>` : page);
     }
-  }).listen(port, "127.0.0.1", () => {
-    const url = `http://127.0.0.1:${port}/`;
+  });
+  server.listen(port, "127.0.0.1", () => {
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
     console.error(`${url} （${file} を見張る）`);
     if (!a.bools.has("--no-open")) openBrowser(url);
   });
