@@ -1,4 +1,5 @@
-// lint（#7）。Python の lint.py の指摘（fixtures/lint/python。tools/export_lint.py が書く）と、移した規則ごとに文まで同じかを見る。
+// lint（#7）。Python の lint.py の指摘（fixtures/lint/python。tools/export_lint.py が書く）と、移した規則ごとに同じページで出るかを見る。
+// 指摘の文は d2slides の JSON での直し方を書くので、Python とは比べない。
 // 見本は正常（fixtures/python/<テーマ>/local.json）と異常（fixtures/lint/cases.json・chapters.json）。TS は字幅の見積もり（metrics なし）で比べる。
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -26,31 +27,38 @@ const FIXTURES: [string, string][] = [["cases", "fixtures/lint/cases.json"], ["c
   ...["navy", "white", "blue"].map((t): [string, string] => [t, `fixtures/python/${t}/local.json`])];
 const OPTS = { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures/assets")] };
 
-/** Python の指摘の頭（「p3 の見出し: 」「p1 が」）を TS の page と message の形にそろえる */
-const fromPy = (h: string) => h.replace(/^(p\d+) の/u, "$1: ").replace(/^(p\d+) が/u, "$1: 1 枚目が");
-const toPy = (d: Diagnostic) => (d.page ? `p${d.page}: ${d.message}` : d.message);
+/** Python の指摘の頭（「p3: 」「p3 の見出し: 」「p1 が」）のページ。デッキ全体の指摘は 0 */
+const pyPage = (h: string) => Number(/^p(\d+)(?=[: ])/u.exec(h)?.[1] ?? 0);
 /** Python の誤りで、TS では出さない指摘。Python は <br> を消して前後の行をつないで見るので、行をまたいで和欧の間の空きがないと出す */
 const PY_ONLY = new Set(["p11: 「取り込み1 日 1 回」"]);
 
-describe("Python の lint.py と同じ指摘", () => {
+describe("Python の lint.py と同じページで指摘する", () => {
   for (const [name, file] of FIXTURES)
     test(name, async () => {
       const py = read(`fixtures/lint/python/${name}.json`);
       const ds = await lint(read(file), { copyright: "© Example" });
       for (const [id, r] of Object.entries(RULES) as [string, Rule][]) {
         if (!r.python) continue;
-        expect([id, ds.filter((d) => d.rule === id).map(toPy)]).toEqual([id, (py.hits[r.python] ?? []).map(fromPy).filter((h: string) => !PY_ONLY.has(h))]);
+        expect([id, ds.filter((d) => d.rule === id).map((d) => d.page)]).toEqual([id, (py.hits[r.python] ?? []).filter((h: string) => !PY_ONLY.has(h)).map(pyPage)]);
       }
       // コントラスト: Python はデッキ全体で色の組ごとに数える
       const pairs = new Map<string, number>();
       for (const d of ds.filter((d) => d.rule === "layout/contrast")) {
-        const m = /^(\w{6}) \/ (\w{6}) {2}[\d.]+（基準 ([\d.]+)） {2}(\d+) か所/u.exec(d.message)!;
+        const m = /(\w{6}) \/ (\w{6}) {2}[\d.]+（基準 ([\d.]+)） {2}(\d+) か所/u.exec(d.message)!;
         const k = `${m[1]} ${m[2]} ${m[3]}`;
         pairs.set(k, (pairs.get(k) ?? 0) + Number(m[4]));
       }
       expect(Object.fromEntries(pairs)).toEqual(Object.fromEntries(py.contrast.map(([fg, bg, need, n]: [string, string, number, number]) => [`${fg} ${bg} ${need}`, n])));
       expect(ds.some((d) => d.severity === "error")).toBe(py.hard > 0);
     });
+
+  test("指摘の文は、何が問題かを先に言い、Python 版の前提（濃紺の地・ai-desktools の決まりの ID）を書かない", async () => {
+    const ds = [...await lint(read("fixtures/lint/cases.json")), ...await lint(read("fixtures/lint/chapters.json"))];
+    expect(new Set(ds.map((d) => d.rule)).size).toBeGreaterThan(30);
+    expect(ds.filter((d) => /^「|濃紺|deck-(content|writing|lint)|slides-lint/u.test(d.message)).map((d) => d.message)).toEqual([]);
+    expect(ds.find((d) => d.rule === "json/emoji")?.message).toBe("絵文字がある「できた✅」。言葉にするか、icon の部品を使う");
+    expect(ds.find((d) => d.rule === "json/no-cover")?.message).toBe("1 枚目が表紙でない。pages の先頭に type: cover のページを置く（定例の資料も）");
+  });
 
   test("TS にしかない配置の規則は、正常な見本では出ず、異常の見本で出る", async () => {
     for (const t of ["navy", "white", "blue"]) {
