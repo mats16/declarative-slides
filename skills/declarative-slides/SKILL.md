@@ -23,12 +23,16 @@ If it is not on PATH, run it with whatever runner the environment has (read `d2s
 
 | Runner available | Command |
 |---|---|
-| uv | `uvx d2slides` |
+| uv | `uvx --from <matching release wheel URL or local .whl> d2slides` |
 | Node 24 or later | `npx -y d2slides` |
-| Bun | `bunx d2slides` |
+| Bun | `bunx --bun d2slides` |
 | None | Download the standalone binary (`d2slides-darwin-arm64`, `-linux-x64`, `-linux-arm64`) from [GitHub Releases](https://github.com/mats16/open-declarative-office/releases) with `curl -LO`, then `chmod +x` it |
 
-To keep a deck looking the same when it is rendered again later, pin the version (`uvx d2slides@0.1.0`, `npx -y d2slides@0.1.0`, `bunx d2slides@0.1.0`).
+Get release assets from [GitHub Releases](https://github.com/mats16/open-declarative-office/releases). For uv, choose the wheel matching the host: `macosx_13_0_arm64` for Apple Silicon macOS, `manylinux_2_28_x86_64` for glibc Linux x64, or `manylinux_2_28_aarch64` for glibc Linux ARM64. For example, release `v0.1.0-rc.2` has `d2slides-0.1.0rc2-py3-none-macosx_13_0_arm64.whl`. Use `uvx d2slides` only when the configured PyPI index actually provides the package.
+
+If npm cannot resolve the package, use the release's `.tgz` URL with `npx -y <tgz URL>` or `bunx --bun <tgz URL>`. If no asset supports the host, report that rather than choosing another platform's asset.
+
+To keep a deck looking the same when it is rendered again later, reuse its release-specific asset URL or pin a version that the registry actually lists (`npx -y d2slides@<published-version>`, `bunx --bun d2slides@<published-version>`). Record the CLI version with the deck.
 
 The first render downloads fonts (Noto Sans JP and others) from Google Fonts into `~/.cache/d2slides/fonts`. Without network access it stops.
 

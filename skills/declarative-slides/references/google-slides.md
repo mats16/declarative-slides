@@ -88,13 +88,16 @@ d2slides new <template URL or ID> <Drive folder> 20261204_データ基盤の見�
 
 ```sh
 d2slides plan <deck> deck.json --copyright "…"     # writes nothing; shows what would be rebuilt
-d2slides build <deck> deck.json --copyright "…"    # rebuilds only the pages whose content changed
-d2slides build <deck> deck.json 03-numbers.json --copyright "…"   # rebuilds only the pages passed
+d2slides build <deck> deck.json --copyright "…"    # apply the reviewed full-deck plan
+
+d2slides plan <deck> deck.json 03-numbers.json --copyright "…"   # preview this targeted build
+d2slides build <deck> deck.json 03-numbers.json --copyright "…"  # apply the same selection
 ```
 
 - In the `plan` output, `rebuild` lists pages to rebuild, `kept` is the number of pages left as they are, `remove` the number of pages to delete, and `notes` the pages whose notes change. If `screen` lists reasons (edited on screen, unresolved comments), `build` will stop (see "When it stops").
-- If `rebuild` is larger than expected (all pages, for example), tell the user before running `build`.
-- Pages with unchanged content keep their IDs and notes. Changing only `authorNotes` does not rebuild a page.
+- Before every `build`, run `plan` with the same page arguments and compilation settings. Check both `rebuild` and `remove`; if either exceeds the intended scope, tell the user and resolve it before writing.
+- Replacing a page can also rebuild other pages that link to it, including unselected pages and chains of linking pages, because those links need the replacement page's ID. The filenames passed to a targeted build are not an exact limit on the pages replaced.
+- Only pages actually kept by the plan retain their IDs. Rebuilt pages get replacement IDs and their speaker notes come from the JSON. Changing only `authorNotes` does not itself rebuild a page.
 
 ## Fetching and checking Google's images
 
@@ -117,7 +120,7 @@ The messages are what the CLI prints (in Japanese).
 | Message | Cause and fix |
 |---|---|
 | `組み直すと、画面での修正が消え、コメントは付け先を失う: 前に組んだあとに画面で直されている` | Someone edited the deck in Google's editor. See what changed in `google/edited-text`, `google/added-element`, `google/added-page` from `lint deck.json --presentation <deck>`, and copy the edits worth keeping into the JSON. With the user's consent, build with `build --force` (the on-screen edits are lost) |
-| `… 未解決のコメントが N 件ある` | Read the comments printed on stderr and reflect them in the JSON. Rebuilding detaches comments from their text, so run `build --force` only with the user's consent. Leave resolving comments to the user |
+| `… 未解決のコメントが N 件ある` | Read every unresolved thread in full in Google Slides, or fetch the complete threads through the Drive API, then reflect the feedback in the JSON. stderr shows only excerpts from up to five comments. Rebuilding detaches comments from their text, so run `build --force` only with the user's consent. Leave resolving comments to the user |
 | `組んでいる間に共同編集されたため…止める` | Someone edited the deck during the build. Wait a little and start again from `plan` |
 | `著作権表示（copyright）を渡してから組む` | Pass `--copyright` or `OD_COPYRIGHT` |
 | `アイコンがない: <name>` | Find the right name on [Iconify](https://icon-sets.iconify.design/) and fix it |
