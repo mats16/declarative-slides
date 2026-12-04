@@ -415,7 +415,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       if (e.shape) {
         const ps = paras(sh.text);
         if (!isMono(sh, mono) && ps.some((x) => SOURCE_HEAD.test(strip(ptext(x)))) && !ps.some((x) => x[1].some(([, st]) => "link" in st)))
-          hit("json/source-link", i, `出典にリンクがない「${cut(shapeText(e), 30)}」。source に [名前](URL) で出典のページをつなぐ`, e.objectId);
+          hit("json/source-link", i, `出典にリンクがない「${cut(shapeText(e), 30)}」。この出典を [名前](URL) でリンクにするか、本文から外してページの source にリンク付きで移す`, e.objectId);
       }
       const urls = new Set(texts.flatMap(([text]) => paras(text).flatMap((x) => x[1].filter(([, st]) => "link" in st).map(([, st]) => String((st.link as Dict).url ?? "")))));
       for (const u of urls) if (FEED.test(u)) hit("json/feed-link", i, `人の読むページでないリンク（RSS・Atom など）${cut(u, 80)}。フィードやデータでなく、人の読むページにつなぐ`, e.objectId);
@@ -450,7 +450,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
             if (st.fontFamily === mono) {
               if (/[^\x00-\x7e]/u.test(txt)) hit("json/mono-ja", i, `等幅の書体（${mono}）に和文がある「${cut(txt, 20)}」。和文は code・mono の外に書く`, e.objectId);
             } else if (st.fontFamily !== undefined && st.fontFamily !== font)
-              hit("json/font", i, `書体 ${st.fontFamily} がデッキの書体（${font}）でない「${cut(txt, 20)}」。書体はテーマが決める。raw の fontFamily か、画面で替えた書体を戻す`, e.objectId);
+              hit("json/font", i, `書体 ${st.fontFamily} がデッキの書体（${font}）でない「${cut(txt, 20)}」。書体はテーマが決める。画面で替えた書体を戻す`, e.objectId);
             if (sz === undefined) continue; // プレースホルダーから継承（ページ番号など）
             const minimum = copyrightFooter ? COPYRIGHT_PT : e.shape && (f || framed) ? FIG_MIN_PT : MIN_PT;
             if (sz < minimum && !reuse)
@@ -553,7 +553,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
   if (claims.length > CLAIM_MAX)
     hit("json/head-claims", 0, `言い切りの見出しが ${claims.length} 枚（${claims.map((k) => `p${k}`).join(", ")}）。名詞句にし、言い切りは判断を頼むページと数字の結論のページの 2〜3 枚に絞る`);
   if (footSecret.length)
-    hit("json/confidential", 0, `フッターに社外秘の表示: ${footSecret.length} ページ（p${footSecret[0]}〜p${footSecret.at(-1)}）。社内向けなら意図どおり、顧客向けなら著作権表示（--copyright かテーマの copyright）から外す`);
+    hit("json/confidential", 0, `フッターに社外秘の表示: ${footSecret.length} ページ（p${footSecret[0]}〜p${footSecret.at(-1)}）。社内向けなら意図どおり。顧客向けならデッキの name の末尾（Internal Only・Confidential）と著作権表示（--copyright かテーマの copyright）を確認し、社外秘の表示を外す`);
   if (o.local) googleLayer(p, o.local, out);
   return out;
 }

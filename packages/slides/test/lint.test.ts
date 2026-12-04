@@ -58,6 +58,8 @@ describe("Python の lint.py と同じページで指摘する", () => {
     expect(ds.filter((d) => /^「|濃紺|deck-(content|writing|lint)|slides-lint/u.test(d.message)).map((d) => d.message)).toEqual([]);
     expect(ds.find((d) => d.rule === "json/emoji")?.message).toBe("絵文字がある「できた✅」。言葉にするか、icon の部品を使う");
     expect(ds.find((d) => d.rule === "json/no-cover")?.message).toBe("1 枚目が表紙でない。pages の先頭に type: cover のページを置く（定例の資料も）");
+    expect(ds.find((d) => d.rule === "json/font")?.message).toContain("画面で替えた書体を戻す");
+    expect(ds.find((d) => d.rule === "json/font")?.message).not.toContain("raw");
   });
 
   test("TS にしかない配置の規則は、正常な見本では出ず、異常の見本で出る", async () => {
@@ -68,6 +70,37 @@ describe("Python の lint.py と同じページで指摘する", () => {
     const ds = await lint(read("fixtures/lint/cases.json"));
     expect(ds.filter((d) => d.rule === "layout/off-page" || d.rule === "layout/text-overflow").map((d) => [d.rule, d.page])).toEqual([["layout/text-overflow", 10], ["layout/off-page", 10]]);
   });
+});
+
+test("出典のリンクは指摘された本文に付けるか、本文から source に移すと解消する", async () => {
+  const check = async (text: string | null, source = "") => {
+    const l = await loadDeck({ apiVersion: "slides/v2", kind: "page", title: "資料", source,
+      body: text ? [{ type: "text", text }] : [] }, OPTS);
+    return locate((await lint(presentationOf(l))).filter((d) => d.rule === "json/source-link"), l.deck);
+  };
+  const link = "[Example](https://example.com)";
+  const flagged = await check("出典: Example", link);
+  expect(flagged).toHaveLength(1);
+  expect(flagged[0]!.where).toContain("body[0]");
+  expect(flagged[0]!.message).toContain("この出典を [名前](URL) でリンクにするか、本文から外してページの source にリンク付きで移す");
+  expect(await check(`出典: ${link}`)).toEqual([]);
+  expect(await check(null, link)).toEqual([]);
+});
+
+test("フッターの社外秘表示はデッキ名の末尾と著作権表示の両方を案内する", async () => {
+  const check = async (name: string, copyright = "© Example") => {
+    const file = join(ROOT, "lint-footer.json");
+    const l = await loadDeck({ apiVersion: "slides/v2", kind: "deck", name, pages: [file] }, {
+      ...OPTS, copyright, files: { [file]: JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "資料", body: [] }) },
+    });
+    return (await lint(presentationOf(l))).filter((d) => d.rule === "json/confidential");
+  };
+  for (const [name, copyright] of [["例｜Confidential", "© Example"], ["例|Internal Only", "© Example"], ["例", "© Example｜Confidential"]] as const) {
+    const ds = await check(name, copyright);
+    expect(ds).toHaveLength(1);
+    expect(ds[0]!.message).toContain("デッキの name の末尾（Internal Only・Confidential）と著作権表示（--copyright かテーマの copyright）");
+  }
+  expect(await check("例")).toEqual([]);
 });
 
 test("Google と手元の形が同じでも、両方に共通の配置不良を出す", async () => {
