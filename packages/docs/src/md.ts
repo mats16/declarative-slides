@@ -9,13 +9,27 @@ import { Doc, type DocOpts } from "./doc.ts";
 import { mermaidPng } from "./mermaid.ts";
 import { defaultTheme, themeIndex, themeNamed } from "./theme.ts";
 
-const MD_CAPTION = /^(?:表|Table)[:：]\s*(.*?)\s*(?:\{widths?[:=]?\s*([\d.,\s]+)\})?$/u;
-const MD_FIGURE = /^(?:図|Figure)[:：]\s*(.*?)\s*(?:\{width[:=]?\s*([\d.]+)\})?$/u;
-const MD_IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*(?:\{width[:=]?\s*([\d.]+)\})?$/u;
+const MD_CAPTION = /^(?:表|Table)[:：]\s*(.*)$/u;
+const MD_FIGURE = /^(?:図|Figure)[:：]\s*(.*)$/u;
+const MD_IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)\)(.*)$/u;
 const MD_ITEM = /^( *)([-*]|\d+\.) +(.*)$/u;
 const MD_SEP = /^\|?(\s*:?-+:?\s*\|)*\s*:?-+:?\s*\|?$/u;
 const ASCII = /^[ -~]$/;
 const SOURCE = /^(出典|Sources?)[：:]/;
+
+/** 幅の属性は数値の妥当性とは別に切り出す。不正な値を本文や題として組まない。 */
+function dimensions(text: string, multiple = false): [string, number[] | null] {
+  const at = text.search(/\{widths?\b/u);
+  if (at < 0) return [text.trim(), null];
+  const attr = /^\{(widths?)\s*[:=]?\s*([^{}]*)\}\s*$/u.exec(text.slice(at));
+  if (!attr || (!multiple && attr[1] !== "width")) throw new OdError("図表の幅の属性は {width: 数値} か {widths: 数値の並び} にする");
+  const raw = attr[2]!.trim();
+  const tokens = multiple ? raw.split(",").flatMap((x) => x.trim().split(/\s+/u)) : [raw];
+  const values = tokens.map(Number);
+  if (tokens.some((x) => !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/u.test(x)) || values.some((x) => !Number.isFinite(x) || x <= 0))
+    throw new OdError("図表の幅は、0 より大きい有限の数にする");
+  return [text.slice(0, at).trim(), values];
+}
 
 export type Meta = Record<string, string | string[]>;
 
@@ -121,11 +135,13 @@ export function fromMd(path: string, o: MdOpts = {}): Doc {
       d.quote(join(q));
     } else if ((g = MD_CAPTION.exec(s)) && (s.startsWith("表") || nextLine(i + 1).startsWith("|"))) { // 次が表でない「Table: …」は本文の行（英語の文頭にもなる）
       flush();
-      cap = [g[1] || null, g[2] ? g[2].trim().split(/[,\s]+/u).map(Number) : null];
+      const [caption, widths] = dimensions(g[1]!, true);
+      cap = [caption || null, widths];
       i++;
     } else if ((g = MD_FIGURE.exec(s)) && nextLine(i + 1) === "```mermaid") { // 次が図でない「図: …」は本文の行
       flush();
-      fig = [g[1] || null, g[2] ? Number(g[2]) : null];
+      const [caption, widths] = dimensions(g[1]!);
+      fig = [caption || null, widths?.[0] ?? null];
       i++;
     } else if (s.startsWith("|")) {
       flush();
@@ -135,7 +151,9 @@ export function fromMd(path: string, o: MdOpts = {}): Doc {
       cap = null;
     } else if ((g = MD_IMAGE.exec(s))) {
       flush();
-      d.image(g[2]!, g[1] || null, g[3] ? Number(g[3]) : 120);
+      const [rest, widths] = dimensions(g[3]!);
+      if (rest) throw new OdError("画像の後ろには {width=数値} だけを書ける");
+      d.image(g[2]!, g[1] || null, widths?.[0] ?? 120);
       i++;
     } else if ((g = MD_ITEM.exec(ln))) {
       flush();

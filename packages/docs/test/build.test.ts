@@ -1,6 +1,6 @@
 // doc.md の読み取りと組む要求を、Python（docs.py）の見本と比べる。docs.py の selftest・md_selftest・mermaid_selftest のうち、読み取りと要求の部分も写した。
 import { afterEach, describe, expect, test } from "bun:test";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { OdError } from "@od/core/errors";
@@ -142,7 +142,7 @@ describe("Doc", () => {
   });
 
   test("表幅は正の有限数だけを受け付ける", () => {
-    for (const widths of [[0, 0], [-1, 2], [NaN, 1], [Infinity, 1], [1e308, 1e308], [1e-300, 1]]) {
+    for (const widths of [[], [-1], [NaN], [Infinity], [0, 0], [-1, 2], [NaN, 1], [Infinity, 1], [1e308, 1e308], [1e-300, 1]]) {
       const d = new Doc("t", { theme: defaultTheme() });
       expect(() => d.table([["a", "b"]], null, widths)).toThrow(OdError);
       expect(d.blocks).toEqual([]);
@@ -203,6 +203,21 @@ describe("Doc", () => {
 });
 
 describe("doc.md の読み取り", () => {
+  test("幅属性の省略・空白区切り・カンマ区切りを読み分ける", () => {
+    const dir = tmp(), md = join(dir, "doc.md");
+    writeFileSync(md, "---\nname: 図表\n---\n![図](https://x/y.png)\n\n表: 比較 {width: 1, 2}\n|a|b|\n|---|---|\n\n図: 流れ {width=+100}\n```mermaid\nflowchart LR; A --> B\n```\n");
+    const d = fromMd(md, { mermaid: fakeMermaid(dir) });
+    expect(d.blocks[0]![3]).toBe(120);
+    expect(d.blocks[1]![3]).toEqual([50, 100]);
+    expect(d.blocks[2]![3]).toBe(100);
+  });
+
+  test("テンプレート照合でも Mermaid の不正な幅を描く前に拒否する", () => {
+    const dir = tmp(), md = join(dir, "doc.md");
+    writeFileSync(md, "---\nname: 図\n---\n図: 流れ {width: -10}\n```mermaid\nflowchart LR; A --> B\n```\n");
+    expect(() => fromMd(md, { applyTheme: false, mermaid: () => { throw new Error("描いた"); } })).toThrow(OdError);
+  });
+
   test("mermaid の幅と、浮いた題・英語の題", () => {
     const dir = tmp();
     const md = join(dir, "doc.md");
@@ -341,4 +356,18 @@ describe("組む途中の共同編集", () => {
     expect(api.calls.filter((c) => c.method === "POST")).toHaveLength(1);
     expect(api.calls.some((c) => c.body?.appProperties?.[STAMP])).toBe(false);
   });
+});
+
+
+test("組み直しても隣の mermaid フォルダの PNG は消さない", async () => {
+  const dir = tmp();
+  mkdirSync(join(dir, "mermaid"));
+  const names = ["architecture.png", "012345abcdef.png"];
+  for (const name of names) writeFileSync(join(dir, "mermaid", name), name);
+  const d = new Doc("t", { theme: defaultTheme(), base: dir });
+  d.p("本文だけ");
+  fakeApi();
+  await build("doc1", d, { copyright: "© X", force: true });
+  await build("doc1", d, { copyright: "© X", force: true });
+  for (const name of names) expect(readFileSync(join(dir, "mermaid", name), "utf8")).toBe(name);
 });

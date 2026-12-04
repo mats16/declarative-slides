@@ -1,13 +1,10 @@
 // Google Docs に組む（docs.py の put_table・batch_doc・fingerprint・footer・build・new・body_hash・built_fonts）。
 // 認証・取り直し・Drive は d2slides の google のものを使う。
 import { createHash } from "node:crypto";
-import { readdirSync, realpathSync, rmSync } from "node:fs";
-import { join } from "node:path";
 import { COPYRIGHT_PT, needBrand } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
 import { carry, del, DOCS, DRIVE, folderId, GDOCS, guard, pyFloat, request, stamp } from "d2slides/google";
 import type { Block, Doc } from "./doc.ts";
-import { MERMAID_DIR } from "./mermaid.ts";
 import type { Theme } from "./theme.ts";
 import { cellReqs, color, font, pt, styleReqs, T_FIELDS, P_FIELDS, tableReqs, Writer, footerText, type Req } from "./write.ts";
 
@@ -114,13 +111,6 @@ export async function build(did: string, doc: Doc, o: BuildOpts): Promise<BuildR
   const final = await request("GET", `${DOCS}/${did}?fields=body,revisionId`);
   if (final.revisionId !== expected) throw new OdError("組んでいる間に共同編集されたため、本文の指紋を記録せずに止める");
   await stamp(did, bodyHash(final.body), STAMP);
-  const used = new Set(imgs.filter((x) => !URLISH.test(x)).map((x) => realpathSync(doc.path(x))));
-  const dir = join(doc.base, MERMAID_DIR);
-  let old: string[] = [];
-  try {
-    old = readdirSync(dir).filter((f) => f.endsWith(".png")).map((f) => join(dir, f));
-  } catch {}
-  for (const f of old) if (!used.has(realpathSync(f))) rmSync(f); // doc.md から消えた mermaid の図。指紋を残したあとに消す
   return { documentId: did, url: `https://docs.google.com/document/d/${did}/edit`, blocks: doc.blocks.length, requests: n, warnings: doc.warnings.length };
 }
 

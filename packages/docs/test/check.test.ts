@@ -10,7 +10,7 @@ import { lintDoc, RULES } from "../src/lint.ts";
 import { fromMd } from "../src/md.ts";
 import { defaultTheme, SMALL_PT } from "../src/theme.ts";
 import { bodyHash } from "../src/google.ts";
-import { color } from "../src/write.ts";
+import { color, font, mm } from "../src/write.ts";
 
 const T = defaultTheme();
 const NSTYLES = Object.keys(T.styles).length;
@@ -108,6 +108,23 @@ a = 1
       const cv = new Doc("c", { theme: T });
       cv.cover(["題"], "Acme 株式会社", logo);
       expect(canonDoc(cv).slice(NSTYLES + 1)).toEqual([...want]);
+    }
+  });
+
+  test("表紙のロゴと左の語の有無が、実際の段落と同じ照合結果になる", () => {
+    for (const left of [null, "Acme", "  "]) for (const logo of [null, "https://a.b/logo.png"]) {
+      const cv = new Doc("c", { theme: T });
+      cv.cover(["題"], left, logo);
+      const lead = (left ?? "") + (left && logo ? "　".repeat(6) : "");
+      const doc = {
+        documentStyle: { pageSize: { width: mm(T.page[0]), height: mm(T.page[1]) }, marginTop: mm(T.marginTb), marginLeft: mm(T.marginLr) },
+        namedStyles: { styles: Object.entries(T.styles).map(([namedStyleType, [size, bold, c]]) => ({ namedStyleType, textStyle: { ...font(T.font), fontSize: { magnitude: size }, bold, foregroundColor: color(c) } })) },
+        inlineObjects: { logo: { inlineObjectProperties: { embeddedObject: { size: { width: mm(70) } } } } },
+        body: { content: [para([run("題\n")], { namedStyleType: "TITLE", alignment: "CENTER" }),
+          para([run(lead), ...(logo ? [{ inlineObjectElement: { inlineObjectId: "logo" } }] : []), run("\n")], { alignment: "CENTER" }),
+          para([{ pageBreak: {} }, run("\n")])] },
+      };
+      expect(fidelity(cv, doc)).toEqual([]);
     }
   });
 

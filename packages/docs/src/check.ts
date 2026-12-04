@@ -77,8 +77,9 @@ export function canonDoc(d: Doc): string[] {
     } else if (b[0] === "break") out.push("BREAK");
     else if (b[0] === "cover") {
       out.push(...b[1].map((x) => `TITLE ${x}`));
-      if (b[3]) out.push(`COVER ${b[2] ?? ""} IMG ${ptr(70)}pt`);
-      else if (b[2]) out.push(`CAPTION ${b[2]}`); // ロゴがなければ、左の語は中央寄せの段落
+      const left = strip(b[2] ?? "");
+      if (b[3]) out.push(left ? `COVER ${left} IMG ${ptr(70)}pt` : `IMG ${ptr(70)}pt`);
+      else if (left) out.push(`CAPTION ${left}`); // ロゴがなければ、左の語は中央寄せの段落
     }
   }
   return out;

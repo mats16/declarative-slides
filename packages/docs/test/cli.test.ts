@@ -44,7 +44,7 @@ describe("CLI", () => {
     const d = work();
     writeFileSync(join(d, "doc.md"), "---\nname: x\n---\n表: 比較 {widths: 0 0}\n|a|b|\n|---|---|\n");
     const api = fakeApi();
-    await expect(main(["build", "doc1", join(d, "doc.md"), "--force", "--copyright", "© X"])).rejects.toThrow("表の列の幅");
+    await expect(main(["build", "doc1", join(d, "doc.md"), "--force", "--copyright", "© X"])).rejects.toThrow(OdError);
     expect(api.calls).toEqual([]);
     rmSync(d, { recursive: true });
   });
@@ -62,6 +62,25 @@ describe("CLI", () => {
     const d = work();
     for (const width of ["1..5", "0", "0.001"]) {
       writeFileSync(join(d, "doc.md"), `---\nname: x\n---\n![図](https://example.com/x.png){width=${width}}\n`);
+      const api = fakeApi();
+      await expect(main(["build", "doc1", join(d, "doc.md"), "--force", "--copyright", "© X"])).rejects.toThrow(OdError);
+      expect(api.calls).toEqual([]);
+    }
+    rmSync(d, { recursive: true });
+  });
+
+  test("幅の不正な属性を本文や題として組まず、Google を呼ぶ前に拒否する", async () => {
+    const d = work();
+    const attrs = ["-10", "abc", "", "NaN", "Infinity", "100oops", "0x10"];
+    const contents = attrs.flatMap((v) => [
+      `![図](https://example.com/x.png){width=${v}}`,
+      `表: 比較 {widths: ${v}}\n|a|b|\n|---|---|`,
+      `図: 流れ {width: ${v}}\n\x60\x60\x60mermaid\nflowchart LR; A --> B\n\x60\x60\x60`,
+    ]);
+    contents.push("![図](https://example.com/x.png){width=100", "![図](https://example.com/x.png){width=100}{width=200}",
+      "表: 比較 {widths: 1,,2}\n|a|b|\n|---|---|", "表: 比較 {widths: -1 2}\n|a|b|\n|---|---|");
+    for (const content of contents) {
+      writeFileSync(join(d, "doc.md"), `---\nname: x\n---\n${content}\n`);
       const api = fakeApi();
       await expect(main(["build", "doc1", join(d, "doc.md"), "--force", "--copyright", "© X"])).rejects.toThrow(OdError);
       expect(api.calls).toEqual([]);

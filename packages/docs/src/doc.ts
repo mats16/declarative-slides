@@ -139,12 +139,12 @@ export class Doc {
     if (!rows.length || !n) throw new OdError("表には 1 行以上・1 列以上のセルが要る");
     const T = this.theme.textMm;
     this.keepLead();
+    if (widths && (!widths.length || widths.some((x) => !Number.isFinite(x) || x <= 0))) throw new OdError("表の列の幅は、0 より大きい有限の数にする");
     if (widths && widths.length !== n) {
       this.warn(`表の列の幅 [${widths.map(pyFloat).join(", ")}] が、列の数 ${n} に合わない。均等にした`);
       widths = null;
     }
     if (widths) {
-      if (widths.some((x) => !Number.isFinite(x) || x <= 0)) throw new OdError("表の列の幅は、0 より大きい有限の数にする");
       let s = 0;
       for (const x of widths) s += x;
       if (!Number.isFinite(s)) throw new OdError("表の列の幅の合計が大きすぎる");
