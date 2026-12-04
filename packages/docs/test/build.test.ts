@@ -212,6 +212,22 @@ describe("doc.md の読み取り", () => {
     expect(d.blocks[2]![3]).toBe(100);
   });
 
+  test("区切りを省いた幅属性も同じ値で読む", () => {
+    const dir = tmp(), md = join(dir, "doc.md");
+    for (const value of ["100", ".5"]) {
+      writeFileSync(md, `---\nname: 図表\n---\n![図](https://x/y.png){width${value}}\n\n図: 流れ {width${value}}\n\x60\x60\x60mermaid\nflowchart LR; A --> B\n\x60\x60\x60\n`);
+      const d = fromMd(md, { mermaid: fakeMermaid(dir) });
+      expect(d.blocks[0]![3]).toBe(Number(value));
+      expect(d.blocks[1]![3]).toBe(Number(value));
+    }
+    for (const key of ["width", "widths"]) {
+      writeFileSync(md, `---\nname: 表\n---\n表: 比較 {${key}1 2}\n|a|b|\n|---|---|\n`);
+      const d = fromMd(md);
+      expect(d.blocks[0]![3]).toEqual([50, 100]);
+      expect(d.blocks[0]![2]).toBe("表 1　比較");
+    }
+  });
+
   test("テンプレート照合でも Mermaid の不正な幅を描く前に拒否する", () => {
     const dir = tmp(), md = join(dir, "doc.md");
     writeFileSync(md, "---\nname: 図\n---\n図: 流れ {width: -10}\n```mermaid\nflowchart LR; A --> B\n```\n");

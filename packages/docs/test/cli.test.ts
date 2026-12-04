@@ -77,7 +77,7 @@ describe("CLI", () => {
       `表: 比較 {widths: ${v}}\n|a|b|\n|---|---|`,
       `図: 流れ {width: ${v}}\n\x60\x60\x60mermaid\nflowchart LR; A --> B\n\x60\x60\x60`,
     ]);
-    contents.push("![図](https://example.com/x.png){width=100", "![図](https://example.com/x.png){width=100}{width=200}",
+    contents.push("![図](https://example.com/x.png){width-10}", "表: 比較 {widths-1 2}\n|a|b|\n|---|---|", "![図](https://example.com/x.png){width=100", "![図](https://example.com/x.png){width=100}{width=200}",
       "表: 比較 {widths: 1,,2}\n|a|b|\n|---|---|", "表: 比較 {widths: -1 2}\n|a|b|\n|---|---|");
     for (const content of contents) {
       writeFileSync(join(d, "doc.md"), `---\nname: x\n---\n${content}\n`);
