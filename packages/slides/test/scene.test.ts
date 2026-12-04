@@ -4,6 +4,8 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFont, type Metrics } from "@od/core/font";
+import { FONT, MONO_DEFAULT } from "@od/core/brand";
+import { useFont, useMono } from "@od/core/text";
 import { subsetTables, toSfnt } from "@od/core/subset";
 import { createRenderer } from "../src/browser.ts";
 import { main } from "../src/cli.ts";
@@ -29,6 +31,22 @@ const svgLines = (svg: string): string[] => [...svg.matchAll(/<text [^>]*data-od
 describe("行を決める（書体なし）", () => {
   const faces = new Faces([]);
   const lines = (s: string, w: number) => layoutText(faces, textOf([[s, { fontSize: pt(10) }]]), w).lines.map((l) => l.pieces.map((q) => q.text).join(""));
+  test("字幅の見積もりは他のデッキの設定によらず、字の書体を使う", () => {
+    try {
+      useFont("DM Sans");
+      useMono("Roboto Mono");
+      const missing = new Faces([{ family: "BIZ UDGothic", weight: 400, upem: 1000, widths: {}, ascent: 1000, descent: 200, lineGap: 0 }]);
+      for (const f of [faces, missing]) {
+        expect(f.glyph("A", "BIZ UDGothic", 400)[1]).toBe(0.5);
+        expect(f.glyph("A", "Cascadia Mono", 400)[1]).toBe(0.586);
+        expect(f.glyph("A", "Noto Sans JP", 400)[1]).toBe(0.61);
+        expect(f.glyph("A", "Noto Sans JP", 700)[1]).toBe(0.64);
+      }
+    } finally {
+      useFont(FONT);
+      useMono(MONO_DEFAULT);
+    }
+  });
   test("セルは最終行の範囲と全体の高さから行間の増分を除き、行の位置は保つ", () => {
     for (const lineSpacing of [100, 120]) {
       const text = textOf([["表の行\v次の行", { fontSize: pt(72) }]], { lineSpacing });
@@ -90,6 +108,27 @@ try {
 } catch (e) {
   console.warn(`書体を使うテストを飛ばす: ${(e as Error).message}`);
 }
+test.skipIf(!fonts.length)("字幅の表の生成は太字の取得失敗を隠さず、既存の表を保つ", () => {
+  const generated = join(ROOT, "packages/core/src/fonts.gen.ts"), before = readFileSync(generated);
+  const code = `
+import { mock } from "bun:test";
+import { readFileSync } from "node:fs";
+const data = new Uint8Array(readFileSync(${JSON.stringify(join(ROOT, "tmp/fonts/NotoSansJP-400.ttf"))}));
+const raster = await import(${JSON.stringify(join(ROOT, "packages/slides/src/raster.ts"))});
+mock.module(${JSON.stringify(join(ROOT, "packages/slides/src/raster.ts"))}, () => ({
+  ...raster,
+  fetchFonts: async (_dir, families, weights) => {
+    if (weights[0] === 700) throw new Error("bold-download-failed");
+    return [{ family: families[0], weight: weights[0], data }];
+  }
+}));
+await import(${JSON.stringify(join(ROOT, "packages/slides/tools/gen_fonts.ts"))});
+`;
+  const result = Bun.spawnSync([process.execPath, "--eval", code], { cwd: ROOT });
+  expect(result.exitCode).not.toBe(0);
+  expect(result.stderr.toString()).toContain("bold-download-failed");
+  expect(readFileSync(generated)).toEqual(before);
+});
 test.skipIf(!fonts.length)("改名前のキャッシュだけで CLI とライブラリをオフラインで描ける", () => {
   const root = join(import.meta.dir, "../../..");
   const dir = mkdtempSync(join(tmpdir(), "od-font-cache-"));
@@ -292,13 +331,13 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
 
   test("並行して別のデッキを組んでも、HTML は自身のページで使う書体だけを取る", async () => {
     const input = { apiVersion: "slides/v1", kind: "page", title: "コード", body: [{ type: "code", text: "echo hello" }] };
-    const other = themePages("navy", { ...loadTheme("navy")!, mono: "Courier New" });
+    const other = themePages("navy", { ...loadTheme("navy")!, mono: "Roboto Mono" });
     const [html] = await Promise.all([
       htmlSlides(input, { ...B, fontsDir: join(ROOT, "tmp/fonts") }),
       loadDeck({ ...input, body: [] }, { ...B, deck: other }),
     ]);
     expect(html).toContain("font-family:'Cascadia Mono'");
-    expect(html).not.toContain("font-family:'Courier New'");
+    expect(html).not.toContain("font-family:'Roboto Mono'");
   }, 120_000);
 
   test("HTML は渡した画像を優先して埋め込み、別の呼び出しやディスクの画像と混ざらない", async () => {

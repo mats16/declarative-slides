@@ -5,7 +5,7 @@ import { CLASSIFICATION, COPYRIGHT_PT, FONT, MONO_DEFAULT, themeMono } from "@od
 import { contrast, lum } from "@od/core/color";
 import type { Metrics } from "@od/core/font";
 import { chars, pyRound, strip } from "@od/core/py";
-import { useFont } from "@od/core/text";
+import { useFont, useMono } from "@od/core/text";
 import { FEED, NUM, POLITE_END, scan, TEXT_RULES as CORE_RULES, W_CHAR } from "@od/core/textlint";
 import { EMU, INSET, LAYOUT_MARK } from "./consts.ts";
 import { BUILTIN, COVER_TITLE_GAP, FOOTER, footerFrames, LEAD_AT, SECTION_TITLE_GAP, TITLE_GAP, layoutDefs, snap, type LayoutDefs } from "./layouts.ts";
@@ -312,6 +312,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
   const copyright = strip(typeof t.copyright === "string" ? t.copyright : (o.copyright ?? ""));
   const crights = new Set([copyright, copyright.replace(CLASSIFICATION, "")].filter(Boolean));
   useFont(font); // 字幅の見積もりはデッキの書体のもの（metrics がないとき）
+  useMono(mono);
   const L = new Lines(o.metrics ?? []);
   const dark: boolean[] = [], claims: number[] = [], footSecret: number[] = [];
   const pageW = p.pageSize ? mag(p.pageSize.width) : PAGE_W, pageH = p.pageSize ? mag(p.pageSize.height) : PAGE_H;

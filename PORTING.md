@@ -23,7 +23,7 @@ Stage 1 of the plan: the TS library must produce **the same output as the Python
 ## Already ported (use, do not rewrite)
 
 - `packages/core/src/py.ts` (`pyRound`, `fsum`, `chars`, `isSpace`, `isDigit`, `rstrip`, `strip`, `sum`)
-- `packages/core/src/brand.ts` (font tables, `FONT`, `JP_FONTS`, `MONO_DEFAULT`, `WHITE`, `TEXT`, `RULE`, `COPYRIGHT_PT`, `themeFont`, `themeMono`, `needBrand`, `JA`)
+- `packages/core/src/brand.ts` (font tables from `fonts.gen.ts`, `FONT`, `JP_FONTS`, `MONO_DEFAULT`, `WHITE`, `TEXT`, `RULE`, `COPYRIGHT_PT`, `themeFont`, `themeMono`, `needBrand`, `JA`)
 - `packages/core/src/text.ts` (`emWidth`, `useFont`, `flow`, `autoBreaks`, `lineBreaks`, `wrapLines`, `runLines`, `estLines`, `phraseParts`, `phraseCuts`, `phrasePrefetch`, `state.phrases`), verified on 5,058 cases
 - `packages/core/src/budoux.ts` (`segment`, same cuts as Python's budoux 0.9.3), `packages/core/src/color.ts` (`lum`, `contrast`)
 - `packages/slides/src/consts.ts` (layout constants, color roles, spec constants), `packages/slides/src/measure.ts` (`allBold`, `numW`, `cardGrow`, `cardPx`, `cardTop`, `cardItems`, `cardH`, `tableGrid`, `cellParts`, `tableH`, `bandH`, `cols`, `specTextH`, `firstPt`, `specPlain`)

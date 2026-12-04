@@ -8,7 +8,7 @@ import { FONT, FONT_EM, JP_FONTS, MONO_DEFAULT, needBrand as brandNeed, themeFon
 import { contrast } from "@od/core/color";
 import { OdError } from "@od/core/errors";
 import { pyRound } from "@od/core/py";
-import { useFont } from "@od/core/text";
+import { useFont, useMono } from "@od/core/text";
 import { SPEC_THEME, specCheck } from "./spec/schema.ts";
 import { API_V2, themeColorsFromV2 } from "./spec/v2.ts";
 import { API_VERSION, BG, BLANK, EMU, FIXED, INSET, LAYOUT_MARK, NAMED, NAVY, RED, ROLE, SLOTS, SUB, THEME_KEYS, VISUAL } from "./consts.ts";
@@ -331,6 +331,7 @@ export function useTheme(t: Theme): void {
   const [colors, copyright, mono] = themeValues(t);
   state.copyright = copyright;
   state.mono = mono;
+  useMono(mono);
   state.company = "company" in t ? t.company : state.brandCompany;
   state.swap = {};
   for (const k of Object.keys(FIXED)) if (colors[k] !== FIXED[k]) state.swap[FIXED[k]!] = colors[k]!;

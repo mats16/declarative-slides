@@ -20,7 +20,7 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 
 ## 書体
 
-- 字幅・ascent・descent は渡した書体のファイル（`fetchFonts` が取る Google Fonts の TTF）から読む（`@od/core/font` の `readFont`。cmap の format 4・12、hmtx、hhea）。Noto Sans JP は upem 1000、ascent 1160、descent 288。今までの字幅の見積もり（`ASCII_EM`）は、この書体の値を 2 桁に丸めたもの。
+- 字幅・ascent・descent は渡した書体のファイル（`fetchFonts` が取る Google Fonts の TTF）から読む（`@od/core/font` の `readFont`。cmap の format 4・12、hmtx、hhea）。Noto Sans JP は upem 1000、ascent 1160、descent 288。書体のファイルがないとき（組む段階の見積もり）の字幅は `@od/core/fonts.gen.ts` の表で、テーマの `font`・`mono` に書ける書体ごとに、ファイルの値を 2 桁（等幅は 3 桁）に丸めたもの（`packages/slides/tools/gen_fonts.ts` が作る）。
 - 書体（書体の名前と太さ）がなければ止める（`checkFonts`。ブラウザーでは「書体がない」の印）。代わりの書体では描かない。
 - 字がその書体になければ、渡したほかの書体で字を持つものを名指しして描く（例: Cascadia Mono の中の和文は Noto Sans JP）。同じ太さを優先し、なければ選んだ書体の太さで計測・描画する。resvg・ブラウザーが勝手に選ぶ書体に任せない。どの書体にもない字（絵文字など）は警告を出す。
 - 書体を渡さないとき（`createRenderer()` を書体なしで使う下書き）は、字幅の見積もりで行を決める。ブラウザーに WOFF・WOFF2 を渡す場合は、元の TTF・OTF から読んだ `metrics` も渡す。省くと警告を出し、見積もりで描く。

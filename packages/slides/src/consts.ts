@@ -3,7 +3,6 @@ import { RULE, TEXT, WHITE } from "@od/core/brand";
 import navy from "../themes/navy.json" with { type: "json" };
 
 export const BLANK = "Content E - Blank";
-export const MONO_EM = 0.586;
 export const EMU = 914400;
 export const INSET = 0.1;
 export const PAD = 0.08;

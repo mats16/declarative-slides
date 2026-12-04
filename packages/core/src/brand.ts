@@ -1,15 +1,17 @@
-// 書体・字幅・色の既定（ai-desktools の brand.py から写した。tools/export_python.py と同じ checkout の値）。
+// 書体・字幅・色の既定。書体の字幅は fonts.gen.ts（gen_fonts.ts が書体のファイルから作る）。
 import { OdError } from "./errors.ts";
+import { MONO_FONTS, TEXT_FONTS } from "./fonts.gen.ts";
 
 export const FONT = "Noto Sans JP";
-export const JP_FONTS = new Set<string>(["BIZ UDGothic", "BIZ UDPGothic", "BIZ UDPMincho", "IBM Plex Sans JP", "Klee One", "Kosugi Maru", "LINE Seed JP", "M PLUS 1p", "M PLUS 2", "M PLUS Rounded 1c", "Murecho", "Noto Sans JP", "Noto Serif JP", "Sawarabi Gothic", "Shippori Mincho", "Zen Kaku Gothic New", "Zen Maru Gothic", "Zen Old Mincho"]);
 export const MONO_DEFAULT = "Cascadia Mono";
-export const LIGATURE_MONO = new Set<string>(["Cascadia Code", "Fira Code", "JetBrains Mono"]);
-export const ASCII_EM: Record<string, number> = {" ": 0.22, "!": 0.32, "\"": 0.47, "#": 0.56, "$": 0.56, "%": 0.92, "&": 0.68, "'": 0.28, "(": 0.34, ")": 0.34, "*": 0.47, "+": 0.56, ",": 0.28, "-": 0.35, ".": 0.28, "/": 0.39, "0": 0.56, "1": 0.56, "2": 0.56, "3": 0.56, "4": 0.56, "5": 0.56, "6": 0.56, "7": 0.56, "8": 0.56, "9": 0.56, ":": 0.28, ";": 0.28, "<": 0.56, "=": 0.56, ">": 0.56, "?": 0.47, "@": 0.95, "A": 0.61, "B": 0.66, "C": 0.64, "D": 0.69, "E": 0.59, "F": 0.55, "G": 0.69, "H": 0.73, "I": 0.29, "J": 0.54, "K": 0.65, "L": 0.54, "M": 0.81, "N": 0.72, "O": 0.74, "P": 0.63, "Q": 0.74, "R": 0.64, "S": 0.6, "T": 0.6, "U": 0.72, "V": 0.57, "W": 0.88, "X": 0.57, "Y": 0.53, "Z": 0.6, "[": 0.34, "\\": 0.39, "]": 0.34, "^": 0.56, "_": 0.56, "`": 0.61, "a": 0.56, "b": 0.62, "c": 0.51, "d": 0.62, "e": 0.55, "f": 0.33, "g": 0.56, "h": 0.61, "i": 0.28, "j": 0.28, "k": 0.55, "l": 0.28, "m": 0.93, "n": 0.61, "o": 0.61, "p": 0.62, "q": 0.62, "r": 0.39, "s": 0.47, "t": 0.38, "u": 0.61, "v": 0.52, "w": 0.8, "x": 0.5, "y": 0.52, "z": 0.47, "{": 0.34, "|": 0.27, "}": 0.34, "~": 0.56};
-export const ASCII_BOLD_EM: Record<string, number> = {" ": 0.23, "!": 0.37, "\"": 0.57, "#": 0.59, "$": 0.59, "%": 0.96, "&": 0.74, "'": 0.33, "(": 0.38, ")": 0.38, "*": 0.51, "+": 0.59, ",": 0.33, "-": 0.37, ".": 0.33, "/": 0.39, "0": 0.59, "1": 0.59, "2": 0.59, "3": 0.59, "4": 0.59, "5": 0.59, "6": 0.59, "7": 0.59, "8": 0.59, "9": 0.59, ":": 0.33, ";": 0.33, "<": 0.59, "=": 0.59, ">": 0.59, "?": 0.51, "@": 1.01, "A": 0.64, "B": 0.68, "C": 0.66, "D": 0.71, "E": 0.61, "F": 0.58, "G": 0.72, "H": 0.76, "I": 0.33, "J": 0.57, "K": 0.69, "L": 0.58, "M": 0.85, "N": 0.75, "O": 0.77, "P": 0.67, "Q": 0.77, "R": 0.68, "S": 0.62, "T": 0.62, "U": 0.75, "V": 0.62, "W": 0.92, "X": 0.63, "Y": 0.58, "Z": 0.61, "[": 0.38, "\\": 0.39, "]": 0.38, "^": 0.59, "_": 0.57, "`": 0.63, "a": 0.59, "b": 0.64, "c": 0.53, "d": 0.64, "e": 0.58, "f": 0.37, "g": 0.6, "h": 0.64, "i": 0.3, "j": 0.31, "k": 0.6, "l": 0.32, "m": 0.96, "n": 0.64, "o": 0.63, "p": 0.64, "q": 0.64, "r": 0.44, "s": 0.49, "t": 0.42, "u": 0.64, "v": 0.58, "w": 0.86, "x": 0.56, "y": 0.57, "z": 0.51, "{": 0.38, "|": 0.3, "}": 0.38, "~": 0.59};
-export const DM_SANS_EM: Record<string, number> = {" ": 0.27, "!": 0.25, "\"": 0.29, "#": 0.8, "$": 0.58, "%": 0.79, "&": 0.73, "'": 0.16, "(": 0.37, ")": 0.37, "*": 0.48, "+": 0.55, ",": 0.18, "-": 0.54, ".": 0.2, "/": 0.39, "0": 0.68, "1": 0.31, "2": 0.58, "3": 0.59, "4": 0.61, "5": 0.61, "6": 0.63, "7": 0.53, "8": 0.61, "9": 0.63, ":": 0.2, ";": 0.23, "<": 0.55, "=": 0.55, ">": 0.55, "?": 0.52, "@": 1.0, "A": 0.66, "B": 0.6, "C": 0.72, "D": 0.69, "E": 0.56, "F": 0.54, "G": 0.76, "H": 0.68, "I": 0.23, "J": 0.5, "K": 0.58, "L": 0.53, "M": 0.84, "N": 0.69, "O": 0.77, "P": 0.58, "Q": 0.77, "R": 0.59, "S": 0.58, "T": 0.56, "U": 0.66, "V": 0.67, "W": 0.97, "X": 0.6, "Y": 0.58, "Z": 0.54, "[": 0.31, "\\": 0.39, "]": 0.31, "^": 0.62, "_": 0.66, "`": 0.21, "a": 0.54, "b": 0.63, "c": 0.57, "d": 0.63, "e": 0.57, "f": 0.34, "g": 0.56, "h": 0.57, "i": 0.24, "j": 0.24, "k": 0.5, "l": 0.22, "m": 0.89, "n": 0.57, "o": 0.59, "p": 0.63, "q": 0.63, "r": 0.37, "s": 0.5, "t": 0.39, "u": 0.57, "v": 0.53, "w": 0.76, "x": 0.5, "y": 0.56, "z": 0.46, "{": 0.43, "|": 0.23, "}": 0.43, "~": 0.55};
-export const DM_SANS_BOLD_EM: Record<string, number> = {" ": 0.23, "!": 0.31, "\"": 0.37, "#": 0.86, "$": 0.6, "%": 0.9, "&": 0.78, "'": 0.2, "(": 0.41, ")": 0.41, "*": 0.51, "+": 0.58, ",": 0.25, "-": 0.58, ".": 0.25, "/": 0.43, "0": 0.7, "1": 0.36, "2": 0.58, "3": 0.6, "4": 0.65, "5": 0.62, "6": 0.63, "7": 0.54, "8": 0.63, "9": 0.64, ":": 0.25, ";": 0.28, "<": 0.58, "=": 0.58, ">": 0.58, "?": 0.54, "@": 1.05, "A": 0.71, "B": 0.64, "C": 0.74, "D": 0.71, "E": 0.58, "F": 0.56, "G": 0.78, "H": 0.71, "I": 0.27, "J": 0.54, "K": 0.65, "L": 0.56, "M": 0.89, "N": 0.73, "O": 0.78, "P": 0.61, "Q": 0.78, "R": 0.63, "S": 0.6, "T": 0.6, "U": 0.69, "V": 0.71, "W": 1.02, "X": 0.67, "Y": 0.64, "Z": 0.58, "[": 0.38, "\\": 0.43, "]": 0.38, "^": 0.68, "_": 0.72, "`": 0.23, "a": 0.59, "b": 0.66, "c": 0.61, "d": 0.66, "e": 0.6, "f": 0.37, "g": 0.6, "h": 0.62, "i": 0.27, "j": 0.27, "k": 0.58, "l": 0.27, "m": 0.94, "n": 0.62, "o": 0.61, "p": 0.66, "q": 0.66, "r": 0.41, "s": 0.53, "t": 0.43, "u": 0.62, "v": 0.56, "w": 0.82, "x": 0.57, "y": 0.6, "z": 0.49, "{": 0.47, "|": 0.27, "}": 0.47, "~": 0.58};
-export const FONT_EM: Record<string, [Record<string, number>, Record<string, number>]> = { [FONT]: [ASCII_EM, ASCII_BOLD_EM], "DM Sans": [DM_SANS_EM, DM_SANS_BOLD_EM] };
+const ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i));
+const table = (ws: number[]): Record<string, number> => Object.fromEntries(ASCII.map((c, i) => [c, ws[i]! / 100]));
+/** 和文を描ける書体 */
+export const JP_FONTS = new Set(Object.keys(TEXT_FONTS).filter((f) => TEXT_FONTS[f]![0]));
+/** 本文の書体 → [通常, 太字] の ASCII の字幅（em） */
+export const FONT_EM: Record<string, [Record<string, number>, Record<string, number>]> = Object.fromEntries(Object.entries(TEXT_FONTS).map(([f, [, r, b]]) => [f, [table(r), table(b)]]));
+/** 等幅の書体 → 英数字の字幅（em） */
+export const MONO_EM: Record<string, number> = Object.fromEntries(Object.entries(MONO_FONTS).map(([f, w]) => [f, w / 1000]));
 export const WHITE = "FFFFFF", TEXT = "303F47", RULE = "DCE0E2";
 export const PLACEHOLDER_COPYRIGHT = "© 2026 Example, Inc. All rights reserved.";
 export const COPYRIGHT_PT = 9;
@@ -21,22 +23,20 @@ export function needBrand(copyright: string): void {
     throw new OdError('著作権表示（copyright）を渡してから組む（例: "© 2026 Acme, Inc. All rights reserved."）。渡さないと全ページの左下が仮の表示になる');
 }
 
-/** テーマの本文の書体。和文を描けると確かめた書体か、字幅を測った欧文の書体でなければ止める。 */
+/** テーマの本文の書体。字幅を測った書体（fonts.gen.ts）でなければ止める。 */
 export function themeFont(t: { font?: unknown }): string {
   const f = t.font ?? FONT;
-  if (typeof f !== "string" || !(JP_FONTS.has(f) || f in FONT_EM))
-    throw new OdError(`テーマの font ${JSON.stringify(f)} は、和文を描けると確かめた書体（brand.py の JP_FONTS）にも、字幅を測った欧文の書体（FONT_EM）にもない。build-slides の template_fonts.md から選ぶ`);
+  if (typeof f !== "string" || !(f in FONT_EM))
+    throw new OdError(`テーマの font ${JSON.stringify(f)} は使える書体にない。次から選ぶ: ${Object.keys(FONT_EM).join("、")}（足すときは packages/slides/tools/gen_fonts.ts）`);
   return f;
 }
 
-/** テーマの等幅の書体。リガチャの出る書体は止める。 */
+/** テーマの等幅の書体。字幅を測った等幅の書体（リガチャの出る書体は入れていない）でなければ止める。 */
 export function themeMono(t: { mono?: unknown }): string {
-  const m = t.mono ?? MONO_DEFAULT;
-  if (typeof m !== "string" || !m.trim()) throw new OdError(`テーマの mono ${JSON.stringify(m)} は書体の名前でない（例: Cascadia Mono）`);
-  const key = m.split(/\s+/).filter(Boolean).join(" ").toLowerCase();
-  if ([...LIGATURE_MONO].some((x) => x.toLowerCase() === key))
-    throw new OdError(`テーマの mono ${JSON.stringify(m)} は、Google が描くとリガチャが出る（-> が矢印 1 字になる）。リガチャのない書体にする`);
-  return m.trim();
+  const m = typeof t.mono === "string" ? t.mono.trim() : t.mono ?? MONO_DEFAULT;
+  if (typeof m !== "string" || !(m in MONO_EM))
+    throw new OdError(`テーマの mono ${JSON.stringify(t.mono)} は使える等幅の書体にない。次から選ぶ: ${Object.keys(MONO_EM).join("、")}（リガチャの出る Cascadia Code・Fira Code・JetBrains Mono は使えない。足すときは packages/slides/tools/gen_fonts.ts）`);
+  return m;
 }
 
 /** かなと漢字（中黒と全角の記号は含めない）。textlint.py の JA。 */

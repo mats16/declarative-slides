@@ -390,6 +390,17 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
     d.card(s, { x: rx + 0.12, y: y1 + 0.12, w: hw - 0.24, h: 1.06 + CARD_DOWN, head: "強調の点線の囲み（dash=True。赤の線は 2pt）", body: "重なる範囲や、見てほしいところを囲む。角は中のカードと同じ丸み" });
     d.note(s, "項目のカード、箇条書き、塗りのない角丸の囲み、強調の点線の囲みの見本です。塗りのない角丸の囲みは辺と弧を線でつないで描くので、"
       + "部品を直したら、継ぎ目に段が出ていないかと、点線の囲みの角が中のカードと同じ丸みになっているかを、ここで見ます。");
+
+    s = d.page({ title: "本文と等幅の書体は、テーマの font と mono で選ぶ", lead: `本文は ${themeFont(t)}、コードは ${state.mono}。和文と英文、太字の幅と改行をここで見る。` });
+    const cb = d.card(s, { x: X, y: Y_BODY, w: hw, head: "本文の書体（font）", body: [
+      "宣言的に書いたページを、手元と Google で同じ改行で組む。\n", "Same positions and line breaks in SVG and Google Slides.\n",
+      ["Pack my box with five dozen liquor jugs. 0123456789", B]] });
+    d.code(s, { x: rx, y: Y_BODY, w: hw, h: cb - Y_BODY, title: "等幅の書体（mono）", lines: [
+      "$ dslides html deck.json --out site", "const ok = (x) => x !== null && x >= 0;", "total = sum(rows[i].price * qty for i in ids)"] });
+    d.text(s, { x: X - INSET, y: cb + 0.4, w: W + 2 * INSET, h: 0.65, parts: "Declarative slides, rendered twice", size: 32, bold: true, color: HEAD });
+    d.text(s, { x: X - INSET, y: cb + 1.15, w: W + 2 * INSET, h: 0.45, parts: "Body text at 18pt: the theme font sets every letter width and line break.", size: 18, color: SUB });
+    d.note(s, "書体の見本です。左は本文の書体で、和文、英文、太字の英文を並べています。右は等幅の書体で、=>・!==・>= が矢印や記号 1 字にならず、"
+      + "2・3 字のまま並ぶ（リガチャが出ない）かを見ます。下の大きな英文で、本文の書体の欧文の字形と幅を見ます。");
   };
 
   const makeAll = (d: Deck) => {
