@@ -18,6 +18,7 @@ Checklist before starting (copy it):
 - Template (once)
 - First build (new)
 - Rebuilding after changes (plan, build)
+- Forced rebuilds
 - Fetching and checking Google's images
 - When it stops
 
@@ -95,9 +96,15 @@ d2slides build <deck> deck.json 03-numbers.json --copyright "…"  # apply the s
 ```
 
 - In the `plan` output, `rebuild` lists pages to rebuild, `kept` is the number of pages left as they are, `remove` the number of pages to delete, and `notes` the pages whose notes change. If `screen` lists reasons (edited on screen, unresolved comments), `build` will stop (see "When it stops").
-- Before every `build`, run `plan` with the same page arguments and compilation settings. Check both `rebuild` and `remove`; if either exceeds the intended scope, tell the user and resolve it before writing.
+- Before an ordinary `build` without `--force`, run `plan` with the same page arguments and compilation settings. Check both `rebuild` and `remove`; if either exceeds the intended scope, tell the user and resolve it before writing.
 - Replacing a page can also rebuild other pages that link to it, including unselected pages and chains of linking pages, because those links need the replacement page's ID. The filenames passed to a targeted build are not an exact limit on the pages replaced.
-- Only pages actually kept by the plan retain their IDs. Rebuilt pages get replacement IDs and their speaker notes come from the JSON. Changing only `authorNotes` does not itself rebuild a page.
+- For an ordinary build, only pages actually kept by the plan retain their IDs. Rebuilt pages get replacement IDs and their speaker notes come from the JSON. Changing only `authorNotes` does not itself rebuild a page.
+
+## Forced rebuilds
+
+`plan` always previews an ordinary build, even if passed `--force`; it cannot verify the scope of a forced rebuild. A full-deck `build --force` replaces every slide. With page arguments, it replaces the selected slides and can also replace linking slides, transitively, outside that selection.
+
+Before asking for consent to force, explain the chosen full-deck or targeted scope, that replaced slides get new IDs and speaker notes from the JSON, and that their manual edits and comment anchors are lost. Reconcile manual edits and complete comment threads into the JSON first. Run `build --force` only after the user agrees to those effects; an ordinary plan with zero rebuilds or removals does not establish that a forced build is harmless.
 
 ## Fetching and checking Google's images
 
@@ -119,8 +126,8 @@ The messages are what the CLI prints (in Japanese).
 
 | Message | Cause and fix |
 |---|---|
-| `組み直すと、画面での修正が消え、コメントは付け先を失う: 前に組んだあとに画面で直されている` | Someone edited the deck in Google's editor. See what changed in `google/edited-text`, `google/added-element`, `google/added-page` from `lint deck.json --presentation <deck>`, and copy the edits worth keeping into the JSON. With the user's consent, build with `build --force` (the on-screen edits are lost) |
-| `… 未解決のコメントが N 件ある` | Read every unresolved thread in full in Google Slides, or fetch the complete threads through the Drive API, then reflect the feedback in the JSON. stderr shows only excerpts from up to five comments. Rebuilding detaches comments from their text, so run `build --force` only with the user's consent. Leave resolving comments to the user |
+| `組み直すと、画面での修正が消え、コメントは付け先を失う: 前に組んだあとに画面で直されている` | Someone edited the deck in Google's editor. See what changed in `google/edited-text`, `google/added-element`, `google/added-page` from `lint deck.json --presentation <deck>`, and copy the edits worth keeping into the JSON. Then follow [Forced rebuilds](#forced-rebuilds) for scope disclosure and consent |
+| `… 未解決のコメントが N 件ある` | Read every unresolved thread in full in Google Slides, or fetch the complete threads through the Drive API, then reflect the feedback in the JSON. stderr shows only excerpts from up to five comments. Follow [Forced rebuilds](#forced-rebuilds) for scope disclosure and consent. Leave resolving comments to the user |
 | `組んでいる間に共同編集されたため…止める` | Someone edited the deck during the build. Wait a little and start again from `plan` |
 | `著作権表示（copyright）を渡してから組む` | Pass `--copyright` or `OD_COPYRIGHT` |
 | `アイコンがない: <name>` | Find the right name on [Iconify](https://icon-sets.iconify.design/) and fix it |
