@@ -387,20 +387,19 @@ function bands(px: number[][], ink: Float32Array, w: number, font: number, remov
   const glyphs = px.map((p) => ({ pixels: p, e: extent(p, w) }));
   const height = (e: Rect) => e[3] - e[1], width = (e: Rect) => e[2] - e[0];
   const join = (a: Rect, b: Rect): Rect => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-  // 点・本体や「二」の分かれた画は左右が重なる。別の行の本体どうしは、縦の隙間が小さくてもつながない
-  for (let changed = true; changed;) {
-    changed = false;
+  // 全候補でいちばん近い点と本体からつなぐ。先の行の本体が、次の行の点を先取りしないため
+  for (;;) {
+    let first = -1, best = -1, distance = Infinity;
     for (let i = 0; i < glyphs.length; i++) {
       const a = glyphs[i]!;
-      let best = -1, distance = Infinity;
       for (let j = i + 1; j < glyphs.length; j++) {
         const b = glyphs[j]!, ah = height(a.e), bh = height(b.e), aw = width(a.e), bw = width(b.e);
         const gap = Math.max(a.e[1] - b.e[3], b.e[1] - a.e[3]);
-        if (gap < 0 || Math.min(a.e[2], b.e[2]) - Math.max(a.e[0], b.e[0]) < 0.5 * Math.min(aw, bw)) continue;
+        if (gap < 0 || height(join(a.e, b.e)) > 1.25 * font || Math.min(a.e[2], b.e[2]) - Math.max(a.e[0], b.e[0]) < 0.5 * Math.min(aw, bw)) continue;
         // 幾何の測定から取り消し線の近くを抜いても、同じ字の上下のつながりまで失わない
         const top = a.e[3] <= b.e[1] ? a.e : b.e, bottom = top === a.e ? b.e : a.e;
         let bridge = false;
-        if (gap <= 0.25 * font && height(join(a.e, b.e)) <= 1.25 * font) {
+        if (gap <= 0.25 * font) {
           for (let x = Math.max(a.e[0], b.e[0]); x < Math.min(a.e[2], b.e[2]) && !bridge; x++) {
             bridge = true;
             for (let y = top[3]; y < bottom[1]; y++) if (!removed(y * w + x)) { bridge = false; break; }
@@ -412,16 +411,15 @@ function bands(px: number[][], ink: Float32Array, w: number, font: number, remov
           const em = strokes ? Math.max(aw, bw) : Math.max(ah, bh);
           if (gap > Math.max((strokes ? 0.75 : 0.5) * Math.min(aw, bw), 0.25 * Math.max(ah, bh)) || height(join(a.e, b.e)) > 1.5 * em) continue;
         }
-        if (gap < distance) { best = j; distance = gap; }
-      }
-      if (best >= 0) {
-        const b = glyphs[best]!;
-        b.pixels = [...a.pixels, ...b.pixels]; b.e = join(a.e, b.e);
-        glyphs.splice(i--, 1); changed = true;
+        if (gap < distance) { first = i; best = j; distance = gap; }
       }
     }
+    if (best < 0) break;
+    const a = glyphs[first]!, b = glyphs[best]!;
+    b.pixels = [...a.pixels, ...b.pixels]; b.e = join(a.e, b.e);
+    glyphs.splice(first, 1);
   }
-  const groups: { pixels: number[]; e: Rect }[] = [];
+  const groups: { pixels: number[]; e: Rect; glyphs: Rect[] }[] = [];
   for (const g of glyphs.sort((a, b) => height(b.e) - height(a.e))) {
     let best: typeof groups[number] | undefined, score = 0;
     for (const row of groups) {
@@ -430,8 +428,23 @@ function bands(px: number[][], ink: Float32Array, w: number, font: number, remov
       if (ratio >= 0.5 && ratio > score && height(join(row.e, g.e)) <= 1.5 * font) { best = row; score = ratio; }
     }
     if (best) {
-      best.pixels = best.pixels.concat(g.pixels); best.e = join(best.e, g.e);
-    } else groups.push({ pixels: [...g.pixels], e: g.e });
+      best.pixels = best.pixels.concat(g.pixels); best.e = join(best.e, g.e); best.glyphs.push(g.e);
+    } else groups.push({ pixels: [...g.pixels], e: g.e, glyphs: [g.e] });
+  }
+  // 上付きや句読点は縦に重ならなくても横隣の字と同じ行。囲みの幅ではなく実際の字どうしの近さで確かめる
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let i = 0; i < groups.length; i++) {
+      const a = groups[i]!;
+      const j = groups.findIndex((b, j) => j > i && height(join(a.e, b.e)) <= font && a.glyphs.some((x) => b.glyphs.some((y) => {
+        const dx = Math.max(x[0] - y[2], y[0] - x[2]), dy = Math.max(x[1] - y[3], y[1] - x[3]);
+        return dx >= 0 && dx <= 0.5 * font && dy <= 0.5 * font;
+      })));
+      if (j < 0) continue;
+      const b = groups[j]!;
+      a.pixels = a.pixels.concat(b.pixels); a.e = join(a.e, b.e); a.glyphs.push(...b.glyphs);
+      groups.splice(j, 1); changed = true;
+    }
   }
   return groups.map(({ pixels, e }): Band => {
     let mass = 0, cx = 0, cy = 0, yy = 0;
@@ -530,6 +543,11 @@ export function textLines(g: Pixels, local: Pixels, bare: Pixels, frames: TextFr
     };
     decorations(local, lu.cut, lb);
     decorations(g, gu.cut, gb);
+    // 同じ画像の誤分割どうしが一致しても根拠にはならない。手元の実際の行と矛盾する推定は使わない
+    if (lb.length !== f.lines.length || lb.some((b, j) => {
+      const l = f.lines[j]!;
+      return b.cy < l.top * ky - 2 || b.cy > l.bottom * ky + 2;
+    })) return give("手元の行と墨の分割が合わない");
     if ([...gb, ...lb].some((b) => b.y1 - b.y0 > 1.5 * font)) return give("行の帯を分けられない（行の重なりか、字でない墨がある）");
     if ([...gb, ...lb].some((b) => b.x0 <= x0 || b.x1 >= x1 || b.y0 <= y0 || b.y1 >= y1))
       return find("range", "engine", `探す領域（x ${Math.round(x0 / kx)}〜${Math.round(x1 / kx)} pt・y ${Math.round(y0 / ky)}〜${Math.round(y1 / ky)} pt）の端に行がかかる`);

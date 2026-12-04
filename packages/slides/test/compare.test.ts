@@ -441,6 +441,36 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
     }
   });
 
+  test("同じ行の上付き文字や上下の記号も、行全体で測る", async () => {
+    for (const text of ["m²", "“...”", "一、"]) {
+      const at = (y: number) => frame("t", 100, y, 300, 100, [[text, 14]], { family: "Noto Sans JP" });
+      const same = await measure([at(100)]);
+      expect({ text, unmeasured: same.unmeasured, findings: same.findings }).toEqual({ text, unmeasured: [], findings: [] });
+      expect(same.lines).toHaveLength(1);
+      const svg = toSvg(page([at(100)]), 0, { metrics: fontMetrics(fonts) });
+      const [pixels, bare] = await Promise.all([draw(svg), draw(bareSvg(svg))]);
+      const ink = mismatch(pixels, bare, 0, 0);
+      const xs: number[] = [], ys: number[] = [];
+      for (let i = 0; i < ink.length; i++) if (ink[i]) { xs.push(i % 1600); ys.push(Math.floor(i / 1600)); }
+      const b = same.lines[0]!.local;
+      for (const [got, want] of [[b.x0, Math.min(...xs) * 0.6], [b.x1, (Math.max(...xs) + 1) * 0.6],
+        [b.y0, Math.min(...ys) * 0.6], [b.y1, (Math.max(...ys) + 1) * 0.6]]) expect(Math.abs(got! - want!)).toBeLessThanOrEqual(0.6);
+      const moved = await measure([at(100)], [at(106)]);
+      expect(moved.unmeasured).toEqual([]);
+      expect(moved.kinds).toEqual(["moved"]);
+      expect(moved.lines).toHaveLength(1);
+      expect(Math.abs(moved.lines[0]!.dy - 6)).toBeLessThan(0.1);
+    }
+  });
+
+  test("墨から推定した行数が手元の実際の行数と違えば、自己比較でも測れないとする", async () => {
+    const el = frame("t", 100, 100, 300, 100, [["m         ²", 14]], { family: "Noto Sans JP" });
+    expect(lines(el)).toHaveLength(1);
+    const r = await measure([el]);
+    expect(r.unmeasured.map((u) => u.reason)).toEqual(["手元の行と墨の分割が合わない"]);
+    expect([r.findings, r.lines]).toEqual([[], []]);
+  });
+
   test("幅の差がある 1 行も対応が確かなら端・重心・差を残す", async () => {
     const metrics = fontMetrics(fonts), frames: TextFrame[] = [];
     const svg = toSvg(page([frame("t", 100, 100, 300, 30, [["minimum minimum minimum", 14]], { family: "Noto Sans JP" })]), 0, { metrics, frames });
