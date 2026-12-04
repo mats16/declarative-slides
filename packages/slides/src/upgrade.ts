@@ -57,6 +57,7 @@ export async function upgradeRaw(paths: string[], o: LoadOpts, say: (s: string) 
   if ([...targets.values()].some((t) => t.next !== null)) {
     const virtualFiles = Object.fromEntries(Object.entries(o.files ?? {}).map(([path, value]) => [resolve(path), value]));
     const beforeFiles = { ...virtualFiles, ...sources }, afterFiles = { ...beforeFiles };
+    const identities = new Map(inputs);
     const dependencies = await compile(async () => {
       useFiles(beforeFiles);
       return new Map([...inputs.keys()].map((path) => {
@@ -65,7 +66,7 @@ export async function upgradeRaw(paths: string[], o: LoadOpts, say: (s: string) 
         return [path, files] as const;
       }));
     });
-    const identities = new Map<string, string>(), snapshots = new Map<string, string>();
+    const snapshots = new Map<string, string>();
     const physical = new Map<string, Set<string>>(), logical = new Map<string, Set<string>>();
     for (const [root, files] of dependencies) {
       const ids = new Set<string>(), keys = new Set<string>();
@@ -75,6 +76,8 @@ export async function upgradeRaw(paths: string[], o: LoadOpts, say: (s: string) 
         // 呼ぶ側の仮想ファイルは、同名のディスクの変更から独立している。
         if (key in virtualFiles && !(key in sources)) continue;
         const { path, id } = rawFile(file);
+        if (identities.has(path) && identities.get(path) !== id)
+          throw new OdError(`${path}: 確認中に参照先が変わったので、書き換えなかった`);
         identities.set(path, id);
         ids.add(id);
         const target = targets.get(id);
