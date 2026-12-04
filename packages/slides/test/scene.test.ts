@@ -168,12 +168,12 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
       expect(readFileSync(join(dir, "render/p-03.webp")).length).toBeGreaterThan(0);
       await main(["compare", file, "--pages", "3", "--google", join(ROOT, "fixtures/compare/parity/medium"), "--out", join(dir, "compare"), ...flags]);
       expect(JSON.parse(logs.at(-1)!).map((r: { page: number }) => r.page)).toEqual([3]);
-      await expect(main(["render", file, "--pages", "999,1000", ...flags])).rejects.toThrow("ページ 999, 1000 はない（20 ページ）");
+      await expect(main(["render", file, "--pages", "999,1000", ...flags])).rejects.toThrow("ページ 999, 1000 はない（21 ページ）");
       const refs = join(dir, "refs");
       mkdirSync(refs);
       const png = readFileSync(join(ROOT, "fixtures/compare/parity/medium/p-03.png"));
       for (const page of [999, 1000]) writeFileSync(join(refs, `p-${page}.png`), png);
-      await expect(main(["compare", file, "--google", refs, ...flags])).rejects.toThrow("ページ 999, 1000 は手元のデッキにない（20 ページ）");
+      await expect(main(["compare", file, "--google", refs, ...flags])).rejects.toThrow("ページ 999, 1000 は手元のデッキにない（21 ページ）");
       await expect(main(["render", file, "--pages", "1", ...flags])).rejects.toThrow("Unavailable Cover Face");
       await expect(main(["html", file, "--out", join(dir, "html"), ...flags])).rejects.toThrow("Unavailable Cover Face");
     } finally {

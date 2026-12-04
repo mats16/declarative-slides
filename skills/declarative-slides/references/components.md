@@ -128,11 +128,11 @@ Keys: `text` (required), `size`, `color`, `bold`, `align`, `mono`, `pad`, `fill`
 
 ### `card`
 
-A heading with text, optionally led by an icon, number or logo. The default building block. [cards.json](../examples/gallery/cards.json), centered choices: [choices.json](../examples/gallery/choices.json), corners: [corners.json](../examples/gallery/corners.json)
+A heading with text, optionally led by an icon, number or logo. The default building block. [cards.json](../examples/gallery/cards.json), centered choices: [choices.json](../examples/gallery/choices.json), corners: [corners.json](../examples/gallery/corners.json), edges: [edges.json](../examples/gallery/edges.json)
 
 ![cards](../examples/gallery/images/cards.webp)
 
-![choices](../examples/gallery/images/choices.webp) ![corners](../examples/gallery/images/corners.webp)
+![choices](../examples/gallery/images/choices.webp) ![corners](../examples/gallery/images/corners.webp) ![edges](../examples/gallery/images/edges.webp)
 
 ```json
 {"type": "card", "icon": "tabler:database", "head": "取り込む", "text": "届いたままの形で残す"}
@@ -140,9 +140,11 @@ A heading with text, optionally led by an icon, number or logo. The default buil
 {"type": "card", "head": "今", "items": [["取り込み", "手で回す"], ["確かめ", "目で見る"]]}
 ```
 
-Keys: `head`, `text` (markup), `items` (`[["heading", "text"], …]` instead of `text`), `icon` (Iconify name), `num`, `image` (logo; same as `image` `src`), `fill`, `line`, `size` (body pt, default 11), `head_size`, `step` (in between `items`), `shape` (`ellipse`/`round_rectangle`, for the number), `align` (`left`/`center`), `valign` (`top`/`middle`), `corner` (`round` default, `square`, `pill`). Cards side by side keep the same size; set `size`/`head_size` on all of them.
+Keys: `head`, `text` (markup), `items` (`[["heading", "text"], …]` instead of `text`), `icon` (Iconify name), `num`, `image` (logo; same as `image` `src`), `fill`, `line`, `size` (body pt, default 11), `head_size`, `step` (in between `items`), `shape` (`ellipse`/`round_rectangle`, for the number), `align` (`left`/`center`), `valign` (`top`/`middle`), `corner` (`round` default, `square`, `pill`), `edge` (`left`/`top`, a color bar on that side; the card becomes square and cannot take `corner` `round`/`pill`), `edge_color` (bar color, default `ACCENT`). Cards side by side keep the same size; set `size`/`head_size` on all of them.
 
 `align` and `valign` work on cards with an `icon`, `num` or `image`, or with a dark fill such as `INVERSE`. Do not combine `align: "center"` and `valign: "middle"`. `step` requires `items` with plain text and a light fill such as `CARD` or `PANEL`.
+
+`upgrade` leaves `raw.edge` and `raw.edge_color` untouched. Use the declarative keys above when authoring new cards.
 
 ### `stat`
 

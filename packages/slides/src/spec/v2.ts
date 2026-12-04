@@ -35,7 +35,7 @@ const TO_V1: Record<string, string> = Object.fromEntries(V2_NAMES.map((k) => [k,
 const TO_V2: Record<string, string> = Object.fromEntries(V2_NAMES.filter((k) => k !== "ON_INVERSE").map((k) => [V2[k]![0], k]));
 
 /** 色を書くキー（文字列の値だけ）。fills は [行, 列, 色] の並び。raw の中は Deck の引数なので、v1 のまま読む。 */
-export const COLOR_KEYS = new Set(["fill", "line", "color", "bg"]);
+export const COLOR_KEYS = new Set(["fill", "line", "color", "bg", "edge_color"]);
 
 type Obj = Record<string, unknown>;
 

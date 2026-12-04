@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { state } from "@od/core/text";
 import { COLOR_NAMES } from "../src/consts.ts";
 import { loadDeck } from "../src/engine.ts";
-import { specSchema } from "../src/spec/schema.ts";
-import { schemaV2, V2_NAMES } from "../src/spec/v2.ts";
+import { specSchema, specUpgrade } from "../src/spec/schema.ts";
+import { fromV2, schemaV2, toV2, V2_NAMES, type Unresolved } from "../src/spec/v2.ts";
 import { readTheme } from "../src/theme.ts";
 import { upgradeDeckV2, upgradeThemeV2 } from "../src/upgrade.ts";
 
@@ -18,6 +18,51 @@ const copy = () => {
   cpSync(join(root, "fixtures/samples"), d, { recursive: true });
   return d;
 };
+
+test("帯の raw 引数は v1・v2 とも upgrade で書き換えず、要求を保つ", async () => {
+  const d = mkdtempSync(join(tmpdir(), "od-edge-upgrade-")), file = join(d, "page.json");
+  for (const apiVersion of ["slides/v1", "slides/v2"]) for (const edge of ["left", "top"]) {
+    const raw = { edge, edge_color: "RED" };
+    const page = { apiVersion, kind: "page", title: "帯", body: [
+      { type: "card", text: "本文", raw },
+      { type: "card", num: 1, text: "印つき", raw },
+    ] };
+    const source = JSON.stringify(page);
+    writeFileSync(file, source);
+    const before = await loadDeck(file, opts);
+    expect(specUpgrade([file], () => {})).toBe(0);
+    expect(readFileSync(file, "utf8")).toBe(source);
+    expect((await loadDeck(file, opts)).requests).toEqual(before.requests);
+  }
+});
+
+test("従来の共通色の raw 引数は v1・v2 とも昇格できる", async () => {
+  const d = mkdtempSync(join(tmpdir(), "od-shared-upgrade-")), file = join(d, "page.json");
+  for (const apiVersion of ["slides/v1", "slides/v2"]) {
+    writeFileSync(file, JSON.stringify({ apiVersion, kind: "page", title: "既存の色", body: [
+      { type: "card", text: "本文", raw: { fill: "PANEL", line: "RULE" } },
+    ] }));
+    const before = await loadDeck(file, opts);
+    expect(specUpgrade([file], () => {})).toBe(2);
+    expect(JSON.parse(readFileSync(file, "utf8")).body[0]).toEqual({ type: "card", text: "本文", fill: "PANEL", line: "RULE" });
+    expect((await loadDeck(file, opts)).requests).toEqual(before.requests);
+  }
+});
+
+test("カードの帯の色は v1・v2 を往復でき、組む要求も同じ", async () => {
+  for (const [v1Color, v2Color] of [["RED", "ACCENT"], ["NAVY", "INVERSE"]]) {
+    const body = [{ type: "card", text: "帯の見本", edge: "left", edge_color: v1Color }];
+    const unresolved: Unresolved[] = [];
+    const v2 = toV2(body, true, unresolved);
+    expect(v2[0]!.edge_color).toBe(v2Color);
+    expect(unresolved).toEqual([]);
+    expect(fromV2(v2, "page")).toEqual(body);
+    const page = { kind: "page", title: "帯" };
+    const before = await loadDeck({ ...page, apiVersion: "slides/v1", body }, opts);
+    const after = await loadDeck({ ...page, apiVersion: "slides/v2", body: v2 }, opts);
+    expect(after.requests).toEqual(before.requests);
+  }
+});
 
 for (const theme of ["navy", "white", "blue"])
   test(`v2 に書き換えても組む要求は同じ（${theme}）`, async () => {

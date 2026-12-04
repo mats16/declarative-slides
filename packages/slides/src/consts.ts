@@ -15,6 +15,9 @@ export const BAND_PAD_X = 0.25, BAND_PAD_Y = 0.2;
 export const NUM: Record<string, [number, number]> = { xsmall: [0.22, 9], small: [0.3, 11], medium: [0.36, 14], large: [0.48, 18] };
 export const NUM_SHAPES = ["ellipse", "round_rectangle"] as const;
 export const CORNERS = ["round", "square", "pill"] as const;
+/** カードの帯（edge）を置ける辺と、帯の太さ（in）。 */
+export const CARD_EDGES = ["left", "top"] as const;
+export const CARD_EDGE_W = 0.06;
 export const PILL_MAX = 1.2;
 export const EMPH_PT = 2;
 

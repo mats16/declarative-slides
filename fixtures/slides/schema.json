@@ -548,6 +548,40 @@
       "pill"
      ]
     },
+    "edge": {
+     "enum": [
+      "left",
+      "top"
+     ],
+     "description": "カードの左（left）か上（top）の辺に引く色の帯。帯のあるカードの角は四角（corner の round・pill とは書けない）"
+    },
+    "edge_color": {
+     "enum": [
+      "NAVY",
+      "BG",
+      "RED_ON_NAVY",
+      "PANEL",
+      "NAVY_BLOCK",
+      "GA",
+      "RED_TEXT",
+      "PREVIEW",
+      "SUB",
+      "OSS",
+      "RED",
+      "WHITE",
+      "PUBLIC_PREVIEW",
+      "TEXT",
+      "RULE",
+      "RED_SOFT",
+      "STAGE_TEXT",
+      "DECOR",
+      "HEAD",
+      "CARD",
+      "SUB_ON_NAVY",
+      "ON_RED"
+     ],
+     "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
+    },
     "id": {
      "type": "string",
      "description": "矢印の from・to で指す名前"
