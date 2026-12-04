@@ -168,7 +168,7 @@ export class SpecPage {
     if (kind === "label") throw new OdError(`${loc}: type label は tag に変わった`);
     if (!has(SPEC_EL, kind)) throw new OdError(`${loc}: 部品は {"type": …} で書き、type は ${Object.keys(SPEC_EL).join("・")}`);
     const geo: Types = Object.fromEntries(Object.entries(_GEO).filter(([k]) => !((NO_SIZE as readonly string[]).includes(kind) && (k === "w" || k === "h")) && !((NO_H as readonly string[]).includes(kind) && k === "h") && (inFrame || (k !== "x" && k !== "y"))));
-    const old = OLD_KEYS.find(([k, kinds]) => kinds.includes(kind) && has(e as Obj, k));
+    const old = !this.inside.has(e as object) && OLD_KEYS.find(([k, kinds]) => kinds.includes(kind) && has(e as Obj, k));
     if (old) throw new OdError(`${loc}（${kind}）.${old[0]}: ${old[2]}`);
     if (kind === "card" && isDict(e) && has(e, "num") && e.shape === "ellipse")
       throw new OdError(`${loc}（card）.shape: 番号の形は numShape: ellipse に書く（shape はカードの輪郭）`);
@@ -241,9 +241,7 @@ export class SpecPage {
         if (!k || bad.length) throw new OdError(`${l}.tentative: ` + (k ? `系列の番号は 1〜${k}` : "系列の番号は series を書いたときだけ（1 系列なら true）"));
         tent.push(...(it.tentative as number[]).map((j) => [i + 1, j]));
       }
-      const t = [it.name, it[key]];
-
-      return t;
+      return [it.name, it[key]];
     });
     if (hot.length) e.highlight = hot;
     if (tent.length) e.tentative = tent;
@@ -1496,7 +1494,7 @@ export class SpecPage {
   solids(): [string, string, Rect][] {
     const ink = (kind: string, r: R, e: Obj): Rect => {
       if (kind !== "text" || truth(e.fill) || truth(e.borderColor)) return r;
-      const tw = Math.min(r[2], (widestEm(e.text) * (e.size ?? 11)) / 72);
+      const tw = Math.min(r[2], (widestEm(e.text) * (e.fontSize ?? 11)) / 72);
       return [r[0] + ({ left: 0, center: (r[2] - tw) / 2, right: r[2] - tw } as Record<string, number>)[e.align ?? "left"]!, r[1], tw, r[3]];
     };
     return this.placed.filter(([, , r]) => r[2] > 0 && r[3] > 0).map(([kind, loc, r, , , e]) => [loc, kind, ink(kind, r, e)]);

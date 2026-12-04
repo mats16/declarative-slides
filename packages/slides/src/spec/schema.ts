@@ -79,7 +79,7 @@ const list = (v: unknown): v is any[] => Array.isArray(v);
 const HEX6 = /^[0-9A-Fa-f]{6}$/;
 const THEME_COLOR_KEYS = [...Object.keys(ROLE), ...Object.keys(FIXED), ...Object.keys(NAMED)];
 
-/** 型の名前 → 合うか。f は v そのものが JSON の float か（入れ物の中の数は、入れ物の印を見る） */
+/** 型の名前 → 合うか。 */
 export const SPEC_OK: Record<string, (v: any) => boolean> = {
   s: (v) => typeof v === "string", sn: (v) => typeof v === "string" || _num(v), md: (v) => typeof v === "string", n: (v) => _num(v) && v >= 0, f: _num, p: _pos, i: _int,
   pi: (v) => _int(v) && v >= 1, b: (v) => typeof v === "boolean", c: _color,

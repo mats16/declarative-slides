@@ -157,3 +157,35 @@ test("stat の value は数でも書け、card・bars の items はオブジェ�
   const plain = await page([{ type: "bars", items: [{ name: "a", value: 1 }, { name: "b", value: 2 }] }]);
   expect(hot.requests).not.toEqual(plain.requests);
 });
+
+test("入れ子でも棒の強調と見込みを保ち、元の chart 単位の指定は拒否する", async () => {
+  const page = (body: object[]) => loadDeck({ apiVersion: "slides/v1", kind: "page", title: "t", body }, opts);
+  const variants = [
+    { items: [{ name: "a", value: 1, highlight: true }] },
+    { items: [{ name: "a", value: 1, tentative: true }] },
+    { series: ["x", "y"], items: [{ name: "a", values: [1, 2], tentative: [2] }] },
+  ];
+  for (const type of ["row", "grid", "stack", "frame"]) {
+    const wrap = (bars: object) => ({ type, ...(type === "grid" ? { columns: 1 } : {}),
+      ...(type === "frame" ? { h: 3 } : {}), items: [{ ...bars, ...(type === "frame" ? { x: 0, y: 0, w: 8 } : {}) }] });
+    for (const variant of variants) {
+      const bars = { type: "bars", ...variant };
+      const top = await page([bars]), nested = await page([wrap(bars)]);
+      const styles = (l: typeof top) => l.deck.resolved[0]!.els.filter((e: any) => e.call === "box")
+        .map(({ fill, line, dash, alt }: any) => ({ fill, line, dash, alt }));
+      expect(styles(top).length).toBeGreaterThan(0);
+      expect(styles(nested)).toEqual(styles(top));
+    }
+    await expect(page([wrap({ type: "bars", items: [{ name: "a", value: 1 }], highlight: [1] })])).rejects.toThrow("（bars）.highlight:");
+  }
+});
+
+test("大きい文字のインク幅を使って、文字を横切る矢印を警告する", async () => {
+  const l = await loadDeck({ apiVersion: "slides/v1", kind: "page", title: "t", body: [
+    { type: "frame", h: 3, items: [
+      { type: "text", text: "文字文字文字文字", fontSize: 36, x: 0, y: 0.5, w: 5, h: 0.8 },
+      { type: "arrow", from: [2.5, 0], to: [2.5, 2] },
+    ] },
+  ] }, opts);
+  expect(l.deck.warnings.some((w: string) => w.includes("items[0]") && w.includes("items[1]"))).toBe(true);
+});

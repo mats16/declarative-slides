@@ -64,6 +64,8 @@ describe("見本ごとに、規則ごとの指摘のページが期待値（fixt
     expect(ds.find((d) => d.rule === "json/no-cover")?.message).toBe("1 枚目が表紙でない。pages の先頭に type: cover のページを置く（定例の資料も）");
     expect(ds.find((d) => d.rule === "json/font")?.message).toContain("画面で替えた書体を戻す");
     expect(ds.find((d) => d.rule === "json/font")?.message).not.toContain("raw");
+    for (const [rule, key] of [["layout/min-size", "fontSize"], ["layout/pad", "padding"], ["json/number-unit", "caption"]])
+      expect(ds.find((d) => d.rule === rule)?.message).toContain(key!);
   });
 
   test("はみ出しの規則は、異常の見本で出る", async () => {

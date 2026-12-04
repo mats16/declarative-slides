@@ -47,7 +47,7 @@ const joiner = (kind: Kind) => (kind === "en" ? " " : kind === "kata" ? (rand() 
 // 1 ページは 4 列 × 4 段。枠は段の高さに収め、隣の枠と重ねない（重なる枠は compare --text が測れない）
 const COLS = 4, ROWS = 4, FRAME_W = 12.1, FRAME_H = 4.75, SLOT_W = FRAME_W / COLS - 0.1, SLOT_H = FRAME_H / ROWS - 0.05;
 const SIZES = [9, 10, 10, 11, 11, 12, 12, 12, 14, 14, 16, 18, 20, 24];
-type Item = { type: "text"; text: string; x: number; y: number; w: number; size: number; bold?: boolean; align?: string; spacing?: number; fill?: string; mono?: boolean };
+type Item = { type: "text"; text: string; x: number; y: number; w: number; fontSize: number; bold?: boolean; align?: string; lineSpacing?: number; fill?: string; mono?: boolean };
 type Slot = { item: Item; kind: Kind; tokens: string[]; edge: boolean; delta?: number };
 
 const pages: Slot[][] = [];
@@ -56,15 +56,15 @@ for (let p = 0; p < PAGES; p++) {
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
     const kind = weighted<Kind>({ en: 20, kata: 15, jp: 25, mixed: 25, num: 10, bold: 5 });
     const size = pick(SIZES), w = Math.round((0.9 + rand() * (SLOT_W - 0.15 - 0.9)) * 1000) / 1000;
-    const item: Item = { type: "text", text: "", x: Math.round((c * (SLOT_W + 0.1)) * 1000) / 1000, y: Math.round(r * (SLOT_H + 0.05) * 1000) / 1000, w, size };
+    const item: Item = { type: "text", text: "", x: Math.round((c * (SLOT_W + 0.1)) * 1000) / 1000, y: Math.round(r * (SLOT_H + 0.05) * 1000) / 1000, w, fontSize: size };
     if (rand() < 0.2) item.bold = true;
     const a = weighted({ left: 60, center: 25, right: 15 });
     if (a !== "left") item.align = a;
-    if (rand() < 0.25) item.spacing = pick([115, 120, 125, 150]);
+    if (rand() < 0.25) item.lineSpacing = pick([115, 120, 125, 150]);
     if (rand() < 0.5) item.fill = "PANEL";
     if (kind === "en" && rand() < 0.1) item.mono = true;
     // 段に入りそうな行数の分だけ語を足す（はみ出した分は下で削る）
-    const lines = 1 + Math.floor(rand() * Math.max(1, Math.floor((SLOT_H * 72 - 14.4) / (size * 1.2 * (item.spacing ?? 100) / 100))));
+    const lines = 1 + Math.floor(rand() * Math.max(1, Math.floor((SLOT_H * 72 - 14.4) / (size * 1.2 * (item.lineSpacing ?? 100) / 100))));
     const budget = lines * (w * 72 - 14.4), tokens: string[] = [];
     let est = 0;
     while (est < budget * (0.6 + rand() * 0.5)) { const t = token(kind); tokens.push(t + joiner(kind)); est += [...t].reduce((a, ch) => a + (ch.charCodeAt(0) < 0x2000 ? 0.55 : 1), 0) * size; }
@@ -77,16 +77,16 @@ const text = (sl: Slot) => sl.tokens.join("").trim();
 const plain = (t: string) => t.replace(/\*\*/g, "").replace(/[\v\s]/g, "");
 /** spec が決める枠の高さ（in）。spec/page.ts の measure の text と同じ式 */
 function specH(it: Item, t: string): number {
-  const boxed = !!it.fill, inner = boxed && it.align !== "center" ? Math.max(it.size / 72 - INSET, 0) : 0;
-  const body = specTextH(specMd(t, RED_TEXT), boxed ? it.w - 2 * INSET - 2 * inner : it.w, it.size, it.spacing ?? null, 0, it.mono ?? false, it.bold ?? false);
-  return body + (boxed ? (2 * it.size) / 72 + 0.1 : 0.02);
+  const boxed = !!it.fill, inner = boxed && it.align !== "center" ? Math.max(it.fontSize / 72 - INSET, 0) : 0;
+  const body = specTextH(specMd(t, RED_TEXT), boxed ? it.w - 2 * INSET - 2 * inner : it.w, it.fontSize, it.lineSpacing ?? null, 0, it.mono ?? false, it.bold ?? false);
+  return body + (boxed ? (2 * it.fontSize) / 72 + 0.1 : 0.02);
 }
 const fits = (sl: Slot) => specH(sl.item, text(sl)) <= SLOT_H;
 /** 語を 1 つ削る。1 語でも収まらなければ字を小さくする */
 function shrink(sl: Slot): boolean {
   if (sl.tokens.length > 1) sl.tokens.pop();
   else if (/\S\s+\S/.test(sl.tokens[0]!.trim())) sl.tokens[0] = sl.tokens[0]!.trim().replace(/\s+\S+$/, "");
-  else if (sl.item.size > 9) sl.item.size = Math.max(...SIZES.filter((z) => z < sl.item.size));
+  else if (sl.item.fontSize > 9) sl.item.fontSize = Math.max(...SIZES.filter((z) => z < sl.item.fontSize));
   else return false;
   return true;
 }
@@ -170,7 +170,7 @@ for (let round = 0; round < 12; round++) {
 const frames = built.flatMap((row, p) => row.map((b) => ({
   // compare の枠の名前（svg.ts の frames の text）と同じ作り方
   page: p + 1, text: [...layoutText(faces, b.el.shape.text, b.avail).lines.map((l) => l.pieces.map((q) => q.text).join("")).join(" ").trim()].slice(0, 20).join(""),
-  kind: b.slot.kind, size: b.slot.item.size, bold: !!b.slot.item.bold, align: b.slot.item.align ?? "left", spacing: b.slot.item.spacing ?? 100, fill: !!b.slot.item.fill, mono: !!b.slot.item.mono,
+  kind: b.slot.kind, size: b.slot.item.fontSize, bold: !!b.slot.item.bold, align: b.slot.item.align ?? "left", spacing: b.slot.item.lineSpacing ?? 100, fill: !!b.slot.item.fill, mono: !!b.slot.item.mono,
   avail: Math.round(b.avail * 100) / 100, lines: layoutText(faces, b.el.shape.text, b.avail).lines.length, margin: margin(b.el.shape.text, b.avail), edge: b.slot.edge && b.slot.delta !== undefined,
 })));
 writeFileSync(join(OUT, "frames.json"), JSON.stringify(frames, null, 1) + "\n");
