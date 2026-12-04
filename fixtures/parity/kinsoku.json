@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "page",
  "title": "禁則で行を送る段落",
  "lead": "箱の幅は、禁則がなければ字が行頭・行末に来る幅（12pt で字 n 個分の真ん中）。長いカタカナの語は組む側が改行を入れないので、Google が折り返す",

@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page", "type": "cover",
+{"apiVersion": "slides/v1", "kind": "page", "type": "cover",
  "title": "JSON のページの\n見本",
  "kicker": "AI Desk Tools｜slides/v1",
  "subtitle": "一通りの書き方を 1 本に",

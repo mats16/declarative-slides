@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "kicker": "これから", "title": "取り込み・整形・集計を 1 本の流れにする",
  "lead": "手で回していた 3 つの作業を、毎朝の定時に続けて回す",
  "body": [

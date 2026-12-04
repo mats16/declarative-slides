@@ -1,9 +1,9 @@
-// 字幅の見積もりと、和文の改行（文節の切れ目で \v を入れる）。build_slides.py の em_width・flow・auto_breaks・line_breaks・wrap_lines などを写した。
-// 文字の位置は Python と同じくコードポイントで数える（JS の文字列の添字は UTF-16 なので、chars() の並びで扱う）。
+// 字幅の見積もりと、和文の改行（文節の切れ目で \v を入れる）。
+// 文字の位置はコードポイントで数える（JS の文字列の添字は UTF-16 なので、chars() の並びで扱う）。
 import { FONT, FONT_EM, JA, MONO_DEFAULT, MONO_EM, MONO_ESTIMATE_EM } from "./brand.ts";
 import { chars, isDigit, isSpace, rstrip, sum } from "./py.ts";
 
-// shortcut: Python の大域の値と同じく、組んでいるデッキの書体と文節をモジュールの値に持つ（1 つずつ組む前提）。並べて組むなら、文脈のオブジェクトに移す。
+// shortcut: 組んでいるデッキの書体と文節をモジュールの値に持つ（1 つずつ組む前提）。並べて組むなら、文脈のオブジェクトに移す。
 export const state = {
   textEm: FONT_EM[FONT]![0],
   textBoldEm: FONT_EM[FONT]![1],

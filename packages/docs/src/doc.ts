@@ -1,9 +1,8 @@
-// 本文の塊を貯める（docs.py の runs・Doc）。Google の API は build まで呼ばない。塊の形は Python と同じ（fixtures/docs/python と値で比べる）。
+// 本文の塊を貯める。Google の API は build まで呼ばない（塊の期待値は fixtures/docs/expected）。
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { OdError } from "@od/core/errors";
 import { pyRound } from "@od/core/py";
-import { pyFloat } from "dslides/google";
 import { SMALL_PT, type StyleName, type Theme } from "./theme.ts";
 
 export type RunStyle = { bold?: true; red?: true; code?: true; link?: { url: string } };
@@ -46,7 +45,7 @@ export function runs(s: string, st: RunStyle = {}): Run[] {
 const URLISH = /^https?:\/\//;
 const SOURCE = /^(出典|Sources?)[：:]/;
 const quotePlus = (s: string): string => encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()).replace(/%7E/g, "~").replace(/%20/g, "+");
-/** SVG の URL を、Google が読める PNG の URL にする（gapi.png。wsrv.nl が幅 w px に描く）。 */
+/** SVG の URL を、Google が読める PNG の URL にする（wsrv.nl が幅 w px に描く）。 */
 export const png = (url: string, w = 1024): string => "https://wsrv.nl/?" + [["url", url], ["output", "png"], ["w", String(w)]].map(([k, v]) => `${k}=${quotePlus(v!)}`).join("&");
 /** PNG の幅（画素）。 */
 export const imagePx = (path: string): number => readFileSync(path).readUInt32BE(16);
@@ -58,7 +57,7 @@ export interface DocOpts {
   lang?: string;
   /** 手元の画像のパスを解くフォルダ（doc.md のフォルダ） */
   base?: string;
-  /** doc.md のフォルダにない画像を探すフォルダ（Python の asset。ワークスペースの assets/ など） */
+  /** doc.md のフォルダにない画像を探すフォルダ（ワークスペースの assets/ など） */
   assetsDirs?: string[];
   /** mermaid の図を PNG に描き、base からのパスを返す（mermaid.ts の mermaidPng） */
   mermaid?: (code: string) => string;
@@ -141,7 +140,7 @@ export class Doc {
     this.keepLead();
     if (widths && (!widths.length || widths.some((x) => !Number.isFinite(x) || x <= 0))) throw new OdError("表の列の幅は、0 より大きい有限の数にする");
     if (widths && widths.length !== n) {
-      this.warn(`表の列の幅 [${widths.map(pyFloat).join(", ")}] が、列の数 ${n} に合わない。均等にした`);
+      this.warn(`表の列の幅 [${widths.join(", ")}] が、列の数 ${n} に合わない。均等にした`);
       widths = null;
     }
     if (widths) {
@@ -162,7 +161,7 @@ export class Doc {
     width = pyRound(width * this.theme.scale, 1);
     if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(T) || T <= 0) throw new OdError("拡縮後の図の幅が小さすぎるか、テーマの本文の幅が正しくない");
     if (width > T) {
-      this.warn(`図の幅 ${pyFloat(width)} mm が本文の幅 ${T} mm を超える。${T} mm にした`);
+      this.warn(`図の幅 ${width} mm が本文の幅 ${T} mm を超える。${T} mm にした`);
       width = T;
     }
     if (URLISH.test(src)) src = /\.svg($|\?)/i.test(src) ? png(src) : src;

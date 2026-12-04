@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "どの入口から始めるか", "lead": "同格の選択肢を横 1 列のカードに並べ、本文の上下の中央に置く", "kicker": "row valign",
  "body": [
   {"type": "row", "valign": "middle", "items": [

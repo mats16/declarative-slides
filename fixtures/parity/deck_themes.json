@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "deck",
+{"apiVersion": "slides/v1", "kind": "deck",
  "name": "テーマごとに Google と比べる見本｜Internal Only",
  "authorNotes": ["deck.json の一部を、テーマを書かずに組む（white・blue のテンプレートで new し、compare.test はテーマを渡して読む。#18）"],
  "pages": ["cover.json", "divider.json", "metrics.json", "shapes.json", "cards.json", "table_full.json", "charts_full.json", "arch_dark.json"]}

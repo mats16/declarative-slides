@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "page",
  "title": "棒の向き・目盛り・系列",
  "lead": "横の棒の目盛りと上限、積み上げ、束ねた系列、折れ線と直線を 1 枚に並べる",

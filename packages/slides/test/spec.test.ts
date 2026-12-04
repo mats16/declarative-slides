@@ -1,7 +1,6 @@
-// spec（JSON のページを解く層）の解いた形・止める文・警告。
-// 見本: fixtures/python（Python 版が解いた形。解いた形はまだ同じ）と fixtures/spec（Python 版から写し、slides/v2 からは自前の期待値。OD_WRITE_FIXTURES=1 で書き直す）。
+// spec（JSON のページを解く層）の解いた形・止める文・警告を、期待値（fixtures/slides/<テーマ>/resolved.json と fixtures/spec）と比べる。
+// OD_WRITE_FIXTURES=1 bun test で、比べずに今の出力を書く（変えたら PR に理由を書く）。
 import { afterAll, describe, expect, test } from "bun:test";
-import { isDeepStrictEqual } from "node:util";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -12,15 +11,21 @@ import { FIXED, NAMED, ROLE, VISUAL } from "../src/consts.ts";
 import { barTicks, commaNum, decFixed, places } from "../src/spec/decimal.ts";
 import { specDeck, specWhere, type SpecDeck } from "../src/spec/files.ts";
 import { env } from "../src/spec/page.ts";
-import { dumpJson, parseJson } from "../src/spec/json.ts";
-import { dist, fixed, floatRepr, isFloat, pyRepr, splitlines } from "../src/spec/py.ts";
+import { JsonError, parseJson } from "../src/spec/json.ts";
+import { dist, fixed, show, splitlines } from "../src/spec/py.ts";
 import { layoutDefs } from "../src/layouts.ts";
-import { themeColorsFromV2 } from "../src/spec/v2.ts";
+import { themeColorsFromRoles } from "../src/spec/colors.ts";
 import { matchFx } from "./fixtures.ts";
 import { specBrief, specFromDeck, specOutHits, specSchema, specPromoteRaw, type Obj } from "../src/spec/schema.ts";
 
 const root = join(import.meta.dir, "../../..");
-const fx = (...p: string[]): any => parseJson(readFileSync(join(root, "fixtures", ...p), "utf8")); // float の印を残す
+// 見本は API に渡す dict の NaN・Infinity も書く（JSON にない値なので、そのままの字で書いて読む）
+const NON_FINITE: Record<string, number> = { "@NaN": NaN, "@Infinity": Infinity };
+const fx = (...p: string[]): any =>
+  JSON.parse(readFileSync(join(root, "fixtures", ...p), "utf8").replace(/: (NaN|Infinity)(?=[,\n\r}\]])/g, ': "@$1"'), (_, v) => NON_FINITE[v] ?? v);
+const WRITE = !!process.env.OD_WRITE_FIXTURES;
+const writeFx = (o: unknown, ...p: string[]): void => writeFileSync(join(root, "fixtures", ...p),
+  JSON.stringify(o, (_, v) => (Number.isNaN(v) ? "@NaN" : v === Infinity ? "@Infinity" : v), 1).replace(/"@(NaN|Infinity)"/g, "$1") + "\n");
 const ASSETS = join(root, "fixtures", "assets");
 
 /** 記録する Deck。ID は本物と同じ形（r0_0001 …）で、card・code は箱の ID を anchor に残す。 */
@@ -114,31 +119,36 @@ env.asset = (p) => join(ASSETS, p);
 describe("samples", () => {
   for (const theme of ["navy", "white", "blue"]) {
     test(theme, () => {
-      setPhrases(fx("python", theme, "phrases.json"));
+      setPhrases(fx("slides", theme, "phrases.json"));
       useFont(FONT);
-      env.hexOf = themeHex(themeColorsFromV2(JSON.parse(readFileSync(join(root, "packages/slides/themes", `${theme}.json`), "utf8")).colors, theme));
+      env.hexOf = themeHex(themeColorsFromRoles(JSON.parse(readFileSync(join(root, "packages/slides/themes", `${theme}.json`), "utf8")).colors, theme));
       const d = new FakeDeck();
       specDeck(d, join(root, "fixtures/samples/deck.json"));
-      // 解いた形は自前の期待値（場所 loc は書くキーの道筋なので、Python の resolved.json とは loc だけが違う）
-      matchFx(`slides/${theme}/resolved.json`, JSON.parse(JSON.stringify(d.resolved).replaceAll(ASSETS, "<assets>")));
-      expect(d.warnings).toEqual(fx("python", theme, "meta.json").warnings);
-      expect(d.slides.length).toBe(fx("python", theme, "meta.json").slides.length);
+      const got = JSON.parse(JSON.stringify(d.resolved).replaceAll(ASSETS, "<assets>"));
+      if (WRITE) return writeFx(got, "slides", theme, "resolved.json");
+      const want = fx("slides", theme, "resolved.json");
+      expect(got.length).toBe(want.length);
+      for (let i = 0; i < want.length; i++) expect(got[i]).toEqual(want[i]);
+      expect(d.warnings).toEqual(fx("slides", theme, "meta.json").warnings);
+      expect(d.slides.length).toBe(fx("slides", theme, "meta.json").slides.length);
     });
   }
 });
 
-const WRITE = !!process.env.OD_WRITE_FIXTURES;
-const write = (name: string, o: unknown) => writeFileSync(join(root, "fixtures/spec", name), dumpJson(o) + "\n");
-
-// 2026-12-03 から Python 版と別に持つ（テーマの pageLayouts・footer、ページの pageLayout・areas・background など。docs/slides-layouts.md）
 test("schema", () => {
-  matchFx("slides/schema.json", specSchema());
+  if (WRITE) return writeFx(plain(specSchema()), "slides", "schema.json");
+  expect(plain(specSchema())).toEqual(fx("slides", "schema.json"));
 });
 
-const misc = fx("spec", "misc.json");
+const misc = fx("spec", "misc.json"), cases = fx("spec", "cases.json");
+afterAll(() => {
+  if (!WRITE) return;
+  writeFx(misc, "spec", "misc.json");
+  writeFx(cases, "spec", "cases.json");
+});
 
 test("brief", () => {
-  if (WRITE) misc.brief = specBrief(), write("misc.json", misc);
+  if (WRITE) misc.brief = specBrief();
   expect(specBrief()).toBe(misc.brief);
 });
 
@@ -151,8 +161,6 @@ describe("cases", () => {
   }
   for (const [name, t] of Object.entries(files.raw)) writeFileSync(join(tmp, name), t);
   const norm = (s: string): string => s.replaceAll(tmp, "<cwd>").replaceAll(ASSETS, "<assets>");
-  const cases = fx("spec", "cases.json");
-  afterAll(() => { if (WRITE) write("cases.json", cases); });
   for (const c of cases) {
     test(c.name, () => {
       setPhrases({});
@@ -170,19 +178,13 @@ describe("cases", () => {
       } finally {
         process.chdir(cwd);
       }
+      const got = { ok: error === null, error, warnings: d.warnings.map(norm),
+        ...(error === null ? { resolved: JSON.parse(norm(JSON.stringify(d.resolved))), index: d.slides.map((s) => d.specIndex[s] ?? []), hits: specOutHits(d), page_names: Object.keys(d.pageNames).sort() } : {}) };
       if (WRITE) {
-        const got: Obj = { ok: error === null, error, warnings: d.warnings.map(norm) };
-        if (error === null) Object.assign(got, { resolved: JSON.parse(norm(JSON.stringify(d.resolved))), index: d.slides.map((s) => d.specIndex[s] ?? []), hits: specOutHits(d), page_names: Object.keys(d.pageNames).sort() });
-        for (const [k, v] of Object.entries(got)) if (!isDeepStrictEqual(plain(c[k]), v)) c[k] = v;
-        for (const k of ["resolved", "index", "hits", "page_names"]) if (error !== null) delete c[k];
+        for (const k of ["ok", "error", "warnings", "resolved", "index", "hits", "page_names"]) delete c[k];
+        Object.assign(c, got);
       }
-      expect(error).toBe(c.error);
-      expect(d.warnings.map(norm)).toEqual(c.warnings);
-      if (!c.ok) return;
-      expect(JSON.parse(norm(JSON.stringify(d.resolved)))).toEqual(c.resolved);
-      expect(d.slides.map((s) => d.specIndex[s] ?? [])).toEqual(c.index);
-      expect(specOutHits(d)).toEqual(c.hits);
-      expect(Object.keys(d.pageNames).sort()).toEqual(c.page_names);
+      expect(got).toEqual(Object.fromEntries(Object.keys(got).map((k) => [k, c[k]])) as typeof got);
     });
   }
 });
@@ -192,7 +194,10 @@ test("spec_where", () => {
   const d = new FakeDeck();
   specDeck(d, { title: "見出しの文", body: [{ type: "text", text: "同じ文で始まる部品" }, { type: "text", text: "同じ文で始まる部品 2" }, { type: "text", text: "別の<br>改行のある文" }] });
   const where = specWhere(d);
-  for (const [hit, want] of misc.where) expect(where(hit)).toBe(want);
+  for (const row of misc.where) {
+    if (WRITE) row[1] = where(row[0]);
+    expect(where(row[0])).toBe(row[1]);
+  }
 });
 
 test("bar_ticks", () => {
@@ -200,28 +205,40 @@ test("bar_ticks", () => {
 });
 
 test("spec_from_deck", () => {
-  for (const row of misc.from_deck) expect(specFromDeck(row[0], row[1], row[2], isFloat(row, 2))).toEqual(row[3]);
+  for (const row of misc.from_deck) {
+    if (WRITE) row[3] = specFromDeck(row[0], row[1], row[2]);
+    expect(specFromDeck(row[0], row[1], row[2])).toEqual(row[3]);
+  }
 });
 
-test("spec_upgrade の候補は Python と同じ", () => {
+test("upgrade は raw の値を形のキーに移す", () => {
   const value = parseJson(misc.upgrade.in);
-  expect(specPromoteRaw(value)).toBe(misc.upgrade.n);
-  expect(dumpJson(value) + "\n").toBe(misc.upgrade.out);
+  const n = specPromoteRaw(value), out = JSON.stringify(value, null, 1) + "\n";
+  if (WRITE) Object.assign(misc.upgrade, { n, out });
+  expect([n, out]).toEqual([misc.upgrade.n, misc.upgrade.out]);
 });
 
 test("math.dist", () => {
   for (const [p, q, want] of misc.dist) expect(dist(p, q)).toBe(want);
 });
 
-test("python formatting", () => {
-  expect([floatRepr(2), floatRepr(1e-5), floatRepr(1.5e16), floatRepr(0.1 + 0.2), floatRepr(123456.5)]).toEqual(["2.0", "1e-05", "1.5e+16", "0.30000000000000004", "123456.5"]);
+test("値の書き方と丸め", () => {
   expect([fixed(0.125), fixed(0.375), fixed(-0.001), fixed(2.675), fixed(1e21, 1)]).toEqual(["0.12", "0.38", "-0.00", "2.67", "1000000000000000000000.0"]);
-  expect(pyRepr(["it's", 'a"b', "a'b\"c", "\t\v\u2028", 1, 1.5, true, null, { k: [] }])).toBe(`["it's", 'a"b', 'a\\'b"c', '\\t\\x0b\\u2028', 1, 1.5, True, None, {'k': []}]`);
+  expect(show(["it's", 'a"b', 1, 1.5, true, null, { k: [] }])).toBe(`["it's","a\\"b",1,1.5,true,null,{"k":[]}]`);
+  expect([show(undefined), show("文")]).toEqual(["null", '"文"']);
   expect([splitlines(""), splitlines("a\n"), splitlines("a\r\nb\u2029"), splitlines("\n")]).toEqual([[], ["a"], ["a", "b"], [""]]);
   expect([decFixed(4, 1), decFixed(956217975835.8, 1), decFixed(0.30000000000000004, 1), decFixed(0.25, 1), decFixed(0.35, 1)]).toEqual(["4.0", "956,217,975,835.8", "0.3", "0.2", "0.4"]);
-  expect([commaNum(1234567), commaNum(1234.5), commaNum(1e-7), commaNum(1e20)]).toEqual(["1,234,567", "1,234.5", "1e-07", "100,000,000,000,000,000,000"]);
+  expect([commaNum(1234567), commaNum(1234.5), commaNum(-1234.5), commaNum(1e-7)]).toEqual(["1,234,567", "1,234.5", "-1,234.5", "1e-7"]);
   expect([places(4), places(4.3), places(100), places(1e-7), places(0.1 + 0.2)]).toEqual([0, 1, 0, 7, 17]);
-  const o = parseJson('{"a": [1, 2.0, 1e2, -0, -0.0], "b": {"c": 3.0}}') as any;
-  expect([isFloat(o.a, 0), isFloat(o.a, 1), isFloat(o.a, 2), isFloat(o.b, "c"), Object.is(o.a[3], 0), Object.is(o.a[4], -0)]).toEqual([false, true, true, true, true, true]);
-  expect(dumpJson(o)).toBe('{\n "a": [\n  1,\n  2.0,\n  100.0,\n  0,\n  -0.0\n ],\n "b": {\n  "c": 3.0\n }\n}');
+});
+
+test("JSON は 2.0 も整数として読み、読めないときは行と字の位置を日本語で出す", () => {
+  const o = parseJson('{"a": [1, 2.0, 1e2, -0], "b": {"c": 3.0}}') as any;
+  expect([o.a, o.b.c, Object.is(o.a[3], 0)]).toEqual([[1, 2, 100, 0], 3, true]);
+  const err = (t: string) => { try { parseJson(t); } catch (e) { if (e instanceof JsonError) return e.message; throw e; } return null; };
+  expect(err('{\n "a": 1\n "b": 2\n}')).toBe("3 行 2 字目: 要素の間に , がない");
+  expect(err('[1, 2,]')).toBe("1 行 7 字目: 最後の要素の後ろに , がある");
+  expect(err('{"a": 1,}')).toBe("1 行 9 字目: 最後の要素の後ろに , がある");
+  expect(err('{"a": NaN}')).toBe("1 行 7 字目: 値がない");
+  expect(err("\ufeff{}")).toBe("1 行 1 字目: 先頭に BOM がある（BOM なしの UTF-8 で保存する）");
 });

@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "前の手順へ戻る線は、同じ向きの辺どうしを U 字で結ぶ", "lead": "from・to に同じ向きの辺を書くと U 字になる。底の深さは、ほかの部品と線と札をよけて決まる", "kicker": "arrow U",
  "body": [
   {"type": "frame", "h": 2.7, "items": [

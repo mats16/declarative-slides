@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "手順の多い流れは、線に番号を付けて下で説明する", "kicker": "arrow num",
  "body": [
   {"type": "frame", "h": 3.3, "items": [

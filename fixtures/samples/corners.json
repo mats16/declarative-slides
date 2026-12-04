@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "カードの角は 3 つから選ぶ", "lead": "既定の角丸のほか、元の資料をなぞるときはピルか四角にする（丸みの数は書かない）", "kicker": "card の corner",
  "body": [
   {"type": "row", "arrows": true, "items": [

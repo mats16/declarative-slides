@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "記法を混ぜた文と札", "lead": "太字・赤の太字・大きさ・リンク・段落の中の改行・箇条書き・色・等幅を 1 枚に集める", "kicker": "記法",
  "body": [
   {"type": "row", "widths": [3, 2], "items": [

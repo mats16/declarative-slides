@@ -1,4 +1,4 @@
-// 版面・名前付きスタイル・色・書体（docs.py の STYLES・read_theme・load_theme）。Python はモジュールの値を書き換えるが、ここでは Theme の値を作って Doc に持たせる。
+// 版面・名前付きスタイル・色・書体。モジュールの値は書き換えず、Theme の値を作って Doc に持たせる。
 import { readFileSync } from "node:fs";
 import { basename, extname } from "node:path";
 import { FONT, MONO_DEFAULT, RULE, TEXT, WHITE, themeFont, themeMono } from "@od/core/brand";

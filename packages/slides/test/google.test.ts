@@ -10,7 +10,6 @@ import { type BuildDeck, type ChosenDeps, type DeckTheme, type Req, PAGE_HASH, b
 import { fileId, folderId } from "../src/google/drive.ts";
 import { type FetchInit, net, SLOW, TIMEOUT } from "../src/google/net.ts";
 import { PAGE_KEY, STAMP, noteReqs, noteText, notesOf, pageKey, ptext, revision } from "../src/google/notes.ts";
-import { pyFloat, pyJsonDumps } from "../src/google/pyjson.ts";
 import { loadDeck } from "../src/engine.ts";
 import { matchFx } from "./fixtures.ts";
 import { DRIVE, HOLD, PACED, SAFE, SLIDES, UPLOAD, WAITED, config, pace, request, thumbs, user, windowEnd } from "../src/google/request.ts";
@@ -34,16 +33,6 @@ beforeEach(() => {
   PACED.length = 0;
   HOLD[0] = 0;
   delete config.quotaProject;
-});
-
-describe("pyJsonDumps", () => {
-  test("Python の json.dumps と同じ文字", () => {
-    expect(pyJsonDumps({ b: [1, 2.5, "é𝄞\n\"", null, true], a: { rgbColor: { red: 1, green: 0, blue: 0.5 } } }, true))
-      .toBe('{"a": {"rgbColor": {"blue": 0.5, "green": 0.0, "red": 1.0}}, "b": [1, 2.5, "\\u00e9\\ud834\\udd1e\\n\\"", null, true]}');
-    expect([1e-5, 0.0001, 1e16, 1234567890123456, 1.5e300, -0.25, 1 / 3].map(pyFloat)).toEqual(["1e-05", "0.0001", "1e+16", "1234567890123456.0", "1.5e+300", "-0.25", "0.3333333333333333"]);
-    expect(pyJsonDumps({ magnitude: 12700, x: 1e21, colors: [{ type: "DARK1", color: { red: 1 } }] })).toBe('{"magnitude": 12700, "x": 1000000000000000000000, "colors": [{"type": "DARK1", "color": {"red": 1.0}}]}');
-    expect(pyJsonDumps("\x7f~")).toBe('"\\u007f~"');
-  });
 });
 
 describe("gapi", () => {
@@ -173,7 +162,7 @@ describe("gapi", () => {
       expect(calls[0]!.url).toBe(`${SLIDES}/p:batchUpdate?fields=x`);
       expect(h.Authorization).toBe("Bearer t");
       expect(h["x-goog-user-project"]).toBe("q");
-      expect(calls[0]!.init.body).toBe('{"requests": []}');
+      expect(calls[0]!.init.body).toBe('{"requests":[]}');
       answers(429, 429, 429, 429, 429); // 429 も 4 回待って、5 回目で止める
       e = await fails(() => request("POST", `${SLIDES}/p:batchUpdate`, {}));
       expect(e.message).toStartWith("429 POST");
@@ -319,7 +308,7 @@ const P = { title: "t", masters: [{ objectId: "M", pageProperties: { colorScheme
 // deck の作業の部品の代わり。書体はマスターの font（テーマを書いたあとの書体で組むのを見る）
 const tools: DeckTheme = {
   deckFont: (p) => p.masters?.[0]?.font ?? FONT,
-  resolved: (deck, p) => pyJsonDumps((deck as FakeDeck).reqs).replaceAll('"@LAYOUT"', '"L"').replaceAll(`"${FONT}"`, JSON.stringify(tools.deckFont(p))),
+  resolved: (deck, p) => JSON.stringify((deck as FakeDeck).reqs).replaceAll('"@LAYOUT"', '"L"').replaceAll(`"${FONT}"`, JSON.stringify(tools.deckFont(p))),
   needBrand: () => {},
   themeDiff: (_name, t) => (t.NAVY === "000000" ? ["colors"] : []),
   themePages: () => ({ masters: [{ objectId: "M", font: "M PLUS 2" }], layouts: P.layouts }),
@@ -395,15 +384,6 @@ class FakeGoogle {
     this.sent.length = 0;
     this.made.length = 0;
   }
-  /** live を、2026-10-23 より前の build の ID（ノートも入れたハッシュ）にする。 */
-  toLegacy(dk: BuildDeck) {
-    const legacy = pagesOf(dk, resolvedReqs(dk))[3];
-    dk.slides.forEach((sd, i) => {
-      const o = this.live[i]!.replace(PAGE_HASH, "h" + legacy[sd]);
-      this.notes[`${o}_sp`] = this.notes[`${this.live[i]}_sp`] ?? "";
-      this.live[i] = o;
-    });
-  }
 }
 
 const PID = "tsgoogle01"; // /tmp/slides_tsgoogle（Python の selftest の x * 10 と分ける）
@@ -423,7 +403,7 @@ describe("pages_of", () => {
 
   test("組むたびに変わる ID では変わらず、中身が変わったページと、そこへリンクするページだけが変わる", () => {
     const d = deckOf(make("リード"));
-    const [, h1, links, n1] = pagesOf(d, resolvedReqs(d));
+    const [, h1, links] = pagesOf(d, resolvedReqs(d));
     const e = deckOf(make("リード"));
     expect(e.run).not.toBe(d.run); // 続けて作っても、ID の先頭は別
     const [, h2] = pagesOf(e, resolvedReqs(e));
@@ -433,9 +413,8 @@ describe("pages_of", () => {
     expect(links[d.slides[2]!]).toEqual(new Set([d.slides[1]!]));
     expect(Object.values(h1).map((a, i) => a === Object.values(h3)[i])).toEqual([true, false, false]);
     d.notes[d.slides[1]!] = "別のノート。";
-    const [, h4, , n4] = pagesOf(d, resolvedReqs(d));
-    expect(h4).toEqual(h1); // ノートはハッシュに入れない（ノートも入れたほうは、リンク元まで変わる）
-    expect(Object.values(n1).map((a, i) => a === Object.values(n4)[i])).toEqual([true, false, false]);
+    const [, h4] = pagesOf(d, resolvedReqs(d));
+    expect(h4).toEqual(h1); // ノートはハッシュに入れない
   });
 
   test("1 ページの中でリンク先を入れ替えたら変わる。同じパス・同じ更新時刻のまま画像の中身を替えても変わる", () => {
@@ -463,26 +442,6 @@ describe("pages_of", () => {
     }
   });
 
-  // Python が組んだ見本のデッキ（fixtures/python）と同じハッシュ・同じ差分になるか（tools/export_google.py が Python の pages_of と build_plan で書いた答え）
-  for (const theme of ["navy", "white", "blue"]) {
-    test(`見本のデッキ ${theme}: Python の pages_of・build_plan と同じ`, async () => {
-      const want = JSON.parse(readFileSync(join(ROOT, "fixtures", "google", theme, "plan.json"), "utf8"));
-      const meta = JSON.parse(readFileSync(join(ROOT, "fixtures", "python", theme, "meta.json"), "utf8"));
-      const reqs = JSON.parse(readFileSync(join(ROOT, "fixtures", "python", theme, "requests.json"), "utf8"));
-      const masters = JSON.parse(readFileSync(join(ROOT, "fixtures", "python", theme, "masters.json"), "utf8"));
-      const deck: BuildDeck = { slides: meta.slides, notes: meta.notes, images: meta.images.map((f: string) => join(ROOT, "fixtures", "google", "images", basename(f))),
-        run: want.run, pageNames: want.page_names, warnings: meta.warnings };
-      const [owner, digest, links, full] = pagesOf(deck, reqs);
-      expect(owner).toEqual(want.owner);
-      expect(digest).toEqual(want.digest);
-      expect(full).toEqual(want.full);
-      expect(Object.fromEntries(Object.entries(links).map(([k, v]) => [k, [...v].sort()]))).toEqual(want.links);
-      const x = await buildPlan("p".repeat(10), deck, { ...tools, resolved: () => reqs, deckFont: () => want.plan.font }, { p: { ...masters, slides: want.olds.map((o: string) => ({ objectId: o })) } });
-      expect(x.body).toBe(want.plan.body); // 送る要求の文字も Python と同じ
-      expect({ ids: x.ids, keep: x.keep, frozen: [...x.frozen].sort(), old: x.old, moves: x.moves, rebuilt: x.rebuilt, font: x.font }).toEqual({ ...want.plan, body: undefined });
-    });
-  }
-
   test("記法を網羅した見本（fixtures/parity）: ページのハッシュが期待値（fixtures/slides/parity.json）と同じ（14pt の箇条書きの字下げ 7.0 を含む）", async () => {
     const l = await loadDeck(join(ROOT, "fixtures", "parity", "deck.json"), { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures", "assets")] });
     const [, digest] = pagesOf(l.deck, l.requests);
@@ -493,7 +452,7 @@ describe("pages_of", () => {
 describe("build", () => {
   test("warm: 送る要求の中の wsrv.nl の URL を、重ねずに 1 回ずつ先に読む。ほかの URL は読まない。読めなくても進む", async () => {
     const u = "https://wsrv.nl/?url=https%3A%2F%2Fapi.iconify.design%2Ftabler%2Fdatabase.svg%3Fcolor%3D%2523303F47&output=png&w=512";
-    const body = pyJsonDumps([{ createImage: { url: u } }, { createImage: { url: u } }, { createImage: { url: "https://x/a.png" } }]);
+    const body = JSON.stringify([{ createImage: { url: u } }, { createImage: { url: u } }, { createImage: { url: "https://x/a.png" } }]);
     const got: string[] = [];
     expect(await warm(body, async (x) => { got.push(x); })).toEqual([u]);
     expect(got).toEqual([u]);
@@ -673,10 +632,6 @@ describe("build", () => {
     expect(g.notes[g.live[1] + "_sp"]).toBe("台本。[short pause]");
     expect(g.sent.some((rs) => rs.some((r) => "createSlide" in r))).toBe(false); // ページは作り直さない
     expect(g.live.length).toBe(3);
-    g.clear();
-    g.toLegacy(nd);
-    await run(g, nd);
-    expect(g.sent).toEqual([]); // 前の ID のページも残す
     const gd = deckOf((x) => { make("別のリード")(x); x.slides.unshift(x.slides.splice(1, 1)[0]!); }); // 2 枚目を先頭に（1 枚目の扱いとリンク先が変わる）
     await run(g, gd);
     const [, hg] = pagesOf(gd, resolvedReqs(gd));
@@ -704,13 +659,6 @@ describe("build", () => {
     const link = g.sent.flat().find((r) => r.updateTextStyle?.style?.link)!.updateTextStyle.style.link;
     expect(g.live[0]).not.toBe(first!);
     expect(link).toEqual({ pageObjectId: g.live[1] }); // S を作り直し、残ったページを指す
-    expect(g.live.length).toBe(2);
-    const td = deckOf(twin(2, 3));
-    await run(g, td, { force: true });
-    g.toLegacy(td);
-    first = g.live[0];
-    await run(g, deckOf(twin(1, 2))); // 前の build の ID の、中身の同じ 2 枚でも
-    expect(g.live[0]).not.toBe(first!);
     expect(g.live.length).toBe(2);
   });
 
@@ -812,14 +760,6 @@ describe("build", () => {
     await run(g, spec());
     expect(g.live[0]).not.toBe(before[0]!);
     expect(g.live.slice(1)).toEqual(before.slice(1));
-    for (const n of ["p2", "p3"]) files[n] = { title: "同じ", note: "同じノート。" }; // 前の build の ID では、リンクのハッシュに印がない: 同じ中身の 2 枚のあいだでリンク先を替えたら作り直す
-    await run(g, spec(), { force: true });
-    g.toLegacy(spec());
-    before = [...g.live];
-    linker("p2");
-    await run(g, spec());
-    expect(g.live[0]).not.toBe(before[0]!);
-    expect(g.live.slice(1)).toEqual(before.slice(1));
     // テーマのファイルは、デッキのテーマのファイルそのものだけを受け付ける
     expect(chosen(["/themes/slides/navy.json"], dk, "navy", deps)).toEqual(new Set());
     expect((await fails(async () => chosen(["/elsewhere/navy.json"], dk, "navy", deps))).message).toContain("デッキのテーマのファイルは");
@@ -834,7 +774,27 @@ describe("build", () => {
     expect(existsSync(`/tmp/slides_${PID.slice(0, 8)}/shots.json`)).toBe(false); // マスターを書いたら、次の check は全ページを取る
     const e = await fails(async () => chosen(["p2.json"], deckOf((x) => { x.page("pages.py の"); }), null, deps));
     expect(e).toBeInstanceOf(OdError);
-    expect(e.message).toContain("JSON のページのデッキだけ");
+    expect(e.message).toContain("ページに名前のあるデッキだけ");
+  });
+
+  test("旧記録だけのデッキは plan に理由を出し、force で移行するまで書かない", async () => {
+    const g = new FakeGoogle();
+    net.fetch = g.fetch;
+    const d = deckOf((x) => { x.page("原稿"); });
+    await run(g, d);
+    delete g.props[STAMP];
+    g.props.slides_py_revision = "前のリビジョン";
+    g.clear();
+    g.stamps.length = 0;
+    expect((await cmdPlan(PID, d, tools, null, null)).screen).toContain("旧形式の記録があるため、画面での修正を確かめられない");
+    await expect(run(g, d)).rejects.toThrow("旧形式の記録");
+    expect(g.sent).toEqual([]);
+    expect(g.stamps).toEqual([]);
+    await run(g, d, { force: true });
+    expect(g.props[STAMP]).toBe("rev");
+    g.clear();
+    await run(g, d);
+    expect(g.sent).toEqual([]);
   });
 
   test("画面での修正とコメントがあれば止まり、--force なら止まらない", async () => {

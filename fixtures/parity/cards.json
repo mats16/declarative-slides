@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "page",
  "title": "カードの印・角・寄せ",
  "lead": "印（アイコン・番号・ロゴ）と角（角丸・ピル・四角）と寄せを組み合わせる",

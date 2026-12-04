@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "縦横の罫線と結合したセル", "lead": "borders を grid にし、rowspan・colspan で結合する。セルごとに塗り・色・寄せを書く", "kicker": "table の結合",
  "body": [
   {"type": "table", "headerRows": 2, "borders": "grid", "widths": [1.2, 1.6, 1.6, 1.6, 1.6], "valign": "middle",

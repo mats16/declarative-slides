@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { OdError } from "@od/core/errors";
 import { loadDeck, type LoadOpts } from "./engine.ts";
-import { dumpJson, parseJson } from "./spec/json.ts";
+import { parseJson } from "./spec/json.ts";
 import { isDict, specPromoteRaw } from "./spec/schema.ts";
 import { specFiles } from "./spec/files.ts";
 import { compile } from "./compile.ts";
@@ -48,7 +48,7 @@ export async function upgradeRaw(paths: string[], o: LoadOpts, say: (s: string) 
     if (previous && previous.source !== sources[path])
       throw new OdError(`${path}: 確認中に原稿が変わったので、書き換えなかった`);
     counts.set(path, previous ? 0 : n);
-    if (!previous) targets.set(id, { path, source: sources[path]!, next: n ? dumpJson(value) + "\n" : null });
+    if (!previous) targets.set(id, { path, source: sources[path]!, next: n ? JSON.stringify(value, null, 1) + "\n" : null });
   }
   if ([...targets.values()].some((t) => t.next !== null)) {
     const virtualFiles = Object.fromEntries(Object.entries(o.files ?? {}).map(([path, value]) => [resolve(path), value]));

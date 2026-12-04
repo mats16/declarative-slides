@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "page",
  "title": "データは 1 つの場所に集め、段ごとに整えて配る",
  "lead": "もとのデータを取り込み、Bronze・Silver・Gold の段で整え、画面・機械学習・アプリに配る。権限と系譜は 1 か所で見る",

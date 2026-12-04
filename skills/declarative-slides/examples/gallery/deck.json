@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "deck",
+{"apiVersion": "slides/v1", "kind": "deck",
  "name": "JSON のページの見本",
  "theme": "navy",
  "authorNotes": ["デッキ全体の注記（どこにも組まない）。"],

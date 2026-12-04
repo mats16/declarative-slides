@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "page",
  "title": "利用者の通信は社内の道だけを通り、データは自社の口座に残る",
  "lead": "コントロールプレーンへは PrivateLink（2 の線）でつなぎ、計算は自社の VPC の中で動く",

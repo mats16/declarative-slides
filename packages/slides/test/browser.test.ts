@@ -53,7 +53,7 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
   }
   for (const compile of [web.compileDeck, compileDeck]) for (const name of ["hero", "hero-image", "1"]) {
     const theme = "/virtual/areas.json";
-    const files = { [theme]: JSON.stringify({ apiVersion: "slides/v2", kind: "theme", pageLayouts: { page: { areas: { [name]: { x: 1, y: 2, w: 4, h: 0.5 } } } } }) };
+    const files = { [theme]: JSON.stringify({ apiVersion: "slides/v1", kind: "theme", pageLayouts: { page: { areas: { [name]: { x: 1, y: 2, w: 4, h: 0.5 } } } } }) };
     const opts = { ...B, theme: "areas", themeFiles: [theme], files };
     const page = { title: "領域の場所", areas: { [name]: [{ type: "text", text: "領域", h: 1 }] } };
     const c = await compile(page, opts);
@@ -71,7 +71,7 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
   const source = "/od-source/page.json";
   for (const compile of [web.compileDeck, compileDeck]) for (const ref of ["/od-source/chapters/../page.json", "/od-source//./page.json"]) {
     const input = { name: "パスの正規化", pages: [ref] };
-    const page = { apiVersion: "slides/v2", kind: "page", title: "あ".repeat(80), body: [] };
+    const page = { apiVersion: "slides/v1", kind: "page", title: "あ".repeat(80), body: [] };
     const c = await compile(input, { ...B, files: { [source]: JSON.stringify(page) } });
     expect(c.presentation!.slides![0]).toMatchObject({ odFile: source, odPath: "" });
     expect(c.diagnostics).toMatchObject([{ file: source, path: "/title", where: `${ref}.title` }]);
@@ -82,7 +82,7 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
       expect(bad.diagnostics[0]!.where).toStartWith(ref);
       expect(bad.diagnostics[0]!.message).toStartWith(ref);
     }
-    const component = { apiVersion: "slides/v2", kind: "component", type: "text", text: "部品" };
+    const component = { apiVersion: "slides/v1", kind: "component", type: "text", text: "部品" };
     const array = await compile([ref], { ...B, files: { [source]: JSON.stringify(component) } });
     expect(array.presentation!.slides![0]).toMatchObject({ odFile: source, odPath: "" });
   }
@@ -95,7 +95,7 @@ test("symlink/.. のディスクの原稿と仮想ファイルは、実際に読
   mkdirSync(join(dir, "real/sub"), { recursive: true });
   symlinkSync(join(dir, "real/sub"), join(dir, "link"), "dir");
   const ref = `${dir}/link/../page.json`, normalized = join(dir, "page.json"), disk = join(dir, "real/page.json");
-  const page = (title: string) => ({ apiVersion: "slides/v2", kind: "page", title: title.repeat(80), body: [] });
+  const page = (title: string) => ({ apiVersion: "slides/v1", kind: "page", title: title.repeat(80), body: [] });
   writeFileSync(normalized, JSON.stringify(page("別")));
   writeFileSync(disk, JSON.stringify(page("実")));
   const input = { name: "symlink", pages: [ref] };
@@ -138,8 +138,8 @@ test("ページ・表紙・章扉の文字は各フィールドを指し、ペ�
 
 test("入れ子のデッキは、読めない場合も表示名とは別に解決済みのファイルを返す", async () => {
   const root = "chapters/intro/deck.json", file = "chapters/intro/page.json";
-  const deck = JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "入れ子", pages: ["page.json"] });
-  const page = { apiVersion: "slides/v2", kind: "page", title: "あ".repeat(80), body: [] };
+  const deck = JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "入れ子", pages: ["page.json"] });
+  const page = { apiVersion: "slides/v1", kind: "page", title: "あ".repeat(80), body: [] };
   const c = await compileDeck(root, { ...B, files: { [root]: deck, [file]: JSON.stringify(page) } });
   expect(c.presentation!.slides![0]).toMatchObject({ odFile: resolve(file), odPath: "" });
   expect(createRenderer().renderPage(c.presentation!, 0).svg).toContain(`data-od-file="${resolve(file)}"`);
@@ -155,10 +155,10 @@ test("入れ子のデッキは、読めない場合も表示名とは別に解�
 
 test("別の入れ子のデッキに同名の部品があっても、各ページの元の JSON を保つ", async () => {
   const table = { type: "table", w: 1, rows: [["同じ長いセル".repeat(8)]] };
-  const a = { apiVersion: "slides/v2", kind: "component", type: "row", items: [table] };
-  const b = { apiVersion: "slides/v2", kind: "component", ...table };
+  const a = { apiVersion: "slides/v1", kind: "component", type: "row", items: [table] };
+  const b = { apiVersion: "slides/v1", kind: "component", ...table };
   const files = Object.fromEntries([["a", a], ["b", b]].flatMap(([dir, component]) => [
-    [`${dir}/deck.json`, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: dir, pages: ["component.json"] })],
+    [`${dir}/deck.json`, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: dir, pages: ["component.json"] })],
     [`${dir}/component.json`, JSON.stringify(component)],
   ]));
   const c = await compileDeck({ name: "同名の部品", pages: ["a/deck.json", "b/deck.json"] }, { ...B, files });
@@ -211,7 +211,7 @@ test("部品のラッパーとカードの合成した文字も、展開前の J
     c.presentation!.slides!.forEach((s) => { walk(s); s.pageElements.forEach(walk); });
   }
   for (const file of ["my files/spec.json", "my files/spec（改）.json"]) {
-    const c = await compileDeck(file, { ...B, files: { [file]: JSON.stringify({ apiVersion: "slides/v2", kind: "component", ...component }) } });
+    const c = await compileDeck(file, { ...B, files: { [file]: JSON.stringify({ apiVersion: "slides/v1", kind: "component", ...component }) } });
     expect(c.presentation!.slides![0]).toMatchObject({ odFile: resolve(file), odPath: "" });
     expect(find(c.presentation!.slides![0]!.pageElements, "")).toBeDefined();
   }
@@ -223,7 +223,7 @@ test("組めない部品の診断も、合成した body でなく元の JSON �
   expect(direct.diagnostics).toMatchObject([{ rule: "json/spec", path: "" }]);
   const array = await compileDeck([{ title: "先のページ", body: [] }, bad], B);
   expect(array.diagnostics).toMatchObject([{ rule: "json/spec", path: "/1" }]);
-  const file = await compileDeck("bad.json", { ...B, files: { "bad.json": JSON.stringify({ apiVersion: "slides/v2", kind: "component", ...bad }) } });
+  const file = await compileDeck("bad.json", { ...B, files: { "bad.json": JSON.stringify({ apiVersion: "slides/v1", kind: "component", ...bad }) } });
   expect(file.diagnostics).toMatchObject([{ rule: "json/spec", file: resolve("bad.json"), path: "" }]);
   const card = await compileDeck({ type: "card", items: "配列でない" }, B);
   expect(card.diagnostics).toMatchObject([{ rule: "json/spec", path: "/items" }]);

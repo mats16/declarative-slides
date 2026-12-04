@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "theme",
  "description": "白地に暖かい灰色のパネルと赤のアクセントを使う比較用テーマ。表紙・扉は三角の装飾または区切り線を持つ。",
  "font": "Noto Sans JP",

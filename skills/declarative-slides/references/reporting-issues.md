@@ -51,7 +51,7 @@ Write the draft in a file (`issue.md`), in this shape:
 
 Reproduction:
 ```json
-{"apiVersion": "slides/v2", "kind": "page", …}
+{"apiVersion": "slides/v1", "kind": "page", …}
 ```
 Command: `dslides render deck.json --copyright "© Example" --out render`
 

@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "形と塗りと枠線", "lead": "text の shape・fill・line・dash・weight・radius を 1 つずつ変える", "kicker": "text の形",
  "body": [
   {"type": "row", "gap": 0.2, "items": [

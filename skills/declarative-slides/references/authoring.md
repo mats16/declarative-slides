@@ -23,8 +23,8 @@ Print every key with `dslides schema --brief` (quick reference) or `dslides sche
 | `page` | One page. `type` picks the page type (omit it for a body page) |
 | `component` | A file with a single component. Use it to try rendering one component |
 
-- Start every file with `"apiVersion": "slides/v2"`. `slides/v1` files (colors written as `NAVY`, `RED`) no longer load.
-- For completion in an editor, save `dslides schema > slides-v2.schema.json` and add `"$schema": "./slides-v2.schema.json"` at the top of a file. dslides ignores `$schema` when it builds.
+- Start every file with `"apiVersion": "slides/v1"`. `slides/v1` files (colors written as `NAVY`, `RED`) no longer load.
+- For completion in an editor, save `dslides schema > slides-v1.schema.json` and add `"$schema": "./slides-v1.schema.json"` at the top of a file. dslides ignores `$schema` when it builds.
 - Keys are camelCase (`fontSize`, `borderColor`) and choice values are kebab-case (`round-rectangle`). Colors are role names (`ACCENT`).
 
 `dslides upgrade <file>…` promotes supported `raw` arguments only after compiling the original and proposed files and confirming identical requests and image references. If compilation fails or the output changes (for example, promoting a card fill would remove its default border), the command stops without saving any input file. Supply the same `--theme-file`, `--assets`, and `--template` options used to build the material. If a symlink followed by `..` makes path normalization select a different file, the command refuses the path and reports the actual file to use.
@@ -131,7 +131,7 @@ The messages in the first column are what the CLI prints (in Japanese).
 
 | Symptom | Fix |
 |---|---|
-| Stops with `apiVersion がない` | Start every file with `"apiVersion": "slides/v2"` and `kind` |
+| Stops with `apiVersion がない` | Start every file with `"apiVersion": "slides/v1"` and `kind` |
 | Stops with `知らないキー foo（近いもの: …。書けるもの: …）` | Use the suggested key or one from the list. Each component allows different keys (`row` does not take `h`, etc.) |
 | Stops with `size: fontSize に変わった` | A key from an older version. Write the new name it gives |
 | `色 "NAVY" は書けない（古い名前。INVERSE と書く）` | An old color name or a 6-digit value was written. Use the name it suggests |

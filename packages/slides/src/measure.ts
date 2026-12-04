@@ -1,4 +1,4 @@
-// 部品の高さと幅の見込み（build_slides.py の all_bold・num_w・card_*・table_*・band_h・cols・spec_text_h・first_pt を写した）。Deck と SpecPage が使う。
+// 部品の高さと幅の見込み。Deck と SpecPage が使う。
 import { OdError } from "@od/core/errors";
 import { chars, strip, sum } from "@od/core/py";
 import { emWidth, estLines, runLines, type Part, type Parts } from "@od/core/text";

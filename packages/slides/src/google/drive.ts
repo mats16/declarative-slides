@@ -1,4 +1,4 @@
-// Drive と、手元の画像を Slides API が読める URL にする部品（gapi.py の file_id・folder_id・upload・delete・trash・guard・stamp・slide_ids・carry）。
+// Drive と、手元の画像を Slides API が読める URL にする部品。
 import PptxGenJS from "pptxgenjs";
 import { svgToPng } from "../raster.ts";
 import { randomUUID } from "node:crypto";
@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { OdError } from "@od/core/errors";
 import { DRIVE, GSLIDES, PPTX, SLIDES, UPLOAD, request } from "./request.ts";
 import { net } from "./net.ts";
-import { pyJsonDumps } from "./pyjson.ts";
 
 /** Google Slides・Docs の URL か ID。 */
 export const fileId = (s: string): string => /\/d\/([\w-]+)/.exec(s)?.[1] ?? s;
@@ -27,7 +26,7 @@ export function upload(data: Uint8Array, mime: string, o: { name?: string; paren
   const q = `supportsAllDrives=true&fields=${o.fields ?? "id"}`;
   if (o.fid) return request("PATCH", `${UPLOAD}/${o.fid}?uploadType=media&${q}`, undefined, { raw: data, ctype: mime });
   const b = randomUUID().replaceAll("-", "");
-  const meta = pyJsonDumps({ name: o.name ?? null, ...(o.parent ? { parents: [o.parent] } : {}), ...(o.convert ? { mimeType: o.convert } : {}) }); // parent を省くと My Drive の直下
+  const meta = JSON.stringify({ name: o.name ?? null, ...(o.parent ? { parents: [o.parent] } : {}), ...(o.convert ? { mimeType: o.convert } : {}) }); // parent を省くと My Drive の直下
   const body = concat(bytes(`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: ${mime}\r\n\r\n`), data, bytes(`\r\n--${b}--`));
   return request("POST", `${UPLOAD}?uploadType=multipart&${q}`, undefined, { raw: body, ctype: `multipart/related; boundary=${b}` });
 }
@@ -54,6 +53,9 @@ async function listComments(fid: string): Promise<any[]> {
   return comments;
 }
 
+// 旧形式の指紋は比べず、移行前に原稿への反映と --force を求める。
+const PREVIOUS_STAMPS: Record<string, string> = { dslides_slide_revision: "slides_py_revision", dslides_doc_body: "docs_py_body" };
+
 /** 前に組んだあとに画面で直されていたら（rev が key に残したリビジョンと違う）、または未解決のコメントがあれば、止める（OdError）。
  * 組み直すと画面での修正は消え、コメントは付け先を失う。src は直しを入れる先。stop=false なら止めずに理由の並びを返す（plan）。
  * rev は値か、引数のない関数（リビジョンの取得を、ほかの 2 つの読み取りと並べる）。workspace を渡すと、見張りの知らせ（.desk/comments.json の notice）を数えない。 */
@@ -65,14 +67,16 @@ export async function guard(fid: string, rev: string | null | (() => Promise<str
     request("GET", `${DRIVE}/files/${fid}?supportsAllDrives=true&fields=appProperties`),
     listComments(fid)]);
   const last = props.appProperties?.[key];
+  const previous = PREVIOUS_STAMPS[key];
+  const migration = last == null && previous !== undefined && props.appProperties?.[previous] != null;
   const comments = listed.filter((c) => !c.resolved && !c.deleted && !notice.has(c.id));
   const cut = (s: string, n: number) => Array.from(s).slice(0, n).join("");
   for (const c of comments.slice(0, 5)) net.err(`コメント: 「${cut(c.quotedFileContent?.value ?? "", 30)}」に「${cut(c.content ?? "", 60)}」`); // どの文に付いた、どんなコメントか
-  const why = [...(last && last !== r ? ["前に組んだあとに画面で直されている"] : []), ...(comments.length ? [`未解決のコメントが ${comments.length} 件ある`] : [])];
+  const why = [...(migration ? ["旧形式の記録があるため、画面での修正を確かめられない"] : []), ...(last && last !== r ? ["前に組んだあとに画面で直されている"] : []), ...(comments.length ? [`未解決のコメントが ${comments.length} 件ある`] : [])];
   if (why.length && !stop) return why;
   if (why.length) {
     throw new OdError("組み直すと、画面での修正が消え、コメントは付け先を失う: " + why.join("、")
-      + `。直しとコメントへの対応を ${src} に入れてから、--force を付けて組み直す（コメントを全部見るのは deck-workflow の comments.py）`);
+      + `。直しとコメントへの対応を ${src} に入れてから、--force を付けて組み直す`);
   }
   return null;
 }

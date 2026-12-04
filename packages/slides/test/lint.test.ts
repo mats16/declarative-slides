@@ -1,6 +1,5 @@
-// lint（#7）。Python の lint.py の指摘（fixtures/lint/python。tools/export_lint.py が書く）と、移した規則ごとに同じページで出るかを見る。
-// 指摘の文は dslides の JSON での直し方を書くので、Python とは比べない。
-// 見本は正常（fixtures/python/<テーマ>/local.json）と異常（fixtures/lint/cases.json・chapters.json）。TS は字幅の見積もり（metrics なし）で比べる。
+// lint（#7）。規則ごとに指摘のページを期待値（fixtures/lint/expected。OD_WRITE_FIXTURES=1 で書き直す）と比べる。
+// 見本は正常（fixtures/python/<テーマ>/local.json）と異常（fixtures/lint/cases.json・chapters.json）。字幅の見積もり（metrics なし）で見る。
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,7 +18,8 @@ import { pagesOf, resolveBuild } from "../src/google/build.ts";
 import { pageKey } from "../src/google/notes.ts";
 import { loadDeck, presentationOf } from "../src/engine.ts";
 import { toHtml } from "../src/html.ts";
-import { lint, locate, RULES, type Diagnostic, type Rule } from "../src/lint.ts";
+import { lint, locate, RULES, type Diagnostic } from "../src/lint.ts";
+import { matchFx } from "./fixtures.ts";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
 const read = (f: string) => JSON.parse(readFileSync(join(ROOT, f), "utf8"));
@@ -41,29 +41,19 @@ test("保存済みの目印の等幅書体が許可リストになくても調�
   }
 });
 
-/** Python の指摘の頭（「p3: 」「p3 の見出し: 」「p1 が」）のページ。デッキ全体の指摘は 0 */
-const pyPage = (h: string) => Number(/^p(\d+)(?=[: ])/u.exec(h)?.[1] ?? 0);
-/** Python の誤りで、TS では出さない指摘。Python は <br> を消して前後の行をつないで見るので、行をまたいで和欧の間の空きがないと出す */
-const PY_ONLY = new Set(["p11: 「取り込み1 日 1 回」"]);
-
-describe("Python の lint.py と同じページで指摘する", () => {
+describe("見本ごとに、規則ごとの指摘のページが期待値（fixtures/lint/expected）と同じ", () => {
   for (const [name, file] of FIXTURES)
     test(name, async () => {
-      const py = read(`fixtures/lint/python/${name}.json`);
       const ds = await lint(read(file), { copyright: "© Example" });
-      for (const [id, r] of Object.entries(RULES) as [string, Rule][]) {
-        if (!r.python) continue;
-        expect([id, ds.filter((d) => d.rule === id).map((d) => d.page)]).toEqual([id, (py.hits[r.python] ?? []).filter((h: string) => !PY_ONLY.has(h)).map(pyPage)]);
-      }
-      // コントラスト: Python はデッキ全体で色の組ごとに数える
-      const pairs = new Map<string, number>();
+      const pages = Object.fromEntries(Object.keys(RULES).map((id) => [id, ds.filter((d) => d.rule === id && id !== "layout/contrast").map((d) => d.page)]).filter(([, ps]) => ps.length));
+      // コントラストは、デッキ全体で色の組ごとに数える
+      const contrast: Record<string, number> = {};
       for (const d of ds.filter((d) => d.rule === "layout/contrast")) {
         const m = /(\w{6}) \/ (\w{6}) {2}[\d.]+（基準 ([\d.]+)） {2}(\d+) か所/u.exec(d.message)!;
         const k = `${m[1]} ${m[2]} ${m[3]}`;
-        pairs.set(k, (pairs.get(k) ?? 0) + Number(m[4]));
+        contrast[k] = (contrast[k] ?? 0) + Number(m[4]);
       }
-      expect(Object.fromEntries(pairs)).toEqual(Object.fromEntries(py.contrast.map(([fg, bg, need, n]: [string, string, number, number]) => [`${fg} ${bg} ${need}`, n])));
-      expect(ds.some((d) => d.severity === "error")).toBe(py.hard > 0);
+      matchFx(`lint/expected/${name}.json`, { pages, contrast, error: ds.some((d) => d.severity === "error") });
     });
 
   test("指摘の文は、何が問題かを先に言い、Python 版の前提（濃紺の地・ai-desktools の決まりの ID）を書かない", async () => {
@@ -76,11 +66,7 @@ describe("Python の lint.py と同じページで指摘する", () => {
     expect(ds.find((d) => d.rule === "json/font")?.message).not.toContain("raw");
   });
 
-  test("TS にしかない配置の規則は、正常な見本では出ず、異常の見本で出る", async () => {
-    for (const t of ["navy", "white", "blue"]) {
-      const ds = await lint(read(`fixtures/python/${t}/local.json`), { copyright: "© Example" });
-      expect(ds.filter((d) => !(RULES[d.rule] as Rule).python && d.rule !== "layout/contrast")).toEqual([]);
-    }
+  test("はみ出しの規則は、異常の見本で出る", async () => {
     const ds = await lint(read("fixtures/lint/cases.json"));
     expect(ds.filter((d) => d.rule === "layout/off-page" || d.rule === "layout/text-overflow").map((d) => [d.rule, d.page])).toEqual([["layout/text-overflow", 10], ["layout/off-page", 10]]);
   });
@@ -88,7 +74,7 @@ describe("Python の lint.py と同じページで指摘する", () => {
 
 test("出典のリンクは指摘された本文に付けるか、本文から source に移すと解消する", async () => {
   const check = async (text: string | null, source = "") => {
-    const l = await loadDeck({ apiVersion: "slides/v2", kind: "page", title: "資料", source,
+    const l = await loadDeck({ apiVersion: "slides/v1", kind: "page", title: "資料", source,
       body: text ? [{ type: "text", text }] : [] }, OPTS);
     return locate((await lint(presentationOf(l))).filter((d) => d.rule === "json/source-link"), l.deck);
   };
@@ -104,8 +90,8 @@ test("出典のリンクは指摘された本文に付けるか、本文から s
 test("フッターの社外秘表示はデッキ名の末尾と著作権表示の両方を案内する", async () => {
   const check = async (name: string, copyright = "© Example") => {
     const file = join(ROOT, "lint-footer.json");
-    const l = await loadDeck({ apiVersion: "slides/v2", kind: "deck", name, pages: [file] }, {
-      ...OPTS, copyright, files: { [file]: JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "資料", body: [] }) },
+    const l = await loadDeck({ apiVersion: "slides/v1", kind: "deck", name, pages: [file] }, {
+      ...OPTS, copyright, files: { [file]: JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "資料", body: [] }) },
     });
     return (await lint(presentationOf(l))).filter((d) => d.rule === "json/confidential");
   };
@@ -131,9 +117,9 @@ describe("元の JSON の場所と、CLI と viewer の同じデータ", () => {
     expect(ds.filter((d) => d.page === 17).map((d) => [d.rule, d.where])).toEqual([["json/no-source", "bars_max.json.body[0]"]]); // 文から（ページの指摘には図形がない）
     const dir = mkdtempSync(join(tmpdir(), "odo_locate_"));
     try {
-      writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "見出しの文",
+      writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "見出しの文",
         body: ["**取り込み**<br>1 日 1 回", "取り込み1 日 1 回", "（<br>補足）", "補足<br>、続き", "（ 補足）", "補足 、続き"].map((text) => ({ type: "text", text })) }));
-      writeFileSync(join(dir, "deck.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "例", pages: ["p.json"] }));
+      writeFileSync(join(dir, "deck.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "例", pages: ["p.json"] }));
       const m = await loadDeck(join(dir, "deck.json"), OPTS);
       const es = locate(await lint(presentationOf(m), { copyright: "© Example" }), m.deck);
       // 図形の ID から引く。<br> の前後は別の行なので、和欧の間の空きを見ない
@@ -167,7 +153,7 @@ test("Google の層: 画面で足したページと要素、直した文字、bu
   g.slides[4].slideProperties.layoutObjectId = "Lx";
   for (const m of g.masters) for (const e of m.pageElements ?? []) delete e.description;
   for (const x of g.layouts) for (const e of x.pageElements ?? []) delete e.description;
-  const ds = (await lint(g, { copyright: "© Example", local: { deck: local, hashes: Object.fromEntries(l.deck.slides.map((s) => [s, [h[s]!]])) } })).filter((d) => d.layer === "google");
+  const ds = (await lint(g, { copyright: "© Example", local: { deck: local, hashes: Object.fromEntries(l.deck.slides.map((s) => [s, h[s]!])) } })).filter((d) => d.layer === "google");
   expect(ds.map((d) => [d.rule, d.page])).toEqual([
     ["google/theme-mark", 0], ["google/added-element", 3], ["google/placeholder", 3], ["google/edited-text", 3], ["google/layout", 5], ["google/added-page", 23],
   ]);
@@ -216,7 +202,7 @@ test("後のページの部品が増えても、前のページのフッター�
   google.slides.forEach((s: { objectId: string }) => { s.objectId += `h${oldHashes[s.objectId]}`; });
   const footer = google.slides[0].pageElements.find((e: any) => JSON.stringify(e.shape?.text ?? {}).includes("© Example"));
   footer.shape.text.textElements.find((t: any) => t.textRun).textRun.content = "画面で変えた著作権\n";
-  const opts = { local: { deck: local, hashes: Object.fromEntries(current.deck.slides.map((s) => [s, [hashes[s]!]])) } };
+  const opts = { local: { deck: local, hashes: Object.fromEntries(current.deck.slides.map((s) => [s, hashes[s]!])) } };
   const edits = (await lint(google, opts)).filter((d) => d.rule === "google/edited-text");
   expect(edits.map((d) => [d.page, d.objectId])).toEqual([[1, footer.objectId]]);
   // 同じ形が複数あれば、曖昧な対応で別の文字と比べない。
@@ -249,21 +235,21 @@ test("CLI の Google lint は保存先のテーマ・レイアウトで照合し
   try {
     const file = join(dir, "deck.json"), fonts = join(ROOT, "tmp/fonts");
     await fetchFonts(fonts);
-    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
+    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
     for (const [name, title, text] of [["first", "前のページ", "元の本文"], ["second", "後のページ", "別の本文"]])
-      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v2", kind: "page", type: "page", title, body: [{ type: "text", text }] }));
-    for (const [theme, legacy] of [["blue", false], ["navy", true]] as const) {
+      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v1", kind: "page", type: "page", title, body: [{ type: "text", text }] }));
+    for (const theme of ["blue", "navy"] as const) {
       const l = await loadDeck(file, { ...OPTS, theme, run: "saved" });
       const target = structuredClone(l.pages);
       const blank = target.layouts.find((x: any) => x.layoutProperties.displayName === "Content E - Blank");
       expect(blank).toBeDefined();
       blank.objectId = "copied_blank";
       const { reqs } = resolveBuild(l.deck as never, deckThemeTools, target, [theme, loadTheme(theme)!]);
-      const [, hashes, , withNotes] = pagesOf(l.deck as never, reqs);
+      const [, hashes] = pagesOf(l.deck as never, reqs);
       const [, localHashes] = pagesOf(l.deck as never, l.requests as never);
       expect(hashes[l.deck.slides[0]!]).not.toBe(localHashes[l.deck.slides[0]!]);
       const google = presentationOf({ ...l, pages: target, requests: reqs });
-      google.slides.forEach((s: any) => { s.objectId += `h${(legacy ? withNotes : hashes)[s.objectId]}`; });
+      google.slides.forEach((s: any) => { s.objectId += `h${hashes[s.objectId]}`; });
       const changed = google.slides[0].pageElements.find((e: any) => l.deck.specLocs[e.objectId] === "first.json.body[0]");
       expect(changed).toBeDefined();
       changed.shape.text.textElements.find((t: any) => t.textRun).textRun.content = "要確認 全面的に書き換えた文章\n";
@@ -314,16 +300,15 @@ test("同じ中身でもファイル名キーで元ページを区別し、一�
   const dir = mkdtempSync(join(tmpdir(), "od-lint-identity-"));
   try {
     const file = join(dir, "deck.json");
-    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
+    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
     for (const name of ["first", "second"])
-      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v2", kind: "page", type: "blank", footer: false, body: [{ type: "text", text: "同じ本文" }] }));
+      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v1", kind: "page", type: "blank", footer: false, body: [{ type: "text", text: "同じ本文" }] }));
     const l = await loadDeck(file, { ...OPTS, run: "same" }), local = presentationOf(l);
-    const [, hashes, , withNotes] = pagesOf(l.deck as never, l.requests as never);
+    const [, hashes] = pagesOf(l.deck as never, l.requests as never);
     const [first, second] = l.deck.slides as [string, string];
     expect(hashes[first]).toBe(hashes[second]);
-    expect(withNotes[first]).toBe(withNotes[second]);
-    const opts = { local: { deck: local, hashes: Object.fromEntries(l.deck.slides.map((s) => [s, [hashes[s]!, withNotes[s]!, hashes[s]!]])), pageNames: l.deck.pageNames } };
-    for (const hash of [hashes[first], withNotes[first]]) {
+    const opts = { local: { deck: local, hashes: Object.fromEntries(l.deck.slides.map((s) => [s, hashes[s]!])), pageNames: l.deck.pageNames } };
+    for (const hash of [hashes[first]]) {
       const g = structuredClone(local);
       const changed = g.slides[0].pageElements.find((e: any) => l.deck.specLocs[e.objectId] === "first.json.body[0]");
       changed.shape.text.textElements.find((t: any) => t.textRun).textRun.content = "要確認 全面置換\n";

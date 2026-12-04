@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "page",
  "title": "矢印の番号・札・U 字の深さを自動でよける",
  "lead": "線の真ん中が交わる・札が部品にかかる・U 字の底が部品にかかる場面。番号と札は空いた点へ動き、U 字は部品の下を回る",

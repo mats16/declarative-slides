@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "theme",
  "description": "版面（pageLayouts）とフッター（footer）の見本のテーマ（docs/slides-layouts.md）。色は navy のまま、本文のページのタイトルを上げて本文を広げ、表紙と扉の右に画像の領域を置く",
  "footer": {

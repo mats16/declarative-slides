@@ -6,7 +6,7 @@
 
 ```
 design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJson）  →  scene（scene.ts）  →  encoder（svg.ts）
-        └─ Google への要求（Python と同じ）                                        行・ベースライン・字の書体と幅      SVG
+        └─ Google への要求                                                      行・ベースライン・字の書体と幅      SVG
 ```
 
 - design: JSON のページを配置し、Google への要求と、それを presentations.get の形にしたもの（`presentationOf`）を作る。要素の位置・大きさ、和文の文節で入れる改行（`\v`）、矢印の札の置き場所などはここで決まり、Google と手元の両方が同じ値を使う。
@@ -15,7 +15,7 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 
 決めたこと:
 
-- Google への要求は変えない（Python と同じ出力。AGENTS.md）。Google は要求の改行（`\v`）のほかを自分で折り返すので、scene は Google と同じ字幅（Google Fonts の同じ書体）と同じ折り返しの決まりで行を決め、Google と同じ行にする。すべての行を明示の改行で送る形は、Python との一致を外すので取らない。
+- 手元の描画のために Google への要求は変えない。Google は要求の改行（`\v`）のほかを自分で折り返すので、scene は Google と同じ字幅（Google Fonts の同じ書体）と同じ折り返しの決まりで行を決め、Google と同じ行にする。すべての行を明示の改行で送る形は、今は取らない（2026-12-04 から Python との一致は理由にしない。取るなら、組んであるデッキが次の build で全ページを作り直すことになる）。
 - デザインの選び方は今のテーマの選び方（`deck.json` の `theme`、テンプレートの目印）のまま。デッキに `design` の ID は足さず、schema も変えない。scene は内部の型で、JSON に書かない。デザインを足すときは、design の層が presentations.get の形を作れば、形式ごとの描画は書かなくてよい。
 
 ## 書体

@@ -1,4 +1,4 @@
-// Google の代わり（fetch を差し替える）。読み取りに返す形は tools/export_docs.py の fake_api と同じ決め方。
+// Google の代わり（fetch を差し替える）。
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -58,7 +58,7 @@ export function fakeApi(o: { images?: number; get?: (url: string) => unknown; be
 
 export const MM_PX = Math.round((80 / 25.4) * 96 * MERMAID_SCALE); // 仮の mermaid の図の幅（画素）。80 mm
 
-/** 描かずに、幅 px の仮の PNG を base の mermaid/ に置く（export_docs.py の fake_mermaid と同じ名前）。 */
+/** 描かずに、幅 px の仮の PNG を base の mermaid/ に置く。 */
 export const fakeMermaid = (base: string, px = MM_PX) => (code: string): string => {
   const p = join(MERMAID_DIR, createHash("sha1").update(code, "utf8").digest("hex").slice(0, 12) + ".png");
   mkdirSync(join(base, MERMAID_DIR), { recursive: true });

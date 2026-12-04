@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "番号・数字・並び", "lead": "num の 4 つの大きさと 2 つの形、stat の組み方、list の印を並べる", "kicker": "num・stat・list",
  "body": [
   {"type": "row", "widths": [1, 1], "items": [

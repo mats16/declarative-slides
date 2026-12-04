@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "kicker": "比べる", "title": "今とこれからの違い",
  "body": [
   {"type": "table", "widths": [1, 2, 2], "headerColumn": true,

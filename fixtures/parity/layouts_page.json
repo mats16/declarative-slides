@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page", "type": "page",
+{"apiVersion": "slides/v1", "kind": "page", "type": "page",
  "kicker": "版面の上書き", "title": "タイトルを上げて、本文の領域を広げる", "lead": "テーマの pageLayouts.page で title と body の上端を上げた。出典と結論バンドの位置は版面から決まる。",
  "body": [{"type": "row", "items": [
    {"type": "card", "head": "タイトル", "text": "キッカーの上端 0.3 in（組み込みは 0.4 in）"},

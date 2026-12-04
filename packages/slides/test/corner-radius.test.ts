@@ -17,7 +17,7 @@ const theme = (radius: unknown): string => {
   return f;
 };
 const opts = (radius?: unknown) => ({ copyright: "c", run: "r0", ...(radius === undefined ? {} : { theme: "rounded", themeFiles: [theme(radius)] }) });
-const page = (el: Record<string, unknown>, radius?: unknown) => loadDeck([{ apiVersion: "slides/v2", kind: "page", title: "t", body: [el] }], opts(radius));
+const page = (el: Record<string, unknown>, radius?: unknown) => loadDeck([{ apiVersion: "slides/v1", kind: "page", title: "t", body: [el] }], opts(radius));
 /** 正円の直径（in）。角丸は隅の円と十字の四角で組むので、円の直径が半径の 2 倍（枠線の内側の塗りは線の太さだけ小さい） */
 const circles = async (el: Record<string, unknown>, radius?: unknown) =>
   ((await page(el, radius)).requests as any[]).filter((r) => r.createShape?.shapeType === "ELLIPSE")
@@ -43,7 +43,7 @@ test("cornerRadius は 0 以上の数だけ", async () => {
 });
 
 test("cornerRadius はデッキの目印に残り、テーマのファイルがなくても同じ要求で組む", async () => {
-  const el = [{ apiVersion: "slides/v2", kind: "page", title: "t", body: [{ type: "card", head: "h", text: "b" }] }];
+  const el = [{ apiVersion: "slides/v1", kind: "page", title: "t", body: [{ type: "card", head: "h", text: "b" }] }];
   const o = { copyright: "c", run: "r0", theme: "rounded" };
   const byFile = await loadDeck(el, { ...o, themeFiles: [theme(0.25)] });
   const byDeck = await loadDeck(el, { ...o, deck: themePages("rounded", readTheme(theme(0.25))) });

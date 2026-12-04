@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { CARD_EDGE_W, EMU } from "../src/consts.ts";
 import { loadDeck } from "../src/engine.ts";
 
-const page = (el: Record<string, unknown>) => loadDeck([{ apiVersion: "slides/v2", kind: "page", type: "page", title: "t", body: [el] }], { copyright: "c", run: "r0" });
+const page = (el: Record<string, unknown>) => loadDeck([{ apiVersion: "slides/v1", kind: "page", type: "page", title: "t", body: [el] }], { copyright: "c", run: "r0" });
 const load = (card: Record<string, unknown>) => page({ type: "card", head: "h", text: "b", ...card });
 /** 図形の [x, y, w, h]（in）と塗り。 */
 const shapes = async (card: Record<string, unknown>, el = false) => {

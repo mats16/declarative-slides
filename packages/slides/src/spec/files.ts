@@ -1,4 +1,4 @@
-// JSON のページのファイルを読んで、ページごとに Deck を呼ぶ（build_slides.py の spec_files・spec_page・spec_where と Deck.spec を写した）。
+// JSON のページのファイルを読んで、ページごとに Deck を呼ぶ。
 import { basename, cwd, dirname, isAbsolute, join, relative } from "#host";
 import { OdError } from "@od/core/errors";
 import { chars } from "@od/core/py";
@@ -11,8 +11,8 @@ import { specColor, specMd, specPlain } from "./md.ts";
 import { SpecPage } from "./page.ts";
 import { JsonError, parseJson } from "./json.ts";
 import { FileInputError, textSource } from "../read.ts";
-import { asciiDigits, copyFloats, fixed, PY_SPACE, pyRepr, pyStr } from "./py.ts";
-import { fromV2 } from "./v2.ts";
+import { asciiDigits, fixed, PY_SPACE, show, showText } from "./py.ts";
+import { fromRoleColors } from "./colors.ts";
 import { has, isDict, SPEC_DECK, SPEC_EL, SPEC_PAGE, specCheck, type Obj } from "./schema.ts";
 
 export type SpecSources = Record<string, { json: Obj; component: boolean; file?: string }>;
@@ -24,7 +24,7 @@ export class SpecSourceError extends OdError {
   }
 }
 
-/** spec_page が Deck に求めるもの。メソッドは Python のキーワード引数を 1 つの dict で受ける（getattr(d, kind)(**kw)）。 */
+/** spec_page が Deck に求めるもの。メソッドは引数を 1 つの dict で受ける（解いた形の els の call と同じ）。 */
 export interface SpecDeck {
   slides: string[];
   /** JSON のページのファイル名（拡張子なし）→ ページの ID */
@@ -84,11 +84,10 @@ const stem = (p: string): string => {
   return i > 0 && i < n.length - 1 ? n.slice(0, i) : n;
 };
 
-/** Python の OSError の文（読めないファイル）。 */
+/** 読めないファイルの理由。 */
 function osError(e: NodeJS.ErrnoException, path: string): string {
-  const errno: Record<string, [number, string]> = { ENOENT: [2, "No such file or directory"], EACCES: [13, "Permission denied"], EISDIR: [21, "Is a directory"] };
-  const m = e.code ? errno[e.code] : undefined;
-  return m ? `[Errno ${m[0]}] ${m[1]}: ${pyRepr(path)}` : e.message;
+  const why: Record<string, string> = { ENOENT: "ファイルがない", EACCES: "読む権限がない", EISDIR: "フォルダでファイルではない" };
+  return e.code && why[e.code] ? `${why[e.code]}: ${path}` : e.message;
 }
 
 /** src（ファイルのパス、dict、そのどちらかの並び）から (ページ, 画像のパスの起点, 場所, 名前) を順に出す。 */
@@ -130,17 +129,17 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
     const v = src.apiVersion ?? null;
     if (v !== API_VERSION)
       throw new OdError(`${where}: ` + (v === null ? `apiVersion がない（頭に "apiVersion": "${API_VERSION}" を書く）`
-        : `apiVersion ${pyRepr(v)} は読めない（dslides が読むのは ${API_VERSION}）`));
+        : `apiVersion ${show(v)} は読めない（dslides が読むのは ${API_VERSION}）`));
     kind = src.kind ?? null;
-    if (!(KINDS as readonly unknown[]).includes(kind)) throw new OdError(`${where}: kind ${pyRepr(kind)} はない（${KINDS.join("・")}）`);
+    if (!(KINDS as readonly unknown[]).includes(kind)) throw new OdError(`${where}: kind ${show(kind)} はない（${KINDS.join("・")}）`);
   } else kind = has(src, "pages") ? "deck" : has(SPEC_EL, src.type) ? "component" : "page";
-  let body: Obj = copyFloats(src, Object.fromEntries(Object.entries(src).filter(([k]) => k !== "apiVersion" && k !== "kind" && k !== "$schema")));
-  body = fromV2(body, where); // 中では v1 の色の名前で解く
+  let body: Obj = Object.fromEntries(Object.entries(src).filter(([k]) => k !== "apiVersion" && k !== "kind" && k !== "$schema"));
+  body = fromRoleColors(body, where); // 中では 内部の色の名前で解く
   if (kind === "deck") {
     specCheck(body, SPEC_DECK, `${where}（deck）`);
     for (const p of body.pages as string[]) yield* specFiles(p, base, p, false, read, source);
   } else if (kind === "theme")
-    throw new OdError(`${where}: テーマのファイルはページに並べない（deck.json の theme に名前を書く。テーマのファイルだけを見るなら build_slides.py lint <ファイル>）`);
+    throw new OdError(`${where}: テーマのファイルはページに並べない（deck.json の theme に名前を書く。テーマのファイルは --theme-file で渡す）`);
   else if (kind === "component") yield [{ type: "blank", body: [body] }, base, where, null]; // 部品 1 つだけのファイルは、型のないページに置く
   else yield [body, base, where, file ? stem(where) : null];
 }
@@ -180,7 +179,7 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
   if (kind === "slide") throw new OdError(`${loc}: type slide は blank に変わった`);
   const old = isDict(p) ? PAGE_OLD.find(([k, kinds]) => kinds.includes(kind as string) && has(p, k)) : undefined;
   if (old) throw new OdError(`${loc}（${kind}）.${old[0]}: ${old[2]} に変わった`);
-  if (!has(SPEC_PAGE, kind)) throw new OdError(`${loc}: type「${pyStr(kind)}」はない（ページは ${Object.keys(SPEC_PAGE).join("・")}、部品は ${Object.keys(SPEC_EL).join("・")}）`);
+  if (!has(SPEC_PAGE, kind)) throw new OdError(`${loc}: type「${showText(kind)}」はない（ページは ${Object.keys(SPEC_PAGE).join("・")}、部品は ${Object.keys(SPEC_EL).join("・")}）`);
   specCheck(p, SPEC_PAGE[kind]!, `${loc}（${kind}）`);
   const kw: Obj = Object.fromEntries(Object.entries(p).filter(([k]) => !["type", "body", "takeaway", "source", "speakerNotes", "authorNotes", "areas"].includes(k))
     .map(([k, v]) => [PAGE_ARGS[k] ?? k, k === "backgroundColor" ? specColor(v) : v]));
@@ -259,7 +258,7 @@ function flowAreas(sp: SpecPage, p: Obj, lay: PageLayout, kind: string, loc: str
   for (const [n, items] of Object.entries(p.areas as Record<string, Obj[]>)) {
     const a = lay.areas[n];
     if (!a) throw new OdError(`${loc}.areas.${n}: 版面（${name}）に領域 ${n} がない（${have.length ? `ある領域: ${have.join("・")}` : "この版面に領域はない。テーマの pageLayouts で areas を書くか、image-left などの版面を選ぶ"}）`);
-    const fill = items.map((e) => (isDict(e) && e.type === "image" && !has(e, "w") && !has(e, "h") ? copyFloats(e, { ...e, h: a.h }) : e));
+    const fill = items.map((e) => (isDict(e) && e.type === "image" && !has(e, "w") && !has(e, "h") ? { ...e, h: a.h } : e));
     out[n] = [sp.flow(fill, a.x, a.y, a.w, GAP_BODY, `${loc}.areas.${n}`), a];
   }
   return out;
@@ -293,10 +292,10 @@ const SPACE_BR = new RegExp(`[${PY_SPACE}\\v]|<br>`, "gu");
 export function specWhere(deck: { slides: string[]; specIndex: Record<string, [string, string][]> }): (hit: string) => string {
   return (hit) => {
     const n = /^p(\p{Nd}+)/u.exec(hit), q = /「([^\n]+?)」/u.exec(hit);
-    if (!n || !q || Number(asciiDigits(n[1]!)) > deck.slides.length) return "";
+    const k = n ? Number(asciiDigits(n[1]!)) - 1 : -1;
+    if (!q || k < 0 || k >= deck.slides.length) return "";
     const t = chars(q[1]!.split(" / ")[0]!.replace(SPACE, "").replace(/^…+|…+$/g, "")).slice(0, 12).join("");
-    const k = Number(asciiDigits(n[1]!)) - 1;
-    const sid = deck.slides.at(k)!; // p0 は Python の [-1]（最後のページ）
+    const sid = deck.slides[k]!;
     const locs = (deck.specIndex[sid] ?? []).filter(([, s]) => t && s.replace(SPACE_BR, "").includes(t)).map(([loc]) => loc);
     return locs.length ? `（${[...new Set(locs)].join("・")}）` : "";
   };

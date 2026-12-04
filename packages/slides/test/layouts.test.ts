@@ -20,7 +20,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 let n = 0;
 const themeFile = (o: Dict, name = `t${++n}`): string => {
   const f = join(dir, `${name}.json`);
-  writeFileSync(f, JSON.stringify({ apiVersion: "slides/v2", kind: "theme", ...o }));
+  writeFileSync(f, JSON.stringify({ apiVersion: "slides/v1", kind: "theme", ...o }));
   return f;
 };
 /** pages を theme（テーマのファイルの中身。null なら組み込みの navy）で組む */
@@ -117,7 +117,7 @@ describe("版面とフッター", () => {
       const p = presentationOf(l), opts = { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs };
       const google = structuredClone(p), sid = p.slides[0].objectId, hash = "0123456789abcdef";
       google.slides[0].objectId = `remoteh${hash}`;
-      for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: [hash] } } })]) {
+      for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: hash } } })]) {
         expect(ds.filter((d) => d.rule === "json/no-source")).toHaveLength(1);
         expect(ds.filter((d) => d.rule === "json/confidential" && d.page === 1)).toHaveLength(1);
         expect(ds.filter((d) => d.rule === "layout/copyright-size")).toEqual([]);
@@ -138,7 +138,7 @@ describe("版面とフッター", () => {
       const p = presentationOf(l), opts = { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs };
       const google = structuredClone(p), sid = p.slides[0].objectId, hash = "0123456789abcdef";
       google.slides[0].objectId = `remoteh${hash}`;
-      for (const ds of [await lint(p, opts), await lint(p), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: [hash] } } })]) {
+      for (const ds of [await lint(p, opts), await lint(p), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: hash } } })]) {
         expect(ds.filter((d) => d.rule === "json/no-source")).toHaveLength(1);
         expect(ds.filter((d) => d.rule === "json/confidential" && d.page === 1)).toHaveLength(1);
         expect(ds.filter((d) => d.rule === "layout/copyright-size")).toEqual([]);
@@ -307,7 +307,7 @@ describe("本文のページの名前つきの版面と areas", () => {
       const opts = { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs };
       const google = structuredClone(p), hash = "0123456789abcdef";
       google.slides[0].objectId = `remoteh${hash}`;
-      for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: [hash] } } })]) {
+      for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: hash } } })]) {
         expect(ds.filter((d) => d.rule === "layout/two-lines" && d.message.startsWith("見出し"))).toHaveLength(1);
         expect(ds.filter((d) => d.rule === "json/head-period")).toEqual([]);
       }
@@ -323,7 +323,7 @@ describe("本文のページの名前つきの版面と areas", () => {
       const google = structuredClone(p);
       google.slides[0].objectId = `remoteh${hash}`;
       const opts = { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs };
-      for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: [hash] } } })]) {
+      for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: hash } } })]) {
         expect(ds.filter((d) => d.rule === "json/head-period")).toEqual([]);
         expect(ds.filter((d) => d.rule === "layout/two-lines" && d.message.startsWith("見出し"))).toHaveLength(1);
       }
@@ -338,7 +338,7 @@ describe("本文のページの名前つきの版面と areas", () => {
       const google = structuredClone(p);
       google.slides[0].objectId = `remoteh${hash}`;
       const opts = { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs };
-      for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: [hash] } } })]) {
+      for (const ds of [await lint(p, opts), await lint(google, { ...opts, local: { deck: p, hashes: { [sid]: hash } } })]) {
         expect(ds.filter((d) => d.rule === "json/head-period")).toHaveLength(1);
         expect(ds.filter((d) => d.rule === "layout/two-lines" && d.message.startsWith("見出し"))).toEqual([]);
       }

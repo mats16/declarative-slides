@@ -6,7 +6,7 @@
 変わったのは、書けるキーの一覧を並べるエラーの文（`fixtures/spec/cases.json` の 1 件、`misc.json` の早見表、テーマの知らないキーの文）と、`fixtures/slides/schema.json`（Python 版の `schema.json` から移した比較先）。
 
 - コード: [layouts.ts](../packages/slides/src/layouts.ts)（組み込みの版面とフッター、合わせ方、検証、警告）。読むところは `theme.ts`（`state.layouts`、目印、`numberPlace`・`numberReqs`）、`deck.ts`（版面・`fit`・背景）、`spec/files.ts`（本文の領域、`areas`、`background`）、`lint.ts`、`local.ts`・`svg.ts`、`google/build.ts`。
-- テスト: [layouts.test.ts](../packages/slides/test/layouts.test.ts)、`google.test.ts`（`fit: cover` の画像の使い回し・送り直し・持ち主のページ）、`template.test.ts`（パターンの `pageLayout` とページ番号の枠）、`v2.test.ts`。
+- テスト: [layouts.test.ts](../packages/slides/test/layouts.test.ts)、`google.test.ts`（`fit: cover` の画像の使い回し・送り直し・持ち主のページ）、`template.test.ts`（パターンの `pageLayout` とページ番号の枠）、`role-colors.test.ts`。
 - 見本: `fixtures/parity/deck_layouts.json`（10 ページ。テーマは `fixtures/parity/themes/layouts.json`、画像は `fixtures/parity/img/` の色の帯）。Google の画像と形は `fixtures/compare/parity-layouts`（[compare.md](compare.md)）。
 
 計画と違うところ:
@@ -94,7 +94,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 
 ```json
 {
-  "apiVersion": "slides/v2",
+  "apiVersion": "slides/v1",
   "kind": "theme",
   "footer": {
     "copyright": { "x": 0.6, "y": 7.08, "w": 10.73 },
@@ -419,7 +419,7 @@ Google のデッキに目印は書かない。手元のデッキの版面を、�
 | `consts.ts` | 版面の定数を、組み込みの版面とフッターの既定の値に移す（新しく `layouts.ts`）。`consts.ts` には残さない |
 | `theme.ts` | `state.pageLayouts`・`state.footer` を足し、`useTheme` で組み込みとテーマの値を合わせて入れる。`readTheme` で検証する。`themeExtras` に `pageLayouts`・`footer` を、テーマのファイルに書いたとおりに足す（組み込みと合わせない。差も取らない）。テンプレートの目印（`themeMark`）にも書く。`markValues` は色以外のキーをそのまま読むので、そのまま戻る。`state.variants` に、パターンごとの `pageLayout` を足す。`layoutMark`・`LAYOUT_MARK`・`themeFrom()` で、パターンの `pageLayout` を目印に書いて読む（「テンプレートを作り直しても、パターンの `pageLayout` を残す」）。ページ番号の枠を置く式を `numberPlace` にまとめる（`styles()` と build の確かめで使う） |
 | `consts.ts` の `THEME_KEYS`、`spec/schema.ts` の `SPEC_THEME`・`SPEC_PAGE`・`SPEC_TYPES`・`SPEC_UNIT` | `footer`・`pageLayouts`・`pageLayout`・`areas` を足し、表紙と扉のパターン（型の名前 `layouts`）に `pageLayout` を足す |
-| `spec/v2.ts` | v2 のテーマとページにも同じキーを通す。色はないので変換は要らないが、[v2.test.ts](../packages/slides/test/v2.test.ts) で通ることを確かめる |
+| `spec/colors.ts` | v2 のテーマとページにも同じキーを通す。色はないので変換は要らないが、[role-colors.test.ts](../packages/slides/test/role-colors.test.ts) で通ることを確かめる |
 | `deck.ts` | `page()`・`band()`・`source()`・`cover()`・`divider()` が、選んだ版面の値を読む。`finish()` は `state.footer.copyright` を読む。`page()` と `slide()` に `pageLayout` を渡し、`Deck.pageLayouts` に記録する。組んだときの版面とフッターの値を `Deck.layoutDefs` に残す（lint に渡す）。タイトルを 24pt から縮める判定と、リードが 2 行になる見込みの警告は、`W` ではなく `title.w` で測る。`cover()`・`divider()` のタイトルの幅は、「表紙と扉のタイトルの幅」の順で決め、パターンの `w` より右に出れば警告する。`band()` は、版面の `body.x`・`body.w`・下端で描き、高さは `bandH(…, body.w)` で決める（`spec/files.ts` の下端の限りと同じ値）。版面の定数を直接読むところ（今は `page()`・`cover()`・`divider()`・`band()`・`source()`・`finish()` と `variant()` の既定の幅）を残さない |
 | `measure.ts` | `bandH(head, sub)` は、結論バンドの文字の幅を `W − 2·BAND_PAD_X` に決めて行数を見積もる。版面の `body.w` を渡せるようにする（`bandH(head, sub, w = W)`）。幅 5.8 in の版面では、今の式の 0.65 in に対して 0.90 in が要る文がある（レビューで確かめた）。`cols()` の既定の `X`・`W` は、版面を使うところから呼ばない（今の呼び出しは `template.ts` だけで、幅を渡している） |
 | `spec/files.ts` | `specPage()` の本文の上端と下端の限りを版面から取る。結論バンドがあるときの下端の限り（164 行あたり）は、`bandH` に `body.w` を渡す。`areas` を領域ごとに `flow` する |
@@ -428,7 +428,7 @@ Google のデッキに目印は書かない。手元のデッキの版面を、�
 | `google/notes.ts`（第 2 段） | `DECK_FIELDS` のマスターとレイアウトの `pageElements` に `transform,size` を足す（ページ番号の枠の実際の位置を読むため。`PLAN_FIELDS` と CLI の `remote()` も、これで読むようになる） |
 | `google/build.ts`（第 2 段） | `resolveBuild()` で、`footer.pageNumber` があれば、デッキのページ番号の枠の実際の位置と比べ、違う枠を置き直す要求を作る。テーマの差（`themed`）と別に送り、`plan` に出す（「全体のフッター」） |
 | `test/spec.test.ts` | `specSchema()` の比較先を、Python 版の `fixtures/python/schema.json` から `fixtures/slides/schema.json` に移す。移す PR では、中身を Python 版と同じにしておく |
-| AGENTS.md・[PORTING.md](../PORTING.md) | 「resolved form・errors・schema を Python 版と同じに保つ」を、「新しいキーを書かない JSON では今と同じに保つ」に書き換える |
+| AGENTS.md・PORTING.md（2026-12-04 に消した） | 「resolved form・errors・schema を Python 版と同じに保つ」を、「新しいキーを書かない JSON では今と同じに保つ」に書き換える |
 | `docs/new-element.md`・README | テーマの `footer`・`pageLayouts`、ページの `pageLayout`・`areas`・`background`、画像の `fit` の書き方 |
 
 装飾の画像（第 5・6 段）で、さらに直すところ:

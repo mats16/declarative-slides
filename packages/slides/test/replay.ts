@@ -1,4 +1,4 @@
-// fixtures/python/<theme>/resolved.json（spec_page が解いた形）を、specPage と同じ呼び出し（drawEls）で Deck に流す。
+// fixtures/slides/<theme>/resolved.json（spec が解いた形。spec.test が書く）を、specPage と同じ呼び出し（drawEls）で Deck に流す。
 import { state as text } from "@od/core/text";
 import { SUB } from "../src/consts.ts";
 import { Deck } from "../src/deck.ts";
@@ -9,7 +9,7 @@ import { deckContext, resolved, useBrand, type Dict } from "../src/theme.ts";
 import { readFx } from "./fixtures.ts";
 
 export const THEMES = ["navy", "white", "blue"] as const;
-const NAME = "JSON のページの見本｜Internal Only"; // samples/json/deck.json の name（tools/export_python.py が組んだデッキ）
+const NAME = "JSON のページの見本｜Internal Only"; // fixtures/samples/deck.json の name
 
 /** 解いた形のページ e を組む。 */
 function page(d: Deck, e: Dict): void {
@@ -28,13 +28,13 @@ function page(d: Deck, e: Dict): void {
 
 /** テーマの見本のデッキを組み、[マスター, 要求, presentations.get の形, meta] を返す。 */
 export function replay(theme: string): { masters: unknown; requests: Dict[]; local: unknown; meta: Dict } {
-  text.phrases = new Map(Object.entries(readFx(`python/${theme}/phrases.json`) as Record<string, number[] | null>).map(([k, v]) => [k, v === null ? null : new Set(v)]));
+  text.phrases = new Map(Object.entries(readFx(`slides/${theme}/phrases.json`) as Record<string, number[] | null>).map(([k, v]) => [k, v === null ? null : new Set(v)]));
   useBrand("© Example", "Example");
   const [, , p] = deckContext(theme);
   const d = new Deck(NAME, { run: "r0" });
-  for (const e of readFx(`python/${theme}/resolved.json`)) page(d, e);
+  for (const e of readFx(`slides/${theme}/resolved.json`)) page(d, e);
   d.finish();
-  const images = d.images.map((i) => i.replace(process.cwd() + "/", "")); // 見本のパスは <ai-desktools>/… で、Deck.image が今いるフォルダからの絶対パスにする
+  const images = d.images.map((i) => i.replace(process.cwd() + "/", "")); // 見本のパスは <assets>/… で、Deck.image が今いるフォルダからの絶対パスにする
   const requests = resolved(d, p);
   return { masters: p, requests, local: localJson(requests, d, p), meta: { slides: d.slides, images, notes: d.notes, warnings: d.warnings, dark: [...d.dark].sort() } };
 }

@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page", "type": "page", "pageLayout": "image-left",
+{"apiVersion": "slides/v1", "kind": "page", "type": "page", "pageLayout": "image-left",
  "kicker": "組み込みの image-left", "title": "左の半分に画像、右に本文",
  "areas": {"image": [{"type": "image", "src": "img/tall.png", "fit": "cover", "alt": "色の帯の縦長の画像"}]},
  "body": [{"type": "list", "items": [{"head": "画像", "text": "領域の大きさ（6.667 × 6.95 in）に cover で置く"}, {"head": "本文", "text": "右の半分（5.663 in）に流れる"}, {"head": "結論バンド", "text": "本文の幅で高さを見積もる"}]}],

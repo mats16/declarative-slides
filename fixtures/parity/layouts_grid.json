@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page", "type": "page", "pageLayout": "photo-grid",
+{"apiVersion": "slides/v1", "kind": "page", "type": "page", "pageLayout": "photo-grid",
  "kicker": "テーマで足した版面", "title": "3 つの領域と、右の本文",
  "areas": {
   "wide": [{"type": "image", "id": "w", "src": "img/tall.png", "fit": "cover"}],

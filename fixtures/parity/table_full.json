@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "表の見出し・塗り・寄せ", "lead": "見出しの行と列、縞、列ごとの寄せ、等幅の列、行の高さ、塗りを指す", "kicker": "table",
  "body": [
   {"type": "row", "widths": [3, 2], "items": [

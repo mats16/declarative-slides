@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "page",
  "title": "自動の配置でよけきれない矢印（NG）",
  "lead": "組むときの警告で止めたい配置。Google の画像と比べても、両方が同じに崩れるので差に出ない",

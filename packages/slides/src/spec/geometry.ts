@@ -1,4 +1,4 @@
-// 点・線分・四角（x, y, w, h）の当たり判定。build_slides.py の point_in〜seg_hits を写した。
+// 点・線分・四角（x, y, w, h）の当たり判定。
 import { dist, hypot } from "./py.ts";
 
 export type Pt = readonly [number, number];

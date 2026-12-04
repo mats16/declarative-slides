@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "kicker": "効果", "title": "集計を待つ時間が半分になった",
  "body": [
   {"type": "row", "items": [

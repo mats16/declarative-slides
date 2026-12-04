@@ -1,5 +1,4 @@
-// 1 ページを解く（build_slides.py の class SpecPage を写した）。部品を in の絶対位置に置き、Deck の呼び出し（解いた形）を out に貯める。
-// 浮動小数の計算は Python と同じ順にする（解いた形を Python と同じ値にするため）。
+// 1 ページを解く。部品を in の絶対位置に置き、Deck の呼び出し（解いた形）を out に貯める。
 import { resolve } from "#host";
 import { OdError } from "@od/core/errors";
 import { isFile, readBytes } from "../read.ts";
@@ -16,11 +15,11 @@ import { boxTextPad, cardGrow, cardH, firstPt, numW, specTextH, tableGrid, table
 import { barTicks, commaNum, decFixed, places } from "./decimal.ts";
 import { partly, pointIn, rectCross, rectDist, rectIn, segCross, segDist, segHits, type Pt, type Rect } from "./geometry.ts";
 import { MD, specBullets, specColor, specMd, specPlain, widestEm } from "./md.ts";
-import { dist, fixed, floatRepr, isFloat, markFloat, numAt, pyRepr, pyStr, splitlines } from "./py.ts";
+import { dist, fixed, show, showText, splitlines } from "./py.ts";
 import { _ESC, _GEO, BARS_ITEM, BARS_LINE, BARS_THRESHOLD, CARD_ITEM, GANTT_BAR, GANTT_MARK, GANTT_ROW, has, isDict, LIST_ITEM, SPEC_EL, specCheck, TABLE_CELL, type Obj, type Types } from "./schema.ts";
 
-/** 組む環境から借りるもの（Python の大域の関数）。 */
-// shortcut: module state like Python globals; move to a context object before building decks in parallel.
+/** 組む環境から借りるもの。 */
+// shortcut: 組む環境から借りるものをモジュールの値に持つ（compile() で 1 つずつ組む）。並べて組むなら、文脈のオブジェクトに移す
 export const env = {
   /** hex_of: 役割の名前か 6 桁の色を、組むデッキの 6 桁にする（テーマが決める。deck の theme.ts が入れる） */
   hexOf: (c: string): string => c,
@@ -28,7 +27,7 @@ export const env = {
   asset: (path: string): string => {
     throw new OdError(`assets にない: ${path}`);
   },
-  /** gapi.png: SVG の URL を、Slides API が読める PNG の URL にする */
+  /** SVG の URL を、Slides API が読める PNG の URL にする */
   png: (url: string, w = 1024): string => "https://wsrv.nl/?" + [["url", url], ["output", "png"], ["w", String(w)]].map(([k, v]) => `${quotePlus(k!)}=${quotePlus(v!)}`).join("&"),
 };
 
@@ -56,7 +55,7 @@ type Placed = [string, string, R, boolean, boolean, Obj];
 type Line = [string, Pt[], boolean, Set<string>, string | null, string | null];
 type ArrowEntry = [Obj, string, Pt, [number, number] | null];
 
-/** Python の真偽（空の並びと dict は偽）。 */
+/** 値があるか（空の並び・dict・文字列、0、null は偽）。 */
 export const truth = (v: unknown): boolean => (Array.isArray(v) ? v.length > 0 : isDict(v) ? Object.keys(v).length > 0 : Boolean(v));
 const nonEmpty = (p: Parts | null | undefined): boolean => p !== null && p !== undefined && p.length > 0;
 const MD1 = new RegExp(MD.source, "u");
@@ -181,7 +180,7 @@ export class SpecPage {
     if (kind === "gantt") this.ganttCheck(e, loc);
     if (kind === "bars") this.barsCheck(e, loc);
     if (kind === "stat") {
-      const bad = ["value", "unit", "caption", "subtitle"].find((k) => MD1.test(pyStr(e[k] ?? "")));
+      const bad = ["value", "unit", "caption", "subtitle"].find((k) => MD1.test(showText(e[k] ?? "")));
       if (bad) throw new OdError(`${loc}（stat）.${bad}: 記法（{48:…}・**・リンク・<br>・\`）は書けない。数字の大きさは fontSize で決める`);
     }
     if (kind === "card" && has(e, "numShape") && !has(e, "num")) throw new OdError(`${loc}（card）.numShape: 番号（num）の形なので、num を書いたカードで使う`);
@@ -243,7 +242,7 @@ export class SpecPage {
         tent.push(...(it.tentative as number[]).map((j) => [i + 1, j]));
       }
       const t = [it.name, it[key]];
-      if (isFloat(it, key)) markFloat(t, 1);
+
       return t;
     });
     if (hot.length) e.highlight = hot;
@@ -301,12 +300,12 @@ export class SpecPage {
       for (let i = 0; i < (d.rowspan ?? 1); i++) for (let j = 0; j < (d.colspan ?? 1); j++) if (i || j) covered.add(`${r + i},${c + j}`);
     const fills = (e.fills ?? []) as unknown[][];
     let bad = fills.filter((f) => f[0] !== "all" && f[1] !== "all" && covered.has(`${(f[0] as number) - 1},${(f[1] as number) - 1}`));
-    if (bad.length) throw new OdError(`${loc}（table）.fills: ${pyRepr(bad)} は結合したセルが覆う位置（塗っても出ない）。結合したセルは、そのセルの fill に書く`);
+    if (bad.length) throw new OdError(`${loc}（table）.fills: ${show(bad)} は結合したセルが覆う位置（塗っても出ない）。結合したセルは、そのセルの fill に書く`);
     if (Number(e.headerRows ?? true) > rows.length) throw new OdError(`${loc}（table）.headerRows: 見出しの行の数（${Number(e.headerRows)}）が行の数（${rows.length}）より多い`);
     if ((e.align ?? Array(n).fill(null)).length !== n) throw new OdError(`${loc}（table）: align の数が列の数（${n}）と違う`);
     if (Array.isArray(e.rowHeight) && e.rowHeight.length !== rows.length) throw new OdError(`${loc}（table）.rowHeight: 行ごとに書くなら、行の数（${rows.length}）だけ並べる`);
     bad = fills.filter((f) => (f[0] !== "all" && (f[0] as number) > rows.length) || (f[1] !== "all" && (f[1] as number) > n));
-    if (bad.length) throw new OdError(`${loc}（table）.fills: 表にない行か列 ${pyRepr(bad)}（${rows.length} 行 ${n} 列。1 から数え、"all" はその列か行の全部）`);
+    if (bad.length) throw new OdError(`${loc}（table）.fills: 表にない行か列 ${show(bad)}（${rows.length} 行 ${n} 列。1 から数え、"all" はその列か行の全部）`);
   }
 
   barsCheck(e: Obj, loc: string): void {
@@ -316,11 +315,11 @@ export class SpecPage {
       const bad = [...(truth(e.horizontal) ? ["horizontal"] : []), ...(has(e, "lineChart") ? ["lineChart"] : [])];
       if (bad.length) throw new OdError(`${loc}（bars）.${bad[0]}: series と一緒には書けない（色が系列を表す。横の棒と折れ線は 1 系列だけ）`);
       const series = e.series as string[];
-      if (!series.every((x) => strip(x)) || new Set(series.map(strip)).size < k) throw new OdError(`${loc}（bars）.series: 系列の名前は空にせず、重ねない（凡例で色を見分ける）: ${pyRepr(series)}`);
-      const one = [...series, e.unit ?? ""].find((x: string) => x && pyRepr(splitlines(x)) !== pyRepr([x]));
-      if (one) throw new OdError(`${loc}（bars）.series: 系列の名前と unit は凡例の 1 行に書く（改行しない）: ${pyRepr(one)}`);
-      const big = items.flatMap(([, vs]) => (Array.isArray(vs) ? vs.map((v, j) => [v, isFloat(vs, j)] as [number, boolean]) : [])).find(([v]) => v > B_VMAX);
-      if (big) throw new OdError(`${loc}（bars）.items: series の数は 1e+15 まで（${pyRepr(...big)}）。unit を大きくして桁を減らす`);
+      if (!series.every((x) => strip(x)) || new Set(series.map(strip)).size < k) throw new OdError(`${loc}（bars）.series: 系列の名前は空にせず、重ねない（凡例で色を見分ける）: ${show(series)}`);
+      const one = [...series, e.unit ?? ""].find((x: string) => x && show(splitlines(x)) !== show([x]));
+      if (one) throw new OdError(`${loc}（bars）.series: 系列の名前と unit は凡例の 1 行に書く（改行しない）: ${show(one)}`);
+      const big = items.flatMap(([, vs]) => (Array.isArray(vs) ? vs : [])).find((v: number) => v > B_VMAX);
+      if (big !== undefined) throw new OdError(`${loc}（bars）.items: series の数は 1e+15 まで（${show(big)}）。unit を大きくして桁を減らす`);
     } else if (truth(e.stacked)) throw new OdError(`${loc}（bars）.stacked: 積み上げるのは 2 系列以上。series に系列の名前を書く`);
     if (has(e, "lineChart")) {
       specCheck(e.lineChart, BARS_LINE, `${loc}（bars）.lineChart`);
@@ -329,32 +328,25 @@ export class SpecPage {
     }
     if (has(e, "threshold")) specCheck(e.threshold, BARS_THRESHOLD, `${loc}（bars）.threshold`);
     if (has(e, "max")) {
-      // [数, float か]。max() は最初のいちばん大きい値（同じ値の int と float は先のほう）
-      const cand: [number, boolean][] = items.map((it) => {
-        const v = it[1];
-        if (truth(e.stacked)) return [fsum(v), true];
-        if (!k) return [v, isFloat(it, 1)];
-        const j = (v as number[]).reduce((b, x, i) => (x > v[b] ? i : b), 0);
-        return [v[j], isFloat(v, j)];
-      });
-      if (has(e, "threshold")) cand.push([e.threshold.value, isFloat(e.threshold, "value")]);
-      const [peak, isF] = maxBy(cand, (c) => c[0]);
-      if (peak > e.max * (1 + 1e-9)) throw new OdError(`${loc}（bars）.max: 目盛りの上限 ${numAt(e, "max")} より大きい数 ${pyRepr(peak, isF)} がある（max は割合の 100 や満点など、数が越えない上限）`);
+      const cand: number[] = items.map(([, v]) => (truth(e.stacked) ? fsum(v) : k ? Math.max(...v) : v));
+      if (has(e, "threshold")) cand.push(e.threshold.value);
+      const peak = Math.max(...cand);
+      if (peak > e.max * (1 + 1e-9)) throw new OdError(`${loc}（bars）.max: 目盛りの上限 ${show(e.max)} より大きい数 ${show(peak)} がある（max は割合の 100 や満点など、数が越えない上限）`);
     }
     const lines = splitlines(e.caption ?? "");
-    if (!(lines.length === 0 || (lines.length === 1 && lines[0] === e.caption))) throw new OdError(`${loc}（bars）.caption: 何の数かは 1 行に書く（改行しない）: ${pyRepr(e.caption)}`);
+    if (!(lines.length === 0 || (lines.length === 1 && lines[0] === e.caption))) throw new OdError(`${loc}（bars）.caption: 何の数かは 1 行に書く（改行しない）: ${show(e.caption)}`);
   }
 
   ganttCheck(e: Obj, loc: string): void {
     const n = e.periods.length;
     const MDISH = /\*\*|`|\]\(|<br>/;
     const badCol = (e.periods as string[]).find((c) => MDISH.test(c));
-    if (badCol) throw new OdError(`${loc}（gantt）.periods: ガントの列の名前には記法を書けない: ${pyRepr(badCol)}`);
+    if (badCol) throw new OdError(`${loc}（gantt）.periods: ガントの列の名前には記法を書けない: ${show(badCol)}`);
     (e.rows as Obj[]).forEach((r, i) => {
       const l = `${loc}（gantt）.rows[${i}]`;
       specCheck(r, GANTT_ROW, l);
       const k = ["head", "note"].find((k) => MDISH.test(r[k] ?? ""));
-      if (k && r[k]) throw new OdError(`${l}: ガントの項目と補足には記法を書けない（改行は \\n）: ${pyRepr(r[k])}`);
+      if (k && r[k]) throw new OdError(`${l}: ガントの項目と補足には記法を書けない（改行は \\n）: ${show(r[k])}`);
       (r.bars ?? []).forEach((b: unknown, j: number) => {
         specCheck(b, GANTT_BAR, `${l}.bars[${j}]`);
         if (!(b.from <= b.to && b.to <= n)) throw new OdError(`${l}.bars[${j}]: from・to は 1〜${n}（periods の何列目か。両端を含む）で、from ≤ to`);
@@ -364,7 +356,7 @@ export class SpecPage {
         specCheck(m, GANTT_MARK, `${l}.marks[${j}]`);
         if (!(1 <= m.at && m.at <= n + 1)) throw new OdError(`${l}.marks[${j}].at: 1〜${n + 1}（today と同じ。1 が 1 列目の左端、1.5 が 1 列目の中ほど）`);
         if (m.text.includes("\n")) throw new OdError(`${l}.marks[${j}].text: 節目の言葉は 1 行（短い名前にし、詳しいことは補足の列に書く）`);
-        if (MDISH.test(m.text)) throw new OdError(`${l}.marks[${j}].text: 節目の言葉には記法を書けない: ${pyRepr(m.text)}`);
+        if (MDISH.test(m.text)) throw new OdError(`${l}.marks[${j}].text: 節目の言葉には記法を書けない: ${show(m.text)}`);
       });
     });
     if (has(e, "today") && !(1 <= e.today && e.today <= n + 1)) throw new OdError(`${loc}（gantt）.today: 1〜${n + 1}（1 が 1 列目の左端、1.5 が 1 列目の中ほど）`);
@@ -561,7 +553,7 @@ export class SpecPage {
     let bw = Math.min(slot * B_FILL, B_MAX);
     const base = y + h - B_LABEL;
     if (ph < 0.5)
-      throw new OdError(`${loc}（bars）: h が小さくて棒を引く高さが ${fixed(ph)} in しかない` + (line ? `（折れ線の段に ${fixed(lh)} in を使う。h を省くと棒の段は ${floatRepr(B_H - 2 * B_LABEL)} in）` : "")
+      throw new OdError(`${loc}（bars）: h が小さくて棒を引く高さが ${fixed(ph)} in しかない` + (line ? `（折れ線の段に ${fixed(lh)} in を使う。h を省くと棒の段は ${B_H - 2 * B_LABEL} in）` : "")
         + (names ? `（凡例の行に ${B_LABEL} in を使う）` : ""));
     if (ticks.length) {
       this.emit("arrow", `${loc}.axis`, null, { x1: x, y1: base - ph, x2: x, y2: base, color: RULE, head: false, weight: 0.75 });
@@ -1028,7 +1020,7 @@ export class SpecPage {
       const need = this.measure(e, w, loc, true);
       if (need > e.h + 0.05) {
         const full = this.measure(Object.fromEntries(Object.entries(e).filter(([k]) => k !== "h")), w, loc);
-        this.warns.push(`${loc}（${kind}）: h ${numAt(e, "h")} in では中身が収まらない見込み（中身に要る高さ ${fixed(need)} in。h を省くと ${fixed(full)} in）。h を外すか、文字を短くする`);
+        this.warns.push(`${loc}（${kind}）: h ${show(e.h)} in では中身が収まらない見込み（中身に要る高さ ${fixed(need)} in。h を省くと ${fixed(full)} in）。h を外すか、文字を短くする`);
       }
     }
     if (kind === "card" && e.shape !== "rectangle" && !(e.shape === undefined && SpecPage.border(e))) {
@@ -1164,11 +1156,11 @@ export class SpecPage {
     const end = (v: unknown, k: string): R => {
       if (Array.isArray(v)) {
         if (bounds && !(0 <= v[0] && v[0] <= bounds[0] + 0.01 && 0 <= v[1] && v[1] <= bounds[1] + 0.01))
-          throw new OdError(`${loc}（arrow）.${k}: ${pyRepr(v)} は frame の外（ページの左上から、点は ${fixed(origin[0] + v[0])}, ${fixed(origin[1] + v[1])} in、`
+          throw new OdError(`${loc}（arrow）.${k}: ${show(v)} は frame の外（ページの左上から、点は ${fixed(origin[0] + v[0])}, ${fixed(origin[1] + v[1])} in、`
             + `frame は左端 ${fixed(origin[0])} in・上端 ${fixed(origin[1])} in・右端 ${fixed(origin[0] + bounds[0])} in・下端 ${fixed(origin[1] + bounds[1])} in）`);
         return [origin[0] + v[0], origin[1] + v[1], 0, 0];
       }
-      if (!this.ids.has(v as string)) throw new OdError(`${loc}（arrow）.${k}: id「${pyStr(v)}」の部品がない（このページにあるもの: ${[...this.ids.keys()].join("・") || "なし"}）`);
+      if (!this.ids.has(v as string)) throw new OdError(`${loc}（arrow）.${k}: id「${showText(v)}」の部品がない（このページにあるもの: ${[...this.ids.keys()].join("・") || "なし"}）`);
       return this.ids.get(v as string)!;
     };
     const [fa, sa] = split(e.from, "from"), [fb, sb] = split(e.to, "to");
@@ -1178,7 +1170,7 @@ export class SpecPage {
     let bent = route === "bent", elbow = false;
     const strs = typeof fa === "string" && typeof fb === "string";
     if (sided && !strs) throw new OdError(`${loc}（arrow）: 辺を書いた矢印は、両端を id にする（[x, y] の点には辺がない。点まで引くなら、辺を書かない）`);
-    if (sided && !(sa && sb)) throw new OdError(`${loc}（arrow）: 辺は両端に書く（from は「${pyStr(e.from)}」、to は「${pyStr(e.to)}」。片方だけでは、もう片方の辺が決まらない）`);
+    if (sided && !(sa && sb)) throw new OdError(`${loc}（arrow）: 辺は両端に書く（from は「${showText(e.from)}」、to は「${showText(e.to)}」。片方だけでは、もう片方の辺が決まらない）`);
     if (sided && has(e, "route")) throw new OdError(`${loc}（arrow）.route: 両端に辺を書いたら route は書かない（線の形は辺から決まる。直交する辺は 1 回、向き合う辺は 2 回折れる）`);
     if (off && (route !== "straight" || sided || !strs)) throw new OdError(`${loc}（arrow）.offset: 線をずらすのは、両端を id で指したまっすぐの矢印だけ（折れ線、辺を書いた端、[x, y] の端には書けない）`);
     if (has(e, "depth") && !(sided && sa === sb)) throw new OdError(`${loc}（arrow）.depth: 深さは U 字の矢印（両端に同じ向きの辺を書いたもの。"a.bottom" から "b.bottom" など）だけに書ける`);
@@ -1211,12 +1203,12 @@ export class SpecPage {
     else if (bx >= ax + aw || ax >= bx + bw) { // 左右に離れている
       [y1, y2] = [ay + ah / 2 + off, by + bh / 2 + off];
       [x1, x2] = bx >= ax + aw ? [ax + aw + pa, bx - pb] : [ax - pa, bx + bw + pb];
-      if (off && !(ay < y1 && y1 < ay + ah && by < y2 && y2 < by + bh)) throw new OdError(`${loc}（arrow）.offset: ${numAt(e, "offset")} in ずらすと、線の端が箱の上下の外に出る（箱の高さの半分より小さくする）`);
+      if (off && !(ay < y1 && y1 < ay + ah && by < y2 && y2 < by + bh)) throw new OdError(`${loc}（arrow）.offset: ${show(e.offset)} in ずらすと、線の端が箱の上下の外に出る（箱の高さの半分より小さくする）`);
       sites = bx >= ax + aw ? ["right", "left"] : ["left", "right"];
     } else if (by >= ay + ah || ay >= by + bh) {
       [x1, x2] = [ax + aw / 2 + off, bx + bw / 2 + off];
       [y1, y2] = by >= ay + ah ? [ay + ah + pa, by - pb] : [ay - pa, by + bh + pb];
-      if (off && !(ax < x1 && x1 < ax + aw && bx < x2 && x2 < bx + bw)) throw new OdError(`${loc}（arrow）.offset: ${numAt(e, "offset")} in ずらすと、線の端が箱の左右の外に出る（箱の幅の半分より小さくする）`);
+      if (off && !(ax < x1 && x1 < ax + aw && bx < x2 && x2 < bx + bw)) throw new OdError(`${loc}（arrow）.offset: ${show(e.offset)} in ずらすと、線の端が箱の左右の外に出る（箱の幅の半分より小さくする）`);
       sites = by >= ay + ah ? ["bottom", "top"] : ["top", "bottom"];
     } else throw new OdError(`${loc}（arrow）: 両端の部品が重なっているので引けない`);
     if (bent) { // Google は幅か高さが 0 の折れ線を作れない
@@ -1255,7 +1247,7 @@ export class SpecPage {
     this.lines.push([loc, pts, e.arrowhead ?? true, new Set([fa, fb].filter((v): v is string => typeof v === "string").map((v) => this.idLoc.get(v)!)), lab, nm]);
     const half = Math.floor(pts.length / 2);
     if (has(e, "num")) { // 番号の丸と札は、ほかの矢印をすべて引いてから置く
-      if (e.num > 99) throw new OdError(`${loc}（arrow）.num: ${numAt(e, "num")} は丸に収まらない（2 桁まで）`);
+      if (e.num > 99) throw new OdError(`${loc}（arrow）.num: ${show(e.num)} は丸に収まらない（2 桁まで）`);
       this.numbered.push([e, loc, pts, color]);
       const [[px, py], [qx, qy]] = [pts.at(half - 1)!, pts[half]!];
       const mx = (px + qx) / 2, my = (py + qy) / 2, rad = NUM.xsmall![0] / 2, flat = Math.abs(qx - px) >= Math.abs(qy - py);

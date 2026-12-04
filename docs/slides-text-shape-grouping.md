@@ -137,7 +137,7 @@ TS の出力を Python 版の出力と比べるテストは、新しい期待値
 |---|---|---|
 | `deck.test.ts`（[:44-51](../packages/slides/test/deck.test.ts)） | Deck の `requests`・`local`・`meta`（スライドの ID・画像・ノート・警告・`dark`） | 移す |
 | `engine.test.ts`（[:15-21](../packages/slides/test/engine.test.ts)） | `loadDeck` の `requests` と `meta` のスライドの ID・ノート・警告 | 移す |
-| `v2.test.ts`（[:36](../packages/slides/test/v2.test.ts)） | v2 の JSON から組んだ `requests` | 移す |
+| `role-colors.test.ts`（[:36](../packages/slides/test/role-colors.test.ts)） | v2 の JSON から組んだ `requests` | 移す |
 | `template.test.ts` の見本のページ（`specimen`） | 組み込みのテーマの見本のデッキの要求（`fixtures/template/specimen.json`） | 移す（入力の `theme`・`origin` は今のファイルから読む） |
 | `google.test.ts` の `fixtures/parity` のハッシュ（[:458-477](../packages/slides/test/google.test.ts)） | TS で組んだデッキの `pagesOf` のハッシュ（Python の答えを埋め込み） | 移す（期待値を TS の出力から書き直す） |
 | `google.test.ts` の `pages_of`・`build_plan`（[:446-456](../packages/slides/test/google.test.ts)） | Python の `requests.json` を入力にした `pagesOf`・`buildPlan` | 残す |
@@ -151,10 +151,10 @@ TS の出力を Python 版の出力と比べるテストは、新しい期待値
 
 - `fixtures/slides/<theme>/` に `requests.json`・`local.json`・`meta.json` を置く。`fixtures/parity` のハッシュは `fixtures/slides/parity.json`、見本のページは `fixtures/slides/specimen/<名前>.json` に置き、`google.test.ts` の埋め込みをやめる。
 - 書き出しは、別のスクリプトではなく、テストそのものが行う（`OD_WRITE_FIXTURES=1 bun test`）。テストと書き出しで呼び出しがずれない。書いたあとに、ふつうの `bun test` で確かめる。
-  - `deck.test.ts`・`template.test.ts`・`google.test.ts` が書く。`engine.test.ts`・`v2.test.ts` は `deck.test.ts` が書いた `requests.json` を読むだけにし、3 つの経路（`replay`・`loadDeck`・v2）が同じ出力になることを確かめる。
+  - `deck.test.ts`・`template.test.ts`・`google.test.ts` が書く。`engine.test.ts`・`role-colors.test.ts` は `deck.test.ts` が書いた `requests.json` を読むだけにし、3 つの経路（`replay`・`loadDeck`・v2）が同じ出力になることを確かめる。
   - Bun の `toMatchSnapshot` は、3 つのテストが同じ期待値を持つことと、PR で JSON の差分を読みたいことから使わない。
 - 入力（`resolved.json`・`phrases.json`・`fixtures/samples`・`fixtures/parity`）は今の場所のまま使う。
-- `fixtures/python/` と `fixtures/google/` は、Python 版の記録として残す。上の「残す」テストが使い続ける。
+- `fixtures/python/` と `fixtures/google/` は、Python 版の記録として残す。上の「残す」テストが使い続ける（2026-12-04 に `fixtures/google/` とハッシュの照合は消した）。
 - `AGENTS.md` と `PORTING.md` の「Python 版と同じ出力を保つ」の決まりを書き換える。新しい決まりは「Deck の出力の期待値は `fixtures/slides/`。変えたら `OD_WRITE_FIXTURES=1 bun test` で書き直し、PR に理由を書く」。
 - `fixtures/spec/cases.json` の「arrow bent no anchor」は、左寄せの `label` がつなげるようになって通るので、つなげない部品（塗りのない `text`）に替える。
 

@@ -1,4 +1,4 @@
-// slides/v2（色を使い方の名前で書く）: 見本が期待値（fixtures/slides）と同じ要求になるか、古い名前・古い版を止めるか、raw の昇格が v2 の名前で書くか。
+// slides/v1（色を使い方の名前で書く）: 見本が期待値（fixtures/slides）と同じ要求になるか、古い名前・古い版を止めるか、raw の昇格が 役割の名前で書くか。
 import { expect, test } from "bun:test";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,24 +7,24 @@ import { state } from "@od/core/text";
 import { COLOR_NAMES } from "../src/consts.ts";
 import { loadDeck } from "../src/engine.ts";
 import { specSchema } from "../src/spec/schema.ts";
-import { V2_NAMES } from "../src/spec/v2.ts";
+import { ROLE_COLOR_NAMES } from "../src/spec/colors.ts";
 import { readTheme } from "../src/theme.ts";
 import { upgradeRaw } from "../src/upgrade.ts";
 
 const root = join(import.meta.dir, "../../..");
 const opts = { copyright: "© Example", company: "Example", run: "r0", assetsDirs: [join(root, "fixtures/assets")] };
 const copy = () => {
-  const d = mkdtempSync(join(tmpdir(), "od-v2-"));
+  const d = mkdtempSync(join(tmpdir(), "od-roles-"));
   cpSync(join(root, "fixtures/samples"), d, { recursive: true });
   return d;
 };
-const v1only = COLOR_NAMES.filter((n) => !V2_NAMES.includes(n));
+const internalOnly = COLOR_NAMES.filter((n) => !ROLE_COLOR_NAMES.includes(n));
 
 test("帯の raw 引数は upgrade で書き換えず、要求を保つ", async () => {
   const d = mkdtempSync(join(tmpdir(), "od-edge-upgrade-")), file = join(d, "page.json");
   for (const edge of ["left", "top"]) {
     const raw = { edge, edge_color: "RED" }; // raw の中は Deck の引数なので、中の名前のまま
-    const page = { apiVersion: "slides/v2", kind: "page", title: "帯", body: [
+    const page = { apiVersion: "slides/v1", kind: "page", title: "帯", body: [
       { type: "card", text: "本文", raw },
       { type: "card", num: 1, text: "印つき", raw },
     ] };
@@ -39,7 +39,7 @@ test("帯の raw 引数は upgrade で書き換えず、要求を保つ", async 
 
 test("raw の色を昇格すると、使い方の名前で書く", async () => {
   const d = mkdtempSync(join(tmpdir(), "od-shared-upgrade-")), file = join(d, "page.json");
-  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "既存の色", body: [
+  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "既存の色", body: [
     { type: "card", text: "本文", raw: { fill: "PANEL", line: "RULE" } },
     { type: "text", text: "文字", raw: { color: "RED" } },
   ] }));
@@ -54,35 +54,35 @@ for (const theme of ["navy", "white", "blue"])
     state.phrases.clear();
     const d = join(root, "fixtures/samples");
     for (const f of ["deck.json", "cards.json", "diagram.json", "table.json"])
-      expect(readFileSync(join(d, f), "utf8").match(new RegExp(`"(fill|line|color|bg)": "(${v1only.join("|")})"`))).toBeNull();
+      expect(readFileSync(join(d, f), "utf8").match(new RegExp(`"(fill|line|color|bg)": "(${internalOnly.join("|")})"`))).toBeNull();
     const l = await loadDeck(join(d, "deck.json"), { ...opts, theme });
     expect(l.requests).toEqual(JSON.parse(readFileSync(join(root, "fixtures/slides", theme, "requests.json"), "utf8")));
   });
 
 test("古い色の名前や知らない名前を書くと止める", async () => {
   const d = copy();
-  writeFileSync(join(d, "deck.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "x", pages: ["p.json"] }));
+  writeFileSync(join(d, "deck.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "x", pages: ["p.json"] }));
   for (const [c, hint] of [["NAVY", "古い名前。INVERSE と書く"], ["WHITE", "文字なら ON_INVERSE"], ["PINK", "INVERSE"]]) {
-    writeFileSync(join(d, "p.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "t", body: [{ type: "box", fill: c, h: 1 }] }));
+    writeFileSync(join(d, "p.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "t", body: [{ type: "box", fill: c, h: 1 }] }));
     await expect(loadDeck(join(d, "deck.json"), opts)).rejects.toThrow(hint);
   }
 });
 
-test("slides/v1 のファイルは読まない", async () => {
+test("slides/v2 のファイルは読まない", async () => {
   const d = mkdtempSync(join(tmpdir(), "od-v1-"));
-  writeFileSync(join(d, "p.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "t" }));
-  await expect(loadDeck(join(d, "p.json"), opts)).rejects.toThrow("apiVersion 'slides/v1' は読めない（dslides が読むのは slides/v2）");
-  writeFileSync(join(d, "old.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "theme", colors: { NAVY: "112233" } }));
-  expect(() => readTheme(join(d, "old.json"))).toThrow('ファイルの先頭は {"apiVersion": "slides/v2", "kind": "theme", …}');
-  writeFileSync(join(d, "names.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "theme", colors: { NAVY: "112233" } }));
+  writeFileSync(join(d, "p.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "t" }));
+  await expect(loadDeck(join(d, "p.json"), opts)).rejects.toThrow('apiVersion "slides/v2" は読めない（dslides が読むのは slides/v1）');
+  writeFileSync(join(d, "old.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "theme", colors: { NAVY: "112233" } }));
+  expect(() => readTheme(join(d, "old.json"))).toThrow('ファイルの先頭は {"apiVersion": "slides/v1", "kind": "theme", …}');
+  writeFileSync(join(d, "names.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "theme", colors: { NAVY: "112233" } }));
   expect(() => readTheme(join(d, "names.json"))).toThrow("colors の NAVY は書けない");
 });
 
 test("組み込みのテーマは使い方の名前で書く", () => {
   for (const name of ["navy", "white", "blue"]) {
     const o = JSON.parse(readFileSync(join(root, "packages/slides/themes", `${name}.json`), "utf8"));
-    expect(o.apiVersion).toBe("slides/v2");
-    expect(Object.keys(o.colors).every((k) => V2_NAMES.includes(k))).toBe(true);
+    expect(o.apiVersion).toBe("slides/v1");
+    expect(Object.keys(o.colors).every((k) => ROLE_COLOR_NAMES.includes(k))).toBe(true);
   }
 });
 
@@ -90,14 +90,14 @@ test("schema は色を使い方の名前で並べる", () => {
   const s = JSON.stringify(specSchema());
   expect(s).toContain('"INVERSE"');
   expect(s).not.toContain('"NAVY"');
-  expect(s).not.toContain("slides/v1");
+  expect(s).not.toContain("slides/v2");
 });
 
 test("テーマの pageLayouts・footer とページの pageLayout・areas・background を読み、背景の overlay の色を使い方の名前で書ける", async () => {
-  const d = mkdtempSync(join(tmpdir(), "od-v2-"));
-  writeFileSync(join(d, "lay.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "theme", footer: { pageNumber: { x: 11.5 } }, pageLayouts: { photo: { extends: "page", areas: { a: { x: 0, y: 0, w: 6, h: 6 } } } } }));
+  const d = mkdtempSync(join(tmpdir(), "od-roles-"));
+  writeFileSync(join(d, "lay.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "theme", footer: { pageNumber: { x: 11.5 } }, pageLayouts: { photo: { extends: "page", areas: { a: { x: 0, y: 0, w: 6, h: 6 } } } } }));
   const img = join(root, "fixtures/assets/gcp/bigquery.png");
-  const page = (color: string) => ({ apiVersion: "slides/v2", kind: "page", type: "page", title: "見出し", pageLayout: "photo", areas: { a: [{ type: "image", src: img }] },
+  const page = (color: string) => ({ apiVersion: "slides/v1", kind: "page", type: "page", title: "見出し", pageLayout: "photo", areas: { a: [{ type: "image", src: img }] },
     background: { src: img, overlay: { color, opacity: 0.5 } } });
   const o = { ...opts, theme: "lay", themeFiles: [join(d, "lay.json")] };
   const inverse = await loadDeck(page("INVERSE"), o), accent = await loadDeck(page("ACCENT"), o);
@@ -107,7 +107,7 @@ test("テーマの pageLayouts・footer とページの pageLayout・areas・bac
 });
 
 test("改名する前のキーと型は、新しい名前を添えて止める", async () => {
-  const page = (o: object) => loadDeck([{ apiVersion: "slides/v2", kind: "page", title: "t", ...o }], opts);
+  const page = (o: object) => loadDeck([{ apiVersion: "slides/v1", kind: "page", title: "t", ...o }], opts);
   for (const [el, want] of [
     [{ type: "text", text: "a", size: 14 }, "（text）.size: fontSize に変わった"],
     [{ type: "text", text: "a", para_gap: 4 }, "（text）.para_gap: paragraphGap に変わった"],
@@ -133,19 +133,19 @@ test("改名する前のキーと型は、新しい名前を添えて止める",
 });
 
 test("$schema を書いてもよく、知らないキーには近い書けるキーを添える", async () => {
-  const page = (o: object) => loadDeck([{ $schema: "https://example.com/slides-v2.schema.json", apiVersion: "slides/v2", kind: "page", title: "t", ...o }], opts);
+  const page = (o: object) => loadDeck([{ $schema: "https://example.com/slides-v1.schema.json", apiVersion: "slides/v1", kind: "page", title: "t", ...o }], opts);
   expect((await page({})).requests.length).toBeGreaterThan(0);
   const d = mkdtempSync(join(tmpdir(), "od-schema-"));
-  writeFileSync(join(d, "t.json"), JSON.stringify({ $schema: "x", apiVersion: "slides/v2", kind: "theme", colors: { ACCENT: "112233" } }));
+  writeFileSync(join(d, "t.json"), JSON.stringify({ $schema: "x", apiVersion: "slides/v1", kind: "theme", colors: { ACCENT: "112233" } }));
   expect(readTheme(join(d, "t.json")).RED).toBe("112233");
   for (const [el, near] of [[{ type: "card", header: "a" }, "近いもの: head"], [{ type: "card", title: "a" }, "近いもの: head"], [{ type: "bars", items: [{ name: "a", value: 1 }], title: "x" }, "近いもの: caption"],
     [{ type: "image", url: "a.png" }, "近いもの: src"], [{ type: "text", text: "a", fontsize: 12 }, "近いもの: fontSize"]] as const)
     await expect(page({ body: [el] })).rejects.toThrow(near);
-  await expect(loadDeck([{ apiVersion: "slides/v2", kind: "deck", name: "d", pages: ["p.json"], type: "deck" }], opts)).rejects.toThrow("書けるもの: name・pages・theme・authorNotes");
+  await expect(loadDeck([{ apiVersion: "slides/v1", kind: "deck", name: "d", pages: ["p.json"], type: "deck" }], opts)).rejects.toThrow("書けるもの: name・pages・theme・authorNotes");
 });
 
 test("stat の value は数でも書け、card・bars の items はオブジェクトで書く", async () => {
-  const page = (body: object[]) => loadDeck([{ apiVersion: "slides/v2", kind: "page", title: "t", body }], opts);
+  const page = (body: object[]) => loadDeck([{ apiVersion: "slides/v1", kind: "page", title: "t", body }], opts);
   const num = await page([{ type: "stat", value: 40, unit: "%" }]), str = await page([{ type: "stat", value: "40", unit: "%" }]);
   expect(num.requests).toEqual(str.requests);
   await expect(page([{ type: "card", head: "a", items: [["見出し", "説明"]] }])).rejects.toThrow("（card）.items: ");

@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "title": "使う人ごとの入口を、同じ土台の上に並べる", "lead": "上の段が入口、中の段が計算、下の段が保管。右の列の決まりは全部の段にかかる", "kicker": "構成図（層）",
  "body": [
   {"type": "row", "widths": [4, 1], "gap": 0.2, "items": [

@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v2", "kind": "page", "title": "カードの左と上の帯", "body": [
+{"apiVersion": "slides/v1", "kind": "page", "title": "カードの左と上の帯", "body": [
  {"type": "row", "items": [
   {"type": "card", "borderLeftColor": "ACCENT", "head": "左の帯", "text": "枠の内側に帯を重ねる"},
   {"type": "card", "borderTopColor": "INVERSE", "head": "上の帯", "text": "カードの幅いっぱいに引く"}]},

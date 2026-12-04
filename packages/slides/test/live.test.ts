@@ -193,10 +193,10 @@ describe.skipIf(!FOLDER)("Google の実環境", () => {
 
   test("組めなければ、new は作った複製をゴミ箱に移し、仮のファイルを残さない", async () => {
     const bad = join(work, "bad.json"), failing = join(work, "fail.json");
-    writeFileSync(bad, JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "読めない画像の URL", body: [{ type: "frame", h: 2, items: [
+    writeFileSync(bad, JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "読めない画像の URL", body: [{ type: "frame", h: 2, items: [
       { type: "image", src: "asset:gcp/bigquery.png", x: 0, y: 0, w: 1, h: 1, alt: "運ぶ画像" },
       { type: "image", src: "https://example.invalid/missing.png", x: 2, y: 0, w: 1, h: 1, alt: "読めない画像" }] }] }));
-    writeFileSync(failing, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "失敗の確認", theme: "navy", pages: ["cover.json", "bad.json"] }));
+    writeFileSync(failing, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "失敗の確認", theme: "navy", pages: ["cover.json", "bad.json"] }));
     await expect(cli("new", tpl, FOLDER!, `${day}_od-live-fail`, failing)).rejects.toThrow("createImage");
     const q = encodeURIComponent(`name = '${day}_od-live-fail' and '${FOLDER}' in parents and trashed = false`);
     expect((await request("GET", `${DRIVE}/files?q=${q}&fields=files(id)`)).files).toEqual([]);

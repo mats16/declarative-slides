@@ -1,4 +1,4 @@
-// 版面・色の役割・部品の定数（ai-desktools の build_slides.py の 51〜130 行と 1166〜1263 行から写した）。値を変えるときは Python の見本も作り直す。
+// 版面・色の役割・部品の定数。
 import { RULE, TEXT, WHITE } from "@od/core/brand";
 import navy from "../themes/navy.json" with { type: "json" };
 
@@ -46,8 +46,8 @@ export const STAGE_FILL: Record<string, string> = { GA, "Public Preview": PUBLIC
 export const SLOTS = ["DARK1", "LIGHT1", "DARK2", "LIGHT2", "ACCENT1", "ACCENT2", "ACCENT3", "ACCENT4", "ACCENT5", "ACCENT6", "HYPERLINK", "FOLLOWED_HYPERLINK"] as const;
 export const ROLE: Record<string, string> = { NAVY, BG, RED_ON_NAVY, PANEL, NAVY_BLOCK, GA, RED_TEXT, PREVIEW, SUB, OSS, RED };
 export const FOLLOWED = "954F72";
-/** v2 の名前 → [v1 の名前, 何に使うか]。encoder が入れる Google の枠は v1 のまま（consts.ts の ROLE）。 */
-export const V2: Record<string, [string, string]> = {
+/** 役割の名前 → [内部の名前, 何に使うか]。encoder が入れる Google の枠は 内部の名前のまま（consts.ts の ROLE）。 */
+export const ROLE_COLORS: Record<string, [string, string]> = {
   TEXT: ["TEXT", "本文の文字"],
   BACKGROUND: ["BG", "本文のページの地"],
   INVERSE: ["NAVY", "濃い地（表紙と扉の地、結論のバンド、表の見出しの行、コードの箱）"],
@@ -71,20 +71,20 @@ export const V2: Record<string, [string, string]> = {
   ON_INVERSE: ["WHITE", "濃い地の上の文字"],
   DECORATION: ["DECOR", "章番号（飾り）"],
 };
-export const V2_NAMES = Object.keys(V2);
-const V1_TO_V2: Record<string, string> = Object.fromEntries(Object.entries(V2).map(([k, [v1]]) => [v1, k]));
+export const ROLE_COLOR_NAMES = Object.keys(ROLE_COLORS);
+const INTERNAL_TO_ROLE: Record<string, string> = Object.fromEntries(Object.entries(ROLE_COLORS).map(([k, [internal]]) => [internal, k]));
 /** 組み込みの navy の 12 の枠。テーマが書かない役割はこの色。 */
 export const VISUAL: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(ROLE).map(([r, s]) => [s, (navy.colors as Record<string, string>)[V1_TO_V2[r]!]!])),
+  ...Object.fromEntries(Object.entries(ROLE).map(([r, s]) => [s, (navy.colors as Record<string, string>)[INTERNAL_TO_ROLE[r]!]!])),
   FOLLOWED_HYPERLINK: FOLLOWED,
 };
 
-// ---- JSON のページの形（slides/v2） ----
-export const API_VERSION = "slides/v2";
+// ---- JSON のページの形（slides/v1） ----
+export const API_VERSION = "slides/v1";
 export const KINDS = ["deck", "page", "component", "theme"] as const;
 export const COLOR_NAMES = ["NAVY", "BG", "RED_ON_NAVY", "PANEL", "NAVY_BLOCK", "GA", "RED_TEXT", "PREVIEW", "SUB", "OSS", "RED", "WHITE", "PUBLIC_PREVIEW",
   "TEXT", "RULE", "RED_SOFT", "STAGE_TEXT", "DECOR", "HEAD", "CARD", "SUB_ON_NAVY", "ON_RED"] as const;
-/** 色の名前 → build_slides.py の同じ名前の値（spec_color。globals()[c]）。 */
+/** 色の名前 → 値（spec_color）。 */
 export const COLOR_VALUE: Record<string, string> = {
   NAVY, BG, RED_ON_NAVY, PANEL, NAVY_BLOCK, GA, RED_TEXT, PREVIEW, SUB, OSS, RED, WHITE, PUBLIC_PREVIEW,
   TEXT, RULE, RED_SOFT, STAGE_TEXT, DECOR, HEAD, CARD, SUB_ON_NAVY, ON_RED,

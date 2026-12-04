@@ -1,15 +1,14 @@
 # AGENTS.md
 
-Create office documents declaratively (slides and docs). It compiles declarative slide JSON into both local SVG and Google Slides, and Markdown documents into Google Docs. See [README.md](README.md) (Japanese: [README.ja.md](README.ja.md)) for the CLI and [PORTING.md](PORTING.md) for the rules of the port from Python.
+Create office documents declaratively (slides and docs). It compiles declarative slide JSON into both local SVG and Google Slides, and Markdown documents into Google Docs. See [README.md](README.md) (Japanese: [README.ja.md](README.ja.md)) for the CLI.
 
 ## Layout
 
-- `packages/core` (`@od/core`, private): glyph width tables, Japanese line breaking, BudouX, color contrast, the text rules shared by slides and docs lint (`textlint.ts`), Python-compatible rounding, font file metrics (`font.ts`) and WOFF2 subsetting (`subset.ts`, Node only).
+- `packages/core` (`@od/core`, private): glyph width tables, Japanese line breaking, BudouX, color contrast, the text rules shared by slides and docs lint (`textlint.ts`), round-half-even rounding (`pyRound`), font file metrics (`font.ts`) and WOFF2 subsetting (`subset.ts`, Node only).
 - `packages/slides` (`dslides`): `spec/` (JSON validation and resolution), `deck.ts` and `theme.ts` (Slides requests), `engine.ts` (`loadDeck`), `compile.ts` (exclusive use of shared settings), `scene.ts` (lines, baselines and fonts of text, shared by every local output; docs/rendering.md), `svg.ts`, `raster.ts`, `html.ts` (local rendering), `browser.ts` and `renderer.ts` (`compileDeck`, `createRenderer`; the webview entry, docs/rendering.md), `lint.ts` (JSON, layout and Google checks, docs/lint.md), `compare.ts` (local vs Google images, docs/compare.md), `google/` (Slides API), `template.ts`, `cli.ts`.
-- `packages/docs` (`d2docs`, private): `doc.md` → Google Docs (`md.ts`, `doc.ts`, `write.ts`, `google.ts`), checks of the built document (`check.ts`, `lint.ts`), `cli.ts` (`dslides` hands a `doc.md` with `apiVersion: docs/v1` in its front matter to it). Python parity: `fixtures/docs/` (`python3 tools/export_docs.py <ai-desktools checkout>`). See packages/docs/README.md.
-- `fixtures/python/`: golden output from the Python implementation. Text, masters and the Deck replay (`resolved.json`) still compare against it by value. The samples' resolved form is `fixtures/slides/<theme>/resolved.json`: the same as Python's except `loc`, which follows the renamed keys.
-- `fixtures/spec/`: invalid and edge pages with their errors, warnings and resolved form. Copied from Python once; our own expected values since slides/v2 (rewrite with `OD_WRITE_FIXTURES=1 bun test packages/slides/test/spec.test.ts`).
-- `fixtures/slides/`: expected Deck output (requests, `local.json`, meta, specimen pages, page hashes). Deck output no longer follows Python since boxes became a background plus a text frame in a group (docs/slides-text-shape-grouping.md).
+- `packages/docs` (`d2docs`, private): `doc.md` → Google Docs (`md.ts`, `doc.ts`, `write.ts`, `google.ts`), checks of the built document (`check.ts`, `lint.ts`), `cli.ts` (`dslides` hands a `doc.md` with `apiVersion: docs/v1` in its front matter to it). Expected values: `fixtures/docs/expected/`. See packages/docs/README.md.
+- `fixtures/python/`: a deck the old Python implementation built (`local.json`, `meta.json`). Frozen input for the lint and render samples; never rewrite it.
+- `fixtures/slides/`: expected output per theme (resolved form, phrases, masters, requests, `local.json`, meta), specimen pages, page hashes, schema. `fixtures/spec/`, `fixtures/lint/expected/`, `fixtures/template/`, `fixtures/docs/expected/` and `fixtures/text.json` are expected values too.
 - `fixtures/corpus/`: generated specimens for differential testing of line breaks against Google (`packages/slides/tools/gen_corpus.ts`; Google images in `fixtures/compare/corpus/`). A holdout: never use it to choose values (docs/compare.md).
 - `fixtures/fit/`: specimens that measured how far Google lets a line overflow before wrapping (`packages/slides/tools/gen_fit.ts`; Google images in `fixtures/compare/fit/`). Use these to choose line-break values (docs/rendering.md).
 - Remaining work and its order is tracked in issue #12. One issue per PR.
@@ -36,9 +35,11 @@ Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. 
 
 - Write against Node APIs (`node:fs`, `node:path`, `node:crypto`, `fetch`); the npm package runs on Node. Bun-only APIs are for `tools/` and tests.
 - The compile modules (`engine.ts`, `theme.ts`, `deck.ts`, `spec/`, `compile.ts`) also go into the browser bundle: they import Node APIs from `#host` and read files through `read.ts`, never from `node:` directly.
-- The page JSON is `slides/v2` only (colors by use; `slides/v1` and its upgrade are gone). Its keys and errors are our own; inside, colors are still the v1 names the Deck and theme slots use (`spec/v2.ts` converts on read). The schema is compared with `fixtures/slides/schema.json`. Compare JSON by value (Python `2.0` equals JS `2`).
-- Deck output is checked against `fixtures/slides/`. If a change alters it, rewrite it with `OD_WRITE_FIXTURES=1 bun test`, then run `bun test` again, and explain why in the PR.
-- Count and index strings with `chars()` from `@od/core/py` (Python indexes code points, JS UTF-16). Slides API indexes stay UTF-16. Use `pyRound` for rounding and `fsum`/`sum` for sums; keep the float operation order.
+- The page JSON is `slides/v1` only, with role-based colors converted to internal names by `spec/colors.ts`. The schema is compared with `fixtures/slides/schema.json`.
+- dslides no longer follows the Python implementation in ai-desktools. Do not narrow a design or keep a quirk to match Python.
+- Decks and documents built by a released dslides carry two things: the page hashes at the end of slide IDs (`pagesOf`: `canonJson` of the page's requests after normalizing IDs, images and links; `fixtures/slides/parity.json` pins them) and the appProperties keys (`dslides_slide_revision`, `dslides_doc_body`, `dslides_doc_fonts`). Changing the hash rebuilds every page of those decks once (comments lose their anchors); renaming a key requires explicit migration: `guard` must stop on legacy-only metadata when edits cannot be verified. Do it only on purpose and say so in the release notes.
+- Expected values live in `fixtures/` (above). If a change alters them, rewrite them with `OD_WRITE_FIXTURES=1 bun test`, then run `bun test` again, and explain why in the PR.
+- Count and index characters by code point with `chars()` from `@od/core/py`; Slides API indexes stay UTF-16. Round with `pyRound` (half-even on the binary value).
 - User-facing errors are `OdError` (`@od/core/errors`) with Japanese messages.
 - Theme, glyph widths, assets, etc. live in module state and are guarded by `compile()` (`packages/slides/src/compile.ts`), one compilation at a time. New shared state must be set inside that guard.
 - Copyright notice and company name come in as arguments. The library never reads `desk.toml` or host-specific settings.

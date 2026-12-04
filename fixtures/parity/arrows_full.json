@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v2",
+ "apiVersion": "slides/v1",
  "kind": "page",
  "title": "矢印の向き・線・札・番号",
  "lead": "辺を指す矢印、折れ線、U 字、ずらした 2 本、頭のない線、太さと点線、札の置き場所と番号",

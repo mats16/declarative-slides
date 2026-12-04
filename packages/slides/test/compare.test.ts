@@ -275,7 +275,7 @@ describe.skipIf(!fonts.length)("compare のテーマ", () => {
       console.log = (s: string) => { lines.push(s); };
       writeFileSync(join(dir, "cover.json"), readFileSync(join(ROOT, "fixtures/samples/cover.json")));
       for (const [theme, marker, source] of [["white", "white"], ["blue", "blue"], ["navy", "navy"], ["white", undefined, "white"], ["navy"]]) {
-        writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "テーマの確認", theme: source, pages: ["cover.json"] }));
+        writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "テーマの確認", theme: source, pages: ["cover.json"] }));
         const l = await loadDeck(file, { copyright: "© Example", company: "Example", theme });
         const p = presentationOf(l) as Presentation;
         const data = await rasterize(toSvg(p, 0), { fonts, size: "small" });

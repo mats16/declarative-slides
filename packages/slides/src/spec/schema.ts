@@ -1,9 +1,9 @@
-// JSON のページの形（slides/v2）: 部品・ページ・デッキのキーと型、型を確かめる spec_check、JSON Schema（spec_schema）、早見表（spec_brief）、raw の書き換え（spec_upgrade）。
+// JSON のページの形（slides/v1）: 部品・ページ・デッキのキーと型、型を確かめる spec_check、JSON Schema（spec_schema）、早見表（spec_brief）、raw の書き換え（spec_upgrade）。
 // build_slides.py の SPEC_EL〜SPEC_TYPES・spec_ok・spec_check・SPEC_UNIT・spec_brief・spec_schema・spec_promoted・spec_from_deck・spec_out_hits・spec_upgrade を写した。
 import { OdError } from "@od/core/errors";
 import { ALIGN, API_VERSION, B_SERIES, B_VMAX, COLOR_NAMES, COLOR_VALUE, BOX_SHAPES, FIXED, GANTT_STATUS, kebab, NAMED, NUM, NUM_SHAPES, ROLE, SHAPES, TABLE_BORDERS, TONES, VALIGN } from "../consts.ts";
-import { isFloat, markFloat, pyRepr } from "./py.ts";
-import { briefV2, colorToV2, COLOR_KEYS, schemaV2, V2_NAMES } from "./v2.ts";
+import { show } from "./py.ts";
+import { briefRoleColors, colorToRole, COLOR_KEYS, schemaRoleColors, ROLE_COLOR_NAMES } from "./colors.ts";
 
 /** キーの型: SPEC_OK の名前か、選ぶものの並び。 */
 export type Ty = string | readonly string[];
@@ -60,7 +60,7 @@ const _SAME: Record<string, string> = {"text": "size:fontSize color bold align v
   "tag": "size:fontSize color fill bold align mono pad:padding", "card": "head fill line:borderColor step:itemGap size:fontSize head_size:headFontSize",
   "code": "size:fontSize title", "table": "size:fontSize header:headerRows first_col:headerColumn zebra align valign borders row_h:rowHeight", "image": "alt", "icon": "size color",
   "num": "size fill shape", "box": "fill line:borderColor dash weight:borderWidth kind:shape", "arrow": "color head:arrowhead dash weight:lineWidth", "stat": "fill line:borderColor align"};
-export const SPEC_TYPES: Record<string, string> = {"s": "文字列", "sn": "文字列か数", "md": "記法つきの文字列", "n": "0 以上の数", "f": "数（負の数も書ける）", "p": "0 より大きい数", "i": "整数", "pi": "1 以上の整数", "b": "true か false", "c": `色の名前（${V2_NAMES.join("・")}。6 桁は書けない。値はテーマのファイルで決める）`, "w": "0 より大きい数（in）か \"fit\"（tag だけ。中身の文字の幅にする）", "nh": "0 より大きい数（in）か、行ごとのその並び", "els": "部品の並び", "kids": "1 つ以上の部品の並び", "pages": "ページかデッキのファイルのパス（.json）の並び", "pt": "部品の id（\"<id>.<辺>\" で出る辺・入る辺。辺は top・bottom・left・right）か [x, y]", "items": "[{\"head\": 見出し, \"text\": 説明}, …]", "strs": "文字列の並び（[\"…\", \"…\"]）", "litems": "[\"文字\", {\"head\": 見出し, \"text\": 文字, \"icon\"・\"num\"・\"image\": 印}, …]（文字は記法が書ける）", "rows": "[[\"見出しの行\", …], [\"セル\", {\"text\": \"セル\", \"colspan\": 2}, …], …]（セルは記法つきの文字か {\"text\": …, …}）", "hn": "true・false か、見出しの行の数（0 以上の整数）", "nums": "正の数の並び", "cols": "列の名前の並び（[\"10 月\", \"11 月\", …]）", "grows": "[{\"head\": 項目, \"bars\": [{\"from\": 列, \"to\": 列, …}], \"marks\": [{\"at\": 位置, \"text\": 言葉}], \"note\": 補足}, …]", "bitems": "[{\"name\": 名前, \"value\": 0 以上の数}, …]（series を書いたら {\"name\": 名前, \"values\": [系列ごとの数, …]}）", "bvals": "0 以上の数の並び（items の順）", "bseries": "系列の名前の並び（2〜4 個。1 系列なら series を書かず、items に数を 1 つずつ書く）", "bline": "{\"values\": [数, …], \"unit\": 単位, \"caption\": 何の数か}", "bthr": "{\"value\": 数, \"label\": 何の線か}", "gbars": "[{\"from\": 列, \"to\": 列, \"text\": 文字, \"status\": \"plan\"・\"tbd\"・\"done\"・\"critical\"}, …]", "gmarks": "[{\"at\": 位置, \"text\": 言葉}, …]", "ints": "1 から始まる番号の並び", "bivals": "0 以上の数の並び", "bt": "true か、1 から始まる系列の番号の並び（series を書いたときに、その系列だけを指す）", "aligns": "列ごとの left・center・right の並び（[\"left\", \"right\", \"right\"]）", "fills": "[[行, 列, 色], …]（rows の何番目かで、見出しの行が 1 行目・いちばん左の列が 1 列目。\"all\" はその列か行の全部）", "ns": "文字列か整数", "band": "\"文字\" か {\"text\": …, \"subtitle\": …}", "raw": "Deck のメソッドの引数（{\"zebra\": false} など）", "colors": `役割の名前（${V2_NAMES.filter((n) => n !== "ON_INVERSE").join("・")}）→ 6 桁の色（# は付けない）`, "layouts": "レイアウトの名前か {\"layout\": 名前, \"w\": 幅, \"tone\": \"dark\"・\"accent\"・\"light\", \"pageLayout\": 版面の名前} の並び", "footer": "{\"copyright\": {x, y, w}, \"pageNumber\": {x, y, w}}（in）", "playouts": "版面の名前 → {\"extends\": \"page\"・\"cover\"・\"section\", \"title\": {x, y, w}, \"body\": {x, y, w, h}, \"source\"・\"company\"・\"speaker\": {x, y, w}, \"areas\": {名前: {x, y, w, h}}}", "areas": "版面の領域の名前 → 部品の並び（{\"image\": [{\"type\": \"image\", …}]}）", "bgimg": "{\"src\": 画像, \"fit\": \"cover\"・\"contain\", \"overlay\": {\"color\": 色の名前, \"opacity\": 0〜1}, \"tone\": \"dark\"・\"light\"}"};
+export const SPEC_TYPES: Record<string, string> = {"s": "文字列", "sn": "文字列か数", "md": "記法つきの文字列", "n": "0 以上の数", "f": "数（負の数も書ける）", "p": "0 より大きい数", "i": "整数", "pi": "1 以上の整数", "b": "true か false", "c": `色の名前（${ROLE_COLOR_NAMES.join("・")}。6 桁は書けない。値はテーマのファイルで決める）`, "w": "0 より大きい数（in）か \"fit\"（tag だけ。中身の文字の幅にする）", "nh": "0 より大きい数（in）か、行ごとのその並び", "els": "部品の並び", "kids": "1 つ以上の部品の並び", "pages": "ページかデッキのファイルのパス（.json）の並び", "pt": "部品の id（\"<id>.<辺>\" で出る辺・入る辺。辺は top・bottom・left・right）か [x, y]", "items": "[{\"head\": 見出し, \"text\": 説明}, …]", "strs": "文字列の並び（[\"…\", \"…\"]）", "litems": "[\"文字\", {\"head\": 見出し, \"text\": 文字, \"icon\"・\"num\"・\"image\": 印}, …]（文字は記法が書ける）", "rows": "[[\"見出しの行\", …], [\"セル\", {\"text\": \"セル\", \"colspan\": 2}, …], …]（セルは記法つきの文字か {\"text\": …, …}）", "hn": "true・false か、見出しの行の数（0 以上の整数）", "nums": "正の数の並び", "cols": "列の名前の並び（[\"10 月\", \"11 月\", …]）", "grows": "[{\"head\": 項目, \"bars\": [{\"from\": 列, \"to\": 列, …}], \"marks\": [{\"at\": 位置, \"text\": 言葉}], \"note\": 補足}, …]", "bitems": "[{\"name\": 名前, \"value\": 0 以上の数}, …]（series を書いたら {\"name\": 名前, \"values\": [系列ごとの数, …]}）", "bvals": "0 以上の数の並び（items の順）", "bseries": "系列の名前の並び（2〜4 個。1 系列なら series を書かず、items に数を 1 つずつ書く）", "bline": "{\"values\": [数, …], \"unit\": 単位, \"caption\": 何の数か}", "bthr": "{\"value\": 数, \"label\": 何の線か}", "gbars": "[{\"from\": 列, \"to\": 列, \"text\": 文字, \"status\": \"plan\"・\"tbd\"・\"done\"・\"critical\"}, …]", "gmarks": "[{\"at\": 位置, \"text\": 言葉}, …]", "ints": "1 から始まる番号の並び", "bivals": "0 以上の数の並び", "bt": "true か、1 から始まる系列の番号の並び（series を書いたときに、その系列だけを指す）", "aligns": "列ごとの left・center・right の並び（[\"left\", \"right\", \"right\"]）", "fills": "[[行, 列, 色], …]（rows の何番目かで、見出しの行が 1 行目・いちばん左の列が 1 列目。\"all\" はその列か行の全部）", "ns": "文字列か整数", "band": "\"文字\" か {\"text\": …, \"subtitle\": …}", "raw": "Deck のメソッドの引数（{\"zebra\": false} など）", "colors": `役割の名前（${ROLE_COLOR_NAMES.filter((n) => n !== "ON_INVERSE").join("・")}）→ 6 桁の色（# は付けない）`, "layouts": "レイアウトの名前か {\"layout\": 名前, \"w\": 幅, \"tone\": \"dark\"・\"accent\"・\"light\", \"pageLayout\": 版面の名前} の並び", "footer": "{\"copyright\": {x, y, w}, \"pageNumber\": {x, y, w}}（in）", "playouts": "版面の名前 → {\"extends\": \"page\"・\"cover\"・\"section\", \"title\": {x, y, w}, \"body\": {x, y, w, h}, \"source\"・\"company\"・\"speaker\": {x, y, w}, \"areas\": {名前: {x, y, w, h}}}", "areas": "版面の領域の名前 → 部品の並び（{\"image\": [{\"type\": \"image\", …}]}）", "bgimg": "{\"src\": 画像, \"fit\": \"cover\"・\"contain\", \"overlay\": {\"color\": 色の名前, \"opacity\": 0〜1}, \"tone\": \"dark\"・\"light\"}"};
 export const SPEC_UNIT: Record<string, string> = {"w": "幅（in）", "h": "高さ（in）", "x": "frame の左上からの位置（in。frame の中だけ）", "cornerRadius": "角丸（shape: round-rectangle と、塗りの箱の既定）の半径（in。既定 0.1。pill には効かない）", "y": "frame の左上からの位置（in。frame の中だけ）", "fontSize": "文字の大きさ（pt）", "icon.size": "アイコンの大きさ（in）", "num.size": "xsmall は矢印の上の番号とその凡例、small は図の中の印、medium はカードと手順（既定）、large は大きな段", "variant": "会社のテンプレートの表紙・扉のパターンの番号（テンプレートの見本のページにある。テンプレートがなければ 1 だけ）", "pageLayout": "版面の名前（組み込みの page・image-left・image-right か、テーマの pageLayouts に書いた名前。既定は page）", "speaker": "話す人（表紙の版面の speaker の位置）", "fit": "画像の収め方。contain（既定。全体を見せる）か cover（枠を埋めて、はみ出しを中央で切る）", "background": "ページ全面に敷く背景の画像。文字は画像の上に載る", "gap": "部品の間（in）", "id": "矢印の from・to で指す名前", "borderColor": "枠の線の色", "borderWidth": "枠の線の太さ（pt）", "arrow.lineWidth": "線の太さ（pt）", "arrowhead": "矢じり（既定 true）", "stat.caption": "何の数か（数字の下の 1 行）", "bitem.value": "数（1 系列のとき）", "bitem.values": "系列ごとの数（series の順に、系列の数だけ）", "bitem.highlight": "この棒を強調する（ほかの棒は灰色になる。series とは書けない）", "bitem.tentative": "確定していない数（点線で描く）。series を書いたら、系列の番号の並びでその系列だけを指せる", "subtitle": "副題（見出しの下の 1 行）", "stat.subtitle": "補足（caption の下の小さな文字）", "takeaway": "ページの下の濃い帯に書く結論（\"文字\" か {\"text\": 結論, \"subtitle\": 補足}）", "backgroundColor": "ページの地の色", "blank.footer": "false でフッターとページ番号を外す", "periods": "列の名前（月・週）。左から 1 列目", "grid.columns": "列の数", "icon.icon": "Iconify の名前（tabler:cloud）", "num.num": "丸の中の番号", "lineSpacing": "行間（%。100 で 1 行の高さ）", "authorNotes": "スライドにもノートにも組まない注記（スライドから外した事実・断り書き・そのページで言いたいこと）。書き換えてもページを作り直さない", "paragraphGap": "段落の間（pt。文字の大きさと同じ単位）", "padding": "箱の端と文字の間（in）", "itemGap": "items の項目の上端から次の項目の上端まで（in）。items と使い、説明に記法を書かず、淡い地（CARD・PANEL）のカードだけ。部品の間の gap とは別", "route": "bent は折れ線（両端を id でつないだとき）。id の両端が箱なら、線は箱につながる。出る辺・入る辺を決めるときは、route を書かずに from・to を \"<id>.<辺>\" にする", "today": "今日の縦線の位置（1 が 1 列目の左端、1.5 が 1 列目の中ほど）", "labelSide": "札の置き場所。横の線は top（既定）か bottom、縦の線は right（既定）か left", "arrow.num": "線の上の番号（1〜99）。線の色の小さな丸（num の xsmall）で、ほかの線がかからない点（まず札を置く区間の、矢じりを除いた真ん中）に置く。説明は図の下の list に同じ番号で書く", "depth": "U 字の矢印（両端が同じ向きの辺）の深さ in。両端の辺の外側にあるほうから底の線まで。書かなければ、ほかの部品・線・札をよける深さに決まる", "offset": "線を箱の中央からずらす in。横の線は下が正、縦の線は右が正。ずらした線は箱につながない（同じ 2 つの箱の間に 2 本引くとき）", "bars.unit": "数のあとに付ける単位", "stat.unit": "単位（数字の半分の大きさ）", "horizontal": "横の棒（名前が長い・順位）。既定は縦の棒（時の流れ）", "bars.caption": "何の数か（棒の上の中央の 1 行。見出しやリードで言えていれば書かない）", "ticks": "目盛りを出す（軸の線と灰色の数。横の棒は下、縦の棒は左。間隔は部品が決める。max を書かなければ、いちばん大きい数に届くきりのよい数が上限になる。max はきりのよい数にすると、最後の目盛りが max になる）。棒の端の数字で足りるなら書かない", "bars.max": "目盛りの上限（割合の 100、満点。書かなければ、いちばん大きい数が棒の段いっぱい）", "series": "系列の名前（2〜4 個。items の数を系列ごとの並びにする）。上に凡例の行を置き、unit は数ごとに付けず凡例の行の右に 1 回だけ書く。色は部品が決める。highlight・lineChart・horizontal とは書けない", "stacked": "積み上げる（series と書く）。合計を棒の上に、段の数を段の中に書く。既定は束ねて並べる", "bars.lineChart": "折れ線（縦の棒だけ）。棒と別の目盛りで、棒の上の段に引く（率・累計など単位の違う数）。threshold と一緒に書ける", "bars.threshold": "目標・上限などの直線（いつも棒と同じ目盛り。ACCENT の点線）。折れ線の目盛りの線は引けない", "values": "棒ごとの数（items の順）", "code.highlight": "強調の色の太字にする行（1 から）", "code.title": "ターミナルの窓の帯の文字。書くと上に信号の丸と帯を置き、「$ 」で始まる行をコマンドとして ON_INVERSE の太字に、ほかの行を出力として灰色にする", "table.headerRows": "見出しの行の数（true は 1、false は 0）", "table.headerColumn": "1 列目を見出しの列にする（既定 true）", "monoColumns": "等幅の書体にする列（1 から）", "table.rowHeight": "行の高さの最小（in）。行ごとに並べてもよい", "table.valign": "セルの上下の寄せ（既定は middle）", "borders": "罫線。rows は横の罫線だけ（既定）、grid は縦横と外枠（結合したセルの区切りを見せるとき）、none はなし", "colspan": "右へ結合する列の数（覆う位置にはセルを書かない。HTML と同じ）", "rowspan": "下へ結合する行の数（下の行の、覆う位置にはセルを書かない）", "cell.fill": "そのセルの塗り（濃い色なら文字は ON_INVERSE）。行か列の全部は表の fills", "cell.color": "文字の色（書かなければ塗りから決まる）", "cell.align": "そのセルの横の寄せ（書かなければ列の align）", "cell.valign": "そのセルの上下の寄せ（書かなければ表の valign）", "list.icon": "全部の項目の印（Iconify の名前）。書かなければ番号", "start": "最初の番号（既定 1。印を書いた項目も 1 つと数える）", "card.shape": "カードの輪郭（既定は round-rectangle。帯を書けば rectangle）。pill は短い辺の半分の丸み", "card.numShape": "番号（num）の形", "text.shape": "pill は短い辺の半分の丸み", "tag.shape": "既定は round-rectangle。pill は短い辺の半分の丸み", "box.shape": "pill は短い辺の半分の丸み", "borderLeftColor": "カードの左の辺に引く帯の色。四角のカードにだけ描く", "borderTopColor": "カードの上の辺に引く帯の色。四角のカードにだけ描く", "card.fontSize": "本文の大きさ（pt。既定 11）", "card.headFontSize": "見出しの大きさ（pt。既定は fontSize と同じ大きさの太字）", "list.size": "印の大きさ（num と同じ。既定は medium）", "list.markColor": "アイコンの色（既定は本文の色）", "list.markFill": "番号の丸の色（既定は ACCENT。図の矢印の番号の凡例は、線の色にそろえる）", "list.gap": "項目の間（in。既定 0.16）", "item.text": "本文（見出しがあれば灰色の補足）", "item.head": "見出し（太字。本文と同じ大きさ）", "item.icon": "その項目の印（Iconify の名前）", "item.num": "その項目の番号", "item.image": "その項目の印の画像（ロゴなど。image の src と同じ書き方）"};
 
 // lint が知らせ、upgrade が書き換える（type と Deck の引数 → 形のキー）
@@ -70,8 +70,7 @@ export const SPEC_PROMOTED = new Map<string, string>(Object.entries(_SAME).flatM
 })));
 
 const _num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-/** int か。f は JSON に float として書いた値か（py.ts の isFloat） */
-const _int = (v: unknown, f = false): v is number => typeof v === "number" && Number.isInteger(v) && !f;
+const _int = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
 const _strs = (v: unknown, n: number | null = null): boolean => Array.isArray(v) && v.every((y) => typeof y === "string") && (n === null || v.length === n);
 /** ページの JSON の色。役割の名前だけ。 */
 export const _color = (v: unknown): boolean => (COLOR_NAMES as readonly unknown[]).includes(v);
@@ -81,9 +80,9 @@ const HEX6 = /^[0-9A-Fa-f]{6}$/;
 const THEME_COLOR_KEYS = [...Object.keys(ROLE), ...Object.keys(FIXED), ...Object.keys(NAMED)];
 
 /** 型の名前 → 合うか。f は v そのものが JSON の float か（入れ物の中の数は、入れ物の印を見る） */
-export const SPEC_OK: Record<string, (v: any, f: boolean) => boolean> = {
-  s: (v) => typeof v === "string", sn: (v) => typeof v === "string" || _num(v), md: (v) => typeof v === "string", n: (v) => _num(v) && v >= 0, f: _num, p: _pos, i: (v, f) => _int(v, f),
-  pi: (v, f) => _int(v, f) && v >= 1, b: (v) => typeof v === "boolean", c: _color,
+export const SPEC_OK: Record<string, (v: any) => boolean> = {
+  s: (v) => typeof v === "string", sn: (v) => typeof v === "string" || _num(v), md: (v) => typeof v === "string", n: (v) => _num(v) && v >= 0, f: _num, p: _pos, i: _int,
+  pi: (v) => _int(v) && v >= 1, b: (v) => typeof v === "boolean", c: _color,
   w: (v) => _pos(v) || v === "fit", nh: (v) => _pos(v) || (list(v) && v.length > 0 && v.every(_pos)),
   els: list, kids: (v) => list(v) && v.length > 0,
   pages: (v) => list(v) && v.length > 0 && v.every((x) => typeof x === "string" && x.endsWith(".json")),
@@ -94,14 +93,14 @@ export const SPEC_OK: Record<string, (v: any, f: boolean) => boolean> = {
   gbars: (v) => list(v) && v.every(isDict), gmarks: (v) => list(v) && v.every(isDict),
   bseries: (v) => _strs(v) && 2 <= v.length && v.length <= B_SERIES.length, bline: isDict, bthr: isDict,
   bivals: (v) => list(v) && v.length > 0 && v.every((x) => _num(x) && x >= 0),
-  bt: (v, f) => typeof v === "boolean" || (list(v) && v.length > 0 && v.every((x, i) => _int(x, isFloat(v, i)) && x > 0)),
+  bt: (v) => typeof v === "boolean" || (list(v) && v.length > 0 && v.every((x) => _int(x) && x > 0)),
   bvals: (v) => list(v) && v.length > 0 && v.every((x) => _num(x) && x >= 0),
   bitems: (v) => list(v) && v.length > 0 && v.every(isDict),
   rows: (v) => list(v) && v.length > 0 && v.every((x) => list(x) && x.every((c) => typeof c === "string" || isDict(c))) && v[0].length > 0,
-  hn: (v, f) => typeof v === "boolean" || (_int(v, f) && v >= 0),
-  nums: (v) => list(v) && v.every((x) => _num(x) && x > 0), ints: (v) => list(v) && v.every((x, i) => _int(x, isFloat(v, i)) && x > 0),
-  fills: (v) => list(v) && v.every((x) => list(x) && x.length === 3 && x.slice(0, 2).every((i, j) => i === "all" || (_int(i, isFloat(x, j)) && i >= 1)) && _color(x[2])),
-  aligns: (v) => list(v) && v.length > 0 && v.every((a) => has(ALIGN, a)), ns: (v, f) => typeof v === "string" || _int(v, f),
+  hn: (v) => typeof v === "boolean" || (_int(v) && v >= 0),
+  nums: (v) => list(v) && v.every((x) => _num(x) && x > 0), ints: (v) => list(v) && v.every((x) => _int(x) && x > 0),
+  fills: (v) => list(v) && v.every((x) => list(x) && x.length === 3 && x.slice(0, 2).every((i) => i === "all" || (_int(i) && i >= 1)) && _color(x[2])),
+  aligns: (v) => list(v) && v.length > 0 && v.every((a) => has(ALIGN, a)), ns: (v) => typeof v === "string" || _int(v),
   band: (v) => typeof v === "string" || (isDict(v) && typeof v.text === "string" && Object.keys(v).every((k) => k === "text" || k === "subtitle") && typeof (v.subtitle ?? "") === "string"),
   raw: (v) => isDict(v) && Object.keys(v).length > 0,
   colors: (v) => isDict(v) && Object.entries(v).every(([k, c]) => THEME_COLOR_KEYS.includes(k) && typeof c === "string" && HEX6.test(c)),
@@ -115,7 +114,7 @@ export const SPEC_OK: Record<string, (v: any, f: boolean) => boolean> = {
 };
 
 /** v が型 t（SPEC_OK の名前か、選ぶものの並び）に合うか。 */
-export const specOk = (v: unknown, t: Ty, f = false): boolean => (typeof t === "string" ? SPEC_OK[t]!(v, f) : (t as readonly unknown[]).includes(v));
+export const specOk = (v: unknown, t: Ty): boolean => (typeof t === "string" ? SPEC_OK[t]!(v) : (t as readonly unknown[]).includes(v));
 
 /** よく書き間違える別の名前 → 書けるキー（その部品にあるものだけ使う） */
 const SYNONYMS: Record<string, string[]> = { title: ["head", "caption"], heading: ["head"], body: ["text"], content: ["text"], label: ["caption"], url: ["src"], path: ["src"],
@@ -156,7 +155,7 @@ export function specCheck(o: unknown, schema: Schema, loc: string, extra: Types 
   if (lack.length) throw new OdError(`${loc}: ${lack.join(", ")} がない`);
   for (const [k, v] of Object.entries(o)) {
     const t = known[k]!;
-    if (!specOk(v, t, isFloat(o, k))) throw new OdError(`${loc}.${k}: ${pyRepr(v, isFloat(o, k))} は書けない（${typeof t === "string" ? SPEC_TYPES[t] : t.join("・")}）`);
+    if (!specOk(v, t)) throw new OdError(`${loc}.${k}: ${show(v)} は書けない（${typeof t === "string" ? SPEC_TYPES[t] : t.join("・")}）`);
   }
 }
 
@@ -187,12 +186,12 @@ export function specBrief(): string {
   lines.push("  table の rows のセル（記法つきの文字か {…}）: " + keys(TABLE_CELL, "cell"), "  list の items の項目（記法つきの文字か {…}）: " + keys(LIST_ITEM, "item"), "  gantt の rows: " + keys(GANTT_ROW),
     "  gantt の bars: " + keys(GANTT_BAR), "  gantt の marks: " + keys(GANTT_MARK), "  bars の items の項目: " + keys(BARS_ITEM, "bitem"), "  bars の lineChart: " + keys(BARS_LINE), "  bars の threshold: " + keys(BARS_THRESHOLD),
     "  card の items の項目: " + keys(CARD_ITEM));
-  return briefV2(lines.join("\n"));
+  return briefRoleColors(lines.join("\n"));
 }
 
 const NO_SIZE_ = ["icon", "num", "arrow"], NO_H_ = ["row", "stack", "grid", "gantt", "list"], NO_ESC_ = ["row", "stack", "grid", "frame", "list"];
 
-/** 書く形の JSON Schema（build_slides.py schema が出す）。 */
+/** 書く形の JSON Schema（dslides schema が出す）。 */
 export function specSchema(): Obj {
   const md = "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。"
     + "\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま";
@@ -242,7 +241,7 @@ export function specSchema(): Obj {
     layouts: { type: "array", items: { anyOf: [{ type: "string" }, { type: "object", properties: { layout: { type: "string" }, w: pos, tone: { enum: Object.keys(TONES) },
       pageLayout: { type: "string", description: "このパターンの版面（cover 系・section 系の版面の名前。既定は cover・section）" } },
       required: ["layout"], additionalProperties: false }] },
-    description: "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は template.py が書き込む" } };
+    description: "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は dslides template が書き込む" } };
   const n0 = { type: "number", minimum: 0 }, spot = { type: "object", properties: { x: n0, y: n0, w: pos }, additionalProperties: false };
   const area = { type: "object", properties: { x: n0, y: n0, w: pos, h: pos }, required: ["x", "y", "w", "h"], additionalProperties: false };
   t.footer = { type: "object", properties: { copyright: spot, pageNumber: spot }, additionalProperties: false,
@@ -292,7 +291,7 @@ export function specSchema(): Obj {
   delete defs.deck.properties.type;
   delete defs.theme.properties.type;
   const root = (ref: string, k8s: string): Obj => ({ allOf: [{ $ref: `#/$defs/${ref}` }], properties: { kind: { const: k8s } }, required: ["apiVersion", "kind"] });
-  return schemaV2({ $schema: "https://json-schema.org/draft/2020-12/schema", $id: `https://github.com/mats16/ai-desktools/${API_VERSION}`, title: `AI Desk Tools のページ（${API_VERSION}）`,
+  return schemaRoleColors({ $schema: "https://json-schema.org/draft/2020-12/schema", $id: `https://github.com/mats16/declarative-slides/${API_VERSION}`, title: `dslides のページ（${API_VERSION}）`,
     anyOf: [root("deck", "deck"), root("page", "page"), root("element", "component"), root("theme", "theme")], $defs: defs });
 }
 
@@ -305,14 +304,14 @@ export const specPromoted = (kind: unknown, k: string): string | undefined => SP
 export const DECK_ENUM: Record<string, string> = { START: "left", CENTER: "center", END: "right", TOP: "top", MIDDLE: "middle", BOTTOM: "bottom" };
 
 /** raw に書いた Deck の値 v を、形のキー key の値に直す。形の型に合わなければ null。 */
-export function specFromDeck(kind: unknown, key: string, v: unknown, f = false): unknown {
+export function specFromDeck(kind: unknown, key: string, v: unknown): unknown {
   if ((key === "align" || key === "valign") && typeof v === "string") v = has(DECK_ENUM, v) ? DECK_ENUM[v] : v;
   else if (key === "shape" && typeof v === "string") v = v.toLowerCase().replaceAll("_", "-");
   else if (COLOR_KEYS.has(key) && typeof v === "string" && !_color(v)) v = COLOR_NAMES.find((n) => COLOR_VALUE[n] === v) ?? v; // "DARK1" → "NAVY"
   const [need, opt] = typeof kind === "string" && has(SPEC_EL, kind) ? SPEC_EL[kind]! : [{}, {}];
   const all: Types = { ...need, ...opt, ..._GEO };
   const ty = has(all, key) ? all[key] : undefined;
-  return ty && specOk(v, ty, f) ? v : null;
+  return ty && specOk(v, ty) ? v : null;
 }
 
 /** spec_out_hits に要るデッキの値。 */
@@ -342,10 +341,10 @@ export function specPromoteRaw(o: unknown): number {
     const raw = x.raw;
     for (const k of isDict(raw) ? Object.keys(raw) : []) {
       const key = specPromoted(x.type, k);
-      const v = key ? specFromDeck(x.type, key, raw[k], isFloat(raw, k)) : null;
+      const v = key ? specFromDeck(x.type, key, raw[k]) : null;
       if (key && !(key in x) && v !== null) {
-        x[key] = COLOR_KEYS.has(key) && typeof v === "string" ? colorToV2(v, key) : v;
-        if (isFloat(raw, k)) markFloat(x, key);
+        x[key] = COLOR_KEYS.has(key) && typeof v === "string" ? colorToRole(v, key) : v;
+
         delete raw[k];
         n++;
       }

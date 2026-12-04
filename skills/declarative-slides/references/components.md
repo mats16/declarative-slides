@@ -33,7 +33,7 @@ Units: text sizes and line widths are in pt (`fontSize`, `headFontSize`, `paragr
 A body page: kicker, title, lead, body, takeaway (the conclusion in a dark band at the bottom), source. `type` may be left out. Almost every gallery page is one ([cards.json](../examples/gallery/cards.json)).
 
 ```json
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "kicker": "効果", "title": "集計を待つ時間が半分になった", "lead": "4 月と 7 月の月の平均を比べた",
  "body": [{"type": "stat", "value": "52", "unit": "%", "caption": "待ち時間の削減"}],
  "takeaway": {"text": "人の手を通るのは、最後の確かめだけ", "subtitle": "夜間の呼び出しもなくなった"},
@@ -49,7 +49,7 @@ The first page. [cover.json](../examples/gallery/cover.json)
 ![cover](../examples/gallery/images/cover.webp)
 
 ```json
-{"apiVersion": "slides/v2", "kind": "page", "type": "cover",
+{"apiVersion": "slides/v1", "kind": "page", "type": "cover",
  "kicker": "社内勉強会", "title": "データ基盤の\n見直し", "subtitle": "取り込みから集計までを 1 つにする", "speaker": "データ基盤チーム"}
 ```
 
@@ -62,7 +62,7 @@ A chapter divider. [divider.json](../examples/gallery/divider.json)
 ![divider](../examples/gallery/images/divider.webp)
 
 ```json
-{"apiVersion": "slides/v2", "kind": "page", "type": "divider", "num": "01", "title": "部品と並べ方", "subtitle": "文字・カード・数字・表・図"}
+{"apiVersion": "slides/v1", "kind": "page", "type": "divider", "num": "01", "title": "部品と並べ方", "subtitle": "文字・カード・数字・表・図"}
 ```
 
 Keys: `num` (required, a string such as `"01"`), `title` (required), `subtitle`, `variant`, `speakerNotes`, `authorNotes`, `areas`, `background`.
@@ -74,7 +74,7 @@ A free page without a title, for a full-page diagram or statement. [slide.json](
 ![slide](../examples/gallery/images/slide.webp) ![dark slide](../examples/gallery/images/dark.webp)
 
 ```json
-{"apiVersion": "slides/v2", "kind": "page", "type": "blank", "backgroundColor": "INVERSE", "footer": false,
+{"apiVersion": "slides/v1", "kind": "page", "type": "blank", "backgroundColor": "INVERSE", "footer": false,
  "body": [{"type": "text", "text": "{28:**濃い地の型のないページ**}"}]}
 ```
 
@@ -337,5 +337,5 @@ Keys: `src` (required; path relative to the page JSON, `asset:<path>` looked up 
 A file with `"kind": "component"` holds one component, to render it alone while trying it out. [component.json](../examples/gallery/component.json)
 
 ```json
-{"apiVersion": "slides/v2", "kind": "component", "type": "card", "icon": "tabler:database", "head": "部品 1 つ", "text": "部品だけを確かめる", "w": 4}
+{"apiVersion": "slides/v1", "kind": "component", "type": "card", "icon": "tabler:database", "head": "部品 1 つ", "text": "部品だけを確かめる", "w": 4}
 ```
