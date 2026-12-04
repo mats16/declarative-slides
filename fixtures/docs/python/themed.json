@@ -1,0 +1,1299 @@
+{
+ "meta": {
+  "name": "試し_米国向け",
+  "theme": "letter",
+  "title": "Lakebase の導入の検討",
+  "subtitle": "2026 年 12 月 4 日"
+ },
+ "blocks": [
+  [
+   "p",
+   "TITLE",
+   [
+    [
+     "Lakebase の導入の検討",
+     {}
+    ]
+   ],
+   {}
+  ],
+  [
+   "p",
+   "SUBTITLE",
+   [
+    [
+     "2026 年 12 月 4 日",
+     {}
+    ]
+   ],
+   {}
+  ],
+  [
+   "p",
+   "HEADING_1",
+   [
+    [
+     "1. Summary",
+     {}
+    ]
+   ],
+   {}
+  ],
+  [
+   "p",
+   "NORMAL_TEXT",
+   [
+    [
+     "本文の段落です。",
+     {}
+    ],
+    [
+     "太字",
+     {
+      "bold": true
+     }
+    ],
+    [
+     "と",
+     {}
+    ],
+    [
+     "赤",
+     {
+      "bold": true,
+      "red": true
+     }
+    ],
+    [
+     "。",
+     {}
+    ]
+   ],
+   {
+    "keep": true
+   }
+  ],
+  [
+   "table",
+   [
+    [
+     [
+      [
+       "a",
+       {}
+      ]
+     ],
+     [
+      [
+       "b",
+       {}
+      ]
+     ]
+    ],
+    [
+     [
+      [
+       "1",
+       {}
+      ]
+     ],
+     [
+      [
+       "2",
+       {}
+      ]
+     ]
+    ]
+   ],
+   "表 1　比べる",
+   null
+  ],
+  [
+   "image",
+   "https://example.com/c.png",
+   "図 1　図",
+   152.4
+  ],
+  [
+   "code",
+   "code"
+  ]
+ ],
+ "warnings": [],
+ "canon": [
+  "PAGE 216x279 余白 13/13",
+  "STYLE TITLE BIZ UDPGothic 20pt 太字 4A86E8",
+  "STYLE SUBTITLE BIZ UDPGothic 11pt 5A6F77",
+  "STYLE HEADING_1 BIZ UDPGothic 12pt 太字 4A86E8",
+  "STYLE HEADING_2 BIZ UDPGothic 11pt 太字 4A86E8",
+  "STYLE HEADING_3 BIZ UDPGothic 10.5pt 太字 303F47",
+  "STYLE NORMAL_TEXT BIZ UDPGothic 10pt 303F47",
+  "TITLE Lakebase の導入の検討",
+  "SUBTITLE 2026 年 12 月 4 日",
+  "H1 1. Summary",
+  "P 本文の段落です。**太字**と***赤***。",
+  "CAPTION 表 1　比べる",
+  "TABLE 2x2 均等",
+  "ROW a | b",
+  "ROW 1 | 2",
+  "IMG 432pt",
+  "CAPTION 図 1　図",
+  "CODE code"
+ ],
+ "batches": [
+  [
+   {
+    "deleteContentRange": {
+     "range": {
+      "startIndex": 1,
+      "endIndex": 9
+     }
+    }
+   },
+   {
+    "deleteParagraphBullets": {
+     "range": {
+      "startIndex": 1,
+      "endIndex": 2
+     }
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 1,
+      "endIndex": 2
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT"
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 1,
+      "endIndex": 2
+     },
+     "textStyle": {},
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "updateDocumentStyle": {
+     "documentStyle": {
+      "pageSize": {
+       "width": {
+        "magnitude": 612.0,
+        "unit": "PT"
+       },
+       "height": {
+        "magnitude": 792.0,
+        "unit": "PT"
+       }
+      },
+      "marginTop": {
+       "magnitude": 36.0,
+       "unit": "PT"
+      },
+      "marginBottom": {
+       "magnitude": 36.0,
+       "unit": "PT"
+      },
+      "marginLeft": {
+       "magnitude": 36.0,
+       "unit": "PT"
+      },
+      "marginRight": {
+       "magnitude": 36.0,
+       "unit": "PT"
+      },
+      "documentFormat": {
+       "documentMode": "PAGES"
+      }
+     },
+     "fields": "pageSize,marginTop,marginBottom,marginLeft,marginRight,documentFormat"
+    }
+   },
+   {
+    "updateNamedStyle": {
+     "namedStyle": {
+      "namedStyleType": "TITLE",
+      "textStyle": {
+       "weightedFontFamily": {
+        "fontFamily": "BIZ UDPGothic",
+        "weight": 700
+       },
+       "fontSize": {
+        "magnitude": 20,
+        "unit": "PT"
+       },
+       "bold": true,
+       "foregroundColor": {
+        "color": {
+         "rgbColor": {
+          "red": 0.2901960784313726,
+          "green": 0.5254901960784314,
+          "blue": 0.9098039215686274
+         }
+        }
+       }
+      },
+      "paragraphStyle": {
+       "spaceAbove": {
+        "magnitude": 0,
+        "unit": "PT"
+       },
+       "spaceBelow": {
+        "magnitude": 4,
+        "unit": "PT"
+       },
+       "lineSpacing": 75,
+       "keepWithNext": true
+      }
+     },
+     "fields": "namedStyleType,textStyle.weightedFontFamily,textStyle.fontSize,textStyle.bold,textStyle.foregroundColor,paragraphStyle.spaceAbove,paragraphStyle.spaceBelow,paragraphStyle.lineSpacing,paragraphStyle.keepWithNext"
+    }
+   },
+   {
+    "updateNamedStyle": {
+     "namedStyle": {
+      "namedStyleType": "SUBTITLE",
+      "textStyle": {
+       "weightedFontFamily": {
+        "fontFamily": "BIZ UDPGothic",
+        "weight": 400
+       },
+       "fontSize": {
+        "magnitude": 11,
+        "unit": "PT"
+       },
+       "bold": false,
+       "foregroundColor": {
+        "color": {
+         "rgbColor": {
+          "red": 0.35294117647058826,
+          "green": 0.43529411764705883,
+          "blue": 0.4666666666666667
+         }
+        }
+       }
+      },
+      "paragraphStyle": {
+       "spaceAbove": {
+        "magnitude": 0,
+        "unit": "PT"
+       },
+       "spaceBelow": {
+        "magnitude": 18,
+        "unit": "PT"
+       },
+       "lineSpacing": 100,
+       "keepWithNext": true
+      }
+     },
+     "fields": "namedStyleType,textStyle.weightedFontFamily,textStyle.fontSize,textStyle.bold,textStyle.foregroundColor,paragraphStyle.spaceAbove,paragraphStyle.spaceBelow,paragraphStyle.lineSpacing,paragraphStyle.keepWithNext"
+    }
+   },
+   {
+    "updateNamedStyle": {
+     "namedStyle": {
+      "namedStyleType": "HEADING_1",
+      "textStyle": {
+       "weightedFontFamily": {
+        "fontFamily": "BIZ UDPGothic",
+        "weight": 700
+       },
+       "fontSize": {
+        "magnitude": 12,
+        "unit": "PT"
+       },
+       "bold": true,
+       "foregroundColor": {
+        "color": {
+         "rgbColor": {
+          "red": 0.2901960784313726,
+          "green": 0.5254901960784314,
+          "blue": 0.9098039215686274
+         }
+        }
+       }
+      },
+      "paragraphStyle": {
+       "spaceAbove": {
+        "magnitude": 16,
+        "unit": "PT"
+       },
+       "spaceBelow": {
+        "magnitude": 6,
+        "unit": "PT"
+       },
+       "lineSpacing": 75,
+       "keepWithNext": true
+      }
+     },
+     "fields": "namedStyleType,textStyle.weightedFontFamily,textStyle.fontSize,textStyle.bold,textStyle.foregroundColor,paragraphStyle.spaceAbove,paragraphStyle.spaceBelow,paragraphStyle.lineSpacing,paragraphStyle.keepWithNext"
+    }
+   },
+   {
+    "updateNamedStyle": {
+     "namedStyle": {
+      "namedStyleType": "HEADING_2",
+      "textStyle": {
+       "weightedFontFamily": {
+        "fontFamily": "BIZ UDPGothic",
+        "weight": 700
+       },
+       "fontSize": {
+        "magnitude": 11,
+        "unit": "PT"
+       },
+       "bold": true,
+       "foregroundColor": {
+        "color": {
+         "rgbColor": {
+          "red": 0.2901960784313726,
+          "green": 0.5254901960784314,
+          "blue": 0.9098039215686274
+         }
+        }
+       }
+      },
+      "paragraphStyle": {
+       "spaceAbove": {
+        "magnitude": 16,
+        "unit": "PT"
+       },
+       "spaceBelow": {
+        "magnitude": 6,
+        "unit": "PT"
+       },
+       "lineSpacing": 75,
+       "keepWithNext": true
+      }
+     },
+     "fields": "namedStyleType,textStyle.weightedFontFamily,textStyle.fontSize,textStyle.bold,textStyle.foregroundColor,paragraphStyle.spaceAbove,paragraphStyle.spaceBelow,paragraphStyle.lineSpacing,paragraphStyle.keepWithNext"
+    }
+   },
+   {
+    "updateNamedStyle": {
+     "namedStyle": {
+      "namedStyleType": "HEADING_3",
+      "textStyle": {
+       "weightedFontFamily": {
+        "fontFamily": "BIZ UDPGothic",
+        "weight": 700
+       },
+       "fontSize": {
+        "magnitude": 10.5,
+        "unit": "PT"
+       },
+       "bold": true,
+       "foregroundColor": {
+        "color": {
+         "rgbColor": {
+          "red": 0.18823529411764706,
+          "green": 0.24705882352941178,
+          "blue": 0.2784313725490196
+         }
+        }
+       }
+      },
+      "paragraphStyle": {
+       "spaceAbove": {
+        "magnitude": 12,
+        "unit": "PT"
+       },
+       "spaceBelow": {
+        "magnitude": 4,
+        "unit": "PT"
+       },
+       "lineSpacing": 90,
+       "keepWithNext": true
+      }
+     },
+     "fields": "namedStyleType,textStyle.weightedFontFamily,textStyle.fontSize,textStyle.bold,textStyle.foregroundColor,paragraphStyle.spaceAbove,paragraphStyle.spaceBelow,paragraphStyle.lineSpacing,paragraphStyle.keepWithNext"
+    }
+   },
+   {
+    "updateNamedStyle": {
+     "namedStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "textStyle": {
+       "weightedFontFamily": {
+        "fontFamily": "BIZ UDPGothic",
+        "weight": 400
+       },
+       "fontSize": {
+        "magnitude": 10,
+        "unit": "PT"
+       },
+       "bold": false,
+       "foregroundColor": {
+        "color": {
+         "rgbColor": {
+          "red": 0.18823529411764706,
+          "green": 0.24705882352941178,
+          "blue": 0.2784313725490196
+         }
+        }
+       }
+      },
+      "paragraphStyle": {
+       "spaceAbove": {
+        "magnitude": 0,
+        "unit": "PT"
+       },
+       "spaceBelow": {
+        "magnitude": 6,
+        "unit": "PT"
+       },
+       "lineSpacing": 100,
+       "keepWithNext": false
+      }
+     },
+     "fields": "namedStyleType,textStyle.weightedFontFamily,textStyle.fontSize,textStyle.bold,textStyle.foregroundColor,paragraphStyle.spaceAbove,paragraphStyle.spaceBelow,paragraphStyle.lineSpacing,paragraphStyle.keepWithNext"
+    }
+   }
+  ],
+  [
+   {
+    "insertText": {
+     "location": {
+      "index": 1
+     },
+     "text": "Lakebase の導入の検討\n"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 1,
+      "endIndex": 17
+     },
+     "paragraphStyle": {
+      "namedStyleType": "TITLE"
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 1,
+      "endIndex": 17
+     },
+     "textStyle": {},
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "insertText": {
+     "location": {
+      "index": 17
+     },
+     "text": "2026 年 12 月 4 日\n"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 17,
+      "endIndex": 33
+     },
+     "paragraphStyle": {
+      "namedStyleType": "SUBTITLE"
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 17,
+      "endIndex": 33
+     },
+     "textStyle": {},
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "insertText": {
+     "location": {
+      "index": 33
+     },
+     "text": "1. Summary\n"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 33,
+      "endIndex": 44
+     },
+     "paragraphStyle": {
+      "namedStyleType": "HEADING_1"
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 33,
+      "endIndex": 44
+     },
+     "textStyle": {},
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "insertText": {
+     "location": {
+      "index": 44
+     },
+     "text": "本文の段落です。太字と赤。\n"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 44,
+      "endIndex": 58
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "keepWithNext": true
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 44,
+      "endIndex": 58
+     },
+     "textStyle": {},
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 52,
+      "endIndex": 54
+     },
+     "textStyle": {
+      "bold": true
+     },
+     "fields": "bold"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 55,
+      "endIndex": 56
+     },
+     "textStyle": {
+      "bold": true,
+      "foregroundColor": {
+       "color": {
+        "rgbColor": {
+         "red": 0.6666666666666666,
+         "green": 0.0,
+         "blue": 0.0
+        }
+       }
+      }
+     },
+     "fields": "bold,foregroundColor"
+    }
+   }
+  ],
+  [
+   {
+    "insertTable": {
+     "rows": 2,
+     "columns": 2,
+     "location": {
+      "index": 58
+     }
+    }
+   },
+   {
+    "insertText": {
+     "location": {
+      "index": 58
+     },
+     "text": "表 1　比べる"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 58,
+      "endIndex": 66
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "alignment": "CENTER",
+      "keepWithNext": true,
+      "spaceAbove": {
+       "magnitude": 6,
+       "unit": "PT"
+      },
+      "lineSpacing": 80
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 58,
+      "endIndex": 65
+     },
+     "textStyle": {
+      "foregroundColor": {
+       "color": {
+        "rgbColor": {
+         "red": 0.35294117647058826,
+         "green": 0.43529411764705883,
+         "blue": 0.4666666666666667
+        }
+       }
+      },
+      "fontSize": {
+       "magnitude": 9,
+       "unit": "PT"
+      }
+     },
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   }
+  ],
+  [
+   {
+    "insertText": {
+     "location": {
+      "index": 76
+     },
+     "text": "2"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 76,
+      "endIndex": 77
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "lineSpacing": 80,
+      "spaceBelow": {
+       "magnitude": 0,
+       "unit": "PT"
+      }
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 76,
+      "endIndex": 77
+     },
+     "textStyle": {
+      "fontSize": {
+       "magnitude": 9,
+       "unit": "PT"
+      }
+     },
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "insertText": {
+     "location": {
+      "index": 74
+     },
+     "text": "1"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 74,
+      "endIndex": 75
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "lineSpacing": 80,
+      "spaceBelow": {
+       "magnitude": 0,
+       "unit": "PT"
+      }
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 74,
+      "endIndex": 75
+     },
+     "textStyle": {
+      "fontSize": {
+       "magnitude": 9,
+       "unit": "PT"
+      }
+     },
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "insertText": {
+     "location": {
+      "index": 71
+     },
+     "text": "b"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 71,
+      "endIndex": 72
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "lineSpacing": 80,
+      "spaceBelow": {
+       "magnitude": 0,
+       "unit": "PT"
+      }
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 71,
+      "endIndex": 72
+     },
+     "textStyle": {
+      "fontSize": {
+       "magnitude": 9,
+       "unit": "PT"
+      },
+      "bold": true,
+      "foregroundColor": {
+       "color": {
+        "rgbColor": {
+         "red": 0.18823529411764706,
+         "green": 0.24705882352941178,
+         "blue": 0.2784313725490196
+        }
+       }
+      }
+     },
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "insertText": {
+     "location": {
+      "index": 69
+     },
+     "text": "a"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 69,
+      "endIndex": 70
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "lineSpacing": 80,
+      "spaceBelow": {
+       "magnitude": 0,
+       "unit": "PT"
+      }
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 69,
+      "endIndex": 70
+     },
+     "textStyle": {
+      "fontSize": {
+       "magnitude": 9,
+       "unit": "PT"
+      },
+      "bold": true,
+      "foregroundColor": {
+       "color": {
+        "rgbColor": {
+         "red": 0.18823529411764706,
+         "green": 0.24705882352941178,
+         "blue": 0.2784313725490196
+        }
+       }
+      }
+     },
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "updateTableCellStyle": {
+     "tableRange": {
+      "tableCellLocation": {
+       "tableStartLocation": {
+        "index": 66
+       },
+       "rowIndex": 0,
+       "columnIndex": 0
+      },
+      "rowSpan": 2,
+      "columnSpan": 2
+     },
+     "tableCellStyle": {
+      "borderTop": {
+       "color": {
+        "color": {
+         "rgbColor": {
+          "red": 0.8627450980392157,
+          "green": 0.8784313725490196,
+          "blue": 0.8862745098039215
+         }
+        }
+       },
+       "width": {
+        "magnitude": 0.75,
+        "unit": "PT"
+       },
+       "dashStyle": "SOLID"
+      },
+      "borderBottom": {
+       "color": {
+        "color": {
+         "rgbColor": {
+          "red": 0.8627450980392157,
+          "green": 0.8784313725490196,
+          "blue": 0.8862745098039215
+         }
+        }
+       },
+       "width": {
+        "magnitude": 0.75,
+        "unit": "PT"
+       },
+       "dashStyle": "SOLID"
+      },
+      "borderLeft": {
+       "color": {
+        "color": {
+         "rgbColor": {
+          "red": 0.8627450980392157,
+          "green": 0.8784313725490196,
+          "blue": 0.8862745098039215
+         }
+        }
+       },
+       "width": {
+        "magnitude": 0.75,
+        "unit": "PT"
+       },
+       "dashStyle": "SOLID"
+      },
+      "borderRight": {
+       "color": {
+        "color": {
+         "rgbColor": {
+          "red": 0.8627450980392157,
+          "green": 0.8784313725490196,
+          "blue": 0.8862745098039215
+         }
+        }
+       },
+       "width": {
+        "magnitude": 0.75,
+        "unit": "PT"
+       },
+       "dashStyle": "SOLID"
+      },
+      "paddingTop": {
+       "magnitude": 5,
+       "unit": "PT"
+      },
+      "paddingBottom": {
+       "magnitude": 5,
+       "unit": "PT"
+      },
+      "paddingLeft": {
+       "magnitude": 5,
+       "unit": "PT"
+      },
+      "paddingRight": {
+       "magnitude": 5,
+       "unit": "PT"
+      }
+     },
+     "fields": "borderTop,borderBottom,borderLeft,borderRight,paddingTop,paddingBottom,paddingLeft,paddingRight"
+    }
+   },
+   {
+    "updateTableCellStyle": {
+     "tableRange": {
+      "tableCellLocation": {
+       "tableStartLocation": {
+        "index": 66
+       },
+       "rowIndex": 0,
+       "columnIndex": 0
+      },
+      "rowSpan": 1,
+      "columnSpan": 2
+     },
+     "tableCellStyle": {
+      "backgroundColor": {
+       "color": {
+        "rgbColor": {
+         "red": 0.9529411764705882,
+         "green": 0.9529411764705882,
+         "blue": 0.9529411764705882
+        }
+       }
+      }
+     },
+     "fields": "backgroundColor"
+    }
+   },
+   {
+    "pinTableHeaderRows": {
+     "tableStartLocation": {
+      "index": 66
+     },
+     "pinnedHeaderRowsCount": 1
+    }
+   }
+  ],
+  [
+   {
+    "insertText": {
+     "location": {
+      "index": 79
+     },
+     "text": "\n"
+    }
+   },
+   {
+    "insertInlineImage": {
+     "location": {
+      "index": 79
+     },
+     "uri": "https://example.com/c.png",
+     "objectSize": {
+      "width": {
+       "magnitude": 432.0,
+       "unit": "PT"
+      }
+     }
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 79,
+      "endIndex": 81
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "alignment": "CENTER",
+      "keepWithNext": true,
+      "spaceAbove": {
+       "magnitude": 6,
+       "unit": "PT"
+      }
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "insertText": {
+     "location": {
+      "index": 81
+     },
+     "text": "図 1　図\n"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 81,
+      "endIndex": 87
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "alignment": "CENTER",
+      "spaceBelow": {
+       "magnitude": 12,
+       "unit": "PT"
+      },
+      "lineSpacing": 80
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 81,
+      "endIndex": 87
+     },
+     "textStyle": {
+      "foregroundColor": {
+       "color": {
+        "rgbColor": {
+         "red": 0.35294117647058826,
+         "green": 0.43529411764705883,
+         "blue": 0.4666666666666667
+        }
+       }
+      },
+      "fontSize": {
+       "magnitude": 9,
+       "unit": "PT"
+      }
+     },
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "insertText": {
+     "location": {
+      "index": 87
+     },
+     "text": "code\n"
+    }
+   },
+   {
+    "updateParagraphStyle": {
+     "range": {
+      "startIndex": 87,
+      "endIndex": 92
+     },
+     "paragraphStyle": {
+      "namedStyleType": "NORMAL_TEXT",
+      "shading": {
+       "backgroundColor": {
+        "color": {
+         "rgbColor": {
+          "red": 0.9333333333333333,
+          "green": 0.9294117647058824,
+          "blue": 0.9137254901960784
+         }
+        }
+       }
+      },
+      "lineSpacing": 85,
+      "spaceAbove": {
+       "magnitude": 10,
+       "unit": "PT"
+      },
+      "spaceBelow": {
+       "magnitude": 14,
+       "unit": "PT"
+      },
+      "indentStart": {
+       "magnitude": 6.75,
+       "unit": "PT"
+      },
+      "indentFirstLine": {
+       "magnitude": 6.75,
+       "unit": "PT"
+      },
+      "indentEnd": {
+       "magnitude": 6.75,
+       "unit": "PT"
+      },
+      "borderTop": {
+       "color": {
+        "color": {
+         "rgbColor": {
+          "red": 0.9333333333333333,
+          "green": 0.9294117647058824,
+          "blue": 0.9137254901960784
+         }
+        }
+       },
+       "width": {
+        "magnitude": 0.75,
+        "unit": "PT"
+       },
+       "padding": {
+        "magnitude": 6,
+        "unit": "PT"
+       },
+       "dashStyle": "SOLID"
+      },
+      "borderBottom": {
+       "color": {
+        "color": {
+         "rgbColor": {
+          "red": 0.9333333333333333,
+          "green": 0.9294117647058824,
+          "blue": 0.9137254901960784
+         }
+        }
+       },
+       "width": {
+        "magnitude": 0.75,
+        "unit": "PT"
+       },
+       "padding": {
+        "magnitude": 6,
+        "unit": "PT"
+       },
+       "dashStyle": "SOLID"
+      },
+      "borderLeft": {
+       "color": {
+        "color": {
+         "rgbColor": {
+          "red": 0.9333333333333333,
+          "green": 0.9294117647058824,
+          "blue": 0.9137254901960784
+         }
+        }
+       },
+       "width": {
+        "magnitude": 0.75,
+        "unit": "PT"
+       },
+       "padding": {
+        "magnitude": 6,
+        "unit": "PT"
+       },
+       "dashStyle": "SOLID"
+      },
+      "borderRight": {
+       "color": {
+        "color": {
+         "rgbColor": {
+          "red": 0.9333333333333333,
+          "green": 0.9294117647058824,
+          "blue": 0.9137254901960784
+         }
+        }
+       },
+       "width": {
+        "magnitude": 0.75,
+        "unit": "PT"
+       },
+       "padding": {
+        "magnitude": 6,
+        "unit": "PT"
+       },
+       "dashStyle": "SOLID"
+      }
+     },
+     "fields": "namedStyleType,alignment,indentStart,indentFirstLine,indentEnd,shading,borderTop,borderBottom,borderLeft,borderRight,spaceAbove,spaceBelow,lineSpacing,keepWithNext"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 87,
+      "endIndex": 92
+     },
+     "textStyle": {
+      "fontSize": {
+       "magnitude": 9.5,
+       "unit": "PT"
+      }
+     },
+     "fields": "bold,italic,underline,strikethrough,link,weightedFontFamily,fontSize,foregroundColor,backgroundColor"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "startIndex": 87,
+      "endIndex": 91
+     },
+     "textStyle": {
+      "weightedFontFamily": {
+       "fontFamily": "IBM Plex Mono",
+       "weight": 400
+      },
+      "fontSize": {
+       "magnitude": 9.5,
+       "unit": "PT"
+      }
+     },
+     "fields": "weightedFontFamily,fontSize"
+    }
+   }
+  ],
+  [
+   {
+    "createFooter": {
+     "type": "DEFAULT"
+    }
+   }
+  ],
+  [
+   {
+    "insertText": {
+     "location": {
+      "segmentId": "f1",
+      "index": 0
+     },
+     "text": "© Example"
+    }
+   },
+   {
+    "updateTextStyle": {
+     "range": {
+      "segmentId": "f1",
+      "startIndex": 0,
+      "endIndex": 9
+     },
+     "textStyle": {
+      "weightedFontFamily": {
+       "fontFamily": "BIZ UDPGothic",
+       "weight": 400
+      },
+      "fontSize": {
+       "magnitude": 9,
+       "unit": "PT"
+      },
+      "foregroundColor": {
+       "color": {
+        "rgbColor": {
+         "red": 0.35294117647058826,
+         "green": 0.43529411764705883,
+         "blue": 0.4666666666666667
+        }
+       }
+      }
+     },
+     "fields": "weightedFontFamily,fontSize,foregroundColor"
+    }
+   }
+  ]
+ ]
+}

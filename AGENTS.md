@@ -4,8 +4,9 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 
 ## Layout
 
-- `packages/core` (`@od/core`, private): glyph width tables, Japanese line breaking, BudouX, color contrast, Python-compatible rounding, font file metrics (`font.ts`) and WOFF2 subsetting (`subset.ts`, Node only).
+- `packages/core` (`@od/core`, private): glyph width tables, Japanese line breaking, BudouX, color contrast, the text rules shared by slides and docs lint (`textlint.ts`), Python-compatible rounding, font file metrics (`font.ts`) and WOFF2 subsetting (`subset.ts`, Node only).
 - `packages/slides` (`d2slides`): `spec/` (JSON validation and resolution), `deck.ts` and `theme.ts` (Slides requests), `engine.ts` (`loadDeck`), `compile.ts` (exclusive use of shared settings), `scene.ts` (lines, baselines and fonts of text, shared by every local output; docs/rendering.md), `svg.ts`, `raster.ts`, `html.ts` (local rendering), `browser.ts` and `renderer.ts` (`compileDeck`, `createRenderer`; the webview entry, docs/rendering.md), `lint.ts` (JSON, layout and Google checks, docs/lint.md), `compare.ts` (local vs Google images, docs/compare.md), `google/` (Slides API), `template.ts`, `cli.ts`.
+- `packages/docs` (`d2docs`, private): `doc.md` → Google Docs (`md.ts`, `doc.ts`, `write.ts`, `google.ts`), checks of the built document (`check.ts`, `lint.ts`), `cli.ts`. Python parity: `fixtures/docs/` (`python3 tools/export_docs.py <ai-desktools checkout>`). See packages/docs/README.md.
 - `fixtures/python/`: golden output from the Python implementation. Spec (resolved form, errors, schema), text and masters tests still compare against it by value.
 - `fixtures/slides/`: expected Deck output (requests, `local.json`, meta, specimen pages, page hashes). Deck output no longer follows Python since boxes became a background plus a text frame in a group (docs/slides-text-shape-grouping.md).
 - Remaining work and its order is tracked in issue #12. One issue per PR.
@@ -20,6 +21,7 @@ bun test                      # every *.test.ts
 bunx tsc --noEmit -p .        # must pass
 bun run test:node             # build dist/npm, pack it, install the tarball in an empty folder, run Node, types, npx, bunx
 OD_LIVE_FOLDER=<Drive folder ID> bun test packages/slides/test/live.test.ts   # real Google; opt-in only, see docs/live-check.md
+OD_LIVE_FOLDER=<Drive folder ID> bun test packages/docs/test/live.test.ts     # the same for d2docs
 bun packages/slides/tools/gen_viewer.ts   # rerun after editing browser.ts, viewer.ts, svg.ts, html-entry.ts
 bun packages/slides/tools/gen_skill_gallery.ts   # rerun after editing skills/declarative-slides/examples/gallery or the local rendering
 ```

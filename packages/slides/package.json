@@ -11,7 +11,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./browser": "./src/browser.ts",
-    "./viewer": "./src/viewer.ts"
+    "./viewer": "./src/viewer.ts",
+    "./google": "./src/google/index.ts"
   },
   "imports": {
     "#host": { "browser": "./src/host-browser.ts", "default": "./src/host.ts" }
