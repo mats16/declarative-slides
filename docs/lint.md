@@ -31,7 +31,7 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 ```
 
 - `page` は 1 から。デッキ全体の指摘は 0。
-- `message` は、何が問題か・引用（「…」）・JSON（slides/v2）での直し方の順の文（`見出しに句点がある「…」。句点を消す`）。ページの番号は `page` に持つので書かない。引用より前に「」を書かない（`where` を引用した文から引くため）。
+- `message` は、何が問題か・引用（「…」）・JSON（slides/v1）での直し方の順の文（`見出しに句点がある「…」。句点を消す`）。ページの番号は `page` に持つので書かない。引用より前に「」を書かない（`where` を引用した文から引くため）。
 - `where` は元の JSON の場所（`diagram.json.body[1].items[0]`）。Deck が組んだ図形の ID から引き（`Deck.specLocs`）、図形のない指摘は引用した文から引く（`specWhere`）。Google のデッキは、照合した手元の要素の `sourceObjectId` と `sourcePage` から引く。`objectId` と `page` は Google 側のまま保つので、全文を置換したり、保存先でページを並べ替えたりしても元の場所を返す。
 - `path` は元の JSON の場所を指す JSON Pointer（`/body/1/items/0`）、`file` はそのページを読んだパス（仮想ファイルは正規化したキー、ディスクは symlink の解釈を保つ読込時の絶対パス。値で渡した JSON ならない）。`where` の表示名は変えず、`html` と `compileDeck` が付ける。
 - `estimate` は字幅と行の高さの見込みから出したもの。Google の画像で確かめる。

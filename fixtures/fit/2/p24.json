@@ -14,7 +14,7 @@
      "x": 0,
      "y": 0,
      "w": 6.4166,
-     "size": 24,
+     "fontSize": 24,
      "mono": true
     },
     {
@@ -23,7 +23,7 @@
      "x": 6.717,
      "y": 0,
      "w": 1.9591,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -33,7 +33,7 @@
      "x": 8.976,
      "y": 0,
      "w": 1.9556,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -43,7 +43,7 @@
      "x": 0,
      "y": 1.1,
      "w": 1.9522,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -53,7 +53,7 @@
      "x": 2.252,
      "y": 1.1,
      "w": 1.9487,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -63,7 +63,7 @@
      "x": 4.501,
      "y": 1.1,
      "w": 1.9452,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -73,7 +73,7 @@
      "x": 6.746,
      "y": 1.1,
      "w": 1.9417,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -83,7 +83,7 @@
      "x": 8.988,
      "y": 1.1,
      "w": 1.9383,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -93,7 +93,7 @@
      "x": 0,
      "y": 2.2,
      "w": 1.9348,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -103,7 +103,7 @@
      "x": 2.235,
      "y": 2.2,
      "w": 1.9313,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -113,7 +113,7 @@
      "x": 4.466,
      "y": 2.2,
      "w": 1.9278,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -123,7 +123,7 @@
      "x": 6.694,
      "y": 2.2,
      "w": 1.9244,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -133,7 +133,7 @@
      "x": 0,
      "y": 3.3,
      "w": 6.4513,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     }

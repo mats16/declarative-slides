@@ -48,7 +48,7 @@ dslides build <Google Slides の URL> deck.json --copyright …     # 変わっ�
 dslides thumbnails <Google Slides の URL> --size large --lossless --out img
 dslides compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
 dslides compare deck.json --google cmp/google/medium --copyright … --out cmp             # 保存した画像で比べ直す（Google を呼ばない）
-dslides schema --brief --v2                                      # 色を使い方の名前で書く slides/v2 の早見表
+dslides schema --brief                                           # JSON（slides/v1）の早見表
 ```
 
 ライブラリからは、JSON のファイルのパスか JSON の値をそのまま渡すと、1 つで開ける `index.html` の中身が返る（書体・画像・lint の結果を埋め込む。値で渡したときは、中のパスと `assetsDirs` をカレントディレクトリから解く）。
@@ -61,7 +61,7 @@ const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "
 
 ビューアーは、ページの左下に重ねた操作（前へ・ページ番号・次へ・⋮ のメニュー）を、マウスがその上にあるときだけ見せる。キーは ← →・Home・End（ページ）、N（ノート）、L（レーザーポインター）、Shift+L（ペン。ペンの間はパネルにペンと消しゴムが出て、ペンを押すと赤・黒・青・緑から色を選べる）、E（書いた線を消す。ページを替えても消える）、C（点検）、F（全画面）、Esc（レーザー・ペンを止める）。`#p12` でそのページを開く。
 
-タイトルの位置や本文の領域、フッターの位置はテーマの `pageLayouts`・`footer` で変え、ページは `pageLayout` で版面を選ぶ（組み込みは `page`・`image-left`・`image-right` と、表紙の `cover`・扉の `section`）。表紙や扉の装飾の画像は、版面の領域（`areas`）か、ページの背景（`background`。半透明の色を `overlay` で重ねる）に置き、画像は `"fit": "cover"` で枠を埋めて中央で切れる。書き方と見本は [docs/slides-layouts.md](docs/slides-layouts.md) と `fixtures/parity/deck_layouts.json`。
+タイトルの位置や本文の領域、フッターの位置はテーマの `pageLayouts`・`footer` で変え、ページは `pageLayout` で版面を選ぶ（組み込みは `page`・`image-left`・`image-right` と、表紙の `cover`・扉の `divider`）。表紙や扉の装飾の画像は、版面の領域（`areas`）か、ページの背景（`background`。半透明の色を `overlay` で重ねる）に置き、画像は `"fit": "cover"` で枠を埋めて中央で切れる。書き方と見本は [docs/slides-layouts.md](docs/slides-layouts.md) と `fixtures/parity/deck_layouts.json`。
 
 全部のコマンドは `dslides` を引数なしで動かすと出る。Google のトークンは `GOOGLE_OAUTH_ACCESS_TOKEN`、なければ `GOOGLE_APPLICATION_CREDENTIALS` か gcloud の ADC から取る。
 

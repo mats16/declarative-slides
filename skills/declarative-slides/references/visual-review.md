@@ -35,7 +35,7 @@ dslides render deck.json --copyright "…" --pages 3,5 --size large --out render
 - **Line breaks**: no break in the middle of a word or number. The last line is not just 1–2 characters (lint does not check this; look at the image).
 - **Space**: no large empty area, such as an empty lower half or everything pushed to one side. If a page is sparse, add content or merge it with a neighboring page rather than enlarging components.
 - **Crowding**: not so many components that the text looks small. If there are too many, split the page.
-- **Emphasis**: the accent color (`***emphasis***`, `hot`, red numbers) appears in 1–2 places per page. Too many and nothing stands out.
+- **Emphasis**: the accent color (`***emphasis***`, `highlight`, red numbers) appears in 1–2 places per page. Too many and nothing stands out.
 - **Diagrams**: arrows point the right way and connect to the boxes they should. Step numbers follow the order.
 - **Images and icons**: no dashed gray squares (a wrong icon name or an unreadable image). Text on top of images is readable.
 - **Numbers**: they have units, and the page has a source line at the bottom. Chart values match the numbers in the text.
@@ -57,13 +57,13 @@ Diagnostics with `estimate: true` are predictions. Confirm in the image that the
 |---|---|
 | `layout/two-lines` (title or lead on two lines) | Shorten the statement; move details to `lead` or the body |
 | `layout/body-lines` (body over 8 lines) | Cut text or split the page |
-| `layout/text-over`, `layout/text-overflow` (text overflows) | Cut text. Widen the text-heavy component with the `row`'s `widths`. Do not cram it in by lowering `size` |
-| `layout/min-size` (under 11pt) | Set `size` to 11 or more. If it no longer fits, cut text |
+| `layout/text-over`, `layout/text-overflow` (text overflows) | Cut text. Widen the text-heavy component with the `row`'s `itemRatios`. Do not cram it in by lowering `fontSize` |
+| `layout/min-size` (under 11pt) | Set `fontSize` to 11 or more. If it no longer fits, cut text |
 | `layout/contrast` (text and background too close) | Remove the text color and let the fill decide it. Use a different role for the background, such as `PANEL` or `INVERSE` |
 | `layout/text-on-image` (text on an image is hard to read) | Make the `overlay` of `background` stronger, or move the text off the image |
 | `layout/off-page` (outside the page) | Check `x`, `y`, `w`, `h` in the `frame` |
 | `layout/arrow-mid`, `layout/axis-near` (arrows out of place) | Connect both ends of the arrow by `id`, and lay boxes out with `arrows: true` on a `row` |
-| `layout/pad` (text too close to the edge of a filled box) | Increase `pad` or shorten the text |
+| `layout/pad` (text too close to the edge of a filled box) | Increase `padding` or shorten the text |
 
 ## After fixing
 

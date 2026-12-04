@@ -35,7 +35,7 @@ const one = (c: Cond, t: string) => ({ textElements: [{ paragraphMarker: { style
 const natural = (c: Cond) => layoutText(faces, one(c, TEXTS[c.text]), 1e6).lines[0]!.w;
 
 // 枠の w（in）は字の場所の幅。箱は左右に INSET（0.1 in）ずつ広がり、engine は TEXT_X ずつ引く
-type Item = { type: "text"; text: string; x: number; y: number; w: number; size: number; bold?: boolean; mono?: boolean };
+type Item = { type: "text"; text: string; x: number; y: number; w: number; fontSize: number; bold?: boolean; mono?: boolean };
 type Frame = { cond: Cond; o: number; item: Item; page: number };
 const frames: Frame[] = [];
 let page = 0, x = 0, y = 0, rowH = 0;
@@ -44,7 +44,7 @@ for (const c of conds) for (const o of OFFSETS) {
   const h = (c.size * 1.2 * 2 + 14.4) / 72 + 0.1;
   if (x + w > PAGE_W) { x = 0; y += rowH; rowH = 0; }
   if (y + h > PAGE_H) { page++; x = 0; y = 0; rowH = 0; }
-  frames.push({ cond: c, o, page, item: { type: "text", text: TEXTS[c.text], x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, w, size: c.size, ...(c.bold && { bold: true }), ...(c.mono && { mono: true }) } });
+  frames.push({ cond: c, o, page, item: { type: "text", text: TEXTS[c.text], x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, w, fontSize: c.size, ...(c.bold && { bold: true }), ...(c.mono && { mono: true }) } });
   x += w + 0.3;
   rowH = Math.max(rowH, h);
 }

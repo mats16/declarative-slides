@@ -14,7 +14,7 @@
      "x": 0,
      "y": 0,
      "w": 2.7071,
-     "size": 9,
+     "fontSize": 9,
      "fill": "PANEL"
     },
     {
@@ -23,7 +23,7 @@
      "x": 3.025,
      "y": 0,
      "w": 1.683,
-     "size": 10,
+     "fontSize": 10,
      "bold": true,
      "align": "center",
      "fill": "PANEL"
@@ -34,7 +34,7 @@
      "x": 6.05,
      "y": 0,
      "w": 1.01,
-     "size": 10
+     "fontSize": 10
     },
     {
      "type": "text",
@@ -42,7 +42,7 @@
      "x": 9.075,
      "y": 0,
      "w": 1.362,
-     "size": 16
+     "fontSize": 16
     },
     {
      "type": "text",
@@ -50,7 +50,7 @@
      "x": 0,
      "y": 1.188,
      "w": 1.1799,
-     "size": 14,
+     "fontSize": 14,
      "bold": true,
      "fill": "PANEL"
     },
@@ -60,7 +60,7 @@
      "x": 3.025,
      "y": 1.188,
      "w": 1.581,
-     "size": 10
+     "fontSize": 10
     },
     {
      "type": "text",
@@ -68,7 +68,7 @@
      "x": 6.05,
      "y": 1.188,
      "w": 2.139,
-     "size": 16,
+     "fontSize": 16,
      "align": "right"
     },
     {
@@ -77,7 +77,7 @@
      "x": 9.075,
      "y": 1.188,
      "w": 1.5709,
-     "size": 14,
+     "fontSize": 14,
      "align": "center",
      "fill": "PANEL"
     },
@@ -87,7 +87,7 @@
      "x": 0,
      "y": 2.375,
      "w": 1.604,
-     "size": 12
+     "fontSize": 12
     },
     {
      "type": "text",
@@ -95,9 +95,9 @@
      "x": 3.025,
      "y": 2.375,
      "w": 1.408,
-     "size": 11,
+     "fontSize": 11,
      "align": "center",
-     "spacing": 120
+     "lineSpacing": 120
     },
     {
      "type": "text",
@@ -105,7 +105,7 @@
      "x": 6.05,
      "y": 2.375,
      "w": 0.994,
-     "size": 10
+     "fontSize": 10
     },
     {
      "type": "text",
@@ -113,7 +113,7 @@
      "x": 9.075,
      "y": 2.375,
      "w": 2.338,
-     "size": 10,
+     "fontSize": 10,
      "fill": "PANEL"
     },
     {
@@ -122,7 +122,7 @@
      "x": 0,
      "y": 3.563,
      "w": 2.329,
-     "size": 10
+     "fontSize": 10
     },
     {
      "type": "text",
@@ -130,7 +130,7 @@
      "x": 3.025,
      "y": 3.563,
      "w": 0.914,
-     "size": 12,
+     "fontSize": 12,
      "fill": "PANEL"
     },
     {
@@ -139,9 +139,9 @@
      "x": 6.05,
      "y": 3.563,
      "w": 1.498,
-     "size": 9,
+     "fontSize": 9,
      "align": "center",
-     "spacing": 120
+     "lineSpacing": 120
     },
     {
      "type": "text",
@@ -149,7 +149,7 @@
      "x": 9.075,
      "y": 3.563,
      "w": 0.9115,
-     "size": 10,
+     "fontSize": 10,
      "fill": "PANEL"
     }
    ]

@@ -1,6 +1,6 @@
 # Writing the JSON
 
-Print every key with `dslides schema --brief --v2` (quick reference) or `dslides schema --v2` (JSON Schema). Each page type and component, with its keys, an example and a rendered image, is in [components.md](components.md). This file covers only how to choose and what is easy to get wrong.
+Print every key with `dslides schema --brief` (quick reference) or `dslides schema` (JSON Schema). Each page type and component, with its keys, an example and a rendered image, is in [components.md](components.md). This file covers only how to choose and what is easy to get wrong.
 
 ## Contents
 
@@ -23,7 +23,9 @@ Print every key with `dslides schema --brief --v2` (quick reference) or `dslides
 | `page` | One page. `type` picks the page type (omit it for a body page) |
 | `component` | A file with a single component. Use it to try rendering one component |
 
-- Start every file with `"apiVersion": "slides/v2"`. Do not mix in v1 files (colors written as `NAVY`, `RED`). To convert v1 to v2, run `dslides upgrade --v2 deck.json`.
+- Start every file with `"apiVersion": "slides/v1"`. `slides/v1` files (colors written as `NAVY`, `RED`) no longer load.
+- For completion in an editor, save `dslides schema > slides-v1.schema.json` and add `"$schema": "./slides-v1.schema.json"` at the top of a file. dslides ignores `$schema` when it builds.
+- Keys are camelCase (`fontSize`, `borderColor`) and choice values are kebab-case (`round-rectangle`). Colors are role names (`ACCENT`).
 
 `dslides upgrade <file>…` promotes supported `raw` arguments only after compiling the original and proposed files and confirming identical requests and image references. If compilation fails or the output changes (for example, promoting a card fill would remove its default border), the command stops without saving any input file. Supply the same `--theme-file`, `--assets`, and `--template` options used to build the material. If a symlink followed by `..` makes path normalization select a different file, the command refuses the path and reports the actual file to use.
 
@@ -37,7 +39,7 @@ References through symlinks and hard links share the proposed contents of their 
 | (omitted) `page` | Body page: title, lead, body, conclusion band | `title` |
 | `cover` | The cover, page 1 | `title`, `kicker` |
 | `divider` | Chapter divider | `num` ("01" etc.), `title` |
-| `slide` | Free page without a title (a full-page diagram, etc.) | — |
+| `blank` | Free page without a title (a full-page diagram, etc.) | — |
 
 Keys of a body page:
 
@@ -45,7 +47,7 @@ Keys of a body page:
 - `title`: the page's conclusion. Keep it to one line (lint warns at two lines).
 - `lead`: one sentence that supports the title. Also one line.
 - `body`: list of components, placed top to bottom.
-- `band`: conclusion in a dark band at the bottom. `"text"` or `{"text": …, "sub": …}`. Leave it out if it only repeats the title.
+- `takeaway`: conclusion in a dark band at the bottom. `"text"` or `{"text": …, "subtitle": …}`. Leave it out if it only repeats the title.
 - `source`: source line (markup allowed). Always add it, with a link, on pages that show numbers.
 - `pageLayout`: `image-left` or `image-right` reserves one side for an image (put `{"image": [{"type": "image", …}]}` in `areas`). `background` lays an image over the whole page.
 
@@ -56,19 +58,19 @@ Keys of a body page:
 | Explanatory text, bullets | `text` (paragraphs starting with `- ` become bullets) |
 | Items side by side, steps, options | `card` in a `row` or `grid`. Steps: `arrows: true` on the `row`; numbers: `num`; marks: `icon` |
 | Numbered list (vertical) | `list` |
-| Big numbers, one each | `stat` (`value`, `unit`, `label`) in a `row` |
-| Comparing numbers, trends | `bars` (vertical for time; `horizontal: true` for rankings and long names; highlight bars with `hot`) |
-| Comparing items in a table | `table` (`widths` for column ratios, `first_col` makes column 1 a header) |
+| Big numbers, one each | `stat` (`value`, `unit`, `caption`) in a `row` |
+| Comparing numbers, trends | `bars` (vertical for time; `horizontal: true` for rankings and long names; highlight a bar with `"highlight": true` on its item) |
+| Comparing items in a table | `table` (`columnRatios` for column ratios, `headerColumn` makes column 1 a header; on by default) |
 | Schedule, phases | `gantt` |
 | Code, commands | `code` (with `title` it becomes a terminal window) |
 | Architecture diagram | Give `box` or `card` an `id` and connect them with `arrow` `from`/`to`. Place them with `row`, `stack`, `grid`; write `x`/`y` in a `frame` only when nothing else works |
-| Small tags (GA, Preview, etc.) | `label` |
+| Small tags (GA, Preview, etc.) | `tag` |
 
 When unsure, put `card`s in a `row`. Fewer components on a page get the point across better than an elaborate diagram.
 
 ## Layout and sizes
 
-- Nest `row` (horizontal), `stack` (vertical) and `grid` (`cols` columns). Spacing is `gap` (in); horizontal ratios are `widths` on the `row`.
+- Nest `row` (horizontal), `stack` (vertical) and `grid` (`columns` columns). Spacing is `gap` (in); horizontal ratios are `itemRatios` on the `row`.
 - Usually do not write width or height; components size themselves from their content. Never write `h` on `row`, `stack`, `grid`, `gantt`, `list`, `icon`, `num`, `arrow`.
 - The page is 16:9 (13.333 × 7.5 in). If the body is likely to exceed 8 lines (lint's `layout/body-lines`), split the page.
 - `frame` requires `h`; components inside it are placed by `x`/`y` (in, from the frame's top left). Use it only inside diagrams.
@@ -89,7 +91,7 @@ Works in text keys (`text`, table cells, `source`, etc.).
 
 ## Colors and themes
 
-- Write colors by role: `TEXT`, `MUTED`, `ACCENT`, `ACCENT_TEXT`, `PANEL`, `CARD`, `INVERSE`, `RULE`, and so on (the full list is at the top of `schema --brief --v2`). The theme decides the values.
+- Write colors by role: `TEXT`, `MUTED`, `ACCENT`, `ACCENT_TEXT`, `PANEL`, `CARD`, `INVERSE`, `RULE`, and so on (the full list is at the top of `schema --brief`). The theme decides the values.
 - Text color follows automatically from the fill and the background. Do not add a text color on dark fills.
 - Pick a built-in theme with `theme` in `deck.json`:
   - `navy` (default): dark navy cover and dividers, light body pages, red accent. Study sessions, technical explanations, proposals
@@ -121,7 +123,7 @@ Following these from the start cuts down on lint round trips. The rules target J
 - Within a bullet list, either end every item with 「。」 or none.
 - Give large numbers a unit, and add `source` to pages with numbers.
 - Empty phrases and hype such as 「〜を実現」「シームレス」「革新的」 are warns. Say what changes and how.
-- Keep text at 11pt or larger (do not shrink `size` too far).
+- Keep text at 11pt or larger (do not shrink `fontSize` too far).
 
 ## Common mistakes
 
@@ -129,11 +131,12 @@ The messages in the first column are what the CLI prints (in Japanese).
 
 | Symptom | Fix |
 |---|---|
-| Stops with `apiVersion がない` | Start every file with `"apiVersion": "slides/v2"` and `kind` |
-| Stops with `知らないキー foo（書けるもの: …）` | Use a key from the parentheses. Each component allows different keys (`row` does not take `h`, etc.) |
-| `色 "NAVY" は書けない（v1 の名前。slides/v2 では INVERSE）` | A v1 name or a 6-digit value was written. Use the v2 name it suggests |
+| Stops with `apiVersion がない` | Start every file with `"apiVersion": "slides/v1"` and `kind` |
+| Stops with `知らないキー foo（近いもの: …。書けるもの: …）` | Use the suggested key or one from the list. Each component allows different keys (`row` does not take `h`, etc.) |
+| Stops with `size: fontSize に変わった` | A key from an older version. Write the new name it gives |
+| `色 "NAVY" は書けない（古い名前。INVERSE と書く）` | An old color name or a 6-digit value was written. Use the name it suggests |
 | `画像がない: <path>` | `src` is relative to the page JSON's folder. For `asset:`, pass `--assets` |
 | `画像の縦横の比が分からないので h を書く` | Write `w` and `h` for URL images |
 | A dashed gray square appears in the image | Wrong icon name, or an image that cannot be read. Check the name on Iconify |
 | The title wraps to two lines | Shorten the statement; move details to `lead` or the body |
-| Body text overflows (`layout/text-over`, `layout/text-overflow`) | Cut text or split the page. Do not cram it in by lowering `size` |
+| Body text overflows (`layout/text-over`, `layout/text-overflow`) | Cut text or split the page. Do not cram it in by lowering `fontSize` |

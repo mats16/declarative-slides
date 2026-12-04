@@ -1,7 +1,7 @@
 // 出荷前レビューの回帰テスト。Google は呼ばない。
 import { expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as slides from "dslides";
@@ -11,7 +11,6 @@ import { setToken } from "../src/google/auth.ts";
 import { config, request } from "../src/google/request.ts";
 import { net } from "../src/google/net.ts";
 import { serializedRebuild } from "../src/rebuild.ts";
-import { upgradeDeckV2 } from "../src/upgrade.ts";
 
 test("パッケージの root export からライブラリを読み込める", () => {
   expect(typeof slides.loadDeck).toBe("function");
@@ -41,26 +40,6 @@ test("画像を運ぶ PPTX は PATH に Node/npm がなくても作れる（PNG�
     if (path === undefined) delete process.env.PATH; else process.env.PATH = path;
     rmSync(d, { recursive: true, force: true });
   }
-});
-
-test("upgrade はフォルダ外・絶対パス・symlink の原稿を事前比較より前に止める", async () => {
-  const d = mkdtempSync(join(tmpdir(), "od-upgrade-boundary-"));
-  try {
-    const root = join(d, "deck"), shared = join(d, "shared");
-    mkdirSync(root); mkdirSync(shared);
-    const page = join(shared, "page.json");
-    const original = JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "t" });
-    writeFileSync(page, original);
-    symlinkSync(page, join(root, "link.json"));
-    const deck = join(root, "deck.json");
-    for (const ref of ["../shared/page.json", page, "link.json"]) {
-      const text = JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "test", pages: [ref] });
-      writeFileSync(deck, text);
-      await expect(upgradeDeckV2(deck, { copyright: "© Example" })).rejects.toThrow("相対パスだけ扱う");
-      expect(readFileSync(page, "utf8")).toBe(original);
-      expect(readFileSync(deck, "utf8")).toBe(text);
-    }
-  } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
 test("REST の quota project は明示設定、環境変数、ADC の順で選ぶ", async () => {

@@ -48,7 +48,7 @@ dslides build <Google Slides URL> deck.json --copyright …        # build only 
 dslides thumbnails <Google Slides URL> --size large --lossless --out img
 dslides compare deck.json --presentation <Google Slides URL> --copyright … --out cmp   # draw locally at the size of Google's images and compare (saved in cmp/google)
 dslides compare deck.json --google cmp/google/medium --copyright … --out cmp           # compare again with the saved images (no Google calls)
-dslides schema --brief --v2                                      # quick reference for slides/v2, which names colors by their use
+dslides schema --brief                                           # quick reference for the JSON (slides/v1)
 ```
 
 From the library, pass a JSON file path or a JSON value and get back the contents of a self-contained `index.html` (fonts, images and lint results embedded). When you pass a value, paths inside it and `assetsDirs` resolve from the current directory.
@@ -61,7 +61,7 @@ const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "
 
 The viewer shows its controls (previous, page number, next, and the ⋮ menu) over the bottom left of the page only while the mouse is over them. Keys: ← →, Home, End (pages), N (notes), L (laser pointer), Shift+L (pen; while it is on, the panel shows a pen and an eraser, and pressing the pen picks red, black, blue or green), E (erase drawn lines; they also clear when the page changes), C (checks), F (full screen), Esc (stop the laser or pen). `#p12` opens that page.
 
-Change the title position, body area and footer position with the theme's `pageLayouts` and `footer`, and pick a page layout per page with `pageLayout` (built in: `page`, `image-left`, `image-right`, plus `cover` for covers and `section` for section pages). Place cover and section decoration images in the layout's areas (`areas`) or the page background (`background`, with a translucent color laid over it by `overlay`); `"fit": "cover"` fills the frame with the image and crops it at the center. See [docs/slides-layouts.md](docs/slides-layouts.md) and `fixtures/parity/deck_layouts.json` for how to write them and examples.
+Change the title position, body area and footer position with the theme's `pageLayouts` and `footer`, and pick a page layout per page with `pageLayout` (built in: `page`, `image-left`, `image-right`, plus `cover` for covers and `divider` for section pages). Place cover and section decoration images in the layout's areas (`areas`) or the page background (`background`, with a translucent color laid over it by `overlay`); `"fit": "cover"` fills the frame with the image and crops it at the center. See [docs/slides-layouts.md](docs/slides-layouts.md) and `fixtures/parity/deck_layouts.json` for how to write them and examples.
 
 Run `dslides` with no arguments to list every command. The Google token comes from `GOOGLE_OAUTH_ACCESS_TOKEN`, or else from `GOOGLE_APPLICATION_CREDENTIALS` or gcloud ADC.
 

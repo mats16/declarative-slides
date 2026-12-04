@@ -1643,7 +1643,7 @@
      ]
     ],
     "size": 11,
-    "header": true,
+    "header": 1,
     "first_col": true,
     "zebra": true,
     "align": [
@@ -4124,7 +4124,7 @@
   "els": [
    {
     "call": "text",
-    "loc": "bars_max.json.body[0].label",
+    "loc": "bars_max.json.body[0].caption",
     "x": 0.6,
     "y": 1.78,
     "w": 12.13,
@@ -6308,7 +6308,7 @@
    },
    {
     "call": "text",
-    "loc": "combo.json.body[0].items[0].line.label",
+    "loc": "combo.json.body[0].items[0].lineChart.caption",
     "x": 0.6,
     "y": 1.78,
     "w": 6.019,
@@ -6329,7 +6329,7 @@
    },
    {
     "call": "arrow",
-    "loc": "combo.json.body[0].items[0].line.seg[0]",
+    "loc": "combo.json.body[0].items[0].lineChart.seg[0]",
     "x1": 1.3524,
     "y1": 2.73,
     "x2": 2.8571,
@@ -6341,7 +6341,7 @@
    },
    {
     "call": "arrow",
-    "loc": "combo.json.body[0].items[0].line.seg[1]",
+    "loc": "combo.json.body[0].items[0].lineChart.seg[1]",
     "x1": 2.8571,
     "y1": 2.6608,
     "x2": 4.3619,
@@ -6353,7 +6353,7 @@
    },
    {
     "call": "arrow",
-    "loc": "combo.json.body[0].items[0].line.seg[2]",
+    "loc": "combo.json.body[0].items[0].lineChart.seg[2]",
     "x1": 4.3619,
     "y1": 2.5454,
     "x2": 5.8666,
@@ -6365,7 +6365,7 @@
    },
    {
     "call": "box",
-    "loc": "combo.json.body[0].items[0].line.values[0]",
+    "loc": "combo.json.body[0].items[0].lineChart.values[0]",
     "x": 1.3024,
     "y": 2.68,
     "w": 0.1,
@@ -6375,7 +6375,7 @@
    },
    {
     "call": "text",
-    "loc": "combo.json.body[0].items[0].line.values[0].value",
+    "loc": "combo.json.body[0].items[0].lineChart.values[0].value",
     "x": 0.6,
     "y": 2.38,
     "w": 1.5048,
@@ -6398,7 +6398,7 @@
    },
    {
     "call": "box",
-    "loc": "combo.json.body[0].items[0].line.values[1]",
+    "loc": "combo.json.body[0].items[0].lineChart.values[1]",
     "x": 2.8071,
     "y": 2.6108,
     "w": 0.1,
@@ -6408,7 +6408,7 @@
    },
    {
     "call": "text",
-    "loc": "combo.json.body[0].items[0].line.values[1].value",
+    "loc": "combo.json.body[0].items[0].lineChart.values[1].value",
     "x": 2.1048,
     "y": 2.3108,
     "w": 1.5048,
@@ -6431,7 +6431,7 @@
    },
    {
     "call": "box",
-    "loc": "combo.json.body[0].items[0].line.values[2]",
+    "loc": "combo.json.body[0].items[0].lineChart.values[2]",
     "x": 4.3119,
     "y": 2.4954,
     "w": 0.1,
@@ -6441,7 +6441,7 @@
    },
    {
     "call": "text",
-    "loc": "combo.json.body[0].items[0].line.values[2].value",
+    "loc": "combo.json.body[0].items[0].lineChart.values[2].value",
     "x": 3.6095,
     "y": 2.1954,
     "w": 1.5048,
@@ -6464,7 +6464,7 @@
    },
    {
     "call": "box",
-    "loc": "combo.json.body[0].items[0].line.values[3]",
+    "loc": "combo.json.body[0].items[0].lineChart.values[3]",
     "x": 5.8166,
     "y": 2.38,
     "w": 0.1,
@@ -6476,7 +6476,7 @@
    },
    {
     "call": "text",
-    "loc": "combo.json.body[0].items[0].line.values[3].value",
+    "loc": "combo.json.body[0].items[0].lineChart.values[3].value",
     "x": 5.1143,
     "y": 2.08,
     "w": 1.5048,

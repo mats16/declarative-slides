@@ -41,8 +41,8 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
   expect(got.presentation!.slides!.length).toBe(22);
   const image = "/virtual/photo.png", imageBytes = readFileSync(join(ROOT, "fixtures/parity/img/wide.png"));
   for (const compile of [web.compileDeck, compileDeck]) for (const page of [
-    { type: "slide", body: [{ type: "image", src: image, w: 2, h: 4, fit: "cover" }] },
-    { type: "cover", title: "表紙", kicker: "画像", background: { image } },
+    { type: "blank", body: [{ type: "image", src: image, w: 2, h: 4, fit: "cover" }] },
+    { type: "cover", title: "表紙", kicker: "画像", background: { src: image } },
     { type: "page", title: "領域", pageLayout: "image-left", areas: { image: [{ type: "image", src: image, fit: "cover" }] } },
   ]) {
     const c = await compile(page, { ...B, files: { [image]: imageBytes } });
@@ -117,8 +117,8 @@ test("symlink/.. のディスクの原稿と仮想ファイルは、実際に読
 test("ページ・表紙・章扉の文字は各フィールドを指し、ページと本文の場所も保つ", async () => {
   const pages = [
     { title: "見出し", kicker: "小見出し", lead: "リード", body: [{ type: "text", text: "本文" }] },
-    { type: "cover", title: "表紙", kicker: "小見出し", sub: "副題" },
-    { type: "divider", title: "章扉", num: "01", sub: "副題" },
+    { type: "cover", title: "表紙", kicker: "小見出し", subtitle: "副題" },
+    { type: "divider", title: "章扉", num: "01", subtitle: "副題" },
   ];
   const c = await compileDeck(pages, B), renderer = createRenderer();
   for (const [i, input] of pages.entries()) {
@@ -200,7 +200,7 @@ test("先頭の JSON・参照したページ・テーマ・テンプレートが
 
 test("部品のラッパーとカードの合成した文字も、展開前の JSON に戻る", async () => {
   const component = { type: "text", text: "部品" };
-  const page = { title: "カード", body: [{ type: "card", num: "1", items: [["見出し", "本文"]] }] };
+  const page = { title: "カード", body: [{ type: "card", num: "1", items: [{ title: "見出し", text: "本文" }] }] };
   for (const input of [component, [component, page]]) {
     const c = await compileDeck(input, B);
     expect(c.presentation).not.toBeNull();
@@ -270,7 +270,7 @@ test("ID と画像参照の置き換えは、同じ文字列の見出し・本�
 });
 
 test("同じデッキの masters・layouts・ページサイズ・ページ順を直すと、キャッシュを更新する", async () => {
-  const p = (await compileDeck([{ title: "一", body: [{ type: "card", text: "本文", fill: "RED" }] }, { title: "二", body: [] }], B)).presentation!;
+  const p = (await compileDeck([{ title: "一", body: [{ type: "card", text: "本文", fill: "ACCENT" }] }, { title: "二", body: [] }], B)).presentation!;
   const renderer = createRenderer();
   let before = renderer.renderPage(p, 0);
   for (const change of [

@@ -14,7 +14,7 @@
      "x": 0,
      "y": 0,
      "w": 1.728,
-     "size": 18,
+     "fontSize": 18,
      "bold": true,
      "align": "right"
     },
@@ -24,7 +24,7 @@
      "x": 3.025,
      "y": 0,
      "w": 2.612,
-     "size": 12,
+     "fontSize": 12,
      "align": "right"
     },
     {
@@ -33,9 +33,9 @@
      "x": 6.05,
      "y": 0,
      "w": 1.469,
-     "size": 12,
+     "fontSize": 12,
      "align": "right",
-     "spacing": 150
+     "lineSpacing": 150
     },
     {
      "type": "text",
@@ -43,7 +43,7 @@
      "x": 9.075,
      "y": 0,
      "w": 1.5644,
-     "size": 14
+     "fontSize": 14
     },
     {
      "type": "text",
@@ -51,9 +51,9 @@
      "x": 0,
      "y": 1.188,
      "w": 1.737,
-     "size": 18,
+     "fontSize": 18,
      "align": "center",
-     "spacing": 120
+     "lineSpacing": 120
     },
     {
      "type": "text",
@@ -61,7 +61,7 @@
      "x": 3.025,
      "y": 1.188,
      "w": 2.338,
-     "size": 18,
+     "fontSize": 18,
      "fill": "PANEL"
     },
     {
@@ -70,8 +70,8 @@
      "x": 6.05,
      "y": 1.188,
      "w": 2.138,
-     "size": 12,
-     "spacing": 150
+     "fontSize": 12,
+     "lineSpacing": 150
     },
     {
      "type": "text",
@@ -79,7 +79,7 @@
      "x": 9.075,
      "y": 1.188,
      "w": 1.123,
-     "size": 14,
+     "fontSize": 14,
      "align": "center",
      "fill": "PANEL"
     },
@@ -89,7 +89,7 @@
      "x": 0,
      "y": 2.375,
      "w": 1.739,
-     "size": 12,
+     "fontSize": 12,
      "align": "center",
      "fill": "PANEL"
     },
@@ -99,7 +99,7 @@
      "x": 3.025,
      "y": 2.375,
      "w": 2.69,
-     "size": 11
+     "fontSize": 11
     },
     {
      "type": "text",
@@ -107,7 +107,7 @@
      "x": 6.05,
      "y": 2.375,
      "w": 1.685,
-     "size": 16,
+     "fontSize": 16,
      "fill": "PANEL"
     },
     {
@@ -116,7 +116,7 @@
      "x": 9.075,
      "y": 2.375,
      "w": 1.8987,
-     "size": 10,
+     "fontSize": 10,
      "fill": "PANEL"
     },
     {
@@ -125,9 +125,9 @@
      "x": 0,
      "y": 3.563,
      "w": 2.706,
-     "size": 24,
+     "fontSize": 24,
      "align": "right",
-     "spacing": 125
+     "lineSpacing": 125
     },
     {
      "type": "text",
@@ -135,7 +135,7 @@
      "x": 3.025,
      "y": 3.563,
      "w": 2.164,
-     "size": 14,
+     "fontSize": 14,
      "fill": "PANEL"
     },
     {
@@ -144,9 +144,9 @@
      "x": 6.05,
      "y": 3.563,
      "w": 1.951,
-     "size": 24,
+     "fontSize": 24,
      "align": "center",
-     "spacing": 120
+     "lineSpacing": 120
     },
     {
      "type": "text",
@@ -154,9 +154,9 @@
      "x": 9.075,
      "y": 3.563,
      "w": 1.839,
-     "size": 11,
+     "fontSize": 11,
      "align": "right",
-     "spacing": 115,
+     "lineSpacing": 115,
      "fill": "PANEL"
     }
    ]

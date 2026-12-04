@@ -31,7 +31,7 @@
      "text": "業務の DB",
      "shape": "can",
      "fill": "CARD",
-     "line": "SUB",
+     "borderColor": "MUTED",
      "align": "center",
      "valign": "middle",
      "x": 0.295,
@@ -40,7 +40,7 @@
      "h": 0.75
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "saas",
      "text": "SaaS（CRM）",
      "x": 0.295,
@@ -50,7 +50,7 @@
      "fill": "CARD"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "file",
      "text": "ファイル（CSV）",
      "x": 0.295,
@@ -60,7 +60,7 @@
      "fill": "CARD"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "iot",
      "text": "機器の記録",
      "x": 0.295,
@@ -71,17 +71,17 @@
     },
     {
      "type": "icon",
-     "name": "tabler:broadcast",
+     "icon": "tabler:broadcast",
      "x": 0.344,
      "y": 3.95,
      "size": 0.4,
-     "color": "SUB"
+     "color": "MUTED"
     },
     {
      "type": "text",
      "text": "流れで届く",
-     "size": 10,
-     "color": "SUB",
+     "fontSize": 10,
+     "color": "MUTED",
      "x": 0.787,
      "y": 4.07,
      "w": 1.476
@@ -93,10 +93,10 @@
      "y": 0,
      "w": 6.296,
      "h": 4.75,
-     "line": "NAVY",
+     "borderColor": "INVERSE",
      "dash": true,
-     "weight": 1.25,
-     "shape": "round_rectangle",
+     "borderWidth": 1.25,
+     "shape": "round-rectangle",
      "raw": {"radius": 0.15}
     },
     {
@@ -107,20 +107,20 @@
      "w": 2.951
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "ing",
      "text": "取り込み（一括と流れ）",
      "x": 3.246,
      "y": 0.6,
      "w": 5.706,
      "h": 0.55,
-     "fill": "NAVY_BLOCK"
+     "fill": "INVERSE_BLOCK"
     },
     {
      "type": "card",
      "id": "bronze",
      "num": 1,
-     "head": "Bronze",
+     "title": "Bronze",
      "text": "届いたまま",
      "x": 3.246,
      "y": 1.55,
@@ -132,7 +132,7 @@
      "type": "card",
      "id": "silver",
      "num": 2,
-     "head": "Silver",
+     "title": "Silver",
      "text": "型と重複を整える",
      "x": 5.239,
      "y": 1.55,
@@ -144,30 +144,30 @@
      "type": "card",
      "id": "gold",
      "num": 3,
-     "head": "Gold",
+     "title": "Gold",
      "text": "業務の集計",
      "x": 7.231,
      "y": 1.55,
      "w": 1.722,
      "h": 1.5,
-     "fill": "RED_SOFT",
+     "fill": "ACCENT_SOFT",
      "valign": "middle"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "uc",
      "text": "Unity Catalog（権限・系譜・監査）",
      "x": 3.246,
      "y": 3.45,
      "w": 5.706,
      "h": 0.55,
-     "fill": "NAVY"
+     "fill": "INVERSE"
     },
     {
      "type": "text",
      "text": "どの段の表も同じ権限の決まりで守る",
-     "size": 10,
-     "color": "SUB",
+     "fontSize": 10,
+     "color": "MUTED",
      "align": "center",
      "x": 3.246,
      "y": 4.1,
@@ -193,7 +193,7 @@
      "type": "card",
      "id": "bi",
      "icon": "tabler:chart-bar",
-     "head": "画面と報告",
+     "title": "画面と報告",
      "valign": "middle",
      "x": 9.936,
      "y": 0.6,
@@ -204,7 +204,7 @@
      "type": "card",
      "id": "ml",
      "icon": "tabler:brain",
-     "head": "予測のモデル",
+     "title": "予測のモデル",
      "valign": "middle",
      "x": 9.936,
      "y": 1.6,
@@ -215,7 +215,7 @@
      "type": "card",
      "id": "app",
      "icon": "tabler:apps",
-     "head": "業務のアプリ",
+     "title": "業務のアプリ",
      "valign": "middle",
      "x": 9.936,
      "y": 2.6,
@@ -226,17 +226,17 @@
      "type": "card",
      "id": "genie",
      "icon": "tabler:message-chatbot",
-     "head": "言葉で聞く",
+     "title": "言葉で聞く",
      "valign": "middle",
      "x": 9.936,
      "y": 3.6,
      "w": 1.997,
      "h": 0.75,
-     "fill": "NAVY"
+     "fill": "INVERSE"
     },
     {
      "type": "arrow",
-     "color": "SUB",
+     "color": "MUTED",
      "from": [
       2.164,
       0.875
@@ -256,8 +256,8 @@
       2.951,
       1.875
      ],
-     "color": "SUB",
-     "head": false
+     "color": "MUTED",
+     "arrowhead": false
     },
     {
      "type": "arrow",
@@ -269,8 +269,8 @@
       2.951,
       2.675
      ],
-     "color": "SUB",
-     "head": false
+     "color": "MUTED",
+     "arrowhead": false
     },
     {
      "type": "arrow",
@@ -282,9 +282,9 @@
       2.951,
       3.475
      ],
-     "color": "SUB",
+     "color": "MUTED",
      "dash": true,
-     "head": false
+     "arrowhead": false
     },
     {
      "type": "arrow",
@@ -312,20 +312,20 @@
      "type": "arrow",
      "from": "gold.right",
      "to": "bi.left",
-     "color": "RED",
+     "color": "ACCENT",
      "num": 4
     },
     {
      "type": "arrow",
      "from": "gold.right",
      "to": "ml.left",
-     "color": "RED"
+     "color": "ACCENT"
     },
     {
      "type": "arrow",
      "from": "gold.right",
      "to": "app.left",
-     "color": "RED"
+     "color": "ACCENT"
     },
     {
      "type": "arrow",

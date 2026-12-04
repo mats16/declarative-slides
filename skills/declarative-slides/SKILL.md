@@ -1,7 +1,7 @@
 ---
 name: declarative-slides
 description: >-
-  Write slide decks as declarative JSON (slides/v2) with the dslides CLI - lint the JSON and look at every page rendered from SVG to WebP until it reads well. Separately, publish a finished deck.json to Google Slides and check the pages Google draws. Use when asked to make or revise slides or a presentation 「スライドを作って」「このページを直して」「見た目を確かめて」, when a folder has deck.json with "apiVersion": "slides/v1" or "slides/v2", or when asked to put a finished deck on Google Slides 「Google Slides に公開して」「Google で組んで」「Google の見た目を確かめて」.
+  Write slide decks as declarative JSON (slides/v1) with the dslides CLI - lint the JSON and look at every page rendered from SVG to WebP until it reads well. Separately, publish a finished deck.json to Google Slides and check the pages Google draws. Use when asked to make or revise slides or a presentation 「スライドを作って」「このページを直して」「見た目を確かめて」, when a folder has deck.json with "apiVersion": "slides/v1", or when asked to put a finished deck on Google Slides 「Google Slides に公開して」「Google で組んで」「Google の見た目を確かめて」.
 ---
 
 # Building slides from declarative JSON (dslides)
@@ -61,24 +61,24 @@ Copy this checklist and check off each step as you go.
 
 ### 2. Write the JSON
 
-Put one page in each file and list them in order in `pages` of `deck.json`. For new decks, use `slides/v2` (colors are written by role).
+Put one page in each file and list them in order in `pages` of `deck.json`. Every file uses `slides/v1` (colors are written by role).
 
 ```json
-{"apiVersion": "slides/v2", "kind": "deck", "name": "データ基盤の見直し", "theme": "white",
+{"apiVersion": "slides/v1", "kind": "deck", "name": "データ基盤の見直し", "theme": "white",
  "pages": ["01-cover.json", "02-flow.json"]}
 ```
 
 ```json
-{"apiVersion": "slides/v2", "kind": "page",
+{"apiVersion": "slides/v1", "kind": "page",
  "kicker": "これから", "title": "取り込み・整形・集計を 1 本の流れにする",
  "body": [{"type": "row", "arrows": true, "items": [
-   {"type": "card", "num": 1, "head": "取り込む", "text": "届いたままの形で残す"},
-   {"type": "card", "num": 2, "head": "整える", "text": "- 型をそろえる\n- 重複を外す"}]}]}
+   {"type": "card", "num": 1, "title": "取り込む", "text": "届いたままの形で残す"},
+   {"type": "card", "num": 2, "title": "整える", "text": "- 型をそろえる\n- 重複を外す"}]}]}
 ```
 
 - Choosing components, markup, images and icons, and common mistakes: [references/authoring.md](references/authoring.md).
 - Every page type and component with its keys, an example, and an image of a rendered page: [references/components.md](references/components.md). Before using a component for the first time in a deck, open its image to see how it looks.
-- For what each key means and its allowed values, print `dslides schema --brief --v2` when you need it (it matches the installed version; do not write keys from memory).
+- For what each key means and its allowed values, print `dslides schema --brief` when you need it (it matches the installed version; do not write keys from memory).
 - A 4-page sample that passes as is: [examples/minimal/](examples/minimal/). A page that uses each component: [examples/gallery/](examples/gallery/) (copy the closest page and change its content).
 
 ### 3. Fix what lint reports
@@ -89,7 +89,7 @@ dslides lint deck.json --copyright "…"
 
 - Read `diagnostics` in the output. If there is any `severity: "error"`, the exit code is 1. Always fix errors. A warn may stay if there is a reason, but tell the user which ones you left.
 - `where` (for example `02-flow.json.body[0].items[1]`) is the place to fix. `estimate: true` means a prediction, so confirm it in the images of step 4.
-- If the JSON itself is wrong, the command stops with a Japanese error before any diagnostics (`<file>.body[0]（row）: 知らないキー h（書けるもの: …）`). It names the place and the allowed values; fix it to match.
+- If the JSON itself is wrong, the command stops with a Japanese error before any diagnostics (`<file>.body[0]（row）: 知らないキー h（書けるもの: …）`; for a near miss it adds `近いもの: <key>`). It names the place and the allowed values; fix it to match.
 
 ### 4. Render to WebP and look
 

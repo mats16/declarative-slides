@@ -1,9 +1,9 @@
 {
  "apiVersion": "slides/v1",
  "kind": "page",
- "type": "slide",
- "bg": "BG",
- "foot": false,
+ "type": "blank",
+ "backgroundColor": "BACKGROUND",
+ "footer": false,
  "body": [
   {
    "type": "frame",
@@ -16,7 +16,7 @@
      "y": 0,
      "w": 2.8,
      "h": 0.5,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
@@ -25,7 +25,7 @@
      "y": 0,
      "w": 2.8,
      "h": 0.5,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
@@ -34,7 +34,7 @@
      "y": 0,
      "w": 2.8,
      "h": 0.5,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
@@ -43,7 +43,7 @@
      "y": 0,
      "w": 2.8,
      "h": 0.5,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
@@ -52,7 +52,7 @@
      "y": 0.6,
      "w": 4.0,
      "h": 0.8,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
@@ -61,7 +61,7 @@
      "y": 0.6,
      "w": 4.0,
      "h": 0.8,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
@@ -70,178 +70,178 @@
      "y": 0.6,
      "w": 3.5,
      "h": 1.0,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 行間 100\nHxg 2 段落目\nHxg 3 段落目",
-     "size": 12,
+     "fontSize": 12,
      "x": 0,
      "y": 1.6,
      "w": 2.8,
      "h": 1.2,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 行間 150\nHxg 2 段落目\nHxg 3 段落目",
-     "size": 12,
-     "spacing": 150,
+     "fontSize": 12,
+     "lineSpacing": 150,
      "x": 3.1,
      "y": 1.6,
      "w": 2.8,
      "h": 1.25,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 段落の間 8pt\nHxg 2 段落目\nHxg 3 段落目",
-     "size": 12,
-     "para_gap": 8,
+     "fontSize": 12,
+     "paragraphSpacing": 8,
      "x": 6.2,
      "y": 1.6,
      "w": 2.8,
      "h": 1.25,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 混ぜる {28:大} 小<br>Hxg 2 行目",
-     "size": 12,
-     "spacing": 120,
+     "fontSize": 12,
+     "lineSpacing": 120,
      "x": 9.3,
      "y": 1.6,
      "w": 2.8,
      "h": 1.25,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 上",
-     "size": 14,
+     "fontSize": 14,
      "valign": "top",
      "x": 0,
      "y": 2.95,
      "w": 2.0,
      "h": 0.9,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 中",
-     "size": 14,
+     "fontSize": 14,
      "valign": "middle",
      "x": 2.2,
      "y": 2.95,
      "w": 2.0,
      "h": 0.9,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 下",
-     "size": 14,
+     "fontSize": 14,
      "valign": "bottom",
      "x": 4.4,
      "y": 2.95,
      "w": 2.0,
      "h": 0.9,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 左",
-     "size": 14,
+     "fontSize": 14,
      "align": "left",
      "x": 6.6,
      "y": 2.95,
      "w": 1.8,
      "h": 0.5,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 中",
-     "size": 14,
+     "fontSize": 14,
      "align": "center",
      "x": 8.5,
      "y": 2.95,
      "w": 1.8,
      "h": 0.5,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 右",
-     "size": 14,
+     "fontSize": 14,
      "align": "right",
      "x": 10.4,
      "y": 2.95,
      "w": 1.7,
      "h": 0.5,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "長い文は箱の幅で折り返す。英数字の語 Lakehouse は切らない",
-     "size": 12,
+     "fontSize": 12,
      "x": 6.6,
      "y": 3.5,
      "w": 3.0,
      "h": 0.95,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg 余白 0.3 in",
-     "size": 14,
-     "pad": 0.3,
+     "fontSize": 14,
+     "padding": 0.3,
      "x": 9.8,
      "y": 3.5,
      "w": 2.3,
      "h": 0.9,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "- Hxg 箇条書き 14\n- Hxg 2 つ目",
-     "size": 14,
+     "fontSize": 14,
      "x": 0,
      "y": 3.95,
      "w": 3.0,
      "h": 0.9,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "- Hxg 箇条書き 11\n- Hxg 2 つ目は長いので折り返す",
-     "size": 11,
+     "fontSize": 11,
      "x": 3.2,
      "y": 3.95,
      "w": 3.2,
      "h": 0.9,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "Hxg mono 12 --all",
      "mono": true,
-     "size": 12,
+     "fontSize": 12,
      "x": 9.8,
      "y": 4.5,
      "w": 2.3,
      "h": 0.4,
-     "line": "RULE"
+     "borderColor": "RULE"
     },
     {
      "type": "text",
      "text": "**Hxg 太字** と Hxg 細字",
-     "size": 14,
+     "fontSize": 14,
      "x": 6.6,
      "y": 4.5,
      "w": 3.0,
      "h": 0.4,
-     "line": "RULE"
+     "borderColor": "RULE"
     }
    ]
   }

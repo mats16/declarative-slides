@@ -14,7 +14,7 @@
      "x": 0,
      "y": 0,
      "w": 6.42,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     },
@@ -24,7 +24,7 @@
      "x": 0,
      "y": 1.1,
      "w": 6.4166,
-     "size": 24,
+     "fontSize": 24,
      "bold": true,
      "mono": true
     }

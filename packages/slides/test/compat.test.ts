@@ -65,7 +65,7 @@ test("plan: テーマのファイルがなければデッキの値で組み、�
   };
   expect(await plan()).toMatchObject({ theme: [], rebuild: [1] });
   expect(heads.map((u) => u.replace("https://api.iconify.design/", "")).sort()).toEqual(["tabler/circle-check.svg", "tabler/database.svg"]);
-  expect((await plan("--theme-file", file)).theme).toEqual(["NAVY"]);
+  expect((await plan("--theme-file", file)).theme).toEqual(["INVERSE"]);
   expect(heads.length).toBe(2); // 確かめた名前は、もう問い合わせない
 });
 
@@ -193,9 +193,9 @@ test("テーマのファイル: spec と同じ形の確かめ（v2 の色の名�
     writeFileSync(f, JSON.stringify({ apiVersion: "slides/v1", kind: "theme", ...o }));
     return () => readTheme(f);
   };
-  expect(bad({ fonts: "x" })).toThrow("（theme）: 知らないキー fonts（書けるもの: type・description・font・mono・copyright・company・cornerRadius・colors・footer・pageLayouts・cover・section。");
+  expect(bad({ fonts: "x" })).toThrow("（theme）: 知らないキー fonts（近いもの: font。書けるもの: description・font・mono・copyright・company・cornerRadius・colors・footer・pageLayouts・cover・divider。");
   expect(bad({ cover: [{ layout: "Title", tone: "dim" }] })).toThrow("（theme）.cover: ");
-  expect(bad({ colors: { NAVY: "12345" } })).toThrow("（theme）.colors: ");
+  expect(bad({ colors: { INVERSE: "12345" } })).toThrow("（theme）.colors: ");
 });
 
 test("目印の数の表記: Python が書いた w=9.0 は 9 と同じ値で、テーマの違いにも作り直しにもならない", () => {

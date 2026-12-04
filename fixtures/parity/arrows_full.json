@@ -10,17 +10,17 @@
    "h": 3.6,
    "items": [
     {
-     "type": "label",
+     "type": "tag",
      "id": "c",
      "text": "中央",
      "x": 1.6,
      "y": 1.4,
      "w": 1.6,
      "h": 0.6,
-     "fill": "NAVY"
+     "fill": "INVERSE"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "n",
      "text": "上",
      "x": 1.6,
@@ -29,7 +29,7 @@
      "h": 0.5
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "s",
      "text": "下",
      "x": 1.6,
@@ -38,7 +38,7 @@
      "h": 0.5
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "w",
      "text": "左",
      "x": 0,
@@ -47,7 +47,7 @@
      "h": 0.5
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "e",
      "text": "右",
      "x": 3.9,
@@ -68,25 +68,25 @@
      "to": "s",
      "dash": true,
      "label": "左の札",
-     "label_side": "left"
+     "labelSide": "left"
     },
     {
      "type": "arrow",
      "from": "c",
      "to": "w",
-     "weight": 2.5,
-     "color": "RED"
+     "lineWidth": 2.5,
+     "color": "ACCENT"
     },
     {
      "type": "arrow",
      "from": "c",
      "to": "e",
-     "head": false,
+     "arrowhead": false,
      "label": "頭なし",
-     "label_side": "bottom"
+     "labelSide": "bottom"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "a1",
      "text": "出る",
      "x": 5.6,
@@ -95,7 +95,7 @@
      "h": 0.5
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "a2",
      "text": "入る",
      "x": 7.8,
@@ -111,17 +111,17 @@
      "num": 2
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "b1",
      "text": "分ける",
      "x": 5.6,
      "y": 1.8,
      "w": 1.4,
      "h": 0.5,
-     "fill": "NAVY"
+     "fill": "INVERSE"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "b2",
      "text": "上の枝",
      "x": 7.8,
@@ -130,7 +130,7 @@
      "h": 0.5
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "b3",
      "text": "下の枝",
      "x": 7.8,
@@ -148,10 +148,10 @@
      "from": "b1",
      "to": "b3",
      "route": "bent",
-     "color": "SUB"
+     "color": "MUTED"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "p",
      "text": "送る",
      "x": 9.8,
@@ -160,7 +160,7 @@
      "h": 0.6
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "q",
      "text": "受ける",
      "x": 9.8,
@@ -185,7 +185,7 @@
      "dash": true
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "u1",
      "text": "直す",
      "x": 9.7,
@@ -194,7 +194,7 @@
      "h": 0.5
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "u2",
      "text": "見る",
      "x": 11.0,
@@ -211,7 +211,7 @@
      "type": "arrow",
      "from": "u2.bottom",
      "to": "u1.bottom",
-     "color": "RED",
+     "color": "ACCENT",
      "label": "戻す",
      "num": 3
     },
@@ -226,7 +226,7 @@
       3.5
      ],
      "label": "座標から座標へ",
-     "weight": 1.5
+     "lineWidth": 1.5
     },
     {
      "type": "arrow",
@@ -238,7 +238,7 @@
       4.8,
       3.5
      ],
-     "head": false,
+     "arrowhead": false,
      "dash": true,
      "color": "RULE"
     }
@@ -247,7 +247,7 @@
   {
    "type": "list",
    "size": "xsmall",
-   "fill": "NAVY",
+   "markFill": "INVERSE",
    "gap": 0.06,
    "items": [
     "上の辺へ出る線（札と番号）",

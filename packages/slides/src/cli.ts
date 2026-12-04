@@ -25,15 +25,14 @@ import { lint, locate, type Diagnostic } from "./lint.ts";
 import { readFont } from "@od/core/font";
 import { specFiles } from "./spec/files.ts";
 import { specBrief, specSchema } from "./spec/schema.ts";
-import { briefV2, schemaV2 } from "./spec/v2.ts";
-import { upgradeDeckV2, upgradeThemeV2, upgradeRaw } from "./upgrade.ts";
+import { upgradeRaw } from "./upgrade.ts";
 import type { Presentation } from "./svg.ts";
 import { deckTheme, loadTheme, useBrand, wsTheme, type Dict } from "./theme.ts";
 
 const USAGE = `usage: dslides <コマンド> [引数]
   dslides --version                         版（リリースのタグと npm の版と同じ）
   手元（Google を呼ばない）:
-    schema [--brief] [--v2]                   JSON のページの書く形（JSON Schema か早見表。--v2 は色を使い方の名前で書く slides/v2）
+    schema [--brief]                          JSON のページの書く形（JSON Schema か早見表）
     lint <deck.json> [--presentation <デッキ>]   JSON・配置の点検と組むときの警告（docs/lint.md）。--presentation は保存したデッキに
                                                  Google 固有の点検も足す。要修正（error）があれば 1 で終わる
     requests <deck.json>                      Google Slides の batchUpdate の要求
@@ -41,7 +40,6 @@ const USAGE = `usage: dslides <コマンド> [引数]
     html <deck.json> [--out <フォルダ>]       JSON・JS・書体を埋め込んだ index.html を 1 つ書く
     serve <deck.json> [--port 8080] [--no-open]   JSON が変わったら描き直すページをブラウザーで開く（--no-open は URL を出すだけ）
     upgrade <ファイル>…                       raw を形のキーに書き換える（組む要求が変わらなければ保存）
-    upgrade --v2 <deck.json> [<テーマのファイル>…]   slides/v2 に書き換える（組む要求が変わらないことを確かめてから書く）
   Google（トークンは GOOGLE_OAUTH_ACCESS_TOKEN か、GOOGLE_APPLICATION_CREDENTIALS・gcloud の ADC）:
     new <テンプレート> <Drive のフォルダ> <YYYYMMDD_名前> <deck.json>   テンプレートを複製して組む
     plan <デッキ> <deck.json> [<ページのファイル>…]                      build が書くもの（書かない）
@@ -67,7 +65,7 @@ const USAGE = `usage: dslides <コマンド> [引数]
   文書: 頭に apiVersion: docs/v1 と書いた doc.md を渡すと、d2docs のコマンド（new・build・check・init）として動く`;
 
 type Args = { pos: string[]; flags: Map<string, string[]>; bools: Set<string> };
-const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--v2", "--text", "--no-open"]);
+const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--text", "--no-open"]);
 const OPTIONAL = new Set(["--from-base"]);
 
 function parse(argv: string[]): Args {
@@ -185,7 +183,6 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   }
   switch (cmd) {
     case "schema":
-      if (a.bools.has("--v2")) return out(a.bools.has("--brief") ? briefV2(specBrief()) : schemaV2(specSchema()));
       return out(a.bools.has("--brief") ? specBrief() : specSchema());
     case "lint": {
       need(a, 2);
@@ -221,11 +218,6 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       return serve(a);
     case "upgrade":
       need(a, 2);
-      if (a.bools.has("--v2")) {
-        const [deck, ...themes] = a.pos.slice(1);
-        const r = await upgradeDeckV2(deck!, loadOpts(a));
-        return out({ ...r, themes: themes.filter((t) => upgradeThemeV2(t)) });
-      }
       return out(`${await upgradeRaw(a.pos.slice(1), loadOpts(a), (s) => console.error(s))} か所を書き換えた`);
     case "new": {
       need(a, 5);

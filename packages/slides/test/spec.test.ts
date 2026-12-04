@@ -14,6 +14,8 @@ import { env } from "../src/spec/page.ts";
 import { JsonError, parseJson } from "../src/spec/json.ts";
 import { dist, fixed, show, splitlines } from "../src/spec/py.ts";
 import { layoutDefs } from "../src/layouts.ts";
+import { themeColorsFromRoles } from "../src/spec/colors.ts";
+import { matchFx } from "./fixtures.ts";
 import { specBrief, specFromDeck, specOutHits, specSchema, specPromoteRaw, type Obj } from "../src/spec/schema.ts";
 
 const root = join(import.meta.dir, "../../..");
@@ -119,7 +121,7 @@ describe("samples", () => {
     test(theme, () => {
       setPhrases(fx("slides", theme, "phrases.json"));
       useFont(FONT);
-      env.hexOf = themeHex(JSON.parse(readFileSync(join(root, "packages/slides/themes", `${theme}.json`), "utf8")).colors);
+      env.hexOf = themeHex(themeColorsFromRoles(JSON.parse(readFileSync(join(root, "packages/slides/themes", `${theme}.json`), "utf8")).colors, theme));
       const d = new FakeDeck();
       specDeck(d, join(root, "fixtures/samples/deck.json"));
       const got = JSON.parse(JSON.stringify(d.resolved).replaceAll(ASSETS, "<assets>"));

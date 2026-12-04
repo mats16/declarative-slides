@@ -381,7 +381,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
         || (legacyFooter && b[1]! >= (FOOTER.copyright.y - 0.13) * EMU);
       if (e.shape && !footer && !reuse) {
         const m = tightPad(e.shape, b, own ? b : (outer(uid) ?? ub));
-        if (m) hit("layout/pad", i, `塗りの箱の端と文字の間が 1 字分より狭い: ${m}。pad を広げるか、言葉を削る`, e.objectId);
+        if (m) hit("layout/pad", i, `塗りの箱の端と文字の間が 1 字分より狭い: ${m}。padding を広げるか、言葉を削る`, e.objectId);
       }
       if (e.shape) {
         const ps = paras(sh.text);
@@ -412,7 +412,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
             hit("json/open-bracket", i, `<br> のすぐ後の行頭に全角の開き括弧「${rc.slice(Math.max(0, a - 12), z + 12).join("").replaceAll("\v", "⏎")}」。括弧の前で改行せず、括弧の後か句読点で改行する`, e.objectId);
           }
           if (!dark.at(-1) && /^[\p{Nd}.,]+$/u.test(st0) && Math.max(...para[1].map(([, st]) => size(st) ?? 0)) >= BIG_NUM_PT)
-            hit("json/number-unit", i, `大きな数字に単位がない「${st0}」。単位と何の数かを数字と同じ枠に書く（stat なら unit と label。例: 16 モデル）`, e.objectId);
+            hit("json/number-unit", i, `大きな数字に単位がない「${st0}」。単位と何の数かを数字と同じ枠に書く（stat なら unit と caption。例: 16 モデル）`, e.objectId);
           if (pt.includes("出典") || SOURCE_IN.test(pt)) hasSrc = true;
           else if (!footer && !monoPara && NUM.test(pt)) nums.push(pt);
           for (const [c, st] of para[1]) {
@@ -427,7 +427,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
             if (sz < minimum && !reuse)
               hit(copyrightFooter ? "layout/copyright-size" : "layout/min-size", i, copyrightFooter
                 ? `著作権表示が ${sz}pt（${COPYRIGHT_PT}pt 以上）「${cut(txt, 20)}」。build は ${COPYRIGHT_PT}pt で組むので、raw か画面で縮めた大きさを戻す`
-                : `${minimum}pt 未満の文字（${sz}pt）「${cut(txt, 20)}」。size を ${minimum} 以上にし、入らなければ言葉を削る`, e.objectId);
+                : `${minimum}pt 未満の文字（${sz}pt）「${cut(txt, 20)}」。fontSize を ${minimum} 以上にし、入らなければ言葉を削る`, e.objectId);
             const col = hexof(st.foregroundColor as Dict, scheme);
             let ground = f ?? under;
             if (col && !ground && onImage) { // 画像の色によらず読めるかを、とりうる地の輝度の範囲で見る
@@ -484,7 +484,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       const below = ts.find(([e2, b2]) => e2 !== e && b2[1]! > b[1]! + b[3]! / 2 && b2[0]! < b[0]! + b[2]! && b[0]! < b2[0]! + b2[2]! && b2[1]! + (INSET + 0.02) * EMU < bot);
       if (below)
         hit("layout/text-over", i, `文字が枠の下からはみ出し、下の文字に重なる見込み: 「${cut(ptext(paras(e.shape.text)[0]!), 20)}」が「${cut(ptext(paras(below[0].shape.text)[0]!), 20)}」に ${f2((bot - below[1][1]!) / EMU - INSET)} in 重なる。`
-          + "言葉を削るか、row の widths で文字の多い部品を広げる（見込みなので画像で確かめる）", e.objectId);
+          + "言葉を削るか、row の itemRatios で文字の多い部品を広げる（見込みなので画像で確かめる）", e.objectId);
     }
     for (const [e, b] of els) { // 本文の領域の文字の枠の行数（見出し・出典・フッター・表・コードは数えない）
       const sh = e.shape;
@@ -502,7 +502,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       const bot = L.bottom(e.shape, b);
       if (!box || bot === null || e.shape.shapeProperties?.contentAlignment === "BOTTOM") continue;
       const over = bot - (box[1]! + box[3]!);
-      if (over > INSET * EMU) hit("layout/text-overflow", i, `文字が塗りの箱の下から ${f2(over / EMU)} in はみ出す見込み「${cut(shapeText(e), 20)}」。言葉を削るか、row の widths で箱を広げる`, e.objectId);
+      if (over > INSET * EMU) hit("layout/text-overflow", i, `文字が塗りの箱の下から ${f2(over / EMU)} in はみ出す見込み「${cut(shapeText(e), 20)}」。言葉を削るか、row の itemRatios で箱を広げる`, e.objectId);
     }
     for (const [e, b] of els) {
       const tol = 0.01 * EMU;

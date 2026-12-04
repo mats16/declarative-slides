@@ -6,13 +6,12 @@ import { basename, join } from "node:path";
 import { loadDeck, presentationOf } from "../src/engine.ts";
 import { lint } from "../src/lint.ts";
 import { specSchema } from "../src/spec/schema.ts";
-import { schemaV2 } from "../src/spec/v2.ts";
 
 const SKILL = join(import.meta.dir, "../../../skills/declarative-slides");
 const GALLERY = join(SKILL, "examples/gallery");
 const REF = readFileSync(join(SKILL, "references/components.md"), "utf8");
 const OPTS = { copyright: "© Example", company: "Example" };
-const COMMON = new Set(["apiVersion", "kind", "type", "id", "w", "h", "x", "y", "raw"]);
+const COMMON = new Set(["$schema", "apiVersion", "kind", "type", "id", "w", "h", "x", "y", "raw"]);
 
 const errors = async (deck: string) => {
   const l = await loadDeck(deck, OPTS);
@@ -20,7 +19,7 @@ const errors = async (deck: string) => {
 };
 
 test("リファレンスは、どのページの型と部品にも節があり、そのキーを全部挙げる", () => {
-  const defs = (schemaV2(specSchema()) as { $defs: Record<string, { properties: Record<string, unknown> }> }).$defs;
+  const defs = (specSchema() as { $defs: Record<string, { properties: Record<string, unknown> }> }).$defs;
   const types = Object.keys(defs).filter((k) => /^(el|page)_/u.test(k));
   expect(types.length).toBeGreaterThan(20);
   for (const k of types) {
@@ -45,7 +44,7 @@ test("リファレンスの JSON の例は、そのまま組める", async () =>
     const pages: string[] = [];
     const page = (o: object) => {
       const f = `p${pages.length + 1}.json`;
-      writeFileSync(join(dir, f), JSON.stringify("apiVersion" in o ? o : { apiVersion: "slides/v2", kind: "page", title: "例", ...o }));
+      writeFileSync(join(dir, f), JSON.stringify("apiVersion" in o ? o : { apiVersion: "slides/v1", kind: "page", title: "例", ...o }));
       pages.push(f);
     };
     // 例が指す画像と id は、ここで置く
@@ -59,11 +58,11 @@ test("リファレンスの JSON の例は、そのまま組める", async () =>
         else if (!o.type) page(o);
         else if (o.type === "arrow") {
           const ids = [o.from, o.to].map((s: string) => s.split(".")[0]!);
-          page({ body: [{ type: "frame", h: 3, items: [...ids.map((id, i) => ({ type: "label", id, text: id, x: i * 4, y: 1, w: 2, h: 0.6 })), o] }] });
+          page({ body: [{ type: "frame", h: 3, items: [...ids.map((id, i) => ({ type: "tag", id, text: id, x: i * 4, y: 1, w: 2, h: 0.6 })), o] }] });
         } else page({ body: [o] });
       }
     }
-    writeFileSync(join(dir, "deck.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "例", pages }));
+    writeFileSync(join(dir, "deck.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "例", pages }));
     expect(pages.length).toBeGreaterThan(20);
     expect(await errors(join(dir, "deck.json"))).toEqual([]);
   } finally {

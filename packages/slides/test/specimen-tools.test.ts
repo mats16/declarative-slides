@@ -7,6 +7,18 @@ import { join, relative } from "node:path";
 const ROOT = join(import.meta.dir, "../../..");
 
 for (const tool of ["gen_corpus.ts", "gen_fit.ts"]) {
+  test(`${tool} は現在の記法で組める見本と測定結果を生成する`, () => {
+    const dir = mkdtempSync(join(tmpdir(), "od-specimen-success-"));
+    try {
+      const result = spawnSync(process.execPath, [join(ROOT, "packages/slides/tools", tool), "--out", relative(ROOT, dir),
+        ...(tool === "gen_corpus.ts" ? ["--pages", "1"] : [])], { cwd: ROOT, encoding: "utf8", timeout: 60_000 });
+      expect({ status: result.status, error: result.error?.message }).toEqual({ status: 0, error: undefined });
+      expect(JSON.parse(readFileSync(join(dir, "frames.json"), "utf8")).length).toBeGreaterThan(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 65_000);
+
   test(`${tool} は出力先の省略と空文字を引数の検証で止める`, () => {
     for (const args of [[], ["--out", ""]]) {
       const result = spawnSync(process.execPath, [join(ROOT, "packages/slides/tools", tool), ...args], { cwd: ROOT, encoding: "utf8" });

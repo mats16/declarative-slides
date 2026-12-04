@@ -11,7 +11,7 @@ import {
   RED_TEXT, RULE, SHAPES, SITE, SUB, SUB_ON_NAVY, TERM_BAR, TERM_GAP, TERM_LIGHTS, TONES, VALIGN, W, X,
 } from "./consts.ts";
 import { BUILTIN, COVER_TITLE_GAP, footerFrames, LEAD_AT, PAGE_W, pageLayoutOf, SECTION_SUB_GAP, SECTION_TITLE_GAP, snap, TITLE_GAP, type Block, type LayoutDefs, type PageLayout } from "./layouts.ts";
-import { allBold, bandH, boxTextPad, cardGrow, cardH, cardItems, cardPx, cardTop, cellParts, numW, specPlain, tableGrid, tableH, type Cell } from "./measure.ts";
+import { allBold, bandH, bulletIndent, cardGrow, cardH, cardItems, cardPx, cardTop, cellParts, numW, specPlain, tableGrid, tableH, textFrame, type Cell } from "./measure.ts";
 import { emu, hexOf, monoReqs, numberStyle, numInk, paint, place, pt, runStyle, state, type Dict } from "./theme.ts";
 import type { SpecSources } from "./spec/files.ts";
 import { imageRatio } from "./spec/page.ts";
@@ -346,22 +346,13 @@ export class Deck {
 
   /** parts は文字列か、[文字列, {bold, color, size, link}] の並び。\n は段落、\v は段落の中の改行。 */
   text(sid: string, o: TextOpts): string | null {
-    let { x, y, w, h, spacing = null } = o;
+    const frame = textFrame(o);
+    let { x, y, w, h, spacing, parts, full } = frame;
     const { size = 11, color = TEXT, bold = false, align = "START", valign = "TOP", fill = null, line = null, bullets = false, kind = null, fit = true, radius = this.radius,
-      edge = false, pad = null, gap = 0, dash = false, mono = false, wide = false } = o;
-    let parts: Part[] = typeof o.parts === "string" ? [o.parts] : o.parts;
-    let full = parts.map(runText).join("");
+      gap = 0, dash = false, mono = false } = o;
     const weight = o.weight || (line === RED ? EMPH_PT : 0.75);
-    if (edge) [x, y, w, h] = [x - INSET, y - INSET, w + 2 * INSET, h + 2 * INSET];
     if (!full) return fill || line ? this.box(sid, { x, y, w, h, fill, line, kind, radius, dash, weight }) : (this.anchor = null); // 空の文字は API が受け付けない
-    const inner = (fill || line) && align !== "CENTER" && kind !== "ELLIPSE" ? boxTextPad(parts, size, pad) - INSET : 0;
-    // 正円（と角丸の番号）の文字の枠は、横を円か数字の幅の広いほうに 0.1 in 足した幅まで広げる
-    const ring: Tuple4 | null = kind === "ELLIPSE" || wide ? [x, y, w, h] : null;
-    if (ring) {
-      const fw = Math.max(w, (emWidth(full) * size) / 72 + 2 * INSET) + 0.1;
-      [x, w, spacing] = [x - (fw - w) / 2, fw, spacing || 100];
-    }
-    const avail = w - 2 * INSET - 2 * inner - (bullets ? (size * 1.3) / 72 : 0);
+    const { inner, ring, avail } = frame;
     if (fit) {
       const over = new Set<string>();
       for (const p of parts) {
@@ -406,7 +397,7 @@ export class Deck {
     if (bullets) // 黒丸の左端を本文の左端にそろえる（文字の大きさの半分だけ字下げする）
       this.reqs.push(
         { createParagraphBullets: { objectId: e, textRange: { type: "ALL" }, bulletPreset: "BULLET_DISC_CIRCLE_SQUARE" } },
-        { updateParagraphStyle: { objectId: e, textRange: { type: "ALL" }, style: { indentStart: pt(size * 1.3), indentFirstLine: pt(size / 2) }, fields: "indentStart,indentFirstLine" } },
+        { updateParagraphStyle: { objectId: e, textRange: { type: "ALL" }, style: { indentStart: pt(bulletIndent(size).start), indentFirstLine: pt(bulletIndent(size).first) }, fields: "indentStart,indentFirstLine" } },
       );
     return e;
   }

@@ -17,8 +17,8 @@ export const CORNERS = ["round", "square", "pill"] as const;
 /** カードの帯（edge）を置ける辺と、帯の太さ（in）。 */
 export const CARD_EDGES = ["left", "top"] as const;
 export const CARD_EDGE_W = 0.06;
-/** card・label の JSON の shape の値。pill は短い辺の半分の丸み。 */
-export const BOX_SHAPES = ["rectangle", "round_rectangle", "pill"] as const;
+/** card・tag の JSON の shape の値。pill は短い辺の半分の丸み。 */
+export const BOX_SHAPES = ["rectangle", "round-rectangle", "pill"] as const;
 export const PILL_MAX = 1.2;
 export const EMPH_PT = 2;
 
@@ -46,9 +46,36 @@ export const STAGE_FILL: Record<string, string> = { GA, "Public Preview": PUBLIC
 export const SLOTS = ["DARK1", "LIGHT1", "DARK2", "LIGHT2", "ACCENT1", "ACCENT2", "ACCENT3", "ACCENT4", "ACCENT5", "ACCENT6", "HYPERLINK", "FOLLOWED_HYPERLINK"] as const;
 export const ROLE: Record<string, string> = { NAVY, BG, RED_ON_NAVY, PANEL, NAVY_BLOCK, GA, RED_TEXT, PREVIEW, SUB, OSS, RED };
 export const FOLLOWED = "954F72";
+/** 役割の名前 → [内部の名前, 何に使うか]。encoder が入れる Google の枠は 内部の名前のまま（consts.ts の ROLE）。 */
+export const ROLE_COLORS: Record<string, [string, string]> = {
+  TEXT: ["TEXT", "本文の文字"],
+  BACKGROUND: ["BG", "本文のページの地"],
+  INVERSE: ["NAVY", "濃い地（表紙と扉の地、結論のバンド、表の見出しの行、コードの箱）"],
+  PANEL: ["PANEL", "パネル、表の 1 行おきの地"],
+  ACCENT: ["RED", "アクセント（塗り、番号、太い線、18pt 以上の文字）"],
+  ACCENT_TEXT: ["RED_TEXT", "18pt 未満の強調の文字（キッカー、強調）"],
+  INVERSE_BLOCK: ["NAVY_BLOCK", "扉の中のブロック"],
+  MUTED: ["SUB", "補助の文字とフッター"],
+  STAGE_GA: ["GA", "GA の札の塗り"],
+  STAGE_PREVIEW: ["PREVIEW", "Beta・Private Preview の札の塗り"],
+  STAGE_OSS: ["OSS", "OSS の札の塗り"],
+  STAGE_PUBLIC_PREVIEW: ["PUBLIC_PREVIEW", "Public Preview の札の塗り"],
+  ON_STAGE: ["STAGE_TEXT", "札の文字（OSS の札だけは ON_INVERSE）"],
+  INVERSE_ACCENT: ["RED_ON_NAVY", "濃い地の上の強調、扉の小見出しと副題"],
+  ACCENT_SOFT: ["RED_SOFT", "淡い強調の地"],
+  ON_ACCENT: ["ON_RED", "ACCENT の塗りの上の文字"],
+  HEADING: ["HEAD", "本文のページの見出し、カードの見出し、label の文字、表の 1 列目"],
+  CARD: ["CARD", "カードと表のセルの地"],
+  RULE: ["RULE", "罫線とカードの枠"],
+  ON_INVERSE_MUTED: ["SUB_ON_NAVY", "濃い地の上の補足、表紙と扉のフッター"],
+  ON_INVERSE: ["WHITE", "濃い地の上の文字"],
+  DECORATION: ["DECOR", "章番号（飾り）"],
+};
+export const ROLE_COLOR_NAMES = Object.keys(ROLE_COLORS);
+const INTERNAL_TO_ROLE: Record<string, string> = Object.fromEntries(Object.entries(ROLE_COLORS).map(([k, [internal]]) => [internal, k]));
 /** 組み込みの navy の 12 の枠。テーマが書かない役割はこの色。 */
 export const VISUAL: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(ROLE).map(([r, s]) => [s, (navy.colors as Record<string, string>)[r]!])),
+  ...Object.fromEntries(Object.entries(ROLE).map(([r, s]) => [s, (navy.colors as Record<string, string>)[INTERNAL_TO_ROLE[r]!]!])),
   FOLLOWED_HYPERLINK: FOLLOWED,
 };
 
@@ -66,9 +93,12 @@ export const ON_FILL: Record<string, [string, string]> = { NAVY: ["WHITE", "RED_
 export const ALIGN: Record<string, string> = { left: "START", center: "CENTER", right: "END" };
 export const VALIGN: Record<string, string> = { top: "TOP", middle: "MIDDLE", bottom: "BOTTOM" };
 export const SHAPES: Record<string, string> = Object.fromEntries(["RECTANGLE", "ROUND_RECTANGLE", "ELLIPSE", "CHEVRON", "HOME_PLATE", "FOLDED_CORNER", "CAN"].map((k) => [k.toLowerCase(), k]));
+/** JSON の shape の値（kebab-case）を、Deck の引数（Python から写した snake_case）にする。 */
+export const deckShape = (s: string): string => s.replaceAll("-", "_");
+export const kebab = (s: string): string => s.replaceAll("_", "-");
 export const GAP_BODY = 0.3, GAP = 0.24, GAP_ARROW = 0.6, ARROW_PAD = 0.08;
 export const BOX_IN = 0.08;
-export const EDGED = ["card", "box", "label", "code", "stat", "table"] as const;
+export const EDGED = ["card", "box", "tag", "code", "stat", "table"] as const;
 export const MARK_CLEAR = 0.03, U_GAP = 0.25, NUM_END = 0.15, HEAD_IN = 0.09, LABEL_GAP = 0.04;
 export const MARK = 0.36, MARK_IMG = 0.5, MARK_IN = 0.18, MARK_GAP = 0.14;
 export const STAT_PAD = 0.2, HEAD_GAP = 0.06;
@@ -82,14 +112,14 @@ export const B_VMAX = 1e15, B_DRAW = 1e-4;
 export const B_SERIES: [string, string][] = [["NAVY", "WHITE"], ["OSS", "WHITE"], ["GA", "STAGE_TEXT"], ["SUB", "WHITE"]];
 export const TABLE_BORDERS = ["rows", "grid", "none"] as const;
 export const SITE: Record<string, number> = { top: 0, left: 1, bottom: 2, right: 3 };
-export const CONNECT = ["text", "label", "card", "stat", "code", "box"] as const;
+export const CONNECT = ["text", "tag", "card", "stat", "code", "box"] as const;
 export const OUTLINE = ["text", "box"] as const;
 export const NO_SIZE = ["icon", "num", "arrow"] as const;
 export const VALIGN_LAST = '"valign": "middle" は、ページの本文の最後の row だけに書ける（余った高さの真ん中に置く）';
 export const CONTAINERS = ["row", "stack", "grid", "frame"] as const;
 export const NO_ESC = [...CONTAINERS, "list"] as const;
 export const NO_H = ["row", "stack", "grid", "gantt", "list"] as const;
-export const STRETCH = ["card", "stat", "box", "label", "code", "frame", "stack"] as const;
-export const GANTT_STATUS: Record<string, string> = { plan: "NAVY", tbd: "CARD", done: "PANEL", hot: "RED_SOFT" };
+export const STRETCH = ["card", "stat", "box", "tag", "code", "frame", "stack"] as const;
+export const GANTT_STATUS: Record<string, string> = { plan: "NAVY", tbd: "CARD", done: "PANEL", critical: "RED_SOFT" };
 export const HEAD_PT = 11;
 export const CARD_DOWN = 0.09, CARD_END = 0.13;

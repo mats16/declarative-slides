@@ -64,6 +64,8 @@ describe("見本ごとに、規則ごとの指摘のページが期待値（fixt
     expect(ds.find((d) => d.rule === "json/no-cover")?.message).toBe("1 枚目が表紙でない。pages の先頭に type: cover のページを置く（定例の資料も）");
     expect(ds.find((d) => d.rule === "json/font")?.message).toContain("画面で替えた書体を戻す");
     expect(ds.find((d) => d.rule === "json/font")?.message).not.toContain("raw");
+    for (const [rule, key] of [["layout/min-size", "fontSize"], ["layout/pad", "padding"], ["json/number-unit", "caption"]])
+      expect(ds.find((d) => d.rule === rule)?.message).toContain(key!);
   });
 
   test("はみ出しの規則は、異常の見本で出る", async () => {
@@ -74,7 +76,7 @@ describe("見本ごとに、規則ごとの指摘のページが期待値（fixt
 
 test("出典のリンクは指摘された本文に付けるか、本文から source に移すと解消する", async () => {
   const check = async (text: string | null, source = "") => {
-    const l = await loadDeck({ apiVersion: "slides/v2", kind: "page", title: "資料", source,
+    const l = await loadDeck({ apiVersion: "slides/v1", kind: "page", title: "資料", source,
       body: text ? [{ type: "text", text }] : [] }, OPTS);
     return locate((await lint(presentationOf(l))).filter((d) => d.rule === "json/source-link"), l.deck);
   };
@@ -90,8 +92,8 @@ test("出典のリンクは指摘された本文に付けるか、本文から s
 test("フッターの社外秘表示はデッキ名の末尾と著作権表示の両方を案内する", async () => {
   const check = async (name: string, copyright = "© Example") => {
     const file = join(ROOT, "lint-footer.json");
-    const l = await loadDeck({ apiVersion: "slides/v2", kind: "deck", name, pages: [file] }, {
-      ...OPTS, copyright, files: { [file]: JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "資料", body: [] }) },
+    const l = await loadDeck({ apiVersion: "slides/v1", kind: "deck", name, pages: [file] }, {
+      ...OPTS, copyright, files: { [file]: JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "資料", body: [] }) },
     });
     return (await lint(presentationOf(l))).filter((d) => d.rule === "json/confidential");
   };
@@ -117,9 +119,9 @@ describe("元の JSON の場所と、CLI と viewer の同じデータ", () => {
     expect(ds.filter((d) => d.page === 17).map((d) => [d.rule, d.where])).toEqual([["json/no-source", "bars_max.json.body[0]"]]); // 文から（ページの指摘には図形がない）
     const dir = mkdtempSync(join(tmpdir(), "odo_locate_"));
     try {
-      writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "見出しの文",
+      writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "見出しの文",
         body: ["**取り込み**<br>1 日 1 回", "取り込み1 日 1 回", "（<br>補足）", "補足<br>、続き", "（ 補足）", "補足 、続き"].map((text) => ({ type: "text", text })) }));
-      writeFileSync(join(dir, "deck.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "例", pages: ["p.json"] }));
+      writeFileSync(join(dir, "deck.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "例", pages: ["p.json"] }));
       const m = await loadDeck(join(dir, "deck.json"), OPTS);
       const es = locate(await lint(presentationOf(m), { copyright: "© Example" }), m.deck);
       // 図形の ID から引く。<br> の前後は別の行なので、和欧の間の空きを見ない
@@ -302,7 +304,7 @@ test("同じ中身でもファイル名キーで元ページを区別し、一�
     const file = join(dir, "deck.json");
     writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
     for (const name of ["first", "second"])
-      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v1", kind: "page", type: "slide", foot: false, body: [{ type: "text", text: "同じ本文" }] }));
+      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v1", kind: "page", type: "blank", footer: false, body: [{ type: "text", text: "同じ本文" }] }));
     const l = await loadDeck(file, { ...OPTS, run: "same" }), local = presentationOf(l);
     const [, hashes] = pagesOf(l.deck as never, l.requests as never);
     const [first, second] = l.deck.slides as [string, string];

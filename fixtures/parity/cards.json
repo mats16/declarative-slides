@@ -12,27 +12,27 @@
     {
      "type": "card",
      "num": 1,
-     "head": "番号の円",
+     "title": "番号の円",
      "text": "番号は赤の円"
     },
     {
      "type": "card",
      "num": "02",
-     "num_shape": "round_rectangle",
-     "head": "角丸の番号",
+     "numShape": "round-rectangle",
+     "title": "角丸の番号",
      "text": "0 で埋めた 2 桁"
     },
     {
      "type": "card",
      "icon": "tabler:shield-lock",
-     "head": "アイコン",
+     "title": "アイコン",
      "text": "左に印、右に文字",
      "fill": "PANEL"
     },
     {
      "type": "card",
      "image": "asset:gcp/bigquery.png",
-     "head": "ロゴ",
+     "title": "ロゴ",
      "text": "上に印を置いて中央にそろえる",
      "align": "center"
     }
@@ -43,54 +43,45 @@
    "items": [
     {
      "type": "card",
-     "head": "大きな見出し",
-     "head_size": 16,
+     "title": "大きな見出し",
+     "titleFontSize": 16,
      "text": "枠線を赤に",
      "shape": "rectangle",
-     "line": "RED"
+     "borderColor": "ACCENT"
     },
     {
      "type": "card",
-     "head": "項目の並び",
+     "title": "項目の並び",
      "items": [
-      [
-       "取り込み",
-       "毎晩"
-      ],
-      [
-       "変換",
-       "段ごとに"
-      ],
-      [
-       "配る",
-       "画面と API"
-      ]
+      {"title": "取り込み", "text": "毎晩"},
+      {"title": "変換", "text": "段ごとに"},
+      {"title": "配る", "text": "画面と API"}
      ],
-     "step": 0.42,
-     "line": "RULE",
-     "size": 10
+     "itemPitch": 0.42,
+     "borderColor": "RULE",
+     "fontSize": 10
     },
     {
      "type": "card",
      "icon": "tabler:bolt",
-     "head": "上下の中央",
+     "title": "上下の中央",
      "valign": "middle",
-     "fill": "NAVY"
+     "fill": "INVERSE"
     },
     {
      "type": "card",
-     "num_shape": "ellipse",
+     "numShape": "ellipse",
      "num": 3,
-     "head": "楕円の印",
+     "title": "楕円の印",
      "text": "本文 13pt",
-     "size": 13,
+     "fontSize": 13,
      "align": "center"
     },
     {
      "type": "card",
-     "head": "濃い地",
+     "title": "濃い地",
      "text": "- 文字は白\n- 箇条書きも白",
-     "fill": "NAVY_BLOCK"
+     "fill": "INVERSE_BLOCK"
     }
    ]
   }

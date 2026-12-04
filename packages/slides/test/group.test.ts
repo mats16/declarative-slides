@@ -186,9 +186,9 @@ describe("Deck", () => {
 });
 
 describe("spec", () => {
-  const load = async (body: unknown[], apiVersion = "slides/v1") => {
+  const load = async (body: unknown[]) => {
     const dir = mkdtempSync(join(tmpdir(), "od-group-"));
-    writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion, kind: "page", title: "t", body }));
+    writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "t", body }));
     const l = await loadDeck(join(dir, "p.json"), { copyright: "© Example", company: "Example", run: "r0", assetsDirs: [join(root, "fixtures/assets")] });
     return { reqs: l.requests, g: shapes(l.requests), warnings: l.deck.warnings };
   };
@@ -197,19 +197,18 @@ describe("spec", () => {
     return p?.startConnection ? [[p.startConnection.connectedObjectId, p.endConnection.connectedObjectId] as [string, string]] : [];
   });
 
-  for (const version of ["slides/v1", "slides/v2"])
-    for (const inner of [0, 0.2])
-      test(`${version} の box.raw.inner（${inner}）を読み込める`, async () => {
-        const { reqs, g } = await load([{ type: "box", w: 3, h: 1, raw: { inner } }], version);
-        const frames = reqs.filter((r) => r.createShape && g.at.get(r.createShape.objectId)?.[2] === 3 - 2 * inner);
-        expect(frames.length).toBeGreaterThan(0);
-      });
+  for (const inner of [0, 0.2])
+    test(`box.raw.inner（${inner}）を読み込める`, async () => {
+      const { reqs, g } = await load([{ type: "box", w: 3, h: 1, raw: { inner } }]);
+      const frames = reqs.filter((r) => r.createShape && g.at.get(r.createShape.objectId)?.[2] === 3 - 2 * inner);
+      expect(frames.length).toBeGreaterThan(0);
+    });
 
   for (const [mark, v] of [["icon", "tabler:database"], ["num", 1], ["image", "asset:gcp/bigquery.png"]] as const)
     test(`印のあるカード（${mark}）: 背景・印・見出し・本文が 1 つのグループに入り、矢印はカードのつなぎ先につなぐ`, async () => {
       const { reqs, g } = await load([{ type: "row", items: [
-        { type: "card", id: "a", [mark]: v, head: "見出し", text: "本文" },
-        { type: "card", id: "b", head: "次", text: "本文" }] },
+        { type: "card", id: "a", [mark]: v, title: "見出し", text: "本文" },
+        { type: "card", id: "b", title: "次", text: "本文" }] },
       { type: "arrow", from: "a", to: "b" }]);
       const [[a]] = connections(reqs) as [[string, string]];
       const card = g.top(a);
@@ -220,9 +219,9 @@ describe("spec", () => {
     });
 
   for (const [name, arrow] of [["まっすぐ", {}], ["辺の指定", { from: "a.right", to: "b.left" }], ["折れ線", { route: "bent" }]] as const)
-    test(`余白のある左寄せの label と text の間の矢印（${name}）は、箱と同じ大きさの図形につなぐ`, async () => {
+    test(`余白のある左寄せの tag と text の間の矢印（${name}）は、箱と同じ大きさの図形につなぐ`, async () => {
       const { reqs, g } = await load([{ type: "frame", h: 2, items: [
-        { type: "label", id: "a", text: "a", x: 0, y: 0, w: 1.5, h: 0.8, align: "left" },
+        { type: "tag", id: "a", text: "a", x: 0, y: 0, w: 1.5, h: 0.8, align: "left" },
         { type: "text", id: "b", text: "b", x: 3, y: 1, w: 1.5, h: 0.8, fill: "PANEL" },
         { type: "arrow", from: "a", to: "b", ...arrow }] }]);
       const c = connections(reqs);

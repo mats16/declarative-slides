@@ -1,12 +1,16 @@
 # 名前つきの版面（pageLayouts）でページの配置を決める
 
+公開 JSON では扉を `divider` と書く。Google のレイアウト説明欄に保存する `ai-deck-factory layout=section:…` と内部識別名は、既存テンプレートを読めるよう `section` のまま維持する。テーマの入出力でだけ名前を変換する。
+
+旧テンプレートにカスタム版面名 `divider` がある場合も、そのまま読み戻せる。ただし公開 JSON への書き出しは、組み込み名との衝突を避けるためエラーで止める。書き出すには、そのカスタム版面と参照先を別名へ移行する必要がある。
+
 ## 実装の状態（2026-12-03）
 
 下の計画の第 1〜6 段を、1 つの変更でまとめて実装した。新しいキーを書かないデッキでは、`fixtures/slides/` の要求・`local.json`・ページのハッシュは変わっていない（`OD_WRITE_FIXTURES` を使わずに `bun test` が通る）。
 変わったのは、書けるキーの一覧を並べるエラーの文（`fixtures/spec/cases.json` の 1 件、`misc.json` の早見表、テーマの知らないキーの文）と、`fixtures/slides/schema.json`（Python 版の `schema.json` から移した比較先）。
 
 - コード: [layouts.ts](../packages/slides/src/layouts.ts)（組み込みの版面とフッター、合わせ方、検証、警告）。読むところは `theme.ts`（`state.layouts`、目印、`numberPlace`・`numberReqs`）、`deck.ts`（版面・`fit`・背景）、`spec/files.ts`（本文の領域、`areas`、`background`）、`lint.ts`、`local.ts`・`svg.ts`、`google/build.ts`。
-- テスト: [layouts.test.ts](../packages/slides/test/layouts.test.ts)、`google.test.ts`（`fit: cover` の画像の使い回し・送り直し・持ち主のページ）、`template.test.ts`（パターンの `pageLayout` とページ番号の枠）、`v2.test.ts`。
+- テスト: [layouts.test.ts](../packages/slides/test/layouts.test.ts)、`google.test.ts`（`fit: cover` の画像の使い回し・送り直し・持ち主のページ）、`template.test.ts`（パターンの `pageLayout` とページ番号の枠）、`role-colors.test.ts`。
 - 見本: `fixtures/parity/deck_layouts.json`（10 ページ。テーマは `fixtures/parity/themes/layouts.json`、画像は `fixtures/parity/img/` の色の帯）。Google の画像と形は `fixtures/compare/parity-layouts`（[compare.md](compare.md)）。
 
 計画と違うところ:
@@ -28,7 +32,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 
 
 タイトルの位置、本文の領域、フッターの位置を、テーマの JSON で変えられるようにする計画。
-- 組み込みの名前つきの版面（`page`・`cover`・`section`・`image-left`・`image-right`）を持つ。テーマの `pageLayouts` で、それを上書きしたり、名前をつけて足したりする。ページは `pageLayout` で名前を選ぶ。
+- 組み込みの名前つきの版面（`page`・`cover`・`divider`・`image-left`・`image-right`）を持つ。テーマの `pageLayouts` で、それを上書きしたり、名前をつけて足したりする。ページは `pageLayout` で名前を選ぶ。
 - 著作権表示とページ番号の位置は、ページの型によらず、デッキ全体で 1 つの値をテーマの `footer` に書く。
 - 表紙や扉に多い装飾の画像は、2 つの書き方で置く。版面の領域（`areas`）に置くか、ページの背景（`background`）として全面に敷く（「装飾の画像」）。
 
@@ -52,22 +56,22 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 
 | キー | 書くところ | 意味 |
 |---|---|---|
-| `pageLayouts` | テーマ | 版面の名前 → 版面。Google のテンプレートのレイアウト（テーマの `cover`・`section` の `layout`）とは別のもの |
-| `pageLayout` | ページ（`page`・`slide`）、テーマの `cover`・`section` の各パターン | 使う版面の名前 |
-| `extends` | `pageLayouts` の各版面 | 元にする組み込みの版面（`page`・`cover`・`section`）。書かなかった値を受け継ぐ |
+| `pageLayouts` | テーマ | 版面の名前 → 版面。Google のテンプレートのレイアウト（テーマの `cover`・`divider` の `layout`）とは別のもの |
+| `pageLayout` | ページ（`page`・`blank`）、テーマの `cover`・`divider` の各パターン | 使う版面の名前 |
+| `extends` | `pageLayouts` の各版面 | 元にする組み込みの版面（`page`・`cover`・`divider`）。書かなかった値を受け継ぐ |
 | `title` | 版面 | タイトルのかたまり（本文のページはキッカー・タイトル・リード、表紙はキッカー・タイトル・サブタイトル、扉は章番号・タイトル・サブタイトル） |
 | `body` | 版面（`page` 系） | 本文の領域 |
 | `source` | 版面（`page` 系） | 出典の行 |
 | `company`・`speaker` | 版面（`cover` 系） | 会社名・話す人 |
-| `areas` | 版面（`page` 系・`cover` 系・`section` 系）、ページ | 名前つきの追加の領域。版面には位置を、ページには中身の部品を書く |
+| `areas` | 版面（`page` 系・`cover` 系・`divider` 系）、ページ | 名前つきの追加の領域。版面には位置を、ページには中身の部品を書く |
 | `footer` | テーマ | デッキ全体のフッター |
 | `copyright`・`pageNumber` | `footer` | 著作権表示・ページ番号 |
-| `background` | ページ（`page`・`slide`・`cover`・`divider`） | ページ全面に敷く背景の画像。`image`・`fit`・`overlay`・`tone` を持つ |
+| `background` | ページ（`page`・`blank`・`cover`・`divider`） | ページ全面に敷く背景の画像。`src`・`fit`・`overlay`・`tone` を持つ |
 | `fit` | 部品の `image`、`background` | 画像の収め方。`contain`（全体を見せる。余白が出る）か `cover`（枠を埋める。はみ出しを切る）。CSS の `object-fit` と同じ意味 |
 | `overlay` | `background` | 画像の上に重ねる半透明の色。`color`（色の役割の名前）と `opacity`（0〜1） |
 | `tone` | `background` | 背景の明るさ（`dark`・`light`）。文字とフッターの色を決める。テーマの表紙と扉のパターンの `tone` と同じ意味 |
 
-- 組み込みの版面の名前は、ページの型（`"type": "page"`）とテーマのキー（`cover`・`section`）に合わせる。`section` は扉（`"type": "divider"`）の版面で、テーマの `section` が扉のパターンを並べるのと同じ対応にする。
+- 組み込みの版面の名前は、ページの型（`"type": "page"`）とテーマのキー（`cover`・`divider`）に合わせる。`divider` は扉（`"type": "divider"`）の版面で、テーマの `divider` が扉のパターンを並べるのと同じ対応にする。
 - 領域は `{x, y, w, h}` で書く。`title`・`source`・`company`・`speaker` は中身で高さが決まるので、`h` を書かない。
 
 ## いまの形
@@ -75,7 +79,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 | ところ | 置き方 | 決めているところ |
 |---|---|---|
 | 本文のページ（`type: "page"`） | キッカー 0.4 in、タイトル 0.62 in、リード 1.2 in。本文は 1.62 in から（リードがあれば 1.78 in）、下端は 6.6 in（結論バンドがあればその上 0.2 in）。出典 6.68 in。左右は `X = 0.6`・`W = 12.13` | `deck.ts` の `page()`・`band()`・`source()`、`spec/files.ts` の `specPage()` |
-| 型のないページ（`type: "slide"`） | タイトルなし。本文は本文のページと同じ 1.62 in から | `spec/files.ts` の `specPage()` |
+| 型のないページ（`type: "blank"`） | タイトルなし。本文は本文のページと同じ 1.62 in から | `spec/files.ts` の `specPage()` |
 | 表紙（`type: "cover"`） | キッカー 2.3 in、タイトル 2.7 in、サブタイトルはタイトルの行数で下がる。会社名 6.7 in。幅はパターン（variant）の `w` | `deck.ts` の `cover()` |
 | 扉（`type: "divider"`） | 章番号 1.9 in、タイトル 3.45 in、サブタイトル 4.2 in | `deck.ts` の `divider()` |
 | 著作権表示 | `foot: false` を除く全ページ（表紙も含む）に、文字の枠 `x = X − INSET`・`y = 7.08`・`w = W − 1.2`・`h = 0.28`（9pt）を置く | `deck.ts` の `finish()` |
@@ -86,7 +90,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 - `lint.ts` の `BODY_TOP`・`BODY_BOTTOM`・`FOOT_TOP`（本文の領域とフッターの検査）と、`Y_LEAD`（リードの見分け）。
 - `template.ts` の見本のページ（`Y_BODY`）。
 
-テーマの `cover`・`section` は、Google のテンプレートのレイアウト（背景の絵柄）を選ぶ並び。持つ値は `w`（文字の幅）と `tone`（地の明るさ）だけ。
+テーマの `cover`・`divider` は、Google のテンプレートのレイアウト（背景の絵柄）を選ぶ並び。持つ値は `w`（文字の幅）と `tone`（地の明るさ）だけ。
 
 手元の画像（`svg.ts`）は、レイアウトから受け継いだページ番号の枠を描かない（`svg.ts:354` の shortcut）。
 
@@ -129,8 +133,8 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 
 - `footer` はデッキ全体で 1 つ。ページの型や版面では変えない。
 - `pageLayouts` の名前が組み込みと同じなら、組み込みを上書きする。書いた項目だけを変え、書かなかった項目は組み込みの値を使う。
-- 新しい名前には `extends`（`page`・`cover`・`section`）を書く。`extends` から、どんなかたまりがあるかと既定の値を受け継ぐ。組み込みの `image-left` などは `extends` に書けない（元にするのは 3 つだけ）。
-- 表紙と扉のパターンは、`pageLayout` で版面を選べる。書かなければ `cover`・`section`。
+- 新しい名前には `extends`（`page`・`cover`・`divider`）を書く。`extends` から、どんなかたまりがあるかと既定の値を受け継ぐ。組み込みの `image-left` などは `extends` に書けない（元にするのは 3 つだけ）。
+- 表紙と扉のパターンは、`pageLayout` で版面を選べる。書かなければ `cover`・`divider`。
 
 ### 表紙と扉のタイトルの幅（パターンの `w` との関係）
 
@@ -138,7 +142,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 
 タイトルの幅は、次の順で決める。
 
-1. テーマの `pageLayouts` に書いた `title.w`。パターンが選んだ版面と、その `extends` の元（テーマで上書きした `cover`・`section`）のどちらに書いてもよい。テーマに書いた値は、測った値より優先する。
+1. テーマの `pageLayouts` に書いた `title.w`。パターンが選んだ版面と、その `extends` の元（テーマで上書きした `cover`・`divider`）のどちらに書いてもよい。テーマに書いた値は、測った値より優先する。
 2. 1 がなければ、パターンの枠の右端（`X − INSET + w`）までの幅。`title.x` を動かした分だけ幅も増減する。
 3. どちらもなければ、組み込みの枠の右端（`X + W + INSET`）までの幅。`title.x` が既定のままなら、見えている文字の幅は `W`（12.13）になる。
 
@@ -187,11 +191,11 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 | | `company` `{x, y, w}` | 会社名（0.6・6.7・`title.w`） |
 | | `speaker` `{x, y, w}` | 話す人（第 4 段で足す） |
 | | `areas` | 名前 → `{x, y, w, h}`。装飾の画像など。`cover` にはない（第 6 段で足す） |
-| `section` | `title` `{x, y, w}` | 章番号の上端が `y`。タイトルは `y + 1.55`、サブタイトルは `y + 2.3`（0.6・1.9・パターンの `w`） |
+| `divider` | `title` `{x, y, w}` | 章番号の上端が `y`。タイトルは `y + 1.55`、サブタイトルは `y + 2.3`（0.6・1.9・パターンの `w`） |
 | | `areas` | `cover` と同じ（第 6 段で足す） |
 | `image-left`・`image-right` | `page` と同じ ＋ `areas.image` | ページの左（右）半分を `image` にし、反対の半分に `title` と `body` を置く。`image` の下端はフッターの上で止める（第 3 段で足す） |
 
-`type: "slide"` は版面の `body` と `areas` だけを使う（タイトルを置かないので `title` は使わない）。
+`type: "blank"` は版面の `body` と `areas` だけを使う（タイトルを置かないので `title` は使わない）。
 
 本文の下端は、コードの中では今と同じく `bottom`（6.6）で持つ。JSON の `h` は、読むときに `bottom = y + h` にする。組み込みの値は `bottom` で持ち、`y + h` の丸めに頼らない。
 
@@ -199,10 +203,10 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 
 テーマを読むとき（`readTheme`）に止める。メッセージは日本語の `OdError` にする。
 
-- 版面の名前は英小文字・数字・`-` だけ。組み込みでない名前に `extends` がない。`extends` が `page`・`cover`・`section` のどれでもない。
+- 版面の名前は英小文字・数字・`-` だけ。組み込みでない名前に `extends` がない。`extends` が `page`・`cover`・`divider` のどれでもない。
 - 数が有限で 0 以上、`w`・`h` が 0 より大きい。かたまりがページ（13.33 × 7.5 in）の外にはみ出す。
 - `areas` の名前が、その版面のかたまりの名前（`title`・`body`・`source`・`company`・`speaker`）と同じ。`cover` 系でない版面に `company`・`speaker` がある。
-- 表紙と扉のパターンの `pageLayout` が、ない版面や、系統の違う版面（表紙のパターンに `section` 系の版面など）を指している。
+- 表紙と扉のパターンの `pageLayout` が、ない版面や、系統の違う版面（表紙のパターンに `divider` 系の版面など）を指している。
 
 止めずに、テーマの lint で警告するもの:
 
@@ -221,7 +225,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 }
 ```
 
-- `pageLayout` は `page`・`slide` に書ける。書かなければ `page`。`page` 系の版面だけを選べる。表紙と扉の版面は、パターン（`variant`）がテーマで選ぶ。
+- `pageLayout` は `page`・`blank` に書ける。書かなければ `page`。`page` 系の版面だけを選べる。表紙と扉の版面は、パターン（`variant`）がテーマで選ぶ。
 - `areas` の部品は、その領域の左上から、本文と同じ決まり（`SpecPage.flow`）で積む。領域の下端を越えたら、本文と同じように警告する。
 - 矢印は、本文と `areas` の部品のあいだもつなげる（同じ `SpecPage` で解く）。
 - ない版面や、版面にない `areas` の名前を書いたら止める。メッセージには選べる名前を並べる。
@@ -289,7 +293,7 @@ Google のテンプレートのレイアウトにある置き物（ロゴ、線�
 { "type": "cover", "kicker": "…", "title": "…", "areas": { "image": [ { "type": "image", "src": "hero.jpg", "fit": "cover" } ] } }
 ```
 
-- 本文のページの `areas`（第 3 段）と同じ仕組みを、`cover` 系と `section` 系の版面にも広げる。ページの `cover`・`divider` にも `areas` を書けるようにする。
+- 本文のページの `areas`（第 3 段）と同じ仕組みを、`cover` 系と `divider` 系の版面にも広げる。ページの `cover`・`divider` にも `areas` を書けるようにする。
 - 表紙と扉の `areas` の部品は、タイトルのかたまりより先に置く（文字が上に重なる）。
 - 版面にある領域をページが使わなければ、何も置かない（空けておく）。
 
@@ -301,16 +305,16 @@ Google のテンプレートのレイアウトにある置き物（ロゴ、線�
   "kicker": "…",
   "title": "…",
   "background": {
-    "image": "hero.jpg",
+    "src": "hero.jpg",
     "fit": "cover",
-    "overlay": { "color": "NAVY", "opacity": 0.55 },
+    "overlay": { "color": "INVERSE", "opacity": 0.55 },
     "tone": "dark"
   }
 }
 ```
 
-- `page`・`slide`・`cover`・`divider` に書ける。
-- `image` は、部品の `image` の `src` と同じ書き方（手元のパス、URL、`png(…)`）。
+- `page`・`blank`・`cover`・`divider` に書ける。
+- `src` は、部品の `image` の `src` と同じ書き方（手元のパス、URL、`png(…)`）。
 - `fit` の既定は `cover`（全面を埋める）。`contain` にすると、余白にはページの地の色が見える。
 - 置き方:
   1. ページの全面（13.33 × 7.5 in）に画像を置く。
@@ -320,7 +324,7 @@ Google のテンプレートのレイアウトにある置き物（ロゴ、線�
   ページの要素は Google のテンプレートのレイアウトの置き物より上に描かれるので、背景はテンプレートの置き物を隠す。
 - `tone` は、タイトルなどの文字とフッターの色を決める（`TONES`）。書かなければ、`overlay` があればその色の明るさ（`@od/core` の `lum`）で決め、なければ今のページの決め方（表紙と扉はパターンの `tone`、本文のページは明るい地）にする。
 - 代替テキストは付けない（装飾なので、スクリーンリーダーに読ませない）。
-- `slide` の `bg`（地の色）と一緒に書ける。地の色の上に画像を敷く。
+- `blank` の `backgroundColor`（地の色）と一緒に書ける。地の色の上に画像を敷く。
 
 ### build（変わったページだけを作り直す、画像の使い回し）
 
@@ -419,7 +423,7 @@ Google のデッキに目印は書かない。手元のデッキの版面を、�
 | `consts.ts` | 版面の定数を、組み込みの版面とフッターの既定の値に移す（新しく `layouts.ts`）。`consts.ts` には残さない |
 | `theme.ts` | `state.pageLayouts`・`state.footer` を足し、`useTheme` で組み込みとテーマの値を合わせて入れる。`readTheme` で検証する。`themeExtras` に `pageLayouts`・`footer` を、テーマのファイルに書いたとおりに足す（組み込みと合わせない。差も取らない）。テンプレートの目印（`themeMark`）にも書く。`markValues` は色以外のキーをそのまま読むので、そのまま戻る。`state.variants` に、パターンごとの `pageLayout` を足す。`layoutMark`・`LAYOUT_MARK`・`themeFrom()` で、パターンの `pageLayout` を目印に書いて読む（「テンプレートを作り直しても、パターンの `pageLayout` を残す」）。ページ番号の枠を置く式を `numberPlace` にまとめる（`styles()` と build の確かめで使う） |
 | `consts.ts` の `THEME_KEYS`、`spec/schema.ts` の `SPEC_THEME`・`SPEC_PAGE`・`SPEC_TYPES`・`SPEC_UNIT` | `footer`・`pageLayouts`・`pageLayout`・`areas` を足し、表紙と扉のパターン（型の名前 `layouts`）に `pageLayout` を足す |
-| `spec/v2.ts` | v2 のテーマとページにも同じキーを通す。色はないので変換は要らないが、[v2.test.ts](../packages/slides/test/v2.test.ts) で通ることを確かめる |
+| `spec/colors.ts` | v2 のテーマとページにも同じキーを通す。色はないので変換は要らないが、[role-colors.test.ts](../packages/slides/test/role-colors.test.ts) で通ることを確かめる |
 | `deck.ts` | `page()`・`band()`・`source()`・`cover()`・`divider()` が、選んだ版面の値を読む。`finish()` は `state.footer.copyright` を読む。`page()` と `slide()` に `pageLayout` を渡し、`Deck.pageLayouts` に記録する。組んだときの版面とフッターの値を `Deck.layoutDefs` に残す（lint に渡す）。タイトルを 24pt から縮める判定と、リードが 2 行になる見込みの警告は、`W` ではなく `title.w` で測る。`cover()`・`divider()` のタイトルの幅は、「表紙と扉のタイトルの幅」の順で決め、パターンの `w` より右に出れば警告する。`band()` は、版面の `body.x`・`body.w`・下端で描き、高さは `bandH(…, body.w)` で決める（`spec/files.ts` の下端の限りと同じ値）。版面の定数を直接読むところ（今は `page()`・`cover()`・`divider()`・`band()`・`source()`・`finish()` と `variant()` の既定の幅）を残さない |
 | `measure.ts` | `bandH(head, sub)` は、結論バンドの文字の幅を `W − 2·BAND_PAD_X` に決めて行数を見積もる。版面の `body.w` を渡せるようにする（`bandH(head, sub, w = W)`）。幅 5.8 in の版面では、今の式の 0.65 in に対して 0.90 in が要る文がある（レビューで確かめた）。`cols()` の既定の `X`・`W` は、版面を使うところから呼ばない（今の呼び出しは `template.ts` だけで、幅を渡している） |
 | `spec/files.ts` | `specPage()` の本文の上端と下端の限りを版面から取る。結論バンドがあるときの下端の限り（164 行あたり）は、`bandH` に `body.w` を渡す。`areas` を領域ごとに `flow` する |
@@ -435,7 +439,7 @@ Google のデッキに目印は書かない。手元のデッキの版面を、�
 
 | ところ | 変えること |
 |---|---|
-| `spec/schema.ts` | 部品の `image` に `fit`、ページの `page`・`slide`・`cover`・`divider` に `background`、`cover`・`divider` に `areas` を足す |
+| `spec/schema.ts` | 部品の `image` に `fit`、ページの `page`・`blank`・`cover`・`divider` に `background`、`cover`・`divider` に `areas` を足す |
 | `spec/page.ts` | 領域の中の画像で `w`・`h` がなければ、領域の大きさにする（縦横の比を求めない） |
 | `spec/files.ts` | `background` を解く。表紙と扉の `areas` を、タイトルより先に置く |
 | `deck.ts` | `image()` に `fit` を足す。`cover` なら、枠と同じ比の仮の PNG で `createImage` し、本物の画像で `replaceImage`（`CENTER_CROP`）を足す。仮の PNG を作る関数を足す。背景を置き、いちばん下に送るメソッドを足す。`cover()`・`divider()`・`page()` の文字の色を `background.tone` で決める |
@@ -449,7 +453,7 @@ Google のデッキに目印は書かない。手元のデッキの版面を、�
 
 issue #12 に段を足し、1 段を 1 issue・1 PR にする。どの段も、新しいキーを書かないデッキで `fixtures/slides/` が変わらないことを確かめる。変わってよいのは、新しいテストの fixture と、第 3 段で足す見本のページだけ。
 
-1. **定数を版面とフッターに移す（出力は変えない）。** 組み込みの `page`・`cover`・`section` を `state.pageLayouts` に、フッターの既定を `state.footer` に置く。`deck.ts`・`spec/files.ts`・`lint.ts`・`template.ts` がそこから読むようにする。JSON の形は変えない。`OD_WRITE_FIXTURES` は使わず、`bun test` がそのまま通ることを確かめる。
+1. **定数を版面とフッターに移す（出力は変えない）。** 内部名の `page`・`cover`・`section` を `state.pageLayouts` に、フッターの既定を `state.footer` に置く。`deck.ts`・`spec/files.ts`・`lint.ts`・`template.ts` がそこから読むようにする。JSON の形は変えない。`OD_WRITE_FIXTURES` は使わず、`bun test` がそのまま通ることを確かめる。
 2. **テーマで全体のフッターと組み込みの版面を上書きする。** テーマの `footer`、`pageLayouts`（組み込みの名前の上書きと、`extends` つきの表紙と扉の版面）、表紙と扉のパターンの `pageLayout` を足す。テンプレートの目印に書いて読み戻す。schema の比較先を移し、AGENTS.md・PORTING.md を書き換える。テスト:
    - 上書きしたテーマで、タイトルの要求の `translateY` が動く。著作権表示も全ページで動く。
    - `footer.pageNumber` を書いたテーマで組むと、番号の枠の位置が違えば置き直す要求が出る。書かなければ出ない（枠が動いていても、テンプレートの位置を正とする）。
@@ -486,7 +490,7 @@ issue #12 に段を足し、1 段を 1 issue・1 PR にする。どの段も、�
        - NAVY の 0.55 の上の白い太字 34pt は通る。
        - 同じ地の上の細字 11pt は、コントラストの不足になる。
      - build の 3 つ（上の「build」の節のテスト）。
-6. **表紙と扉の `areas`。** 第 3 段の `areas` を `cover` 系・`section` 系の版面と、ページの `cover`・`divider` に広げる。テスト: 領域の画像が領域の大きさで置かれ、タイトルより下に重なる。版面にある領域を使わないページは何も置かない。
+6. **表紙と扉の `areas`。** 第 3 段の `areas` を `cover` 系・`divider` 系の版面と、ページの `cover`・`divider` に広げる。テスト: 領域の画像が領域の大きさで置かれ、タイトルより下に重なる。版面にある領域を使わないページは何も置かない。
 
 ## この計画で扱わないこと
 
@@ -494,6 +498,6 @@ issue #12 に段を足し、1 段を 1 issue・1 PR にする。どの段も、�
 - ページや版面ごとにフッターの位置を変えること（全体で 1 つにする）。
 - 手元の画像にページ番号を描くこと（`svg.ts` の shortcut のまま）。
 - Google のテンプレートの、タイトルの枠（プレースホルダー）の位置を読んで、版面にすること。
-- 本文の中の段組み。今の `row`（`widths`）で書ける。
+- 本文の中の段組み。今の `row`（`itemRatios`）で書ける。
 - テーマに固定の装飾の画像（どのデッキの表紙にも出るロゴなど）を書くこと。会社のテンプレートのレイアウトの置き物で足りる。テーマのファイルの画像のパスは、テンプレートの目印に書いても別の環境で読めないため。
 - 画像のぼかし、明るさの調整、グラデーションの重ね。Slides API で書けない。

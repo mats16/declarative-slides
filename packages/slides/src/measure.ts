@@ -7,6 +7,57 @@ import { BAND_PAD_X, BAND_PAD_Y, CARD_DOWN, CARD_END, GAP, HEAD_PT, INSET, NUM, 
 const list = (parts: Parts): Part[] => (typeof parts === "string" ? [parts] : parts);
 const text = (p: Part): string => (typeof p === "string" ? p : p[0]);
 
+export type TextFrameOpts = {
+  x: number; y: number; w: number; h: number; parts: Parts; size?: number; spacing?: number | null;
+  align?: string; fill?: string | null; line?: string | null; kind?: string | null; edge?: boolean; pad?: number | null; wide?: boolean; bullets?: boolean;
+};
+export const bulletIndent = (size: number): { start: number; first: number } => ({ start: size * 1.3, first: size / 2 });
+
+/** Deck.text と衝突判定が共有する、余白・字下げを適用した文字の枠（in）。 */
+export function textFrame(o: TextFrameOpts) {
+  let { x, y, w, h, spacing = null } = o;
+  const { size = 11, align = "START", fill = null, line = null, kind = null, edge = false, pad = null, wide = false } = o;
+  const parts = list(o.parts), full = parts.map(text).join("");
+  if (edge) [x, y, w, h] = [x - INSET, y - INSET, w + 2 * INSET, h + 2 * INSET];
+  const inner = (fill || line) && align !== "CENTER" && kind !== "ELLIPSE" ? boxTextPad(parts, size, pad) - INSET : 0;
+  const ring: [number, number, number, number] | null = kind === "ELLIPSE" || wide ? [x, y, w, h] : null;
+  if (ring && full) {
+    const fw = Math.max(w, (emWidth(full) * size) / 72 + 2 * INSET) + 0.1;
+    [x, w, spacing] = [x - (fw - w) / 2, fw, spacing || 100];
+  }
+  const indent = o.bullets ? bulletIndent(size).start / 72 : 0;
+  return { x, y, w, h, spacing, parts, full, inner, ring, indent, avail: w - 2 * INSET - 2 * inner - indent };
+}
+
+/** 文字の横の占有範囲の見込み。折り返し・両端揃えは段落幅を保守的に使い、縦は指定した枠を保つ。 */
+export function textEnvelope(o: TextFrameOpts & { mono?: boolean; bold?: boolean }): [number, number, number, number] | null {
+  const f = textFrame(o), { size = 11, align = "START" } = o;
+  if (o.fill || o.line) return f.ring ?? [f.x, f.y, f.w, f.h];
+  if (!f.full) return null; // Deck.text が図形を作らない呼び出しは、障害物にもならない
+  const left = f.x + INSET + f.inner, width = Math.max(0, f.w - 2 * INSET - 2 * f.inner);
+  const natural = specTextW(f.parts, size, o.mono, o.bold);
+  const simple = ["START", "CENTER", "END"].includes(align) && natural <= f.avail;
+  const bodyW = simple ? natural : Math.max(0, f.avail);
+  const bodyX = f.indent + (simple && align === "CENTER" ? (f.avail - bodyW) / 2 : simple && align === "END" ? f.avail - bodyW : 0);
+  const biggest = Math.max(size, ...f.parts.map((p) => typeof p === "string" ? size : p[1].size ?? size));
+  const start = o.bullets ? Math.min(0, (bulletIndent(size).first - biggest * 0.54) / 72) : bodyX;
+  const end = simple ? bodyX + bodyW : width;
+  return [left + start, o.y, Math.max(0, end - start), o.h];
+}
+
+/** run ごとの文字サイズ・太字を使った、いちばん広い行の幅（in）。 */
+export function specTextW(parts: Parts, size = 11, mono = false, bold = false): number {
+  const ws = [0];
+  for (const p of list(parts)) {
+    const [s, st] = typeof p === "string" ? [p, {}] : p;
+    s.split(/[\n\v]/).forEach((piece, i) => {
+      if (i) ws.push(0);
+      ws[ws.length - 1]! += emWidth(piece, mono, st.bold ?? bold) * (st.size ?? size) / 72;
+    });
+  }
+  return Math.max(...ws);
+}
+
 /** 塗り・枠線のある文字の左右の余白。記法で小さくした文字も描画と同じ基準にする。 */
 export function boxTextPad(parts: Parts, size: number, pad: number | null = null): number {
   const vis = list(parts).filter((p) => strip(text(p)));

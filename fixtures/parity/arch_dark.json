@@ -1,9 +1,9 @@
 {
  "apiVersion": "slides/v1",
  "kind": "page",
- "type": "slide",
- "bg": "NAVY",
- "foot": true,
+ "type": "blank",
+ "backgroundColor": "INVERSE",
+ "footer": true,
  "body": [
   {
    "type": "text",
@@ -12,7 +12,7 @@
   {
    "type": "text",
    "text": "注文の出来事を流れで受け、同じ出来事から 3 つの処理が別々に動く（不正は数秒で、売上は毎時）",
-   "color": "SUB_ON_NAVY"
+   "color": "ON_INVERSE_MUTED"
   },
   {
    "type": "frame",
@@ -22,7 +22,7 @@
      "type": "card",
      "id": "shop",
      "icon": "tabler:shopping-cart",
-     "head": "注文の画面",
+     "title": "注文の画面",
      "valign": "middle",
      "x": 0.0,
      "y": 1.35,
@@ -34,7 +34,7 @@
      "type": "card",
      "id": "bus",
      "icon": "tabler:arrows-shuffle",
-     "head": "出来事の流れ",
+     "title": "出来事の流れ",
      "text": "Kafka",
      "valign": "middle",
      "x": 2.951,
@@ -44,7 +44,7 @@
      "fill": "CARD"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "a",
      "text": "在庫を減らす",
      "x": 6.198,
@@ -54,17 +54,17 @@
      "fill": "CARD"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "b",
      "text": "不正を見つける",
      "x": 6.198,
      "y": 1.5,
      "w": 2.361,
      "h": 0.6,
-     "fill": "RED"
+     "fill": "ACCENT"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "c",
      "text": "売上を集める",
      "x": 6.198,
@@ -79,22 +79,22 @@
      "y": 0,
      "w": 2.853,
      "h": 3.6,
-     "line": "SUB_ON_NAVY",
+     "borderColor": "ON_INVERSE_MUTED",
      "dash": true,
-     "shape": "round_rectangle",
+     "shape": "round-rectangle",
      "raw": {"radius": 0.12}
     },
     {
      "type": "text",
      "text": "**結果の置き場**",
-     "size": 11,
-     "color": "SUB_ON_NAVY",
+     "fontSize": 11,
+     "color": "ON_INVERSE_MUTED",
      "x": 9.395,
      "y": 0.08,
      "w": 2.558
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "inv",
      "text": "在庫の表",
      "x": 9.493,
@@ -104,7 +104,7 @@
      "fill": "PANEL"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "alert",
      "text": "知らせ",
      "x": 9.493,
@@ -114,7 +114,7 @@
      "fill": "PANEL"
     },
     {
-     "type": "label",
+     "type": "tag",
      "id": "sales",
      "text": "売上の表",
      "x": 9.493,
@@ -127,47 +127,47 @@
      "type": "arrow",
      "from": "shop",
      "to": "bus",
-     "color": "WHITE"
+     "color": "ON_INVERSE"
     },
     {
      "type": "arrow",
      "from": "bus",
      "to": "a",
      "route": "bent",
-     "color": "SUB_ON_NAVY"
+     "color": "ON_INVERSE_MUTED"
     },
     {
      "type": "arrow",
      "from": "bus",
      "to": "b",
-     "color": "RED_ON_NAVY",
-     "weight": 2
+     "color": "INVERSE_ACCENT",
+     "lineWidth": 2
     },
     {
      "type": "arrow",
      "from": "bus",
      "to": "c",
      "route": "bent",
-     "color": "SUB_ON_NAVY",
+     "color": "ON_INVERSE_MUTED",
      "dash": true
     },
     {
      "type": "arrow",
      "from": "a",
      "to": "inv",
-     "color": "WHITE"
+     "color": "ON_INVERSE"
     },
     {
      "type": "arrow",
      "from": "b",
      "to": "alert",
-     "color": "RED_ON_NAVY"
+     "color": "INVERSE_ACCENT"
     },
     {
      "type": "arrow",
      "from": "c",
      "to": "sales",
-     "color": "WHITE"
+     "color": "ON_INVERSE"
     }
    ]
   }

@@ -35,6 +35,7 @@ Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. 
 
 - Write against Node APIs (`node:fs`, `node:path`, `node:crypto`, `fetch`); the npm package runs on Node. Bun-only APIs are for `tools/` and tests.
 - The compile modules (`engine.ts`, `theme.ts`, `deck.ts`, `spec/`, `compile.ts`) also go into the browser bundle: they import Node APIs from `#host` and read files through `read.ts`, never from `node:` directly.
+- The page JSON is `slides/v1` only, with role-based colors converted to internal names by `spec/colors.ts`. The schema is compared with `fixtures/slides/schema.json`.
 - dslides no longer follows the Python implementation in ai-desktools. Do not narrow a design or keep a quirk to match Python.
 - Decks and documents built by a released dslides carry two things: the page hashes at the end of slide IDs (`pagesOf`: `canonJson` of the page's requests after normalizing IDs, images and links; `fixtures/slides/parity.json` pins them) and the appProperties keys (`dslides_slide_revision`, `dslides_doc_body`, `dslides_doc_fonts`). Changing the hash rebuilds every page of those decks once (comments lose their anchors); renaming a key requires explicit migration: `guard` must stop on legacy-only metadata when edits cannot be verified. Do it only on purpose and say so in the release notes.
 - Expected values live in `fixtures/` (above). If a change alters them, rewrite them with `OD_WRITE_FIXTURES=1 bun test`, then run `bun test` again, and explain why in the PR.
