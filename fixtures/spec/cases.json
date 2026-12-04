@@ -44,7 +44,7 @@
    3
   ],
   "ok": false,
-  "error": "spec[0]: ファイルの先頭は {\"apiVersion\": \"slides/v1\", \"kind\": \"deck\"・\"page\"・\"component\", …}",
+  "error": "spec[0]: ファイルの先頭は {\"apiVersion\": \"slides/v2\", \"kind\": \"deck\"・\"page\"・\"component\", …}",
   "warnings": []
  },
  {
@@ -116,7 +116,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.color: '#FF0000' は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
+  "error": "spec.body[0].color: 色 \"#FF0000\" は書けない（TEXT・BACKGROUND・INVERSE・PANEL・ACCENT・ACCENT_TEXT・INVERSE_BLOCK・MUTED・STAGE_GA・STAGE_PREVIEW・STAGE_OSS・STAGE_PUBLIC_PREVIEW・ON_STAGE・INVERSE_ACCENT・ACCENT_SOFT・ON_ACCENT・HEADING・CARD・RULE・ON_INVERSE_MUTED・ON_INVERSE・DECORATION。6 桁は書けない）",
   "warnings": []
  },
  {
@@ -132,7 +132,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.fill: 'navy' は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
+  "error": "spec.body[0].fill: 色 \"navy\" は書けない（TEXT・BACKGROUND・INVERSE・PANEL・ACCENT・ACCENT_TEXT・INVERSE_BLOCK・MUTED・STAGE_GA・STAGE_PREVIEW・STAGE_OSS・STAGE_PUBLIC_PREVIEW・ON_STAGE・INVERSE_ACCENT・ACCENT_SOFT・ON_ACCENT・HEADING・CARD・RULE・ON_INVERSE_MUTED・ON_INVERSE・DECORATION。6 桁は書けない）",
   "warnings": []
  },
  {
@@ -308,7 +308,7 @@
  {
   "name": "pages bad",
   "src": {
-   "apiVersion": "slides/v1",
+   "apiVersion": "slides/v2",
    "kind": "deck",
    "name": "d",
    "pages": [
@@ -370,7 +370,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.color: 'a\\tb\\x0b' は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
+  "error": "spec.body[0].color: 色 \"a\\tb\\u000b\" は書けない（TEXT・BACKGROUND・INVERSE・PANEL・ACCENT・ACCENT_TEXT・INVERSE_BLOCK・MUTED・STAGE_GA・STAGE_PREVIEW・STAGE_OSS・STAGE_PUBLIC_PREVIEW・ON_STAGE・INVERSE_ACCENT・ACCENT_SOFT・ON_ACCENT・HEADING・CARD・RULE・ON_INVERSE_MUTED・ON_INVERSE・DECORATION。6 桁は書けない）",
   "warnings": []
  },
  {
@@ -935,7 +935,7 @@
    "body": [
     {
      "type": "card",
-     "fill": "NAVY",
+     "fill": "INVERSE",
      "step": 0.5,
      "items": [
       [
@@ -1291,11 +1291,11 @@
    ]
   ],
   "hits": [
-   "p1: text.raw.kind（spec.body[0]）。形の shape で書ける（build_slides.py upgrade で書き換える）",
-   "p1: text.raw.gap（spec.body[0]）。形の para_gap で書ける（build_slides.py upgrade で書き換える）",
-   "p1: text.raw.color（spec.body[0]）。形の color で書ける（build_slides.py upgrade で書き換える）",
-   "p1: box.raw.fill（spec.body[1]）。形の fill で書ける（build_slides.py upgrade で書き換える）",
-   "p1: box.raw.kind（spec.body[1]）。形の shape で書ける（build_slides.py upgrade で書き換える）"
+   "p1: text.raw.kind（spec.body[0]）。形の shape で書ける（dslides upgrade で書き換える）",
+   "p1: text.raw.gap（spec.body[0]）。形の para_gap で書ける（dslides upgrade で書き換える）",
+   "p1: text.raw.color（spec.body[0]）。形の color で書ける（dslides upgrade で書き換える）",
+   "p1: box.raw.fill（spec.body[1]）。形の fill で書ける（dslides upgrade で書き換える）",
+   "p1: box.raw.kind（spec.body[1]）。形の shape で書ける（dslides upgrade で書き換える）"
   ],
   "page_names": []
  },
@@ -1556,7 +1556,7 @@
       [
        3,
        "all",
-       "RED_SOFT"
+       "ACCENT_SOFT"
       ]
      ]
     }
@@ -1605,7 +1605,7 @@
        {
         "text": "結合",
         "rowspan": 2,
-        "fill": "NAVY"
+        "fill": "INVERSE"
        },
        "- 1\n- 2",
        {
@@ -1617,7 +1617,7 @@
        {
         "text": "横",
         "colspan": 2,
-        "color": "RED_TEXT"
+        "color": "ACCENT_TEXT"
        }
       ],
       [
@@ -1635,7 +1635,7 @@
       [
        "all",
        3,
-       "RED_SOFT"
+       "ACCENT_SOFT"
       ]
      ],
      "mono_cols": [
@@ -2653,7 +2653,7 @@
       "values": [
        1
       ],
-      "color": "RED"
+      "color": "ACCENT"
      }
     }
    ]
@@ -8667,7 +8667,7 @@
        "y": 0.75,
        "w": 1.5,
        "h": 0.8,
-       "fill": "NAVY"
+       "fill": "INVERSE"
       },
       {
        "type": "box",
@@ -8703,7 +8703,7 @@
        "type": "arrow",
        "from": "c.right",
        "to": "d.bottom",
-       "color": "RED"
+       "color": "ACCENT"
       },
       {
        "type": "arrow",
@@ -9161,7 +9161,7 @@
        "type": "arrow",
        "from": "c.bottom",
        "to": "b.bottom",
-       "color": "RED"
+       "color": "ACCENT"
       },
       {
        "type": "arrow",
@@ -11981,7 +11981,7 @@
     {
      "type": "text",
      "text": "文字",
-     "fill": "NAVY",
+     "fill": "INVERSE",
      "shape": "ellipse"
     }
    ]
@@ -12647,7 +12647,7 @@
        "type": "card",
        "head": "見出し",
        "text": "- 濃い\n- 地",
-       "fill": "NAVY"
+       "fill": "INVERSE"
       },
       {
        "type": "card",
@@ -13380,11 +13380,11 @@
   "name": "list dark",
   "src": {
    "type": "slide",
-   "bg": "NAVY",
+   "bg": "INVERSE",
    "body": [
     {
      "type": "list",
-     "fill": "OSS",
+     "fill": "STAGE_OSS",
      "items": [
       {
        "head": "見出し",
@@ -13505,7 +13505,7 @@
        "type": "stat",
        "value": "1,234",
        "unit": "件",
-       "fill": "NAVY",
+       "fill": "INVERSE",
        "align": "center",
        "label": "件数"
       }
@@ -14168,7 +14168,7 @@
  {
   "name": "component file",
   "src": {
-   "apiVersion": "slides/v1",
+   "apiVersion": "slides/v2",
    "kind": "component",
    "type": "card",
    "head": "部品",
@@ -14217,7 +14217,7 @@
    "title": "t"
   },
   "ok": false,
-  "error": "spec: apiVersion がない（頭に \"apiVersion\": \"slides/v1\" を書く）",
+  "error": "spec: apiVersion がない（頭に \"apiVersion\": \"slides/v2\" を書く）",
   "warnings": []
  },
  {
@@ -14228,13 +14228,13 @@
    "title": "t"
   },
   "ok": false,
-  "error": "spec: apiVersion 'slides/v9' は読めない（この build_slides.py は slides/v1。新しい形ならプラグインを update する）",
+  "error": "spec: apiVersion 'slides/v9' は読めない（dslides が読むのは slides/v2）",
   "warnings": []
  },
  {
   "name": "file bad kind",
   "src": {
-   "apiVersion": "slides/v1",
+   "apiVersion": "slides/v2",
    "kind": "slide",
    "title": "t"
   },
@@ -14245,7 +14245,7 @@
  {
   "name": "file theme",
   "src": {
-   "apiVersion": "slides/v1",
+   "apiVersion": "slides/v2",
    "kind": "theme"
   },
   "ok": false,
@@ -14263,7 +14263,7 @@
   "name": "file top list",
   "src": "list.json",
   "ok": false,
-  "error": "list.json: ファイルの先頭は {\"apiVersion\": \"slides/v1\", \"kind\": \"deck\"・\"page\"・\"component\", …}",
+  "error": "list.json: ファイルの先頭は {\"apiVersion\": \"slides/v2\", \"kind\": \"deck\"・\"page\"・\"component\", …}",
   "warnings": []
  },
  {
@@ -14561,7 +14561,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）.color: [1.0, 2, 1e-07, 1e+16, 3.5] は書けない（色の名前（NAVY・BG・RED_ON_NAVY・PANEL・NAVY_BLOCK・GA・RED_TEXT・PREVIEW・SUB・OSS・RED・WHITE・PUBLIC_PREVIEW・TEXT・RULE・RED_SOFT・STAGE_TEXT・DECOR・HEAD・CARD・SUB_ON_NAVY・ON_RED。6 桁は書けない。値はテーマのファイルで決める））",
+  "error": "spec.body[0]（text）.color: [1.0, 2, 1e-07, 1e+16, 3.5] は書けない（色の名前（TEXT・BACKGROUND・INVERSE・PANEL・ACCENT・ACCENT_TEXT・INVERSE_BLOCK・MUTED・STAGE_GA・STAGE_PREVIEW・STAGE_OSS・STAGE_PUBLIC_PREVIEW・ON_STAGE・INVERSE_ACCENT・ACCENT_SOFT・ON_ACCENT・HEADING・CARD・RULE・ON_INVERSE_MUTED・ON_INVERSE・DECORATION。6 桁は書けない。値はテーマのファイルで決める））",
   "warnings": []
  },
  {

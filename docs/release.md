@@ -11,7 +11,7 @@
 | `dslides-darwin-arm64`・`-linux-x64`・`-linux-arm64` | `bun build --compile` の単体バイナリ（Node も Bun も要らない。darwin-arm64 で約 94 MB） |
 | `dslides-<版>-py3-none-<タグ>.whl`（3 つ） | 単体バイナリを OS・CPU ごとの wheel に詰めたもの。版は PEP 440（`0.1.0-rc.1` → `0.1.0rc1`）。prerelease は TestPyPI、正式な版は PyPI に出す（変数 `PYPI_PUBLISH` を入れるまでは出さない。[pypi.md](pypi.md)） |
 | `dslides-<版>.tgz` | npm に出す tarball（`dist/npm` を `npm pack` したもの） |
-| `slides-v1.schema.json`・`slides-v2.schema.json` | `dslides schema`・`schema --v2` の JSON Schema |
+| `slides-v2.schema.json` | `dslides schema` の JSON Schema |
 | `SHA256SUMS` | 上の全部の SHA-256 |
 | `THIRD_PARTY_LICENSES.md` | 単体バイナリに同梱した依存と Bun の許諾、target ごとの SPDX の式、LGPL の部品を組み直す手順（wheel にも入れる。npm の tarball には Bun を除いた版を入れる。[licenses.md](licenses.md)） |
 | `bun-runtime-<target>.txt` | バイナリに埋め込んだ Bun の `--revision` と SHA-256 |

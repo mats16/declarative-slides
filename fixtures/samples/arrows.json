@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v1", "kind": "page",
+{"apiVersion": "slides/v2", "kind": "page",
  "title": "矢印は上下にも引き、枝分かれは折れ線にする", "lead": "上下に離れた箱は縦に引き、1 つから分かれる枝は折れ線にする（1 本の流れは、箱を並べてまっすぐ引く）", "kicker": "arrow",
  "body": [
   {"type": "frame", "h": 2.8, "items": [
@@ -6,18 +6,18 @@
     {"type": "label", "id": "down", "text": "下の箱", "x": 0, "y": 2.2, "w": 2.2, "h": 0.6},
     {"type": "card", "id": "root", "icon": "tabler:git-fork", "head": "分ける", "valign": "middle", "x": 3.6, "y": 0, "w": 2.6, "h": 0.8},
     {"type": "label", "id": "left", "text": "左の枝", "x": 2.9, "y": 2.2, "w": 1.8, "h": 0.6, "fill": "CARD"},
-    {"type": "label", "id": "right", "text": "右の枝", "x": 5.1, "y": 2.2, "w": 1.8, "h": 0.6, "fill": "NAVY"},
+    {"type": "label", "id": "right", "text": "右の枝", "x": 5.1, "y": 2.2, "w": 1.8, "h": 0.6, "fill": "INVERSE"},
     {"type": "label", "id": "from", "text": "左の箱", "x": 7.6, "y": 1.1, "w": 2.0, "h": 0.6},
     {"type": "label", "id": "to", "text": "右上の箱", "x": 10.0, "y": 0, "w": 2.0, "h": 0.6},
     {"type": "label", "id": "to2", "text": "右下の箱", "x": 10.0, "y": 2.2, "w": 2.0, "h": 0.6},
     {"type": "arrow", "from": "up", "to": "down"},
     {"type": "arrow", "from": "root", "to": "left", "route": "bent"},
-    {"type": "arrow", "from": "root", "to": "right", "route": "bent", "color": "RED"},
+    {"type": "arrow", "from": "root", "to": "right", "route": "bent", "color": "ACCENT"},
     {"type": "arrow", "from": "from", "to": "to", "route": "bent"},
     {"type": "arrow", "from": "from", "to": "to2", "route": "bent", "dash": true}]},
   {"type": "frame", "h": 1.3, "items": [
     {"type": "label", "id": "ws", "text": "ワークスペース", "x": 0, "y": 0.25, "w": 2.6, "h": 0.8, "fill": "PANEL"},
-    {"type": "label", "id": "plug", "text": "プラグイン", "x": 5.0, "y": 0.25, "w": 2.6, "h": 0.8, "fill": "NAVY"},
+    {"type": "label", "id": "plug", "text": "プラグイン", "x": 5.0, "y": 0.25, "w": 2.6, "h": 0.8, "fill": "INVERSE"},
     {"type": "arrow", "from": "ws", "to": "plug", "offset": -0.2, "label": "Issue で上げる"},
     {"type": "arrow", "from": "plug", "to": "ws", "offset": 0.2, "label": "update で届く", "label_side": "bottom"},
     {"type": "label", "id": "out", "text": "出る", "x": 7.9, "y": 0, "w": 1.0, "h": 0.4},

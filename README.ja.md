@@ -8,7 +8,7 @@
 
 | パッケージ | 中身 |
 |---|---|
-| `dslides` | JSON のページ（`slides/v1`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `dslides` |
+| `dslides` | JSON のページ（`slides/v2`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `dslides` |
 | `@od/core` | 公開しない共通の部分（字幅の表、和文の改行、BudouX、色のコントラスト、Python と同じ丸め方） |
 
 `d2docs` は `doc.md`（markdown）を Google Docs に組み、組んだ文書を点検して元の文書と照らす。CLI は `d2docs`。npm にはまだ公開しない。頭に `apiVersion: docs/v1` と書いた `doc.md` を渡せば、`dslides` でも同じコマンド（`new`・`build`・`check`・`init`）が動く（[packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)）。
@@ -48,7 +48,7 @@ dslides build <Google Slides の URL> deck.json --copyright …     # 変わっ�
 dslides thumbnails <Google Slides の URL> --size large --lossless --out img
 dslides compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
 dslides compare deck.json --google cmp/google/medium --copyright … --out cmp             # 保存した画像で比べ直す（Google を呼ばない）
-dslides schema --brief --v2                                      # 色を使い方の名前で書く slides/v2 の早見表
+dslides schema --brief                                           # JSON（slides/v2）の早見表
 ```
 
 ライブラリからは、JSON のファイルのパスか JSON の値をそのまま渡すと、1 つで開ける `index.html` の中身が返る（書体・画像・lint の結果を埋め込む。値で渡したときは、中のパスと `assetsDirs` をカレントディレクトリから解く）。
@@ -56,7 +56,7 @@ dslides schema --brief --v2                                      # 色を使い�
 ```ts
 import { htmlSlides } from "dslides";
 const html = await htmlSlides("deck.json", { copyright: "© 2026 Example, Inc." });
-const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "見出し", body: [] });
+const html2 = await htmlSlides({ apiVersion: "slides/v2", kind: "page", title: "見出し", body: [] });
 ```
 
 ビューアーは、ページの左下に重ねた操作（前へ・ページ番号・次へ・⋮ のメニュー）を、マウスがその上にあるときだけ見せる。キーは ← →・Home・End（ページ）、N（ノート）、L（レーザーポインター）、Shift+L（ペン。ペンの間はパネルにペンと消しゴムが出て、ペンを押すと赤・黒・青・緑から色を選べる）、E（書いた線を消す。ページを替えても消える）、C（点検）、F（全画面）、Esc（レーザー・ペンを止める）。`#p12` でそのページを開く。
@@ -77,7 +77,7 @@ Bun は TypeScript の入口を直接使う。Node 向けの公開パッケー�
 bun install
 bun test
 bunx tsc --noEmit -p .
-python3 tools/export_python.py <ai-desktools の checkout>   # Python の見本を作り直す（export_spec.py・export_google.py・export_template.py も同じ）
+python3 tools/export_python.py <ai-desktools の checkout>   # Python の見本を作り直す（export_google.py・export_template.py も同じ）
 bun run build:bin   # 単体バイナリ dist/dslides（Node も Bun も要らない）。sh tools/smoke_bin.sh dist/dslides で動かす
 bun run build:npm   # 公開する npm パッケージ dist/npm（依存と @od/core をまとめた JS、型、wasm・テーマ）
 bun run test:node   # dist/npm を pack した tarball を空のフォルダに入れ、Node・npx・bunx で動かす

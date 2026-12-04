@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v1", "kind": "page",
+{"apiVersion": "slides/v2", "kind": "page",
  "title": "番号・数字・並び", "lead": "num の 4 つの大きさと 2 つの形、stat の組み方、list の印を並べる", "kicker": "num・stat・list",
  "body": [
   {"type": "row", "widths": [1, 1], "items": [
@@ -8,16 +8,16 @@
         {"type": "num", "n": 2, "size": "small"},
         {"type": "num", "n": 3, "size": "medium"},
         {"type": "num", "n": 4, "size": "large"},
-        {"type": "num", "n": "05", "size": "medium", "shape": "round_rectangle", "fill": "NAVY"},
-        {"type": "num", "n": 12, "size": "large", "shape": "round_rectangle", "fill": "SUB"}]},
+        {"type": "num", "n": "05", "size": "medium", "shape": "round_rectangle", "fill": "INVERSE"},
+        {"type": "num", "n": 12, "size": "large", "shape": "round_rectangle", "fill": "MUTED"}]},
       {"type": "row", "gap": 0.2, "items": [
         {"type": "stat", "value": "99.9", "unit": "%", "label": "月の稼働率", "sub": "直近 12 か月"},
-        {"type": "stat", "value": "1.2", "unit": "秒", "label": "画面の表示", "fill": "NAVY", "align": "center"}]},
+        {"type": "stat", "value": "1.2", "unit": "秒", "label": "画面の表示", "fill": "INVERSE", "align": "center"}]},
       {"type": "row", "gap": 0.2, "items": [
-        {"type": "stat", "value": "36", "unit": "件", "label": "移した表", "size": 30, "color": "RED_TEXT", "line": "RULE"},
+        {"type": "stat", "value": "36", "unit": "件", "label": "移した表", "size": 30, "color": "ACCENT_TEXT", "line": "RULE"},
         {"type": "stat", "value": "8", "label": "単位のない数", "fill": "PANEL"}]}]},
     {"type": "stack", "gap": 0.2, "items": [
       {"type": "list", "size": "small", "items": ["小さな番号の並び", "番号の中心を 1 行目の中心にそろえる", {"head": "見出しのある項目", "text": "灰色の補足が下に付く"}]},
-      {"type": "list", "icon": "tabler:check", "color": "GA", "gap": 0.08, "items": ["アイコンの並び（色を GA に）", "間を 0.08 in に詰める", {"icon": "tabler:x", "text": "項目ごとに印を替える"}]},
-      {"type": "list", "size": "large", "shape": "round_rectangle", "fill": "NAVY", "start": 7, "digits": 2, "items": ["大きな角丸の札", "07 から数える"]}]}]}],
+      {"type": "list", "icon": "tabler:check", "color": "STAGE_GA", "gap": 0.08, "items": ["アイコンの並び（色を GA に）", "間を 0.08 in に詰める", {"icon": "tabler:x", "text": "項目ごとに印を替える"}]},
+      {"type": "list", "size": "large", "shape": "round_rectangle", "fill": "INVERSE", "start": 7, "digits": 2, "items": ["大きな角丸の札", "07 から数える"]}]}]}],
  "authorNotes": ["num は xsmall・small・medium・large と ellipse・round_rectangle。stat は単位・補足・塗り・枠線・大きさ・色。list は番号・アイコン・大きさ・形・塗り・始まりの数・桁。"]}

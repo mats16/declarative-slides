@@ -2,7 +2,7 @@
 
 Every page type and component, with the keys it takes, a short example, and a rendered sample page. Each sample is a page of [examples/gallery/](../examples/gallery/) (a 24-page deck that passes lint without errors). Open the image to see how the component looks, and the JSON file to see a full page that uses it.
 
-The meaning and allowed values of each key are in `dslides schema --brief --v2` (it matches the installed version). How to choose between components is in [authoring.md](authoring.md).
+The meaning and allowed values of each key are in `dslides schema --brief` (it matches the installed version). How to choose between components is in [authoring.md](authoring.md).
 
 ## Contents
 

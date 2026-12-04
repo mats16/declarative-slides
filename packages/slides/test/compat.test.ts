@@ -65,7 +65,7 @@ test("plan: テーマのファイルがなければデッキの値で組み、�
   };
   expect(await plan()).toMatchObject({ theme: [], rebuild: [1] });
   expect(heads.map((u) => u.replace("https://api.iconify.design/", "")).sort()).toEqual(["tabler/circle-check.svg", "tabler/database.svg"]);
-  expect((await plan("--theme-file", file)).theme).toEqual(["NAVY"]);
+  expect((await plan("--theme-file", file)).theme).toEqual(["INVERSE"]);
   expect(heads.length).toBe(2); // 確かめた名前は、もう問い合わせない
 });
 
@@ -73,9 +73,9 @@ test("plan・build は残すページのアイコンを確かめず、new は複
   const file = join(dir, "partial.json");
   const first = join(dir, "first.json"), second = join(dir, "second.json");
   const page = (path: string, title: string, icon: string) => writeFileSync(path, JSON.stringify({
-    apiVersion: "slides/v1", kind: "page", title, body: [{ type: "list", icon, items: ["本文"] }],
+    apiVersion: "slides/v2", kind: "page", title, body: [{ type: "list", icon, items: ["本文"] }],
   }));
-  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "部分更新", theme: "navy", pages: [first, second] }));
+  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "部分更新", theme: "navy", pages: [first, second] }));
   page(first, "前", "tabler:database");
   page(second, "残すページ", "tabler:circle-check");
   const old = await loadDeck(file, { copyright: "© Example", run: "r0" });
@@ -149,7 +149,7 @@ test("checkIcons: ない名前は止め、確かめられない名前は警告�
 
 test("new: 複製前に確認できなかったアイコンは同じ実行では取り直さず、次の実行で取り直す", async () => {
   const file = join(dir, "new-once.json");
-  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "一度だけ確かめる", body: [{ type: "list", icon: "tabler:database", items: ["本文"] }] }));
+  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "一度だけ確かめる", body: [{ type: "list", icon: "tabler:database", items: ["本文"] }] }));
   const deck = themePages("navy", readTheme(join(BUILTIN_THEMES, "navy.json")));
   let heads = 0, copies = 0, batches = 0, trashed = 0;
   const warnings: string[] = [];
@@ -190,12 +190,12 @@ test("react-icons の名前: 理由と Iconify の名前の候補を返して止
 test("テーマのファイル: spec と同じ形の確かめ（v2 の色の名前を読んだあと）で止める", () => {
   const bad = (o: object) => {
     const f = join(dir, "bad.json");
-    writeFileSync(f, JSON.stringify({ apiVersion: "slides/v1", kind: "theme", ...o }));
+    writeFileSync(f, JSON.stringify({ apiVersion: "slides/v2", kind: "theme", ...o }));
     return () => readTheme(f);
   };
   expect(bad({ fonts: "x" })).toThrow("（theme）: 知らないキー fonts（書けるもの: type・description・font・mono・copyright・company・cornerRadius・colors・footer・pageLayouts・cover・section。");
   expect(bad({ cover: [{ layout: "Title", tone: "dim" }] })).toThrow("（theme）.cover: ");
-  expect(bad({ colors: { NAVY: "12345" } })).toThrow("（theme）.colors: ");
+  expect(bad({ colors: { INVERSE: "12345" } })).toThrow("（theme）.colors: ");
 });
 
 test("目印の数の表記: Python が書いた w=9.0 は 9 と同じ値で、テーマの違いにも作り直しにもならない", () => {

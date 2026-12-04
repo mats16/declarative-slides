@@ -34,9 +34,7 @@ jobs:
       - name: npm の tarball を組み、空のフォルダに入れて Node・npx・bunx で動かす
         run: bun run build:npm && node tools/smoke_node.mjs dist/release
       - name: JSON Schema
-        run: |
-          bun packages/slides/src/cli.ts schema > dist/release/slides-v1.schema.json
-          bun packages/slides/src/cli.ts schema --v2 > dist/release/slides-v2.schema.json
+        run: bun packages/slides/src/cli.ts schema > dist/release/slides-v2.schema.json
       - uses: actions/upload-artifact@v6
         with:
           name: npm

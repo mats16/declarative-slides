@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v1",
+ "apiVersion": "slides/v2",
  "kind": "page",
  "title": "行の端で折り返しが変わる段落",
  "kicker": "text",
@@ -15,7 +15,7 @@
      "y": 0,
      "w": 12.1,
      "size": 10,
-     "color": "SUB"
+     "color": "MUTED"
     },
     {
      "type": "text",

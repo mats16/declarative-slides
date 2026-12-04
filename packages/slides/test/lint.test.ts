@@ -249,9 +249,9 @@ test("CLI の Google lint は保存先のテーマ・レイアウトで照合し
   try {
     const file = join(dir, "deck.json"), fonts = join(ROOT, "tmp/fonts");
     await fetchFonts(fonts);
-    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
+    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
     for (const [name, title, text] of [["first", "前のページ", "元の本文"], ["second", "後のページ", "別の本文"]])
-      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v1", kind: "page", type: "page", title, body: [{ type: "text", text }] }));
+      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v2", kind: "page", type: "page", title, body: [{ type: "text", text }] }));
     for (const [theme, legacy] of [["blue", false], ["navy", true]] as const) {
       const l = await loadDeck(file, { ...OPTS, theme, run: "saved" });
       const target = structuredClone(l.pages);
@@ -314,9 +314,9 @@ test("同じ中身でもファイル名キーで元ページを区別し、一�
   const dir = mkdtempSync(join(tmpdir(), "od-lint-identity-"));
   try {
     const file = join(dir, "deck.json");
-    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
+    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "点検", pages: ["first.json", "second.json"] }));
     for (const name of ["first", "second"])
-      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v1", kind: "page", type: "slide", foot: false, body: [{ type: "text", text: "同じ本文" }] }));
+      writeFileSync(join(dir, `${name}.json`), JSON.stringify({ apiVersion: "slides/v2", kind: "page", type: "slide", foot: false, body: [{ type: "text", text: "同じ本文" }] }));
     const l = await loadDeck(file, { ...OPTS, run: "same" }), local = presentationOf(l);
     const [, hashes, , withNotes] = pagesOf(l.deck as never, l.requests as never);
     const [first, second] = l.deck.slides as [string, string];

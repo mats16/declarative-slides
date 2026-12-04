@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v1",
+ "apiVersion": "slides/v2",
  "kind": "page",
  "title": "矢印の向き・線・札・番号",
  "lead": "辺を指す矢印、折れ線、U 字、ずらした 2 本、頭のない線、太さと点線、札の置き場所と番号",
@@ -17,7 +17,7 @@
      "y": 1.4,
      "w": 1.6,
      "h": 0.6,
-     "fill": "NAVY"
+     "fill": "INVERSE"
     },
     {
      "type": "label",
@@ -75,7 +75,7 @@
      "from": "c",
      "to": "w",
      "weight": 2.5,
-     "color": "RED"
+     "color": "ACCENT"
     },
     {
      "type": "arrow",
@@ -118,7 +118,7 @@
      "y": 1.8,
      "w": 1.4,
      "h": 0.5,
-     "fill": "NAVY"
+     "fill": "INVERSE"
     },
     {
      "type": "label",
@@ -148,7 +148,7 @@
      "from": "b1",
      "to": "b3",
      "route": "bent",
-     "color": "SUB"
+     "color": "MUTED"
     },
     {
      "type": "label",
@@ -211,7 +211,7 @@
      "type": "arrow",
      "from": "u2.bottom",
      "to": "u1.bottom",
-     "color": "RED",
+     "color": "ACCENT",
      "label": "戻す",
      "num": 3
     },
@@ -247,7 +247,7 @@
   {
    "type": "list",
    "size": "xsmall",
-   "fill": "NAVY",
+   "fill": "INVERSE",
    "gap": 0.06,
    "items": [
     "上の辺へ出る線（札と番号）",

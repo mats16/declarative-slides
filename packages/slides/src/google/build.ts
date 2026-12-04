@@ -9,6 +9,7 @@ import { net } from "./net.ts";
 import { DECK_FIELDS, PAGE_KEY, STAMP, noteReqs, noteText, notesOf, pageKey, revision } from "./notes.ts";
 import { pyJsonDumps } from "./pyjson.ts";
 import { CLOCK, SLIDES, batch, request, tempDir, user } from "./request.ts";
+import { colorToV2 } from "../spec/v2.ts";
 
 export type Req = Record<string, any>;
 
@@ -171,7 +172,7 @@ export interface PlanOpts {
 /** build と保存後の lint が、同じレイアウト・テーマ適用後の書体で要求を解く（送信しない）。 */
 export function resolveBuild(deck: BuildDeck, tools: DeckTheme, p: any, theme: Theme | null = null): { themed: string[]; q: any; reqs: Req[] } {
   if (theme && !(tools.themeDiff && tools.themePages && tools.themeReqs && tools.deckParts)) throw new Error("テーマを当てる build には themeDiff・themePages・themeReqs・deckParts が要る（theme.ts）");
-  const themed = theme ? tools.themeDiff!(theme[0], theme[1], p) : [];
+  const themed = theme ? tools.themeDiff!(theme[0], theme[1], p).map((k) => colorToV2(k, "fill")) : []; // 色は書くときの名前で出す
   const q = themed.length ? { ...p, masters: tools.themePages!(theme![0], theme![1]).masters } : p; // マスターをテーマの値にしたあとの書体
   const res = tools.resolved(deck, q);
   const reqs: Req[] = typeof res === "string" ? JSON.parse(res) : res;

@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v1",
+ "apiVersion": "slides/v2",
  "kind": "page",
  "title": "カードの印・角・寄せ",
  "lead": "印（アイコン・番号・ロゴ）と角（角丸・ピル・四角）と寄せを組み合わせる",
@@ -47,7 +47,7 @@
      "head_size": 16,
      "text": "枠線を赤に",
      "shape": "rectangle",
-     "line": "RED"
+     "line": "ACCENT"
     },
     {
      "type": "card",
@@ -75,7 +75,7 @@
      "icon": "tabler:bolt",
      "head": "上下の中央",
      "valign": "middle",
-     "fill": "NAVY"
+     "fill": "INVERSE"
     },
     {
      "type": "card",
@@ -90,7 +90,7 @@
      "type": "card",
      "head": "濃い地",
      "text": "- 文字は白\n- 箇条書きも白",
-     "fill": "NAVY_BLOCK"
+     "fill": "INVERSE_BLOCK"
     }
    ]
   }

@@ -11,10 +11,10 @@ const opts = { copyright: "", run: "r0" };
 
 test("raw の塗りを昇格すると既定の枠線が消えるカードを書き換えない", async () => {
   const dir = mkdtempSync(join(tmpdir(), "od-raw-upgrade-")), file = join(dir, "page.json");
-  for (const apiVersion of ["slides/v1", "slides/v2"]) for (const card of [
+  for (const card of [
     { text: "本文" }, { num: 1, text: "印つき" }, { items: [["項目", "説明"]], step: 0.5 },
   ]) {
-    const source = JSON.stringify({ apiVersion, kind: "page", title: "カード", body: [
+    const source = JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "カード", body: [
       { type: "card", ...card, raw: { fill: "PANEL" } },
     ] });
     writeFileSync(file, source);
@@ -44,8 +44,8 @@ test("途中のファイルで描画が変わると、先の安全な候補も�
 test("相対参照したページと画像を同じ場所で読み、安全な昇格だけ保存する", async () => {
   const dir = mkdtempSync(join(tmpdir(), "od-raw-refs-"));
   const deck = join(dir, "deck.json"), page = join(dir, "page.json");
-  writeFileSync(deck, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "検証", theme: "white", pages: ["page.json"] }));
-  const source = JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "カード", body: [
+  writeFileSync(deck, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "検証", theme: "white", pages: ["page.json"] }));
+  const source = JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "カード", body: [
     { type: "card", text: "本文", raw: { fill: "PANEL", line: "RULE" } },
   ] });
   writeFileSync(page, source);
@@ -58,16 +58,6 @@ test("相対参照したページと画像を同じ場所で読み、安全な�
   expect((await loadDeck(deck, opts)).requests).toEqual(before.requests);
   expect(JSON.parse(readFileSync(page, "utf8")).body[0]).toEqual({ type: "card", text: "本文", fill: "PANEL", line: "RULE" });
   expect(said).toEqual([`${deck}: 0 個を形のキーに書き換えた`, `${page}: 2 個を形のキーに書き換えた`]);
-});
-
-test("昇格先の v2 で読めなくなる色も原稿を保存せずに止める", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "od-raw-color-")), file = join(dir, "page.json");
-  const source = JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "色", body: [
-    { type: "text", text: "本文", raw: { color: "RED" } },
-  ] });
-  writeFileSync(file, source);
-  await expect(upgradeRaw([file], opts, () => {})).rejects.toThrow();
-  expect(readFileSync(file, "utf8")).toBe(source);
 });
 
 test("upgrade CLI でも描画が変わる原稿を保存しない", async () => {
@@ -139,7 +129,7 @@ test("同じ実ファイルへの別名参照でも、デッキ内で描画が�
     const dir = mkdtempSync(join(tmpdir(), "od-raw-alias-"));
     mkdirSync(join(dir, "real"));
     const deck = join(dir, "deck.json"), page = join(dir, "real", "page.json"), theme = join(dir, "narrow.json");
-    const source = JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "別名", body: [
+    const source = JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "別名", body: [
       { type: "text", text: "w".repeat(16), raw: { bold: true } },
       { type: "text", text: "次の行" },
     ] });
@@ -148,8 +138,8 @@ test("同じ実ファイルへの別名参照でも、デッキ内で描画が�
     if (kind === "directory") symlinkSync(join(dir, "real"), join(dir, "alias"), "dir");
     else if (kind === "hardlink") linkSync(page, join(dir, alias));
     else symlinkSync(page, join(dir, alias));
-    writeFileSync(deck, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "別名", theme: "narrow", pages: [alias] }));
-    writeFileSync(theme, JSON.stringify({ apiVersion: "slides/v1", kind: "theme", pageLayouts: { page: { body: { w: 2 } } } }));
+    writeFileSync(deck, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "別名", theme: "narrow", pages: [alias] }));
+    writeFileSync(theme, JSON.stringify({ apiVersion: "slides/v2", kind: "theme", pageLayouts: { page: { body: { w: 2 } } } }));
     const o = { ...opts, themeFiles: [theme] };
     const before = await loadDeck(deck, o);
     await expect(upgradeRaw([deck, page], o, () => {})).rejects.toThrow("組む要求が変わる");
@@ -189,13 +179,13 @@ test("別名の相対参照を保ち、同じデッキの別文脈を両方検�
 test("仮想ファイルで置き換えた別名の内容は、ディスク側の昇格に巻き込まない", async () => {
   const dir = mkdtempSync(join(tmpdir(), "od-raw-virtual-alias-"));
   const deck = join(dir, "deck.json"), page = join(dir, "page.json"), alias = join(dir, "alias.json");
-  const source = JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "元", body: [
+  const source = JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "元", body: [
     { type: "text", text: "w".repeat(16), raw: { bold: true } },
   ] });
   writeFileSync(page, source);
   symlinkSync(page, alias);
-  writeFileSync(deck, JSON.stringify({ apiVersion: "slides/v1", kind: "deck", name: "仮想", pages: ["alias.json"] }));
-  const virtual = JSON.stringify({ apiVersion: "slides/v1", kind: "page", title: "仮想", body: [{ type: "text", text: "独立した内容" }] });
+  writeFileSync(deck, JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "仮想", pages: ["alias.json"] }));
+  const virtual = JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "仮想", body: [{ type: "text", text: "独立した内容" }] });
   const o = { ...opts, files: { [alias]: virtual } };
   const before = await loadDeck(deck, o);
   expect(await upgradeRaw([deck, page], o, () => {})).toBe(1);

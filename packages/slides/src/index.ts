@@ -12,4 +12,3 @@ export { saveTemplate } from "./google/pages.ts";
 export { compare, googleReference, readReference, structureDiff, TOLERANCE, type Finding, type PageReport, type Reference, type TextBounds, type TextFinding, type TextLine, type TextReport } from "./compare.ts";
 export { deckThemeTools } from "./google/tools.ts";
 export { template, audit } from "./template.ts";
-export { upgradeDeckV2, upgradeThemeV2 } from "./upgrade.ts";

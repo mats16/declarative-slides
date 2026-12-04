@@ -1,8 +1,8 @@
 {
- "apiVersion": "slides/v1",
+ "apiVersion": "slides/v2",
  "kind": "page",
  "type": "slide",
- "bg": "NAVY",
+ "bg": "INVERSE",
  "foot": true,
  "body": [
   {
@@ -12,7 +12,7 @@
   {
    "type": "text",
    "text": "注文の出来事を流れで受け、同じ出来事から 3 つの処理が別々に動く（不正は数秒で、売上は毎時）",
-   "color": "SUB_ON_NAVY"
+   "color": "ON_INVERSE_MUTED"
   },
   {
    "type": "frame",
@@ -61,7 +61,7 @@
      "y": 1.5,
      "w": 2.361,
      "h": 0.6,
-     "fill": "RED"
+     "fill": "ACCENT"
     },
     {
      "type": "label",
@@ -79,7 +79,7 @@
      "y": 0,
      "w": 2.853,
      "h": 3.6,
-     "line": "SUB_ON_NAVY",
+     "line": "ON_INVERSE_MUTED",
      "dash": true,
      "shape": "round_rectangle",
      "raw": {"radius": 0.12}
@@ -88,7 +88,7 @@
      "type": "text",
      "text": "**結果の置き場**",
      "size": 11,
-     "color": "SUB_ON_NAVY",
+     "color": "ON_INVERSE_MUTED",
      "x": 9.395,
      "y": 0.08,
      "w": 2.558
@@ -127,20 +127,20 @@
      "type": "arrow",
      "from": "shop",
      "to": "bus",
-     "color": "WHITE"
+     "color": "ON_INVERSE"
     },
     {
      "type": "arrow",
      "from": "bus",
      "to": "a",
      "route": "bent",
-     "color": "SUB_ON_NAVY"
+     "color": "ON_INVERSE_MUTED"
     },
     {
      "type": "arrow",
      "from": "bus",
      "to": "b",
-     "color": "RED_ON_NAVY",
+     "color": "INVERSE_ACCENT",
      "weight": 2
     },
     {
@@ -148,26 +148,26 @@
      "from": "bus",
      "to": "c",
      "route": "bent",
-     "color": "SUB_ON_NAVY",
+     "color": "ON_INVERSE_MUTED",
      "dash": true
     },
     {
      "type": "arrow",
      "from": "a",
      "to": "inv",
-     "color": "WHITE"
+     "color": "ON_INVERSE"
     },
     {
      "type": "arrow",
      "from": "b",
      "to": "alert",
-     "color": "RED_ON_NAVY"
+     "color": "INVERSE_ACCENT"
     },
     {
      "type": "arrow",
      "from": "c",
      "to": "sales",
-     "color": "WHITE"
+     "color": "ON_INVERSE"
     }
    ]
   }

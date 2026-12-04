@@ -1,8 +1,8 @@
 {
- "apiVersion": "slides/v1",
+ "apiVersion": "slides/v2",
  "kind": "page",
  "type": "slide",
- "bg": "BG",
+ "bg": "BACKGROUND",
  "foot": false,
  "body": [
   {

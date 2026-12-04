@@ -21,7 +21,7 @@ It is probably a library problem when:
 - The CLI stops with a stack trace or an English runtime error instead of a Japanese message.
 - An error message or this skill points at a file, key or command that does not exist, or this skill describes behavior that differs from the CLI.
 
-When unsure, check the key in `dslides schema --brief --v2` and the sample pages in [components.md](components.md) first. If the JSON matches them and the result is still wrong, treat it as a library problem.
+When unsure, check the key in `dslides schema --brief` and the sample pages in [components.md](components.md) first. If the JSON matches them and the result is still wrong, treat it as a library problem.
 
 ## What to do in the deck now
 

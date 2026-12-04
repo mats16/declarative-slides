@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v1", "kind": "page",
+{"apiVersion": "slides/v2", "kind": "page",
  "title": "コードと端末", "lead": "code は等幅で組み、hot の行を赤の太字にする。title を書くと端末の窓になる", "kicker": "code",
  "body": [
   {"type": "row", "items": [

@@ -1,11 +1,11 @@
-{"apiVersion": "slides/v1", "kind": "page",
+{"apiVersion": "slides/v2", "kind": "page",
  "title": "表の見出し・塗り・寄せ", "lead": "見出しの行と列、縞、列ごとの寄せ、等幅の列、行の高さ、塗りを指す", "kicker": "table",
  "body": [
   {"type": "row", "widths": [3, 2], "items": [
     {"type": "table", "header": true, "first_col": true, "zebra": true, "size": 11, "widths": [1.2, 2, 1, 1],
      "align": ["left", "left", "right", "center"], "mono_cols": [4],
      "rows": [["表", "中身", "行の数", "形式"], ["orders", "注文の明細", "1,204,331", "delta"], ["customers", "顧客の台帳", "88,412", "delta"], ["events", "画面の操作の記録", "52,003,118", "json"], ["daily", "日ごとの集計", "1,095", "delta"]],
-     "fills": [[4, "all", "RED_SOFT"], ["all", 3, "PANEL"]]},
+     "fills": [[4, "all", "ACCENT_SOFT"], ["all", 3, "PANEL"]]},
     {"type": "stack", "items": [
       {"type": "table", "header": false, "borders": "none", "size": 10, "valign": "top", "row_h": [0.5, 0.35, 0.35],
        "rows": [["見出しの行なし・罫線なし", "上に寄せる"], ["2 行目", "0.35 in"], ["3 行目", "0.35 in"]]},

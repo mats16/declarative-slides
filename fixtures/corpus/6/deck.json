@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v1",
+ "apiVersion": "slides/v2",
  "kind": "deck",
  "name": "差分テストの見本（seed 6）｜Internal Only",
  "theme": "navy",

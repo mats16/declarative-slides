@@ -343,7 +343,7 @@ describe("template", () => {
   const ws = mkdtempSync(join(tmpdir(), "tmpl_"));
   const themes = join(ws, "themes");
   const file = join(ws, "acme.json");
-  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v1", kind: "theme", description: "acme の色", colors: { NAVY: "1B3139" }, cover: ["Title Slide"] }));
+  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "theme", description: "acme の色", colors: { INVERSE: "1B3139" }, cover: ["Title Slide"] }));
   afterAll(() => {
     rmSync(ws, { recursive: true, force: true });
     rmSync("/tmp/slides_newpid", { recursive: true, force: true });

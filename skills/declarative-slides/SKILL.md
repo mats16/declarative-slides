@@ -1,7 +1,7 @@
 ---
 name: declarative-slides
 description: >-
-  Write slide decks as declarative JSON (slides/v2) with the dslides CLI - lint the JSON and look at every page rendered from SVG to WebP until it reads well. Separately, publish a finished deck.json to Google Slides and check the pages Google draws. Use when asked to make or revise slides or a presentation 「スライドを作って」「このページを直して」「見た目を確かめて」, when a folder has deck.json with "apiVersion": "slides/v1" or "slides/v2", or when asked to put a finished deck on Google Slides 「Google Slides に公開して」「Google で組んで」「Google の見た目を確かめて」.
+  Write slide decks as declarative JSON (slides/v2) with the dslides CLI - lint the JSON and look at every page rendered from SVG to WebP until it reads well. Separately, publish a finished deck.json to Google Slides and check the pages Google draws. Use when asked to make or revise slides or a presentation 「スライドを作って」「このページを直して」「見た目を確かめて」, when a folder has deck.json with "apiVersion": "slides/v2", or when asked to put a finished deck on Google Slides 「Google Slides に公開して」「Google で組んで」「Google の見た目を確かめて」.
 ---
 
 # Building slides from declarative JSON (dslides)
@@ -61,7 +61,7 @@ Copy this checklist and check off each step as you go.
 
 ### 2. Write the JSON
 
-Put one page in each file and list them in order in `pages` of `deck.json`. For new decks, use `slides/v2` (colors are written by role).
+Put one page in each file and list them in order in `pages` of `deck.json`. Every file uses `slides/v2` (colors are written by role).
 
 ```json
 {"apiVersion": "slides/v2", "kind": "deck", "name": "データ基盤の見直し", "theme": "white",
@@ -78,7 +78,7 @@ Put one page in each file and list them in order in `pages` of `deck.json`. For 
 
 - Choosing components, markup, images and icons, and common mistakes: [references/authoring.md](references/authoring.md).
 - Every page type and component with its keys, an example, and an image of a rendered page: [references/components.md](references/components.md). Before using a component for the first time in a deck, open its image to see how it looks.
-- For what each key means and its allowed values, print `dslides schema --brief --v2` when you need it (it matches the installed version; do not write keys from memory).
+- For what each key means and its allowed values, print `dslides schema --brief` when you need it (it matches the installed version; do not write keys from memory).
 - A 4-page sample that passes as is: [examples/minimal/](examples/minimal/). A page that uses each component: [examples/gallery/](examples/gallery/) (copy the closest page and change its content).
 
 ### 3. Fix what lint reports

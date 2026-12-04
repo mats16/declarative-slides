@@ -46,14 +46,41 @@ export const STAGE_FILL: Record<string, string> = { GA, "Public Preview": PUBLIC
 export const SLOTS = ["DARK1", "LIGHT1", "DARK2", "LIGHT2", "ACCENT1", "ACCENT2", "ACCENT3", "ACCENT4", "ACCENT5", "ACCENT6", "HYPERLINK", "FOLLOWED_HYPERLINK"] as const;
 export const ROLE: Record<string, string> = { NAVY, BG, RED_ON_NAVY, PANEL, NAVY_BLOCK, GA, RED_TEXT, PREVIEW, SUB, OSS, RED };
 export const FOLLOWED = "954F72";
+/** v2 の名前 → [v1 の名前, 何に使うか]。encoder が入れる Google の枠は v1 のまま（consts.ts の ROLE）。 */
+export const V2: Record<string, [string, string]> = {
+  TEXT: ["TEXT", "本文の文字"],
+  BACKGROUND: ["BG", "本文のページの地"],
+  INVERSE: ["NAVY", "濃い地（表紙と扉の地、結論のバンド、表の見出しの行、コードの箱）"],
+  PANEL: ["PANEL", "パネル、表の 1 行おきの地"],
+  ACCENT: ["RED", "アクセント（塗り、番号、太い線、18pt 以上の文字）"],
+  ACCENT_TEXT: ["RED_TEXT", "18pt 未満の赤の文字（キッカー、強調）"],
+  INVERSE_BLOCK: ["NAVY_BLOCK", "扉の中のブロック"],
+  MUTED: ["SUB", "補助の文字とフッター"],
+  STAGE_GA: ["GA", "GA の札の塗り"],
+  STAGE_PREVIEW: ["PREVIEW", "Beta・Private Preview の札の塗り"],
+  STAGE_OSS: ["OSS", "OSS の札の塗り"],
+  STAGE_PUBLIC_PREVIEW: ["PUBLIC_PREVIEW", "Public Preview の札の塗り"],
+  ON_STAGE: ["STAGE_TEXT", "札の文字（OSS の札だけは ON_INVERSE）"],
+  INVERSE_ACCENT: ["RED_ON_NAVY", "濃い地の上の強調、扉の小見出しと副題"],
+  ACCENT_SOFT: ["RED_SOFT", "淡い赤の地"],
+  ON_ACCENT: ["ON_RED", "ACCENT の塗りの上の文字"],
+  HEADING: ["HEAD", "本文のページの見出し、カードの見出し、label の文字、表の 1 列目"],
+  CARD: ["CARD", "カードと表のセルの地"],
+  RULE: ["RULE", "罫線とカードの枠"],
+  ON_INVERSE_MUTED: ["SUB_ON_NAVY", "濃い地の上の補足、表紙と扉のフッター"],
+  ON_INVERSE: ["WHITE", "濃い地の上の文字"],
+  DECORATION: ["DECOR", "章番号（飾り）"],
+};
+export const V2_NAMES = Object.keys(V2);
+const V1_TO_V2: Record<string, string> = Object.fromEntries(Object.entries(V2).map(([k, [v1]]) => [v1, k]));
 /** 組み込みの navy の 12 の枠。テーマが書かない役割はこの色。 */
 export const VISUAL: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(ROLE).map(([r, s]) => [s, (navy.colors as Record<string, string>)[r]!])),
+  ...Object.fromEntries(Object.entries(ROLE).map(([r, s]) => [s, (navy.colors as Record<string, string>)[V1_TO_V2[r]!]!])),
   FOLLOWED_HYPERLINK: FOLLOWED,
 };
 
-// ---- JSON のページの形（slides/v1） ----
-export const API_VERSION = "slides/v1";
+// ---- JSON のページの形（slides/v2） ----
+export const API_VERSION = "slides/v2";
 export const KINDS = ["deck", "page", "component", "theme"] as const;
 export const COLOR_NAMES = ["NAVY", "BG", "RED_ON_NAVY", "PANEL", "NAVY_BLOCK", "GA", "RED_TEXT", "PREVIEW", "SUB", "OSS", "RED", "WHITE", "PUBLIC_PREVIEW",
   "TEXT", "RULE", "RED_SOFT", "STAGE_TEXT", "DECOR", "HEAD", "CARD", "SUB_ON_NAVY", "ON_RED"] as const;

@@ -12,7 +12,7 @@ import { SpecPage } from "./page.ts";
 import { JsonError, parseJson } from "./json.ts";
 import { FileInputError, textSource } from "../read.ts";
 import { asciiDigits, copyFloats, fixed, PY_SPACE, pyRepr, pyStr } from "./py.ts";
-import { API_V2, fromV2 } from "./v2.ts";
+import { fromV2 } from "./v2.ts";
 import { has, isDict, SPEC_DECK, SPEC_EL, SPEC_PAGE, specCheck, type Obj } from "./schema.ts";
 
 export type SpecSources = Record<string, { json: Obj; component: boolean; file?: string }>;
@@ -128,14 +128,14 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
   let kind: unknown;
   if (file || has(src, "apiVersion") || has(src, "kind")) {
     const v = src.apiVersion ?? null;
-    if (v !== API_VERSION && v !== API_V2)
+    if (v !== API_VERSION)
       throw new OdError(`${where}: ` + (v === null ? `apiVersion がない（頭に "apiVersion": "${API_VERSION}" を書く）`
-        : `apiVersion ${pyRepr(v)} は読めない（この build_slides.py は ${API_VERSION}。新しい形ならプラグインを update する）`));
+        : `apiVersion ${pyRepr(v)} は読めない（dslides が読むのは ${API_VERSION}）`));
     kind = src.kind ?? null;
     if (!(KINDS as readonly unknown[]).includes(kind)) throw new OdError(`${where}: kind ${pyRepr(kind)} はない（${KINDS.join("・")}）`);
   } else kind = has(src, "pages") ? "deck" : has(SPEC_EL, src.type) ? "component" : "page";
   let body: Obj = copyFloats(src, Object.fromEntries(Object.entries(src).filter(([k]) => k !== "apiVersion" && k !== "kind")));
-  if (src.apiVersion === API_V2) body = fromV2(body, where); // 色を v1 の名前に直して解く（組む要求は v1 と同じ）
+  body = fromV2(body, where); // 中では v1 の色の名前で解く
   if (kind === "deck") {
     specCheck(body, SPEC_DECK, `${where}（deck）`);
     for (const p of body.pages as string[]) yield* specFiles(p, base, p, false, read, source);

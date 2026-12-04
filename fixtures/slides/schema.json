@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://github.com/mats16/ai-desktools/slides/v1",
- "title": "AI Desk Tools のページ（slides/v1）",
+ "$id": "https://github.com/mats16/ai-desktools/slides/v2",
+ "title": "AI Desk Tools のページ（slides/v2）",
  "anyOf": [
   {
    "allOf": [
@@ -76,7 +76,7 @@
      "const": "text"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -92,28 +92,28 @@
     },
     "color": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -147,55 +147,55 @@
     },
     "fill": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
     "line": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -275,7 +275,7 @@
      "const": "label"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -291,28 +291,28 @@
     },
     "color": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -336,28 +336,28 @@
     },
     "fill": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -418,7 +418,7 @@
      "const": "card"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -444,55 +444,55 @@
     },
     "fill": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
     "line": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -552,55 +552,55 @@
     },
     "border_left_color": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
     "border_top_color": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -652,7 +652,7 @@
      "const": "stat"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -677,82 +677,82 @@
     },
     "color": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
     "fill": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
     "line": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -811,7 +811,7 @@
      "const": "code"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -885,7 +885,7 @@
      "const": "table"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -920,55 +920,55 @@
            },
            "fill": {
             "enum": [
-             "NAVY",
-             "BG",
-             "RED_ON_NAVY",
-             "PANEL",
-             "NAVY_BLOCK",
-             "GA",
-             "RED_TEXT",
-             "PREVIEW",
-             "SUB",
-             "OSS",
-             "RED",
-             "WHITE",
-             "PUBLIC_PREVIEW",
              "TEXT",
-             "RULE",
-             "RED_SOFT",
-             "STAGE_TEXT",
-             "DECOR",
-             "HEAD",
+             "BACKGROUND",
+             "INVERSE",
+             "PANEL",
+             "ACCENT",
+             "ACCENT_TEXT",
+             "INVERSE_BLOCK",
+             "MUTED",
+             "STAGE_GA",
+             "STAGE_PREVIEW",
+             "STAGE_OSS",
+             "STAGE_PUBLIC_PREVIEW",
+             "ON_STAGE",
+             "INVERSE_ACCENT",
+             "ACCENT_SOFT",
+             "ON_ACCENT",
+             "HEADING",
              "CARD",
-             "SUB_ON_NAVY",
-             "ON_RED"
+             "RULE",
+             "ON_INVERSE_MUTED",
+             "ON_INVERSE",
+             "DECORATION"
             ],
             "description": "そのセルの塗り（濃い色なら文字は白）。行か列の全部は表の fills"
            },
            "color": {
             "enum": [
-             "NAVY",
-             "BG",
-             "RED_ON_NAVY",
-             "PANEL",
-             "NAVY_BLOCK",
-             "GA",
-             "RED_TEXT",
-             "PREVIEW",
-             "SUB",
-             "OSS",
-             "RED",
-             "WHITE",
-             "PUBLIC_PREVIEW",
              "TEXT",
-             "RULE",
-             "RED_SOFT",
-             "STAGE_TEXT",
-             "DECOR",
-             "HEAD",
+             "BACKGROUND",
+             "INVERSE",
+             "PANEL",
+             "ACCENT",
+             "ACCENT_TEXT",
+             "INVERSE_BLOCK",
+             "MUTED",
+             "STAGE_GA",
+             "STAGE_PREVIEW",
+             "STAGE_OSS",
+             "STAGE_PUBLIC_PREVIEW",
+             "ON_STAGE",
+             "INVERSE_ACCENT",
+             "ACCENT_SOFT",
+             "ON_ACCENT",
+             "HEADING",
              "CARD",
-             "SUB_ON_NAVY",
-             "ON_RED"
+             "RULE",
+             "ON_INVERSE_MUTED",
+             "ON_INVERSE",
+             "DECORATION"
             ],
             "description": "文字の色（書かなければ塗りから決まる）"
            },
@@ -1026,55 +1026,55 @@
           },
           "fill": {
            "enum": [
-            "NAVY",
-            "BG",
-            "RED_ON_NAVY",
-            "PANEL",
-            "NAVY_BLOCK",
-            "GA",
-            "RED_TEXT",
-            "PREVIEW",
-            "SUB",
-            "OSS",
-            "RED",
-            "WHITE",
-            "PUBLIC_PREVIEW",
             "TEXT",
-            "RULE",
-            "RED_SOFT",
-            "STAGE_TEXT",
-            "DECOR",
-            "HEAD",
+            "BACKGROUND",
+            "INVERSE",
+            "PANEL",
+            "ACCENT",
+            "ACCENT_TEXT",
+            "INVERSE_BLOCK",
+            "MUTED",
+            "STAGE_GA",
+            "STAGE_PREVIEW",
+            "STAGE_OSS",
+            "STAGE_PUBLIC_PREVIEW",
+            "ON_STAGE",
+            "INVERSE_ACCENT",
+            "ACCENT_SOFT",
+            "ON_ACCENT",
+            "HEADING",
             "CARD",
-            "SUB_ON_NAVY",
-            "ON_RED"
+            "RULE",
+            "ON_INVERSE_MUTED",
+            "ON_INVERSE",
+            "DECORATION"
            ],
            "description": "そのセルの塗り（濃い色なら文字は白）。行か列の全部は表の fills"
           },
           "color": {
            "enum": [
-            "NAVY",
-            "BG",
-            "RED_ON_NAVY",
-            "PANEL",
-            "NAVY_BLOCK",
-            "GA",
-            "RED_TEXT",
-            "PREVIEW",
-            "SUB",
-            "OSS",
-            "RED",
-            "WHITE",
-            "PUBLIC_PREVIEW",
             "TEXT",
-            "RULE",
-            "RED_SOFT",
-            "STAGE_TEXT",
-            "DECOR",
-            "HEAD",
+            "BACKGROUND",
+            "INVERSE",
+            "PANEL",
+            "ACCENT",
+            "ACCENT_TEXT",
+            "INVERSE_BLOCK",
+            "MUTED",
+            "STAGE_GA",
+            "STAGE_PREVIEW",
+            "STAGE_OSS",
+            "STAGE_PUBLIC_PREVIEW",
+            "ON_STAGE",
+            "INVERSE_ACCENT",
+            "ACCENT_SOFT",
+            "ON_ACCENT",
+            "HEADING",
             "CARD",
-            "SUB_ON_NAVY",
-            "ON_RED"
+            "RULE",
+            "ON_INVERSE_MUTED",
+            "ON_INVERSE",
+            "DECORATION"
            ],
            "description": "文字の色（書かなければ塗りから決まる）"
           },
@@ -1218,28 +1218,28 @@
        },
        {
         "enum": [
-         "NAVY",
-         "BG",
-         "RED_ON_NAVY",
-         "PANEL",
-         "NAVY_BLOCK",
-         "GA",
-         "RED_TEXT",
-         "PREVIEW",
-         "SUB",
-         "OSS",
-         "RED",
-         "WHITE",
-         "PUBLIC_PREVIEW",
          "TEXT",
-         "RULE",
-         "RED_SOFT",
-         "STAGE_TEXT",
-         "DECOR",
-         "HEAD",
+         "BACKGROUND",
+         "INVERSE",
+         "PANEL",
+         "ACCENT",
+         "ACCENT_TEXT",
+         "INVERSE_BLOCK",
+         "MUTED",
+         "STAGE_GA",
+         "STAGE_PREVIEW",
+         "STAGE_OSS",
+         "STAGE_PUBLIC_PREVIEW",
+         "ON_STAGE",
+         "INVERSE_ACCENT",
+         "ACCENT_SOFT",
+         "ON_ACCENT",
+         "HEADING",
          "CARD",
-         "SUB_ON_NAVY",
-         "ON_RED"
+         "RULE",
+         "ON_INVERSE_MUTED",
+         "ON_INVERSE",
+         "DECORATION"
         ],
         "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
        }
@@ -1298,7 +1298,7 @@
      "const": "image"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -1365,7 +1365,7 @@
      "const": "icon"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -1380,28 +1380,28 @@
     },
     "color": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -1437,7 +1437,7 @@
      "const": "num"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -1459,28 +1459,28 @@
     },
     "fill": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -1522,7 +1522,7 @@
      "const": "list"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -1616,55 +1616,55 @@
     },
     "color": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
     "fill": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -1708,62 +1708,62 @@
      "const": "box"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
     },
     "fill": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
     "line": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -1835,7 +1835,7 @@
      "const": "arrow"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -1874,28 +1874,28 @@
     },
     "color": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -1976,7 +1976,7 @@
      "const": "gantt"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -2117,7 +2117,7 @@
      "const": "bars"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -2313,7 +2313,7 @@
      "const": "row"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -2387,7 +2387,7 @@
      "const": "stack"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -2444,7 +2444,7 @@
      "const": "grid"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -2506,7 +2506,7 @@
      "const": "frame"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "component"
@@ -2564,7 +2564,7 @@
      "const": "page"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "page"
@@ -2656,28 +2656,28 @@
        "properties": {
         "color": {
          "enum": [
-          "NAVY",
-          "BG",
-          "RED_ON_NAVY",
-          "PANEL",
-          "NAVY_BLOCK",
-          "GA",
-          "RED_TEXT",
-          "PREVIEW",
-          "SUB",
-          "OSS",
-          "RED",
-          "WHITE",
-          "PUBLIC_PREVIEW",
           "TEXT",
-          "RULE",
-          "RED_SOFT",
-          "STAGE_TEXT",
-          "DECOR",
-          "HEAD",
+          "BACKGROUND",
+          "INVERSE",
+          "PANEL",
+          "ACCENT",
+          "ACCENT_TEXT",
+          "INVERSE_BLOCK",
+          "MUTED",
+          "STAGE_GA",
+          "STAGE_PREVIEW",
+          "STAGE_OSS",
+          "STAGE_PUBLIC_PREVIEW",
+          "ON_STAGE",
+          "INVERSE_ACCENT",
+          "ACCENT_SOFT",
+          "ON_ACCENT",
+          "HEADING",
           "CARD",
-          "SUB_ON_NAVY",
-          "ON_RED"
+          "RULE",
+          "ON_INVERSE_MUTED",
+          "ON_INVERSE",
+          "DECORATION"
          ],
          "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
         },
@@ -2720,7 +2720,7 @@
      "const": "cover"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "page"
@@ -2785,28 +2785,28 @@
        "properties": {
         "color": {
          "enum": [
-          "NAVY",
-          "BG",
-          "RED_ON_NAVY",
-          "PANEL",
-          "NAVY_BLOCK",
-          "GA",
-          "RED_TEXT",
-          "PREVIEW",
-          "SUB",
-          "OSS",
-          "RED",
-          "WHITE",
-          "PUBLIC_PREVIEW",
           "TEXT",
-          "RULE",
-          "RED_SOFT",
-          "STAGE_TEXT",
-          "DECOR",
-          "HEAD",
+          "BACKGROUND",
+          "INVERSE",
+          "PANEL",
+          "ACCENT",
+          "ACCENT_TEXT",
+          "INVERSE_BLOCK",
+          "MUTED",
+          "STAGE_GA",
+          "STAGE_PREVIEW",
+          "STAGE_OSS",
+          "STAGE_PUBLIC_PREVIEW",
+          "ON_STAGE",
+          "INVERSE_ACCENT",
+          "ACCENT_SOFT",
+          "ON_ACCENT",
+          "HEADING",
           "CARD",
-          "SUB_ON_NAVY",
-          "ON_RED"
+          "RULE",
+          "ON_INVERSE_MUTED",
+          "ON_INVERSE",
+          "DECORATION"
          ],
          "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
         },
@@ -2851,7 +2851,7 @@
      "const": "divider"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "page"
@@ -2912,28 +2912,28 @@
        "properties": {
         "color": {
          "enum": [
-          "NAVY",
-          "BG",
-          "RED_ON_NAVY",
-          "PANEL",
-          "NAVY_BLOCK",
-          "GA",
-          "RED_TEXT",
-          "PREVIEW",
-          "SUB",
-          "OSS",
-          "RED",
-          "WHITE",
-          "PUBLIC_PREVIEW",
           "TEXT",
-          "RULE",
-          "RED_SOFT",
-          "STAGE_TEXT",
-          "DECOR",
-          "HEAD",
+          "BACKGROUND",
+          "INVERSE",
+          "PANEL",
+          "ACCENT",
+          "ACCENT_TEXT",
+          "INVERSE_BLOCK",
+          "MUTED",
+          "STAGE_GA",
+          "STAGE_PREVIEW",
+          "STAGE_OSS",
+          "STAGE_PUBLIC_PREVIEW",
+          "ON_STAGE",
+          "INVERSE_ACCENT",
+          "ACCENT_SOFT",
+          "ON_ACCENT",
+          "HEADING",
           "CARD",
-          "SUB_ON_NAVY",
-          "ON_RED"
+          "RULE",
+          "ON_INVERSE_MUTED",
+          "ON_INVERSE",
+          "DECORATION"
          ],
          "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
         },
@@ -2978,35 +2978,35 @@
      "const": "slide"
     },
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "page"
     },
     "bg": {
      "enum": [
-      "NAVY",
-      "BG",
-      "RED_ON_NAVY",
-      "PANEL",
-      "NAVY_BLOCK",
-      "GA",
-      "RED_TEXT",
-      "PREVIEW",
-      "SUB",
-      "OSS",
-      "RED",
-      "WHITE",
-      "PUBLIC_PREVIEW",
       "TEXT",
-      "RULE",
-      "RED_SOFT",
-      "STAGE_TEXT",
-      "DECOR",
-      "HEAD",
+      "BACKGROUND",
+      "INVERSE",
+      "PANEL",
+      "ACCENT",
+      "ACCENT_TEXT",
+      "INVERSE_BLOCK",
+      "MUTED",
+      "STAGE_GA",
+      "STAGE_PREVIEW",
+      "STAGE_OSS",
+      "STAGE_PUBLIC_PREVIEW",
+      "ON_STAGE",
+      "INVERSE_ACCENT",
+      "ACCENT_SOFT",
+      "ON_ACCENT",
+      "HEADING",
       "CARD",
-      "SUB_ON_NAVY",
-      "ON_RED"
+      "RULE",
+      "ON_INVERSE_MUTED",
+      "ON_INVERSE",
+      "DECORATION"
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
@@ -3069,28 +3069,28 @@
        "properties": {
         "color": {
          "enum": [
-          "NAVY",
-          "BG",
-          "RED_ON_NAVY",
-          "PANEL",
-          "NAVY_BLOCK",
-          "GA",
-          "RED_TEXT",
-          "PREVIEW",
-          "SUB",
-          "OSS",
-          "RED",
-          "WHITE",
-          "PUBLIC_PREVIEW",
           "TEXT",
-          "RULE",
-          "RED_SOFT",
-          "STAGE_TEXT",
-          "DECOR",
-          "HEAD",
+          "BACKGROUND",
+          "INVERSE",
+          "PANEL",
+          "ACCENT",
+          "ACCENT_TEXT",
+          "INVERSE_BLOCK",
+          "MUTED",
+          "STAGE_GA",
+          "STAGE_PREVIEW",
+          "STAGE_OSS",
+          "STAGE_PUBLIC_PREVIEW",
+          "ON_STAGE",
+          "INVERSE_ACCENT",
+          "ACCENT_SOFT",
+          "ON_ACCENT",
+          "HEADING",
           "CARD",
-          "SUB_ON_NAVY",
-          "ON_RED"
+          "RULE",
+          "ON_INVERSE_MUTED",
+          "ON_INVERSE",
+          "DECORATION"
          ],
          "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
         },
@@ -3204,7 +3204,7 @@
    "type": "object",
    "properties": {
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "deck"
@@ -3242,7 +3242,7 @@
    "type": "object",
    "properties": {
     "apiVersion": {
-     "const": "slides/v1"
+     "const": "slides/v2"
     },
     "kind": {
      "const": "theme"
@@ -3270,15 +3270,15 @@
     "colors": {
      "type": "object",
      "properties": {
-      "NAVY": {
+      "INVERSE": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "BG": {
+      "BACKGROUND": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "RED_ON_NAVY": {
+      "INVERSE_ACCENT": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
@@ -3286,31 +3286,31 @@
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "NAVY_BLOCK": {
+      "INVERSE_BLOCK": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "GA": {
+      "STAGE_GA": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "RED_TEXT": {
+      "ACCENT_TEXT": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "PREVIEW": {
+      "STAGE_PREVIEW": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "SUB": {
+      "MUTED": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "OSS": {
+      "STAGE_OSS": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "RED": {
+      "ACCENT": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
@@ -3322,19 +3322,19 @@
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "RED_SOFT": {
+      "ACCENT_SOFT": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "STAGE_TEXT": {
+      "ON_STAGE": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "DECOR": {
+      "DECORATION": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "HEAD": {
+      "HEADING": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
@@ -3342,11 +3342,11 @@
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "SUB_ON_NAVY": {
+      "ON_INVERSE_MUTED": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       },
-      "ON_RED": {
+      "ON_ACCENT": {
        "type": "string",
        "pattern": "^[0-9A-Fa-f]{6}$"
       }

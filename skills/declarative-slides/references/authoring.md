@@ -1,6 +1,6 @@
 # Writing the JSON
 
-Print every key with `dslides schema --brief --v2` (quick reference) or `dslides schema --v2` (JSON Schema). Each page type and component, with its keys, an example and a rendered image, is in [components.md](components.md). This file covers only how to choose and what is easy to get wrong.
+Print every key with `dslides schema --brief` (quick reference) or `dslides schema` (JSON Schema). Each page type and component, with its keys, an example and a rendered image, is in [components.md](components.md). This file covers only how to choose and what is easy to get wrong.
 
 ## Contents
 
@@ -23,7 +23,7 @@ Print every key with `dslides schema --brief --v2` (quick reference) or `dslides
 | `page` | One page. `type` picks the page type (omit it for a body page) |
 | `component` | A file with a single component. Use it to try rendering one component |
 
-- Start every file with `"apiVersion": "slides/v2"`. Do not mix in v1 files (colors written as `NAVY`, `RED`). To convert v1 to v2, run `dslides upgrade --v2 deck.json`.
+- Start every file with `"apiVersion": "slides/v2"`. `slides/v1` files (colors written as `NAVY`, `RED`) no longer load.
 
 `dslides upgrade <file>…` promotes supported `raw` arguments only after compiling the original and proposed files and confirming identical requests and image references. If compilation fails or the output changes (for example, promoting a card fill would remove its default border), the command stops without saving any input file. Supply the same `--theme-file`, `--assets`, and `--template` options used to build the material. If a symlink followed by `..` makes path normalization select a different file, the command refuses the path and reports the actual file to use.
 
@@ -89,7 +89,7 @@ Works in text keys (`text`, table cells, `source`, etc.).
 
 ## Colors and themes
 
-- Write colors by role: `TEXT`, `MUTED`, `ACCENT`, `ACCENT_TEXT`, `PANEL`, `CARD`, `INVERSE`, `RULE`, and so on (the full list is at the top of `schema --brief --v2`). The theme decides the values.
+- Write colors by role: `TEXT`, `MUTED`, `ACCENT`, `ACCENT_TEXT`, `PANEL`, `CARD`, `INVERSE`, `RULE`, and so on (the full list is at the top of `schema --brief`). The theme decides the values.
 - Text color follows automatically from the fill and the background. Do not add a text color on dark fills.
 - Pick a built-in theme with `theme` in `deck.json`:
   - `navy` (default): dark navy cover and dividers, light body pages, red accent. Study sessions, technical explanations, proposals
@@ -131,7 +131,7 @@ The messages in the first column are what the CLI prints (in Japanese).
 |---|---|
 | Stops with `apiVersion がない` | Start every file with `"apiVersion": "slides/v2"` and `kind` |
 | Stops with `知らないキー foo（書けるもの: …）` | Use a key from the parentheses. Each component allows different keys (`row` does not take `h`, etc.) |
-| `色 "NAVY" は書けない（v1 の名前。slides/v2 では INVERSE）` | A v1 name or a 6-digit value was written. Use the v2 name it suggests |
+| `色 "NAVY" は書けない（古い名前。INVERSE と書く）` | An old color name or a 6-digit value was written. Use the name it suggests |
 | `画像がない: <path>` | `src` is relative to the page JSON's folder. For `asset:`, pass `--assets` |
 | `画像の縦横の比が分からないので h を書く` | Write `w` and `h` for URL images |
 | A dashed gray square appears in the image | Wrong icon name, or an image that cannot be read. Check the name on Iconify |

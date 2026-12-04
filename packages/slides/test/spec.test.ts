@@ -1,6 +1,7 @@
-// spec（JSON のページを解く層）が Python の build_slides.py と同じ解いた形・止める文・警告を出すか。
-// 見本: fixtures/python（tools/export_python.py）と fixtures/spec（tools/export_spec.py）。
-import { describe, expect, test } from "bun:test";
+// spec（JSON のページを解く層）の解いた形・止める文・警告。
+// 見本: fixtures/python（Python 版が解いた形。解いた形はまだ同じ）と fixtures/spec（Python 版から写し、slides/v2 からは自前の期待値。OD_WRITE_FIXTURES=1 で書き直す）。
+import { afterAll, describe, expect, test } from "bun:test";
+import { isDeepStrictEqual } from "node:util";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -14,6 +15,8 @@ import { env } from "../src/spec/page.ts";
 import { dumpJson, parseJson } from "../src/spec/json.ts";
 import { dist, fixed, floatRepr, isFloat, pyRepr, splitlines } from "../src/spec/py.ts";
 import { layoutDefs } from "../src/layouts.ts";
+import { themeColorsFromV2 } from "../src/spec/v2.ts";
+import { matchFx } from "./fixtures.ts";
 import { specBrief, specFromDeck, specOutHits, specSchema, specPromoteRaw, type Obj } from "../src/spec/schema.ts";
 
 const root = join(import.meta.dir, "../../..");
@@ -113,7 +116,7 @@ describe("samples", () => {
     test(theme, () => {
       setPhrases(fx("python", theme, "phrases.json"));
       useFont(FONT);
-      env.hexOf = themeHex(JSON.parse(readFileSync(join(root, "packages/slides/themes", `${theme}.json`), "utf8")).colors);
+      env.hexOf = themeHex(themeColorsFromV2(JSON.parse(readFileSync(join(root, "packages/slides/themes", `${theme}.json`), "utf8")).colors, theme));
       const d = new FakeDeck();
       specDeck(d, join(root, "fixtures/samples/deck.json"));
       const want = JSON.parse(readFileSync(join(root, "fixtures/python", theme, "resolved.json"), "utf8").replace(/"[^"]*\/skills\/build-slides\/assets/g, '"<assets>'));
@@ -126,14 +129,18 @@ describe("samples", () => {
   }
 });
 
+const WRITE = !!process.env.OD_WRITE_FIXTURES;
+const write = (name: string, o: unknown) => writeFileSync(join(root, "fixtures/spec", name), dumpJson(o) + "\n");
+
 // 2026-12-03 から Python 版と別に持つ（テーマの pageLayouts・footer、ページの pageLayout・areas・background など。docs/slides-layouts.md）
 test("schema", () => {
-  expect(plain(specSchema())).toEqual(fx("slides", "schema.json"));
+  matchFx("slides/schema.json", specSchema());
 });
 
 const misc = fx("spec", "misc.json");
 
 test("brief", () => {
+  if (WRITE) misc.brief = specBrief(), write("misc.json", misc);
   expect(specBrief()).toBe(misc.brief);
 });
 
@@ -146,7 +153,9 @@ describe("cases", () => {
   }
   for (const [name, t] of Object.entries(files.raw)) writeFileSync(join(tmp, name), t);
   const norm = (s: string): string => s.replaceAll(tmp, "<cwd>").replaceAll(ASSETS, "<assets>");
-  for (const c of fx("spec", "cases.json")) {
+  const cases = fx("spec", "cases.json");
+  afterAll(() => { if (WRITE) write("cases.json", cases); });
+  for (const c of cases) {
     test(c.name, () => {
       setPhrases({});
       useFont(FONT);
@@ -162,6 +171,12 @@ describe("cases", () => {
         error = norm(x.message);
       } finally {
         process.chdir(cwd);
+      }
+      if (WRITE) {
+        const got: Obj = { ok: error === null, error, warnings: d.warnings.map(norm) };
+        if (error === null) Object.assign(got, { resolved: JSON.parse(norm(JSON.stringify(d.resolved))), index: d.slides.map((s) => d.specIndex[s] ?? []), hits: specOutHits(d), page_names: Object.keys(d.pageNames).sort() });
+        for (const [k, v] of Object.entries(got)) if (!isDeepStrictEqual(plain(c[k]), v)) c[k] = v;
+        for (const k of ["resolved", "index", "hits", "page_names"]) if (error !== null) delete c[k];
       }
       expect(error).toBe(c.error);
       expect(d.warnings.map(norm)).toEqual(c.warnings);

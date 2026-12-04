@@ -1,9 +1,9 @@
-{"apiVersion": "slides/v1", "kind": "page",
+{"apiVersion": "slides/v2", "kind": "page",
  "title": "カードの角は 3 つから選ぶ", "lead": "既定の角丸のほか、元の資料をなぞるときはピルか四角にする（丸みの数は書かない）", "kicker": "card の corner",
  "body": [
   {"type": "row", "arrows": true, "items": [
     {"type": "card", "icon": "tabler:database", "head": "取り込む", "text": "取り込みと変換", "valign": "middle", "shape": "pill"},
-    {"type": "card", "icon": "tabler:chart-bar", "head": "見る", "text": "ダッシュボード", "valign": "middle", "shape": "pill", "fill": "NAVY"},
+    {"type": "card", "icon": "tabler:chart-bar", "head": "見る", "text": "ダッシュボード", "valign": "middle", "shape": "pill", "fill": "INVERSE"},
     {"type": "card", "icon": "tabler:message", "head": "聞く", "text": "自然な言葉で聞く", "valign": "middle", "shape": "pill", "fill": "PANEL"}]},
   {"type": "row", "items": [
     {"type": "card", "head": "Bronze", "text": "届いたままのファイル", "shape": "rectangle"},

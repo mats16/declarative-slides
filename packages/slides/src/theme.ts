@@ -10,7 +10,7 @@ import { OdError } from "@od/core/errors";
 import { pyRound } from "@od/core/py";
 import { useFont, useMono } from "@od/core/text";
 import { SPEC_THEME, specCheck } from "./spec/schema.ts";
-import { API_V2, themeColorsFromV2 } from "./spec/v2.ts";
+import { themeColorsFromV2, themeColorsToV2 } from "./spec/v2.ts";
 import { API_VERSION, BG, BLANK, CORNER_RADIUS, EMU, FIXED, INSET, LAYOUT_MARK, NAMED, NAVY, RED, ROLE, SLOTS, SUB, THEME_KEYS, VISUAL } from "./consts.ts";
 import { checkPattern, footerFrames, layoutDefs, layoutWarnings, type Footer, type LayoutDefs } from "./layouts.ts";
 
@@ -229,10 +229,10 @@ export function readTheme(path: string): Theme {
 
 /** テーマのファイルの中身 o を確かめて、テーマの表にする（path はエラーに書く名前）。 */
 function themeOf(o: any, path: string): Theme {
-  if (!o || typeof o !== "object" || Array.isArray(o) || ![API_VERSION, API_V2].includes(o.apiVersion) || o.kind !== "theme")
+  if (!o || typeof o !== "object" || Array.isArray(o) || o.apiVersion !== API_VERSION || o.kind !== "theme")
     throw new OdError(`${path}: ファイルの先頭は {"apiVersion": "${API_VERSION}", "kind": "theme", …}`);
-  const { apiVersion: ver, kind: _k, ...rest } = o;
-  if (ver === API_V2 && rest.colors && typeof rest.colors === "object") rest.colors = themeColorsFromV2(rest.colors, `${path}（theme）`); // v2 は使い方の名前
+  const { apiVersion: _v, kind: _k, ...rest } = o;
+  if (rest.colors && typeof rest.colors === "object") rest.colors = themeColorsFromV2(rest.colors, `${path}（theme）`); // 中では v1 の名前で持つ
   specCheck(rest, SPEC_THEME, `${path}（theme）`);
   const t: Theme = {};
   for (const [k, v] of Object.entries(rest)) if (k !== "colors") t[k] = v;
@@ -433,7 +433,7 @@ export function themeFile(t: Theme): Dict {
     if (k === "colors") {
       const colors: Dict = {};
       for (const c of COLOR_KEYS) if (c in t) colors[c] = t[c];
-      if (Object.keys(colors).length) out[k] = colors;
+      if (Object.keys(colors).length) out[k] = themeColorsToV2(colors);
     } else if (k in t) out[k] = t[k];
   }
   return out;

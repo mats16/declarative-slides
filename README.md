@@ -8,7 +8,7 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 
 | Package | Contents |
 |---|---|
-| `dslides` | Resolves and lays out JSON pages (`slides/v1`), then draws them as SVG, WebP and `index.html`, or builds them in Google Slides. The CLI is `dslides` |
+| `dslides` | Resolves and lays out JSON pages (`slides/v2`), then draws them as SVG, WebP and `index.html`, or builds them in Google Slides. The CLI is `dslides` |
 | `@od/core` | Shared internals, not published (glyph width tables, Japanese line breaking, BudouX, color contrast, shared text lint rules, Python-compatible rounding) |
 
 `d2docs` compiles Markdown documents (`doc.md`) into Google Docs, checks the built document, and compares it with the source. Its CLI is `d2docs`; it is not yet published to npm. `dslides` runs the same commands (`new`, `build`, `check`, `init`) when the `doc.md` passed to it has `apiVersion: docs/v1` in its front matter ([packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)).
@@ -48,7 +48,7 @@ dslides build <Google Slides URL> deck.json --copyright …        # build only 
 dslides thumbnails <Google Slides URL> --size large --lossless --out img
 dslides compare deck.json --presentation <Google Slides URL> --copyright … --out cmp   # draw locally at the size of Google's images and compare (saved in cmp/google)
 dslides compare deck.json --google cmp/google/medium --copyright … --out cmp           # compare again with the saved images (no Google calls)
-dslides schema --brief --v2                                      # quick reference for slides/v2, which names colors by their use
+dslides schema --brief                                           # quick reference for the JSON (slides/v2)
 ```
 
 From the library, pass a JSON file path or a JSON value and get back the contents of a self-contained `index.html` (fonts, images and lint results embedded). When you pass a value, paths inside it and `assetsDirs` resolve from the current directory.
@@ -56,7 +56,7 @@ From the library, pass a JSON file path or a JSON value and get back the content
 ```ts
 import { htmlSlides } from "dslides";
 const html = await htmlSlides("deck.json", { copyright: "© 2026 Example, Inc." });
-const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "見出し", body: [] });
+const html2 = await htmlSlides({ apiVersion: "slides/v2", kind: "page", title: "見出し", body: [] });
 ```
 
 The viewer shows its controls (previous, page number, next, and the ⋮ menu) over the bottom left of the page only while the mouse is over them. Keys: ← →, Home, End (pages), N (notes), L (laser pointer), Shift+L (pen; while it is on, the panel shows a pen and an eraser, and pressing the pen picks red, black, blue or green), E (erase drawn lines; they also clear when the page changes), C (checks), F (full screen), Esc (stop the laser or pen). `#p12` opens that page.
@@ -77,7 +77,7 @@ Bun runs the TypeScript entry points directly. The public package for Node is bu
 bun install
 bun test
 bunx tsc --noEmit -p .
-python3 tools/export_python.py <ai-desktools checkout>   # regenerate the Python samples (same for export_spec.py, export_google.py, export_template.py)
+python3 tools/export_python.py <ai-desktools checkout>   # regenerate the Python samples (same for export_google.py, export_template.py)
 bun run build:bin   # standalone binary dist/dslides (needs neither Node nor Bun); run it with sh tools/smoke_bin.sh dist/dslides
 bun run build:npm   # the public npm package dist/npm (JS bundling the dependencies and @od/core, types, wasm and themes)
 bun run test:node   # install the packed tarball of dist/npm in an empty folder and run it with Node, npx and bunx

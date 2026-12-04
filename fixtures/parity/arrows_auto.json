@@ -1,5 +1,5 @@
 {
- "apiVersion": "slides/v1",
+ "apiVersion": "slides/v2",
  "kind": "page",
  "title": "矢印の番号・札・U 字の深さを自動でよける",
  "lead": "線の真ん中が交わる・札が部品にかかる・U 字の底が部品にかかる場面。番号と札は空いた点へ動き、U 字は部品の下を回る",
@@ -9,7 +9,7 @@
    "type": "frame",
    "h": 3.5,
    "items": [
-    {"type": "label", "id": "a_src", "text": "取り込み", "x": 0, "y": 1.4, "w": 1.4, "h": 0.6, "fill": "NAVY"},
+    {"type": "label", "id": "a_src", "text": "取り込み", "x": 0, "y": 1.4, "w": 1.4, "h": 0.6, "fill": "INVERSE"},
     {"type": "label", "id": "a_dst", "text": "保存", "x": 4.2, "y": 1.4, "w": 1.4, "h": 0.6},
     {"type": "label", "id": "a_top", "text": "設定", "x": 2.1, "y": 0, "w": 1.4, "h": 0.5},
     {"type": "label", "id": "a_bot", "text": "監視", "x": 2.1, "y": 2.9, "w": 1.4, "h": 0.5},
@@ -31,7 +31,7 @@
   {
    "type": "list",
    "size": "xsmall",
-   "fill": "SUB",
+   "fill": "MUTED",
    "gap": 0.06,
    "items": [
     "1・2: 線の真ん中が交わるので、番号と札が空いた点へ動く。3: 札が「注記」にかかるので動く",

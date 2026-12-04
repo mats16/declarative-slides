@@ -94,7 +94,7 @@ Google で確かめたこと（2026-12-03。テスト用の一時フォルダで
 
 ```json
 {
-  "apiVersion": "slides/v1",
+  "apiVersion": "slides/v2",
   "kind": "theme",
   "footer": {
     "copyright": { "x": 0.6, "y": 7.08, "w": 10.73 },

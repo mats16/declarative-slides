@@ -1,4 +1,4 @@
-{"apiVersion": "slides/v1", "kind": "page",
+{"apiVersion": "slides/v2", "kind": "page",
  "title": "予定の状態と節目", "lead": "4 つの状態の棒、同じ行で重なる棒、節目、今日の線、補足の列", "kicker": "gantt",
  "body": [
   {"type": "gantt", "cols": ["4 月", "5 月", "6 月", "7 月", "8 月"], "today": 2.3,

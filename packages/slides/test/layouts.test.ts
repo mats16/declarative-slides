@@ -20,7 +20,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 let n = 0;
 const themeFile = (o: Dict, name = `t${++n}`): string => {
   const f = join(dir, `${name}.json`);
-  writeFileSync(f, JSON.stringify({ apiVersion: "slides/v1", kind: "theme", ...o }));
+  writeFileSync(f, JSON.stringify({ apiVersion: "slides/v2", kind: "theme", ...o }));
   return f;
 };
 /** pages を theme（テーマのファイルの中身。null なら組み込みの navy）で組む */
@@ -332,7 +332,7 @@ describe("本文のページの名前つきの版面と areas", () => {
 
   test("lint: 表紙と扉は系統ごとのタイトル位置を使い、大きな装飾文字と区別する", async () => {
     for (const [type, family] of [["cover", "cover"], ["divider", "section"]]) {
-      const l = await load([{ type, ...(type === "cover" ? { kicker: "社内" } : { num: "01" }), title: "改善します。\n見出しの二行目", areas: { decor: [{ type: "text", text: "AI", size: 48, color: "WHITE" }] } }],
+      const l = await load([{ type, ...(type === "cover" ? { kicker: "社内" } : { num: "01" }), title: "改善します。\n見出しの二行目", areas: { decor: [{ type: "text", text: "AI", size: 48, color: "ON_INVERSE" }] } }],
         { pageLayouts: { [family!]: { title: { y: 1 }, areas: { decor: { x: 7, y: 2, w: 5, h: 2 } } } } });
       const p = presentationOf(l), sid = p.slides[0].objectId, hash = "0123456789abcdef";
       const google = structuredClone(p);
@@ -397,7 +397,7 @@ describe("画像の fit とページの背景", () => {
   });
 
   test("背景: 全面の画像と半透明の四角を、ページのいちばん下に送る。地の明るさは overlay の色から（文字とフッターの色）", async () => {
-    const bg = { image: photo, overlay: { color: "NAVY", opacity: 0.55 } };
+    const bg = { image: photo, overlay: { color: "INVERSE", opacity: 0.55 } };
     const l = await load([{ ...PAGE, background: bg }, { type: "slide", background: { ...bg, tone: "light" }, body: [{ type: "text", text: "淡い" }] }]);
     const z = kinds(l.requests, "updatePageElementsZOrder");
     expect(z.length).toBe(2);
@@ -429,7 +429,7 @@ describe("画像の fit とページの背景", () => {
   test("表紙と扉の領域のグループは作ってから下に送り、背景はさらに下にする", async () => {
     for (const kind of ["cover", "section"]) for (const background of [false, true]) {
       const page = kind === "cover" ? COVER : { type: "divider", num: "01", title: "扉" };
-      const l = await load([{ ...page, ...(background ? { background: { image: photo, overlay: { color: "NAVY", opacity: 0.5 } } } : {}),
+      const l = await load([{ ...page, ...(background ? { background: { image: photo, overlay: { color: "INVERSE", opacity: 0.5 } } } : {}),
         areas: { decor: [{ type: "card", head: "領域のカード", text: "本文", h: 1.2 }] } }],
       { pageLayouts: { [kind]: { areas: { decor: { x: 7, y: 1, w: 5, h: 3 } } } } });
       const known = new Set(l.deck.slides), sid = l.deck.slides[0]!;
@@ -452,11 +452,11 @@ describe("画像の fit とページの背景", () => {
 
   test("lint: 画像の上の文字は、黒と白の画像に重ねた地の範囲で見る", async () => {
     const run = async (opacity: number, page: Dict) => {
-      const l = await load([{ ...page, background: { image: photo, overlay: { color: "NAVY", opacity } } }]);
+      const l = await load([{ ...page, background: { image: photo, overlay: { color: "INVERSE", opacity } } }]);
       return (await lint(presentationOf(l), { pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs }))
         .filter((d) => ["layout/text-on-image", "layout/contrast"].includes(d.rule) && d.message.includes("白い文字")); // フッターも画像の上
     };
-    const white = (size: number, bold = false) => ({ type: "slide", body: [{ type: "text", text: "白い文字", color: "WHITE", size, bold }] });
+    const white = (size: number, bold = false) => ({ type: "slide", body: [{ type: "text", text: "白い文字", color: "ON_INVERSE", size, bold }] });
     expect((await run(0, white(11))).map((d) => d.rule)).toEqual(["layout/text-on-image"]); // 不透明度 0 は、どの色の画像もありうる
     expect(await run(1, white(11))).toEqual([]); // 不透明度 1 は単色の地と同じ
     expect(await run(0.55, white(34, true))).toEqual([]); // 828E92 に対して 3.37（3 以上でよい）

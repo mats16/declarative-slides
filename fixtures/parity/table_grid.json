@@ -1,12 +1,12 @@
-{"apiVersion": "slides/v1", "kind": "page",
+{"apiVersion": "slides/v2", "kind": "page",
  "title": "縦横の罫線と結合したセル", "lead": "borders を grid にし、rowspan・colspan で結合する。セルごとに塗り・色・寄せを書く", "kicker": "table の結合",
  "body": [
   {"type": "table", "header": 2, "borders": "grid", "widths": [1.2, 1.6, 1.6, 1.6, 1.6], "valign": "middle",
    "rows": [
     [{"text": "段", "rowspan": 2}, {"text": "取り込み", "colspan": 2, "align": "center"}, {"text": "配る", "colspan": 2, "align": "center"}],
-    ["一括", "流れ", "画面", {"text": "API", "fill": "RED"}],
-    ["Bronze", "毎晩", "数秒ごと", {"text": "なし", "color": "SUB", "colspan": 2, "align": "center"}],
-    [{"text": "Silver", "rowspan": 2}, {"text": "- 型をそろえる\n- 重複を外す", "colspan": 2}, "**毎朝**", {"text": "なし", "color": "SUB"}],
-    ["", "", "", {"text": "***検討中***", "fill": "RED_SOFT"}],
+    ["一括", "流れ", "画面", {"text": "API", "fill": "ACCENT"}],
+    ["Bronze", "毎晩", "数秒ごと", {"text": "なし", "color": "MUTED", "colspan": 2, "align": "center"}],
+    [{"text": "Silver", "rowspan": 2}, {"text": "- 型をそろえる\n- 重複を外す", "colspan": 2}, "**毎朝**", {"text": "なし", "color": "MUTED"}],
+    ["", "", "", {"text": "***検討中***", "fill": "ACCENT_SOFT"}],
     ["Gold", {"text": "[集計の決まり](https://example.com/)", "colspan": 4, "align": "left"}]]}],
  "authorNotes": ["2 段の見出しの行、縦の結合と横の結合、結合したセルの中の箇条書き、塗り、灰色の文字、空のセル。"]}
