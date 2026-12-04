@@ -7,6 +7,19 @@ import { BAND_PAD_X, BAND_PAD_Y, CARD_DOWN, CARD_END, GAP, HEAD_PT, INSET, NUM, 
 const list = (parts: Parts): Part[] => (typeof parts === "string" ? [parts] : parts);
 const text = (p: Part): string => (typeof p === "string" ? p : p[0]);
 
+/** run ごとの文字サイズ・太字を使った、いちばん広い行の幅（in）。 */
+export function specTextW(parts: Parts, size = 11, mono = false, bold = false): number {
+  const ws = [0];
+  for (const p of list(parts)) {
+    const [s, st] = typeof p === "string" ? [p, {}] : p;
+    s.split(/[\n\v]/).forEach((piece, i) => {
+      if (i) ws.push(0);
+      ws[ws.length - 1]! += emWidth(piece, mono, st.bold ?? bold) * (st.size ?? size) / 72;
+    });
+  }
+  return Math.max(...ws);
+}
+
 /** 塗り・枠線のある文字の左右の余白。記法で小さくした文字も描画と同じ基準にする。 */
 export function boxTextPad(parts: Parts, size: number, pad: number | null = null): number {
   const vis = list(parts).filter((p) => strip(text(p)));

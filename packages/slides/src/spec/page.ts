@@ -11,10 +11,10 @@ import {
   deckShape, ON_FILL, OUTLINE, PILL_MAX, RED, RED_TEXT, RULE, SHAPES, SITE, STAT_PAD, STRETCH, SUB, TERM_BAR, TERM_GAP, U_GAP, VALIGN, VALIGN_LAST,
 } from "../consts.ts";
 import { state as theme } from "../theme.ts";
-import { boxTextPad, cardGrow, cardH, firstPt, numW, specTextH, tableGrid, tableH } from "../measure.ts";
+import { boxTextPad, cardGrow, cardH, firstPt, numW, specTextH, specTextW, tableGrid, tableH } from "../measure.ts";
 import { barTicks, commaNum, decFixed, places } from "./decimal.ts";
 import { partly, pointIn, rectCross, rectDist, rectIn, segCross, segDist, segHits, type Pt, type Rect } from "./geometry.ts";
-import { MD, specBullets, specColor, specMd, specPlain, widestEm } from "./md.ts";
+import { MD, specBullets, specColor, specMd, specPlain } from "./md.ts";
 import { dist, fixed, show, showText, splitlines } from "./py.ts";
 import { _ESC, _GEO, BARS_ITEM, BARS_LINE, BARS_THRESHOLD, CARD_ITEM, GANTT_BAR, GANTT_MARK, GANTT_ROW, has, isDict, LIST_ITEM, SPEC_EL, specCheck, TABLE_CELL, type Obj, type Types } from "./schema.ts";
 
@@ -1397,7 +1397,7 @@ export class SpecPage {
       throw new OdError(`${loc}（arrow）.labelSide: ${side} は${flat ? "縦" : "横"}の線の置き場所。札を置く区間は${flat ? "横" : "縦"}の線なので、`
         + `${flat ? "top か bottom" : "left か right"}にする`);
     const t = { type: "text", text: e.label, color: "SUB", align: ({ top: "center", bottom: "center", left: "right", right: "left" } as Record<string, string>)[side] };
-    const lw = (widestEm(e.label, loc) * 11) / 72 + 0.06;
+    const lw = specTextW(specMd(e.label, RED_TEXT, loc)) + 0.06;
     const lh = this.measure(t, lw, `${loc}.label`);
     const lx = side === "left" ? mx - r - lw - 2 * LABEL_GAP : side === "right" ? mx + r + 2 * LABEL_GAP : mx - lw / 2;
     const ly = side === "top" ? my - r - lh - LABEL_GAP : side === "bottom" ? my + r + LABEL_GAP : my - lh / 2;
@@ -1494,12 +1494,15 @@ export class SpecPage {
 
   /** 置いた部品の (場所, 種類, 四角)。塗りのない文字は、文字のあるところだけ。 */
   solids(): [string, string, Rect][] {
-    const ink = (kind: string, r: R, e: Obj): Rect => {
-      if (kind !== "text" || truth(e.fill) || truth(e.borderColor)) return r;
-      const tw = Math.min(r[2], (widestEm(e.text) * (e.fontSize ?? 11)) / 72);
-      return [r[0] + ({ left: 0, center: (r[2] - tw) / 2, right: r[2] - tw } as Record<string, number>)[e.align ?? "left"]!, r[1], tw, r[3]];
+    const texts = new Map(this.out.filter((o) => o.call === "text").map((o) => [o.loc, o]));
+    const ink = (kind: string, loc: string, r: R): Rect => {
+      if (kind !== "text") return r;
+      const t = texts.get(loc)!; // raw を重ね、記法を run にしたあとの値で測る
+      if (truth(t.fill) || truth(t.line)) return [t.x, t.y, t.w, t.h];
+      const tw = Math.min(t.w, specTextW(t.parts, t.size, t.mono, t.bold));
+      return [t.x + ({ START: 0, CENTER: (t.w - tw) / 2, END: t.w - tw } as Record<string, number>)[t.align ?? "START"]!, t.y, tw, t.h];
     };
-    return this.placed.filter(([, , r]) => r[2] > 0 && r[3] > 0).map(([kind, loc, r, , , e]) => [loc, kind, ink(kind, r, e)]);
+    return this.placed.filter(([, , r]) => r[2] > 0 && r[3] > 0).map(([kind, loc, r]) => [loc, kind, ink(kind, loc, r)]);
   }
 
   /** 矢印と部品の位置を、解いた形で確かめる（組むときの警告）。 */

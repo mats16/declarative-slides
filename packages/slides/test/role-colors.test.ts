@@ -180,14 +180,41 @@ test("入れ子でも棒の強調と見込みを保ち、元の chart 単位の�
   }
 });
 
-test("大きい文字のインク幅を使って、文字を横切る矢印を警告する", async () => {
+test("記法と raw の上書き後の文字サイズで、文字を横切る矢印を警告する", async () => {
+  for (const [extra, crosses] of [
+    [{ fontSize: 36 }, true],
+    [{ fontSize: 36, text: "{11:文字文字文字文字}" }, false],
+    [{ fontSize: 36, raw: { size: 11 } }, false],
+    [{ fontSize: 11, text: "{36:文字文字文字文字}" }, true],
+    [{ fontSize: 11, raw: { size: 36 } }, true],
+    [{ fontSize: 36, raw: { parts: [["文字文字文字文字", { size: 11 }]] } }, false],
+    [{ fontSize: 36, text: "{11:文字文字}文字文字" }, true],
+    [{ fontSize: 36, text: "{11:文字文字}<br>{11:文字文字}" }, false],
+    [{ fontSize: 11, raw: { align: "CENTER" } }, true],
+    [{ fontSize: 11, raw: { x: 2 } }, true],
+    [{ fontSize: 11, raw: { fill: "PANEL" } }, true],
+    [{ fontSize: 36, text: "iiiiiiiiii", mono: true }, true],
+    [{ fontSize: 36, text: "iiiiiiiiii", mono: true, raw: { mono: false } }, false],
+  ] as const) {
+    const l = await loadDeck({ apiVersion: "slides/v1", kind: "page", title: "t", body: [
+      { type: "frame", h: 3, items: [
+        { type: "text", text: "文字文字文字文字", x: 0, y: 0.5, w: 5, h: 0.8, ...extra },
+        { type: "arrow", from: [2.5, 0], to: [2.5, 2] },
+      ] },
+    ] }, opts);
+    expect(l.deck.warnings.some((w: string) => w.includes("items[0]") && w.includes("items[1]"))).toBe(crosses);
+  }
+});
+
+test("矢印の札も記法で大きくした文字が収まる幅を使う", async () => {
   const l = await loadDeck({ apiVersion: "slides/v1", kind: "page", title: "t", body: [
     { type: "frame", h: 3, items: [
-      { type: "text", text: "文字文字文字文字", fontSize: 36, x: 0, y: 0.5, w: 5, h: 0.8 },
-      { type: "arrow", from: [2.5, 0], to: [2.5, 2] },
+      { type: "arrow", from: [0, 1], to: [6, 1], label: "{36:文字文字文字文字}" },
     ] },
   ] }, opts);
-  expect(l.deck.warnings.some((w: string) => w.includes("items[0]") && w.includes("items[1]"))).toBe(true);
+  const label = l.deck.resolved[0]!.els.find((e: any) => e.call === "text" && e.loc.endsWith(".label"))!;
+  expect(label.w).toBeGreaterThanOrEqual(4);
+  expect(label.parts).toEqual([["文字文字文字文字", { size: 36 }]]);
 });
 
 test("色の変換で表の fills の要素数を変えず、不正な指定を拒否する", async () => {
