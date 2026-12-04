@@ -384,43 +384,66 @@ function candidates(P: Pixels, bare: Pixels, keep: (i: number) => boolean, regio
 /** 2 次元の字の塊から行を作る。点と本体を先につなぎ、行は縦の重なりと全体の高さでそろえる。
  * 絶対的な手元の行位置は使わないので、移動で点と本体が別の行に属することはない */
 function bands(px: number[][], ink: Float32Array, w: number, font: number, removed: (i: number) => boolean): Band[] {
-  const glyphs = px.map((p) => ({ pixels: p, e: extent(p, w) }));
+  const glyphs = px.map((p) => ({ pixels: p, e: extent(p, w), active: true, version: 0 }));
   const height = (e: Rect) => e[3] - e[1], width = (e: Rect) => e[2] - e[0];
   const join = (a: Rect, b: Rect): Rect => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-  // 全候補でいちばん近い点と本体からつなぐ。先の行の本体が、次の行の点を先取りしないため
-  for (;;) {
-    let first = -1, best = -1, distance = Infinity;
-    for (let i = 0; i < glyphs.length; i++) {
-      const a = glyphs[i]!;
-      for (let j = i + 1; j < glyphs.length; j++) {
-        const b = glyphs[j]!, ah = height(a.e), bh = height(b.e), aw = width(a.e), bw = width(b.e);
-        const gap = Math.max(a.e[1] - b.e[3], b.e[1] - a.e[3]);
-        if (gap < 0 || height(join(a.e, b.e)) > 1.25 * font || Math.min(a.e[2], b.e[2]) - Math.max(a.e[0], b.e[0]) < 0.5 * Math.min(aw, bw)) continue;
-        // 幾何の測定から取り消し線の近くを抜いても、同じ字の上下のつながりまで失わない
-        const top = a.e[3] <= b.e[1] ? a.e : b.e, bottom = top === a.e ? b.e : a.e;
-        let bridge = false;
-        if (gap <= 0.25 * font) {
-          for (let x = Math.max(a.e[0], b.e[0]); x < Math.min(a.e[2], b.e[2]) && !bridge; x++) {
-            bridge = true;
-            for (let y = top[3]; y < bottom[1]; y++) if (!removed(y * w + x)) { bridge = false; break; }
-          }
-        }
-        const strokes = ah <= 0.15 * font && bh <= 0.15 * font;
-        if (!bridge) {
-          if (!strokes && Math.min(ah, bh) > 0.4 * Math.max(ah, bh)) continue;
-          const em = strokes ? Math.max(aw, bw) : Math.max(ah, bh);
-          if (gap > Math.max((strokes ? 0.75 : 0.5) * Math.min(aw, bw), 0.25 * Math.max(ah, bh)) || height(join(a.e, b.e)) > 1.5 * em) continue;
-        }
-        if (gap < distance) { first = i; best = j; distance = gap; }
+  type Pair = { i: number; j: number; gap: number; vi: number; vj: number };
+  const queue: Pair[] = [];
+  const less = (a: Pair, b: Pair) => a.gap < b.gap || (a.gap === b.gap && (a.i < b.i || (a.i === b.i && a.j < b.j)));
+  // 距離が同じなら元の順で選ぶ。結合で変わらない組は調べ直さず、古い版の候補は取り出すときに捨てる
+  const enqueue = (i: number, j: number) => {
+    const a = glyphs[i]!, b = glyphs[j]!, ah = height(a.e), bh = height(b.e), aw = width(a.e), bw = width(b.e);
+    const gap = Math.max(a.e[1] - b.e[3], b.e[1] - a.e[3]);
+    if (gap < 0 || height(join(a.e, b.e)) > 1.25 * font || Math.min(a.e[2], b.e[2]) - Math.max(a.e[0], b.e[0]) < 0.5 * Math.min(aw, bw)) return;
+    // 幾何の測定から取り消し線の近くを抜いても、同じ字の上下のつながりまで失わない
+    const top = a.e[3] <= b.e[1] ? a.e : b.e, bottom = top === a.e ? b.e : a.e;
+    let bridge = false;
+    if (gap <= 0.25 * font) {
+      for (let x = Math.max(a.e[0], b.e[0]); x < Math.min(a.e[2], b.e[2]) && !bridge; x++) {
+        bridge = true;
+        for (let y = top[3]; y < bottom[1]; y++) if (!removed(y * w + x)) { bridge = false; break; }
       }
     }
-    if (best < 0) break;
-    const a = glyphs[first]!, b = glyphs[best]!;
+    const strokes = ah <= 0.15 * font && bh <= 0.15 * font;
+    if (!bridge) {
+      if (!strokes && Math.min(ah, bh) > 0.4 * Math.max(ah, bh)) return;
+      const em = strokes ? Math.max(aw, bw) : Math.max(ah, bh);
+      if (gap > Math.max((strokes ? 0.75 : 0.5) * Math.min(aw, bw), 0.25 * Math.max(ah, bh)) || height(join(a.e, b.e)) > 1.5 * em) return;
+    }
+    const pair = { i, j, gap, vi: a.version, vj: b.version };
+    let k = queue.length;
+    queue.push(pair);
+    while (k > 0) {
+      const parent = (k - 1) >>> 1;
+      if (!less(pair, queue[parent]!)) break;
+      queue[k] = queue[parent]!; k = parent;
+    }
+    queue[k] = pair;
+  };
+  const take = (): Pair => {
+    const first = queue[0]!, last = queue.pop()!;
+    if (queue.length) {
+      let k = 0;
+      while (2 * k + 1 < queue.length) {
+        let child = 2 * k + 1;
+        if (child + 1 < queue.length && less(queue[child + 1]!, queue[child]!)) child++;
+        if (!less(queue[child]!, last)) break;
+        queue[k] = queue[child]!; k = child;
+      }
+      queue[k] = last;
+    }
+    return first;
+  };
+  for (let i = 0; i < glyphs.length; i++) for (let j = i + 1; j < glyphs.length; j++) enqueue(i, j);
+  while (queue.length) {
+    const { i, j, vi, vj } = take(), a = glyphs[i]!, b = glyphs[j]!;
+    if (!a.active || !b.active || a.version !== vi || b.version !== vj) continue;
+    a.active = false; b.version++;
     b.pixels = [...a.pixels, ...b.pixels]; b.e = join(a.e, b.e);
-    glyphs.splice(first, 1);
+    for (let k = 0; k < glyphs.length; k++) if (k !== j && glyphs[k]!.active) enqueue(Math.min(k, j), Math.max(k, j));
   }
   const groups: { pixels: number[]; e: Rect; glyphs: Rect[] }[] = [];
-  for (const g of glyphs.sort((a, b) => height(b.e) - height(a.e))) {
+  for (const g of glyphs.filter((g) => g.active).sort((a, b) => height(b.e) - height(a.e))) {
     let best: typeof groups[number] | undefined, score = 0;
     for (const row of groups) {
       const overlap = Math.min(row.e[3], g.e[3]) - Math.max(row.e[1], g.e[1]);

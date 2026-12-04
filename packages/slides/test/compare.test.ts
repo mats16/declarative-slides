@@ -471,6 +471,21 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
     expect([r.findings, r.lines]).toEqual([[], []]);
   });
 
+  test.each([16, 24])("%i 行の密な英文でも、同じ字の組を結合のたびに全探索しない", async (count) => {
+    const prose = "Initial findings indicate a limited increase in the incidence of shipping delays during this period.";
+    const frames: TextFrame[] = [];
+    const el = frame("t", 60, 60, 840, 390, Array.from({ length: count }, () => [prose, 11]), { family: "Noto Sans JP" });
+    const svg = toSvg(page([el]), 0, { metrics: fontMetrics(fonts), frames });
+    const [pixels, bare] = await Promise.all([draw(svg), draw(bareSvg(svg))]);
+    const start = performance.now();
+    const { report } = textLines(pixels, pixels, bare, frames, [1600 / 960, 900 / 540], new Uint8Array(1600 * 900));
+    const ms = performance.now() - start;
+    expect([report.unmeasured, report.findings]).toEqual([[], []]);
+    expect(report.lines).toHaveLength(count);
+    expect(report.lines.every((l) => Math.max(Math.abs(l.dx), Math.abs(l.dy), Math.abs(l.dw)) < 1e-9)).toBe(true);
+    expect(ms).toBeLessThan(5_000);
+  }, 60_000);
+
   test("幅の差がある 1 行も対応が確かなら端・重心・差を残す", async () => {
     const metrics = fontMetrics(fonts), frames: TextFrame[] = [];
     const svg = toSvg(page([frame("t", 100, 100, 300, 30, [["minimum minimum minimum", 14]], { family: "Noto Sans JP" })]), 0, { metrics, frames });

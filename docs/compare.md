@@ -59,7 +59,7 @@ d2slides compare fixtures/parity/deck.json --google fixtures/compare/parity/larg
 - `moved` は 147 枠（1 pt 超は 53、2 pt 超は 13）。大きいのは表のセルの上下（parity p10・samples p10、−2〜−3 pt）、32 pt 以上の数字の上下（各見本の「01」、+1.2 pt）、「出典」の行（samples p8 で dx +4.1 pt）。下限の 0.5 pt は、ページ全体のずれ（左ぞろえの `dy` がおよそ −0.22 pt、中央ぞろえ・右ぞろえの `dx` が +0.1〜+0.3 pt）より上に置いた。
 - `outsideText` は文字の印を除いた領域の 0.00〜0.72%（中央値 0.16%）。
 - 確かめたこと: `TEXT_X` を一時的に 7.2 に戻すと、parity の左ぞろえの `dx` の中央値は −0.23〜−0.51 pt（6.79 では −0.14〜+0.31 pt）、右ぞろえは +0.40〜+0.70 pt（同 +0.01〜+0.28 pt）になった。0.41 pt の余白の差を測れる。`FIT` を ±3 pt にすると、parity p20 の英字と和文の枠に `wrap?` が出た（`FIT` の今の値は約 −0.07 pt なので、計画にあった 0 では行は変わらない）。
-- 時間: parity 20 ページの large で 1.8 秒 → 6.1 秒（文字を抜いた描画と墨の取り出しで、1 ページ約 0.2 秒）。
+- 時間: parity 20 ページの large で 1.8 秒 → 6.1 秒（文字を抜いた描画と墨の取り出しで、1 ページ約 0.2 秒）。 密な 24 行の英文を 1 枠に入れた自己比較は、描画を除く `textLines()` で約 0.43 秒（1600×900、11 pt Noto Sans JP）。
 
 限り: 期待値（`expected.json`）には入れていない（CLI と skill のオプションだけ）。small・medium で `--text` を付けると止める（small は字が数画素で行に分けられず、medium は Google の縮小のシャープ化で墨が太る）。0.97 倍より小さい縮小は `shrink?` に出ない。自動縮小を設定した見本はまだ Google で組んでいないので、`shrink?` の字の比が Slides API の `fontScale`・`lineSpacingReduction` と合うかは確かめていない（[compare-text-lines.md](compare-text-lines.md) の「確かめ方」4）。
 
