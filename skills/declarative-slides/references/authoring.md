@@ -1,0 +1,135 @@
+# Writing the JSON
+
+Print every key with `d2slides schema --brief --v2` (quick reference) or `d2slides schema --v2` (JSON Schema). This file covers only how to choose and what is easy to get wrong.
+
+## Contents
+
+- File kinds
+- Page types
+- Choosing components
+- Layout and sizes
+- Markup
+- Colors and themes
+- Images and icons
+- Notes
+- Writing rules (what lint checks)
+- Common mistakes
+
+## File kinds
+
+| `kind` | Contents |
+|---|---|
+| `deck` | `name` (the deck's name), `theme`, `pages` (paths of page files in order; another deck.json can go in too) |
+| `page` | One page. `type` picks the page type (omit it for a body page) |
+| `component` | A file with a single component. Use it to try rendering one component |
+
+- Start every file with `"apiVersion": "slides/v2"`. Do not mix in v1 files (colors written as `NAVY`, `RED`). To convert v1 to v2, run `d2slides upgrade --v2 deck.json`.
+- Name page files so the order is clear (`01-cover.json`, `02-flow.json`). A link inside a page, `[詳細](#p05)`, points to the page in `p05.json`, so give linked pages that kind of name.
+
+## Page types
+
+| `type` | Used for | Required keys |
+|---|---|---|
+| (omitted) `page` | Body page: title, lead, body, conclusion band | `title` |
+| `cover` | The cover, page 1 | `title`, `kicker` |
+| `divider` | Chapter divider | `num` ("01" etc.), `title` |
+| `slide` | Free page without a title (a full-page diagram, etc.) | — |
+
+Keys of a body page:
+
+- `kicker`: small words above the title (the chapter name, or 「効果」「比べる」).
+- `title`: the page's conclusion. Keep it to one line (lint warns at two lines).
+- `lead`: one sentence that supports the title. Also one line.
+- `body`: list of components, placed top to bottom.
+- `band`: conclusion in a dark band at the bottom. `"text"` or `{"text": …, "sub": …}`. Leave it out if it only repeats the title.
+- `source`: source line (markup allowed). Always add it, with a link, on pages that show numbers.
+- `pageLayout`: `image-left` or `image-right` reserves one side for an image (put `{"image": [{"type": "image", …}]}` in `areas`). `background` lays an image over the whole page.
+
+## Choosing components
+
+| What to show | Component |
+|---|---|
+| Explanatory text, bullets | `text` (paragraphs starting with `- ` become bullets) |
+| Items side by side, steps, options | `card` in a `row` or `grid`. Steps: `arrows: true` on the `row`; numbers: `num`; marks: `icon` |
+| Numbered list (vertical) | `list` |
+| Big numbers, one each | `stat` (`value`, `unit`, `label`) in a `row` |
+| Comparing numbers, trends | `bars` (vertical for time; `horizontal: true` for rankings and long names; highlight bars with `hot`) |
+| Comparing items in a table | `table` (`widths` for column ratios, `first_col` makes column 1 a header) |
+| Schedule, phases | `gantt` |
+| Code, commands | `code` (with `title` it becomes a terminal window) |
+| Architecture diagram | Give `box` or `card` an `id` and connect them with `arrow` `from`/`to`. Place them with `row`, `stack`, `grid`; write `x`/`y` in a `frame` only when nothing else works |
+| Small tags (GA, Preview, etc.) | `label` |
+
+When unsure, put `card`s in a `row`. Fewer components on a page get the point across better than an elaborate diagram.
+
+## Layout and sizes
+
+- Nest `row` (horizontal), `stack` (vertical) and `grid` (`cols` columns). Spacing is `gap` (in); horizontal ratios are `widths` on the `row`.
+- Usually do not write width or height; components size themselves from their content. Never write `h` on `row`, `stack`, `grid`, `gantt`, `list`, `icon`, `num`, `arrow`.
+- The page is 16:9 (13.333 × 7.5 in). If the body is likely to exceed 8 lines (lint's `layout/body-lines`), split the page.
+- `frame` requires `h`; components inside it are placed by `x`/`y` (in, from the frame's top left). Use it only inside diagrams.
+
+## Markup
+
+Works in text keys (`text`, table cells, `source`, etc.).
+
+| Syntax | Meaning |
+|---|---|
+| `**bold**` | Bold |
+| `***emphasis***` | Bold in the accent color (1–2 places per page) |
+| `{32:text}` | That text only, at 32pt |
+| `[name](https://…)` | Link |
+| `[name](#p12)` | Link to the page in `p12.json` |
+| `<br>` | Line break inside a paragraph |
+| `\n` | Paragraph break. If every paragraph starts with `- `, they become bullets |
+
+## Colors and themes
+
+- Write colors by role: `TEXT`, `MUTED`, `ACCENT`, `ACCENT_TEXT`, `PANEL`, `CARD`, `INVERSE`, `RULE`, and so on (the full list is at the top of `schema --brief --v2`). The theme decides the values.
+- Text color follows automatically from the fill and the background. Do not add a text color on dark fills.
+- Pick a built-in theme with `theme` in `deck.json`:
+  - `navy` (default): dark navy cover and dividers, light body pages, red accent. Study sessions, technical explanations, proposals
+  - `white`: white body pages, near-black cover and dividers. Decks unrelated to a company, or when you want a white look
+  - `blue`: white pages, dark blue cover, orange highlights. Bright-looking proposals and explanations for customers
+
+## Images and icons
+
+- `src` of `image`:
+  - A path relative to the page JSON (`img/arch.png`)
+  - `asset:gcp/bigquery.png`: looked up in the folders passed with `--assets <folder>` (repeatable). For images reused across decks, such as logos
+  - `https://…`: used as is (SVG is converted to PNG). The aspect ratio is unknown, so write `w` and `h`
+- Put what the image shows in `alt`. To fill the frame, use `"fit": "cover"` (the overflow is cropped around the center).
+- Icons are [Iconify](https://icon-sets.iconify.design/) names (`tabler:database`, `tabler:cloud`). Within one deck, stick to one set (such as `tabler:`).
+
+## Notes
+
+- `speakerNotes`: notes for the speaker (shown with the N key in the `html` viewer).
+- `authorNotes`: list of strings. Notes for the author that go neither on the slide nor in the speaker notes (facts taken off the page, caveats, what the page is meant to say).
+
+## Writing rules (what lint checks)
+
+Following these from the start cuts down on lint round trips. The rules target Japanese text.
+
+- Do not end a title with 「。」, or with 「〜ください」「〜します」 (error).
+- Slide text does not use です・ます; state things plainly (`speakerNotes` may use any style).
+- Put a half-width space between Japanese and Latin letters or digits (「3 段で回す」「lint と画像」).
+- Emoji, long dashes (——), and leftover placeholders such as `TODO` and `XXX` are errors.
+- Within a bullet list, either end every item with 「。」 or none.
+- Give large numbers a unit, and add `source` to pages with numbers.
+- Empty phrases and hype such as 「〜を実現」「シームレス」「革新的」 are warns. Say what changes and how.
+- Keep text at 11pt or larger (do not shrink `size` too far).
+
+## Common mistakes
+
+The messages in the first column are what the CLI prints (in Japanese).
+
+| Symptom | Fix |
+|---|---|
+| Stops with `apiVersion がない` | Start every file with `"apiVersion": "slides/v2"` and `kind` |
+| Stops with `知らないキー foo（書けるもの: …）` | Use a key from the parentheses. Each component allows different keys (`row` does not take `h`, etc.) |
+| `色 "NAVY" は書けない（v1 の名前。slides/v2 では INVERSE）` | A v1 name or a 6-digit value was written. Use the v2 name it suggests |
+| `画像がない: <path>` | `src` is relative to the page JSON's folder. For `asset:`, pass `--assets` |
+| `画像の縦横の比が分からないので h を書く` | Write `w` and `h` for URL images |
+| A dashed gray square appears in the image | Wrong icon name, or an image that cannot be read. Check the name on Iconify |
+| The title wraps to two lines | Shorten the statement; move details to `lead` or the body |
+| Body text overflows (`layout/text-over`, `layout/text-overflow`) | Cut text or split the page. Do not cram it in by lowering `size` |

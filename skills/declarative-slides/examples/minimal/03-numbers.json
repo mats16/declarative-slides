@@ -1,0 +1,9 @@
+{"apiVersion": "slides/v2", "kind": "page",
+ "kicker": "効果", "title": "集計を待つ時間が半分になった",
+ "body": [
+  {"type": "row", "items": [
+    {"type": "stat", "value": "52", "unit": "%", "label": "集計の待ち時間の削減"},
+    {"type": "stat", "value": "3", "unit": "件/月", "label": "手作業の誤りの件数"},
+    {"type": "stat", "value": "0", "unit": "回", "label": "夜間の呼び出し"}]},
+  {"type": "bars", "label": "月ごとの集計の待ち時間（分）", "items": [["4 月", 48], ["5 月", 41], ["6 月", 30], ["7 月", 23]], "hot": [4]}],
+ "source": "出典: [社内の運用記録 2026 年 4〜7 月](https://example.com/ops-report)"}
