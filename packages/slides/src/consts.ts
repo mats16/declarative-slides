@@ -33,7 +33,7 @@ export const NAMED: Record<string, string> = { HEAD: NAVY, CARD: WHITE, SUB_ON_N
 export const HEAD = "HEAD", CARD = "CARD", SUB_ON_NAVY = "SUB_ON_NAVY", ON_RED = "ON_RED";
 export const THEME_PROP = "adf.theme";
 export const THEMES_DIR = "Themes";
-export const THEME_KEYS = ["description", "font", "mono", "copyright", "company", "colors", "footer", "pageLayouts", "cover", "section"] as const;
+export const THEME_KEYS = ["description", "font", "mono", "copyright", "company", "cornerRadius", "colors", "footer", "pageLayouts", "cover", "section"] as const;
 export const BAR_MARK = "ai-deck-factory bar";
 export const LAYOUT_MARK = /ai-deck-factory layout=(cover|section):(\d+)(?: w=([\d.]+))?(?: tone=(dark|accent|light))?(?: pageLayout=([a-z0-9-]+))?/;
 export const TONES: Record<string, [string, string, string, string]> = {

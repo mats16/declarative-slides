@@ -11,7 +11,7 @@ import { pyRound } from "@od/core/py";
 import { useFont, useMono } from "@od/core/text";
 import { SPEC_THEME, specCheck } from "./spec/schema.ts";
 import { API_V2, themeColorsFromV2 } from "./spec/v2.ts";
-import { API_VERSION, BG, BLANK, EMU, FIXED, INSET, LAYOUT_MARK, NAMED, NAVY, RED, ROLE, SLOTS, SUB, THEME_KEYS, VISUAL } from "./consts.ts";
+import { API_VERSION, BG, BLANK, CORNER_RADIUS, EMU, FIXED, INSET, LAYOUT_MARK, NAMED, NAVY, RED, ROLE, SLOTS, SUB, THEME_KEYS, VISUAL } from "./consts.ts";
 import { checkPattern, footerFrames, layoutDefs, layoutWarnings, type Footer, type LayoutDefs } from "./layouts.ts";
 
 export type Dict = Record<string, any>;
@@ -48,6 +48,8 @@ export const state = {
   layouts: layoutDefs({}) as LayoutDefs,
   /** 版面とフッターの重なり（組むときに警告する） */
   layoutWarns: [] as string[],
+  /** 角丸の半径（in。テーマの cornerRadius） */
+  radius: CORNER_RADIUS,
 };
 
 /** 全ページの著作権表示と表紙の社名。useTheme の前に呼ぶ。 */
@@ -274,7 +276,7 @@ export function themeExtras(t: Theme): Dict {
   const c: Dict = {};
   for (const k of [...Object.keys(FIXED), ...Object.keys(NAMED)]) if (k in t) c[k] = t[k];
   const out: Dict = {};
-  for (const k of ["description", "mono", "copyright", "company"]) if (k in t) out[k] = t[k];
+  for (const k of ["description", "mono", "copyright", "company", "cornerRadius"]) if (k in t) out[k] = t[k];
   if (Object.keys(c).length) out.colors = c;
   for (const k of ["footer", "pageLayouts"]) if (k in t) out[k] = t[k]; // 書いたとおりに（組み込みと合わせない。書いたかどうかで動きが変わる項目がある）
   return out;
@@ -337,6 +339,7 @@ export function useTheme(t: Theme): void {
   for (const k of Object.keys(FIXED)) if (colors[k] !== FIXED[k]) state.swap[FIXED[k]!] = colors[k]!;
   state.named = {};
   for (const k of Object.keys(NAMED)) if (k in colors) state.named[k] = colors[k]!;
+  state.radius = t.cornerRadius ?? CORNER_RADIUS;
   state.layouts = layoutDefs(t);
   state.layoutWarns = layoutWarnings(state.layouts);
   for (const k of ["cover", "section"]) { // パターンの版面は、テーマに書いた値が勝つ（保存したテンプレートの目印は、作ったときの値）

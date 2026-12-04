@@ -20,7 +20,7 @@ doc.md の書き方・テーマのファイルの形は、ai-desktools の `skil
 
 `fixtures/docs/samples/*.md` を読んで組んだ結果（塊・警告・送る要求）を、`packages/docs/test/build.test.ts` が期待値（`fixtures/docs/expected/`）と値で比べる。Google と mermaid-cli は呼ばない（決まった返事を返す偽物にする）。意図して出力を変えたら `OD_WRITE_FIXTURES=1 bun test packages/docs` で書き直し、PR に理由を書く。
 
-lint と照合は `check.test.ts` で確かめる。決まりの ID（`doc/…`・`text/…`）と指摘の頭の名前（`label`）は `RULES` が持つ。Python 版に合わせない。本文の指紋はキーを並べた JSON（`canonJson`）の sha1 で、appProperties の `dslides_doc_body` に、書体は `dslides_doc_fonts` に残す。本物の Google での確認は `OD_LIVE_FOLDER=<テスト専用の Drive のフォルダの ID> bun test packages/docs/test/live.test.ts`（組んだ文書は終わりにゴミ箱に移す）。
+lint と照合は `check.test.ts` で確かめる。決まりの ID（`doc/…`・`text/…`）と指摘の頭の名前（`label`）は `RULES` が持つ。Python 版に合わせない。本文の指紋はキーを並べた JSON（`canonJson`）の sha1 で、appProperties の `dslides_doc_body` に、書体は `dslides_doc_fonts` に残す（旧 `docs_py_fonts` も読む）。旧 `docs_py_body` だけの文書は通常の build が止まるので、画面での修正を原稿に戻してから `--force` で一度だけ移行する。本物の Google での確認は `OD_LIVE_FOLDER=<テスト専用の Drive のフォルダの ID> bun test packages/docs/test/live.test.ts`（組んだ文書は終わりにゴミ箱に移す）。
 
 ## まだないもの
 

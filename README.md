@@ -17,7 +17,7 @@ Local rendering decides the lines from the glyph widths in the font files before
 
 ## Status
 
-`dslides` started as a port of the Python implementation in ai-desktools (`build_slides.py`) and no longer follows it: the resolved form, error messages, build requests and the presentations.get shape are checked against this repository's own expected values in `fixtures/` (rewrite them with `OD_WRITE_FIXTURES=1 bun test`). Decks built by dslides 0.1 and the Python implementation are rebuilt in full on their next `build`, and their edits on screen are not detected until then (the page hashes and the appProperties keys changed after 0.1.1). The remaining work is tracked in issue #12.
+`dslides` started as a port of the Python implementation in ai-desktools (`build_slides.py`) and no longer follows it: the resolved form, error messages, build requests and the presentations.get shape are checked against this repository's own expected values in `fixtures/` (rewrite them with `OD_WRITE_FIXTURES=1 bun test`). For decks and documents with only the old metadata keys, ordinary builds stop because on-screen edits cannot be verified. Preserve those edits in source, then use `build --force` once to migrate (the page hashes and appProperties keys changed after 0.1.1). That rebuild recreates every slide and comments can lose their anchors. The remaining work is tracked in issue #12.
 
 ## Install
 

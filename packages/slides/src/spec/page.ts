@@ -10,6 +10,7 @@ import {
   HEAD_GAP, HEAD_IN, HEAD_PT, INSET, LABEL_GAP, LIST_GAP, MARK, MARK_CLEAR, MARK_END, MARK_GAP, MARK_IMG, MARK_IN, MARK_TOP, NO_ESC, NO_H, NO_SIZE, NUM, NUM_END,
   ON_FILL, OUTLINE, PILL_MAX, RED, RED_TEXT, RULE, SHAPES, SITE, STAT_PAD, STRETCH, SUB, TERM_BAR, TERM_GAP, U_GAP, VALIGN, VALIGN_LAST,
 } from "../consts.ts";
+import { state as theme } from "../theme.ts";
 import { boxTextPad, cardGrow, cardH, firstPt, numW, specTextH, tableGrid, tableH } from "../measure.ts";
 import { barTicks, commaNum, decFixed, places } from "./decimal.ts";
 import { partly, pointIn, rectCross, rectDist, rectIn, segCross, segDist, segHits, type Pt, type Rect } from "./geometry.ts";
@@ -72,7 +73,7 @@ const OLD_KEYS: [string, string[], string][] = [
   ["corner", ["card"], "shape に変わった（round → round_rectangle、square → rectangle、pill → pill）"],
   ["edge", ["card"], "border_left_color か border_top_color に変わった（帯の辺と色を 1 つのキーで書く）"],
   ["edge_color", ["card"], "border_left_color か border_top_color に変わった（帯の辺と色を 1 つのキーで書く）"],
-  ["radius", ["label", "text", "box"], "書けなくなった。角丸の半径は 0.1 in で一定。両端を半円にするなら shape: pill、ほかの丸みは raw の radius"],
+  ["radius", ["label", "text", "box"], "書けなくなった。角丸の半径はテーマの cornerRadius（既定 0.1 in）で決まる。両端を半円にするなら shape: pill"],
 ];
 /** text・label・box の shape の、Deck の引数。pill は短い辺の半分の丸みの角丸。 */
 const outline = (e: Obj, w: number, h: number): Obj =>
@@ -987,25 +988,29 @@ export class SpecPage {
         this.warns.push(`${loc}（${kind}）: h ${show(e.h)} in では中身が収まらない見込み（中身に要る高さ ${fixed(need)} in。h を省くと ${fixed(full)} in）。h を外すか、文字を短くする`);
       }
     }
-    if (kind === "card" && e.shape === "pill") {
+    if (kind === "card" && e.shape !== "rectangle" && !(e.shape === undefined && SpecPage.border(e))) {
       const bs = e.size ?? 11;
       const pill = PILL_MAX * (1 + cardGrow(e.head ? Math.max(e.head_size || bs, bs) : bs) / 0.18);
-      if (Math.min(w, h) > pill)
-        this.warns.push(`${loc}（card）: ピルの短い辺が ${fixed(Math.min(w, h))} in で ${fixed(pill)} in より大きく、半円が文字にかかる見込み。`
-          + "背の高いカードと同じ行に置かない、文字を減らす、shape を外すのどれかにする");
+      const diameter = e.shape === "pill" ? Math.min(w, h) : Math.min(theme.radius * 2, w, h);
+      if (diameter > pill)
+        this.warns.push(e.shape === "pill" ? `${loc}（card）: ピルの短い辺が ${fixed(Math.min(w, h))} in で ${fixed(pill)} in より大きく、半円が文字にかかる見込み。`
+          + "背の高いカードと同じ行に置かない、文字を減らす、shape を外すのどれかにする"
+          : `${loc}（card）: 角丸の丸み（テーマの cornerRadius ${fixed(diameter / 2)} in）が文字領域にかかる見込み。cornerRadius を小さくして、文字が輪郭の内側に収まるか確認する`);
     }
     if (e.shape === "rectangle" && kind !== "card" && (truth(fill) || kind === "label"))
       this.warns.push(`${loc}: 塗りの箱を四角（shape: rectangle）にした。塗りの箱は、書かなければ角丸（slides-visual-018、deck-design）。四角にする理由がなければ shape を外す`);
     if (kind === "text" || kind === "label") {
       const [s, bul] = kind === "text" ? specBullets(e.text, `${loc}（text）`) : [e.text as string, false];
       const parts = specMd(s, emph, loc);
-      if (e.shape === "pill" && specPlain(parts).trim() && (kind === "label" || truth(fill) || truth(e.line))) {
-        const radius = Math.min(w, h) / 2;
+      const round = e.shape === "pill" || e.shape === "round_rectangle" || (e.shape === undefined && (kind === "label" || truth(fill)));
+      if (round && specPlain(parts).trim() && (kind === "label" || truth(fill) || truth(e.line))) {
+        const radius = e.shape === "pill" ? Math.min(w, h) / 2 : Math.min(theme.radius, w / 2, h / 2);
         const center = (e.align ?? (kind === "label" ? "center" : "left")) === "center";
         const inset = center ? INSET : boxTextPad(parts, e.size ?? 11, e.pad ?? null);
         // 文字の長さによらず、通常の余白の内側の四隅が丸みに入る配置を知らせる。
         if (Math.hypot(Math.max(radius - inset, 0), Math.max(radius - INSET, 0)) > radius)
-          this.warns.push(`${loc}（${kind}）: ピルの丸みが文字領域にかかる見込み。h を減らすか shape を round_rectangle にして、文字が輪郭の内側に収まるか確認する`);
+          this.warns.push(e.shape === "pill" ? `${loc}（${kind}）: ピルの丸みが文字領域にかかる見込み。h を減らすか shape を round_rectangle にして、文字が輪郭の内側に収まるか確認する`
+            : `${loc}（${kind}）: 角丸の丸み（テーマの cornerRadius ${fixed(radius)} in）が文字領域にかかる見込み。cornerRadius を小さくして、文字が輪郭の内側に収まるか確認する`);
       }
       this.index.push([loc, specPlain(parts)]);
       const kw: Obj = { size: e.size ?? 11, color: specColor(e.color ?? (kind === "label" && !fill ? "HEAD" : on)), align: ALIGN[e.align ?? (kind === "label" ? "center" : "left")],

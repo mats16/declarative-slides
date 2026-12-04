@@ -414,8 +414,8 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
   };
 
   const title = `dslides｜テーマ「${name}」の見本`;
-  await phrasePrefetch(() => makeAll(new Deck(title, { run: o.run })), o.segment ?? budoux); // 文節の切れ目を先にまとめて取る
-  return makeDeck(makeAll, title, { run: o.run });
+  await phrasePrefetch(() => makeAll(new Deck(title, { run: o.run, radius: state.radius })), o.segment ?? budoux); // 文節の切れ目を先にまとめて取る
+  return makeDeck(makeAll, title, { run: o.run, radius: state.radius });
 }
 
 const ln = (l: Dict): string => l.layoutProperties.displayName;

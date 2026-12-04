@@ -112,7 +112,8 @@ export async function newDoc(folder: string, name: string): Promise<string> {
 
 /** build が文書に残した (本文, 等幅) の書体。残していない文書は、テーマで書体を変えられる前の版で組んだものなので、既定の書体。 */
 export async function builtFonts(did: string, fallback: [string, string]): Promise<[string, string]> {
-  const v: string = (await request("GET", `${DRIVE}/files/${did}?supportsAllDrives=true&fields=appProperties`)).appProperties?.[FONTS] ?? "";
+  const props = (await request("GET", `${DRIVE}/files/${did}?supportsAllDrives=true&fields=appProperties`)).appProperties;
+  const v: string = props?.[FONTS] ?? props?.docs_py_fonts ?? "";
   return v.split("\t").length === 2 ? (v.split("\t") as [string, string]) : fallback;
 }
 

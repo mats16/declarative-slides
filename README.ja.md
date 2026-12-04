@@ -17,7 +17,7 @@
 
 ## 今の段階
 
-`dslides` は ai-desktools の Python の実装（`build_slides.py`）を移して始めたが、もう Python には合わせない。解いた形・止める文・組む要求・presentations.get の形は、このリポジトリの期待値（`fixtures/`。`OD_WRITE_FIXTURES=1 bun test` で書き直す）と比べる。dslides 0.1 と Python 版で組んだデッキは、次の `build` で全ページを作り直す。それまでは画面での修正を見つけない（0.1.1 より後の版で、ページのハッシュと appProperties のキーを変えた）。残りの作業は issue #12。
+`dslides` は ai-desktools の Python の実装（`build_slides.py`）を移して始めたが、もう Python には合わせない。解いた形・止める文・組む要求・presentations.get の形は、このリポジトリの期待値（`fixtures/`。`OD_WRITE_FIXTURES=1 bun test` で書き直す）と比べる。旧キーだけを持つデッキ・文書は画面での修正を確かめられないので、通常の build は止まる。画面での修正を原稿に戻し、初回だけ `build --force` で移行する（0.1.1 より後の版で、ページのハッシュと appProperties のキーを変えた）。そのとき全スライドを作り直し、コメントは付け先を失うことがある。残りの作業は issue #12。
 
 ## 入れ方
 
