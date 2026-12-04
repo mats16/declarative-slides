@@ -30,6 +30,15 @@ test("上の帯はカードの幅いっぱい。帯の色の既定は ACCENT", a
   expect(bar.fill).toEqual((await shapes({ fill: "ACCENT" })).find((v) => v.fill && v.box[2] > 1)!.fill);
 });
 
+test("薄いカードの帯はカードの高さ・幅を超えない", async () => {
+  for (const edge of ["top", "left"]) {
+    const s = (await shapes({ edge, h: edge === "top" ? 0.03 : 1, w: edge === "left" ? 0.03 : 2, head: "", text: "" }))
+      .filter((v) => v.kind === "RECTANGLE" && v.fill);
+    const [card, bar] = s;
+    expect(bar!.box).toEqual(card!.box);
+  }
+});
+
 test("帯と角丸・ピルは一緒に書けず、edge のない edge_color も止める", async () => {
   await expect(load({ edge: "left", corner: "round" })).rejects.toThrow("帯（edge）のあるカードの角は四角だけ。corner 'round' を外す");
   await expect(load({ edge: "top", corner: "pill" })).rejects.toThrow("corner 'pill' を外す");

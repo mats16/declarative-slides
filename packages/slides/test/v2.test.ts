@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { state } from "@od/core/text";
 import { COLOR_NAMES } from "../src/consts.ts";
 import { loadDeck } from "../src/engine.ts";
-import { specSchema } from "../src/spec/schema.ts";
+import { specSchema, specUpgrade } from "../src/spec/schema.ts";
 import { fromV2, schemaV2, toV2, V2_NAMES, type Unresolved } from "../src/spec/v2.ts";
 import { readTheme } from "../src/theme.ts";
 import { upgradeDeckV2, upgradeThemeV2 } from "../src/upgrade.ts";
@@ -18,6 +18,22 @@ const copy = () => {
   cpSync(join(root, "fixtures/samples"), d, { recursive: true });
   return d;
 };
+
+test("v2 の raw の色は upgrade 後も Deck の色名のまま残し、描画を変えない", async () => {
+  const d = mkdtempSync(join(tmpdir(), "od-v2-raw-")), file = join(d, "page.json");
+  const raw = { edge: "left", edge_color: "RED", fill: "PANEL", line: "RULE" };
+  writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "帯", body: [
+    { type: "card", text: "本文", raw },
+    { type: "text", text: "文字", raw: { color: "WHITE" } },
+  ] }));
+  const before = await loadDeck(file, opts);
+  expect(specUpgrade([file], () => {})).toBe(1);
+  const after = JSON.parse(readFileSync(file, "utf8"));
+  expect(after.body[0].edge).toBe("left");
+  expect(after.body[0].raw).toEqual({ edge_color: "RED", fill: "PANEL", line: "RULE" });
+  expect(after.body[1].raw).toEqual({ color: "WHITE" });
+  expect((await loadDeck(file, opts)).requests).toEqual(before.requests);
+});
 
 test("カードの帯の色は v1・v2 を往復でき、組む要求も同じ", async () => {
   for (const [v1Color, v2Color] of [["RED", "ACCENT"], ["NAVY", "INVERSE"]]) {

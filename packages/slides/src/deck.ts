@@ -502,7 +502,7 @@ export class Deck {
     }
     const m = this.mark(sid);
     const a = this.box(sid, { x, y, w, h, fill, line, kind: ({ square: "RECTANGLE", pill: "ROUND_RECTANGLE" } as Record<string, string>)[corner] ?? null, radius: corner === "pill" ? Math.min(w, h) / 2 : CORNER_RADIUS });
-    if (edge !== null) this.box(sid, { x, y, w: edge === "left" ? CARD_EDGE_W : w, h: edge === "top" ? CARD_EDGE_W : h, fill: edge_color, kind: "RECTANGLE" });
+    if (edge !== null) this.box(sid, { x, y, w: edge === "left" ? Math.min(CARD_EDGE_W, w) : w, h: edge === "top" ? Math.min(CARD_EDGE_W, h) : h, fill: edge_color, kind: "RECTANGLE" });
     const hs = head_size || size;
     const big = head ? Math.max(hs, size) : size;
     const g = cardGrow(big), px = cardPx(big), top = y + cardTop(w, head, hs, big);
