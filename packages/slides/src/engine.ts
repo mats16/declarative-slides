@@ -9,7 +9,7 @@ import { localJson } from "./local.ts";
 import { inputFile, isFile, readJson, useFiles } from "./read.ts";
 import { specDeck } from "./spec/files.ts";
 import { env } from "./spec/page.ts";
-import { deckContext, deckTheme, hexOf, resolved, useBrand, type Dict, type Pages } from "./theme.ts";
+import { deckContext, deckTheme, hexOf, resolved, state, useBrand, type Dict, type Pages } from "./theme.ts";
 
 export type LoadOpts = {
   /** 著作権表示（全ページの左下）。テーマの copyright があればそれが勝つ */
@@ -81,8 +81,8 @@ export async function loadDeck(input: DeckInput, o: LoadOpts): Promise<Loaded> {
       throw new OdError(`assets にない: ${p}（${(o.assetsDirs ?? []).join("、") || "assetsDirs を渡していない"} を見た）`);
     };
     const make = (d: Deck) => void specDeck(d, file ?? data);
-    await phrasePrefetch(() => make(new Deck(name)), segment);
-    const deck = makeDeck(make, name, { run: o.run });
+    await phrasePrefetch(() => make(new Deck(name, { radius: state.radius })), segment);
+    const deck = makeDeck(make, name, { run: o.run, radius: state.radius });
     for (const [node, f] of tpl?.images ?? []) { // テンプレートの画像も、ページの画像と同じく @IMG<番号> で引く
       deck.images.push(f);
       node.contentUrl = `@IMG${deck.images.length - 1}`;

@@ -415,8 +415,8 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
   };
 
   const title = `AI Desk Tools｜テーマ「${name}」の見本`;
-  await phrasePrefetch(() => makeAll(new Deck(title, { run: o.run })), o.segment ?? budoux); // Python の make_deck が先に回す
-  return makeDeck(makeAll, title, { run: o.run });
+  await phrasePrefetch(() => makeAll(new Deck(title, { run: o.run, radius: state.radius })), o.segment ?? budoux); // Python の make_deck が先に回す
+  return makeDeck(makeAll, title, { run: o.run, radius: state.radius });
 }
 
 const ln = (l: Dict): string => l.layoutProperties.displayName;

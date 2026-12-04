@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BUILTIN_THEMES } from "../src/assets.ts";
+import { Deck, makeDeck } from "../src/deck.ts";
 import { EMU } from "../src/consts.ts";
 import { loadDeck } from "../src/engine.ts";
 import { readTheme, themePages } from "../src/theme.ts";
@@ -63,4 +64,31 @@ test("カードの大きな角丸も知らせ、四角と帯のカードは除�
   for (const extra of [{ shape: "rectangle" }, { border_left_color: "ACCENT" }])
     expect((await page({ ...card, ...extra }, 1)).deck.warnings.join()).not.toContain("角丸の丸み");
   expect((await page(card, 0.2)).deck.warnings.join()).not.toContain("角丸の丸み");
+});
+
+test("テーマの半径は単独の Deck と makeDeck、および先に作った Deck に漏れない", async () => {
+  const draw = (d: Deck, radius?: number) => d.box(d.slide(), { x: 1, y: 1, w: 3, h: 2, fill: "FFFFFF", ...(radius === undefined ? {} : { radius }) });
+  const diameters = (d: Deck) => d.reqs.filter((r: any) => r.createShape?.shapeType === "ELLIPSE").map((r: any) => r.createShape.elementProperties.size.height.magnitude / EMU);
+  const held = new Deck("held");
+  const before = new Deck("before"); draw(before);
+  expect(new Set(diameters(before))).toEqual(new Set([0.2]));
+  await page({ type: "card", head: "h" }, 0.3);
+  const after = new Deck("after"); draw(after); draw(held);
+  expect(diameters(after)).toEqual(diameters(before));
+  expect(diameters(held)).toEqual(diameters(before));
+  expect(diameters(makeDeck((d) => { draw(d); }, "made"))).toEqual(diameters(before));
+  const custom = new Deck("custom", { radius: 0.4 });
+  await page({ type: "card", head: "h" }, 0.1);
+  draw(custom); draw(custom, 0.25);
+  expect(new Set(diameters(custom))).toEqual(new Set([0.8, 0.5]));
+});
+
+test("タイトル付きコード窓は帯の半分を半径の上限にして各背景の輪郭をそろえる", async () => {
+  const code = { type: "code", w: 3, text: "$ ls\na\nb\nc\nd\ne", title: "zsh" };
+  const large = await page(code, 0.6);
+  const capped = await page(code, 0.15);
+  expect(large.requests).toEqual(capped.requests);
+  const ds = (large.requests as any[]).filter((r) => r.createShape?.shapeType === "ELLIPSE")
+    .map((r) => r.createShape.elementProperties.size.height.magnitude / EMU);
+  expect(new Set(ds)).toEqual(new Set([0.3, 0.11]));
 });

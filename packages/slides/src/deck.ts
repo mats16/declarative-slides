@@ -7,7 +7,7 @@ import { OdError } from "@od/core/errors";
 import { strip, sum } from "@od/core/py";
 import { emWidth, estLines, phraseParts, wrapLines, type Part, type Parts } from "@od/core/text";
 import {
-  ALIGN, BAND_PAD_X, BG, CARD, CARD_DOWN, CARD_EDGE_W, CARD_EDGES, CORNERS, EMPH_PT, HEAD, INSET, NAVY, NUM, NUM_SHAPES, ON_RED, PANEL, RED, RED_ON_NAVY,
+  ALIGN, BAND_PAD_X, BG, CARD, CARD_DOWN, CARD_EDGE_W, CARD_EDGES, CORNER_RADIUS, CORNERS, EMPH_PT, HEAD, INSET, NAVY, NUM, NUM_SHAPES, ON_RED, PANEL, RED, RED_ON_NAVY,
   RED_TEXT, RULE, SHAPES, SITE, SUB, SUB_ON_NAVY, TERM_BAR, TERM_GAP, TERM_LIGHTS, TONES, VALIGN, W, X,
 } from "./consts.ts";
 import { BUILTIN, COVER_TITLE_GAP, footerFrames, LEAD_AT, PAGE_W, pageLayoutOf, SECTION_SUB_GAP, SECTION_TITLE_GAP, snap, TITLE_GAP, type Block, type LayoutDefs, type PageLayout } from "./layouts.ts";
@@ -149,9 +149,12 @@ export class Deck {
 
   name: string;
 
-  constructor(name: string, o: { run?: string } = {}) {
+  radius: number;
+
+  constructor(name: string, o: { run?: string; radius?: number } = {}) {
     this.name = name;
     this.run = o.run ?? newRun();
+    this.radius = o.radius ?? CORNER_RADIUS;
   }
 
   oid(): string {
@@ -293,7 +296,7 @@ export class Deck {
 
   /** 箱の背景だけを描く。戻りは [背景の ID, 背景が図形 1 つならその ID（角丸の部品なら null）]。 */
   _bg(sid: string, o: BoxOpts): [string, string | null] {
-    const { x, y, w, h, fill = null, line = null, radius = state.radius, dash = false, alt = null, title = null } = o;
+    const { x, y, w, h, fill = null, line = null, radius = this.radius, dash = false, alt = null, title = null } = o;
     const weight = o.weight || (line === RED ? EMPH_PT : 0.75);
     const kind = o.kind || (fill ? "ROUND_RECTANGLE" : "RECTANGLE");
     const one = (e: string): [string, string] => [e, e];
@@ -344,7 +347,7 @@ export class Deck {
   /** parts は文字列か、[文字列, {bold, color, size, link}] の並び。\n は段落、\v は段落の中の改行。 */
   text(sid: string, o: TextOpts): string | null {
     let { x, y, w, h, spacing = null } = o;
-    const { size = 11, color = TEXT, bold = false, align = "START", valign = "TOP", fill = null, line = null, bullets = false, kind = null, fit = true, radius = state.radius,
+    const { size = 11, color = TEXT, bold = false, align = "START", valign = "TOP", fill = null, line = null, bullets = false, kind = null, fit = true, radius = this.radius,
       edge = false, pad = null, gap = 0, dash = false, mono = false, wide = false } = o;
     let parts: Part[] = typeof o.parts === "string" ? [o.parts] : o.parts;
     let full = parts.map(runText).join("");
@@ -454,7 +457,7 @@ export class Deck {
 
   /** 塗りの箱と、その中の短い言葉（札・日付・工程の名前）。 */
   label(sid: string, o: { v: Parts; x: Num; y: Num; w: Num; h: Num; fill?: Color | null; color?: Color; size?: Num; bold?: boolean; align?: string; kind?: string | null; radius?: Num | null; pad?: Num | null; mono?: boolean }): string | null {
-    const { v, x, y, w, h, fill = PANEL, color = HEAD, size = 11, bold = true, align = "CENTER", kind = null, radius = state.radius, pad = null, mono = false } = o;
+    const { v, x, y, w, h, fill = PANEL, color = HEAD, size = 11, bold = true, align = "CENTER", kind = null, radius = this.radius, pad = null, mono = false } = o;
     return this.text(sid, { x, y, w, h, parts: v, size, color, bold, align, valign: "MIDDLE", fill, kind, radius, pad, mono });
   }
 
@@ -462,12 +465,14 @@ export class Deck {
   code(sid: string, o: { x: Num; y: Num; w: Num; h: Num; lines: string[]; hot?: Num[]; size?: Num; title?: string | null }): string | null {
     const { x, y, w, h, lines, hot = [], size = 11, title = null } = o;
     const top = title === null ? 0 : TERM_BAR;
+    // 帯と地の継ぎ目が外側の丸みにかからないよう、同じ半径を両方に使う。
+    const radius = title === null ? this.radius : Math.min(this.radius, top / 2, w / 2, (h - top) / 2);
     const m = this.mark(sid);
-    const a = this.box(sid, { x, y, w, h, fill: title === null ? NAVY : PANEL });
+    const a = this.box(sid, { x, y, w, h, fill: title === null ? NAVY : PANEL, radius });
     if (title !== null) {
-      this.box(sid, { x, y: y + top, w, h: h - top, fill: NAVY });
-      if (state.radius > 0) this._shape(sid, x, y + top, w, Math.min(state.radius, w / 2, (h - top) / 2), NAVY); // 地の上の角を四角にして帯につなぐ
-      this.text(sid, { x, y, w, h: top, parts: title, size: 9, color: HEAD, bold: true, align: "CENTER", valign: "MIDDLE", fill: PANEL });
+      this.box(sid, { x, y: y + top, w, h: h - top, fill: NAVY, radius });
+      if (radius > 0) this._shape(sid, x, y + top, w, radius, NAVY); // 地の上の角を四角にして帯につなぐ
+      this.text(sid, { x, y, w, h: top, parts: title, size: 9, color: HEAD, bold: true, align: "CENTER", valign: "MIDDLE", fill: PANEL, radius });
       const m = (top - 0.11) / 2;
       TERM_LIGHTS.forEach((c, i) => this._shape(sid, x + m + i * 0.17, y + m, 0.11, 0.11, c, null, "ELLIPSE"));
     }
@@ -499,7 +504,7 @@ export class Deck {
       h = cardH(w, { head, body, items, step, bullets, size, hs: head_size });
     }
     const m = this.mark(sid);
-    const a = this.box(sid, { x, y, w, h, fill, line, kind: ({ square: "RECTANGLE", pill: "ROUND_RECTANGLE" } as Record<string, string>)[corner] ?? null, radius: corner === "pill" ? Math.min(w, h) / 2 : state.radius });
+    const a = this.box(sid, { x, y, w, h, fill, line, kind: ({ square: "RECTANGLE", pill: "ROUND_RECTANGLE" } as Record<string, string>)[corner] ?? null, radius: corner === "pill" ? Math.min(w, h) / 2 : this.radius });
     if (edge !== null) this.box(sid, { x, y, w: edge === "left" ? Math.min(CARD_EDGE_W, w) : w, h: edge === "top" ? Math.min(CARD_EDGE_W, h) : h, fill: edge_color, kind: "RECTANGLE" });
     const hs = head_size || size;
     const big = head ? Math.max(hs, size) : size;
@@ -726,7 +731,7 @@ export class Deck {
 }
 
 /** make でデッキを組み、finish まで済ませる。文節の切れ目は @od/core/text の state.phrases にあるものを使う（phrasePrefetch は呼ぶ側が先に回す）。 */
-export function makeDeck(make: (d: Deck) => void, name: string, o: { run?: string } = {}): Deck {
+export function makeDeck(make: (d: Deck) => void, name: string, o: { run?: string; radius?: number } = {}): Deck {
   const d = new Deck(name, o);
   for (const w of state.layoutWarns) d.warn(w);
   make(d);
