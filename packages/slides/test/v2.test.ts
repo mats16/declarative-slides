@@ -19,7 +19,7 @@ const copy = () => {
   return d;
 };
 
-test("v2 の raw の色は upgrade 後も Deck の色名のまま残し、描画を変えない", async () => {
+test("v2 の raw の専用色名は upgrade 後も残し、共通色名は昇格して描画を変えない", async () => {
   const d = mkdtempSync(join(tmpdir(), "od-v2-raw-")), file = join(d, "page.json");
   const raw = { edge: "left", edge_color: "RED", fill: "PANEL", line: "RULE" };
   writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "帯", body: [
@@ -27,12 +27,31 @@ test("v2 の raw の色は upgrade 後も Deck の色名のまま残し、描画
     { type: "text", text: "文字", raw: { color: "WHITE" } },
   ] }));
   const before = await loadDeck(file, opts);
-  expect(specUpgrade([file], () => {})).toBe(1);
+  expect(specUpgrade([file], () => {})).toBe(3);
   const after = JSON.parse(readFileSync(file, "utf8"));
   expect(after.body[0].edge).toBe("left");
-  expect(after.body[0].raw).toEqual({ edge_color: "RED", fill: "PANEL", line: "RULE" });
+  expect(after.body[0].raw).toEqual({ edge_color: "RED" });
+  expect(after.body[0].fill).toBe("PANEL");
+  expect(after.body[0].line).toBe("RULE");
   expect(after.body[1].raw).toEqual({ color: "WHITE" });
   expect((await loadDeck(file, opts)).requests).toEqual(before.requests);
+});
+
+test("v1・v2 共通の帯の色名は raw から昇格しても要求が同じ", async () => {
+  const d = mkdtempSync(join(tmpdir(), "od-v2-shared-")), file = join(d, "page.json");
+  for (const color of ["TEXT", "CARD", "PANEL", "RULE"]) {
+    writeFileSync(file, JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "帯", body: [
+      { type: "card", text: "本文", raw: { edge: "left", edge_color: color, fill: "PANEL", line: "RULE" } },
+    ] }));
+    const before = await loadDeck(file, opts);
+    expect(specUpgrade([file], () => {})).toBe(4);
+    const card = JSON.parse(readFileSync(file, "utf8")).body[0];
+    expect(card.raw).toBeUndefined();
+    expect(card.edge_color).toBe(color);
+    expect(card.fill).toBe("PANEL");
+    expect(card.line).toBe("RULE");
+    expect((await loadDeck(file, opts)).requests).toEqual(before.requests);
+  }
 });
 
 test("カードの帯の色は v1・v2 を往復でき、組む要求も同じ", async () => {

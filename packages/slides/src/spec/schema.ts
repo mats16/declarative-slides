@@ -6,7 +6,7 @@ import { OdError } from "@od/core/errors";
 import { ALIGN, API_VERSION, B_SERIES, B_VMAX, COLOR_NAMES, COLOR_VALUE, CARD_EDGES, CORNERS, FIXED, GANTT_STATUS, NAMED, NUM, NUM_SHAPES, ROLE, SHAPES, TABLE_BORDERS, TONES, VALIGN } from "../consts.ts";
 import { dumpJson, parseJson } from "./json.ts";
 import { isFloat, markFloat, pyRepr } from "./py.ts";
-import { API_V2, COLOR_KEYS } from "./v2.ts";
+import { API_V2, COLOR_KEYS, V2 } from "./v2.ts";
 
 /** キーの型: SPEC_OK の名前か、選ぶものの並び。 */
 export type Ty = string | readonly string[];
@@ -311,11 +311,11 @@ export function specUpgrade(paths: string[], say: (s: string) => void = console.
       if (!isDict(x)) return;
       const raw = x.raw;
       for (const k of isDict(raw) ? Object.keys(raw) : []) {
-        // raw の色は v1 名。テーマなしでは WHITE の v2 の役割を決められないので、そのまま残す
-        if (isDict(o) && o.apiVersion === API_V2 && COLOR_KEYS.has(k)) continue;
         const key = specPromoted(x.type, k);
         const v = key ? specFromDeck(x.type, key, raw[k], isFloat(raw, k)) : null;
         if (key && !(key in x) && v !== null) {
+          // raw は v1 名なので、v2 でも同じ意味の色だけ昇格する（WHITE はテーマなしでは決められない）
+          if (isDict(o) && o.apiVersion === API_V2 && COLOR_KEYS.has(key) && (typeof v !== "string" || V2[v]?.[0] !== v)) continue;
           x[key] = v;
           if (isFloat(raw, k)) markFloat(x, key);
           delete raw[k];
