@@ -1,0 +1,167 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 11",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "**catalog を**",
+     "x": 0,
+     "y": 0,
+     "w": 0.912,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "設定を夜間の保つ。保つ。一か所に社内のデータは費用を来月までにまとめる。",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.281,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用を「本番環境」の通信は速さを",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.645,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログネットワーク ダッシュボード",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.583,
+     "size": 16,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "残る。見直す（2 回目）。",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.316,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "serverless Unity Azure fast streaming, with",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.155,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "夜間の",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.721,
+     "size": 20,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理の夜間の",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.054,
+     "size": 16,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "data に",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.053,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "一か所に数分で速さを権限は通信は移行計画を見直す（2 回目）。",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.688,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "and と Delta は team は スループットのAWS から",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.373,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.5456,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下 処理時間を 45 分から 6 分に。",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.919,
+     "size": 12,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "一か所に",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.195,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "クラスター ノートブック",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 0.9405,
+     "size": 10,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.14,
+     "size": 16,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

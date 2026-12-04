@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 12",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "network",
+     "x": 0,
+     "y": 0,
+     "w": 1.311,
+     "size": 18,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "for から pipeline と",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.658,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "部署ごとに残る。見直す（2 回目）。",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.998,
+     "size": 11,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.101,
+     "size": 18,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペース セキュリティはストリーミングをスループットから",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.574,
+     "size": 12,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "モニタリングからfor と serverless の the で and の モニタリングで",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.429,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "to fast model for every the catalog for",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.267,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "region の team に ワークスペースにplatform は ワークスペースで",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.2673,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "カタログはreview の ストリーミングはダッシュボードと",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.886,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "review for build throughput jobs Tableau governance network",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.4839,
+     "size": 12,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "集計を移行計画を",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.483,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "pipeline",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.2903,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスからクラスターとネットワークとbuild に コンピューティングはプラットフォームからto の",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.761,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "platform workspace",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 0.9302,
+     "size": 9,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "来月までに",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.481,
+     "size": 18,
+     "align": "center",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスに",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.2009,
+     "size": 16
+    }
+   ]
+  }
+ ]
+}

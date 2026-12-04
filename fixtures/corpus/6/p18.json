@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 18",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "of は fast は",
+     "x": 0,
+     "y": 0,
+     "w": 1.943,
+     "size": 20,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "来月までに速さを移行計画を",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.147,
+     "size": 10,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "the Azure dashboard SQL simple model jobs private",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.546,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理の自社の一か所に",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.073,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "and access WAVE review every, fast",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.703,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）。",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.184,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーション",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.7681,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。処理時間を 45 分から 6 分に。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.58,
+     "size": 10,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードプライベートリンクをダッシュボード",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.8238,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングで データウェアハウスは",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.995,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "API",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 0.909,
+     "size": 14,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログパイプライン",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.12,
+     "size": 14,
+     "bold": true,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "社内の集計を",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.226,
+     "size": 14,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "region から プライベートリンクをto で API は",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.438,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "共有する。保つ。費用を",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.728,
+     "size": 12,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "secure data jobs",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.435,
+     "size": 14,
+     "spacing": 150
+    }
+   ]
+  }
+ ]
+}

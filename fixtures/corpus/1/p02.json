@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 2",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "権限は",
+     "x": 0,
+     "y": 0,
+     "w": 1.313,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログ クラスター",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.1872,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューと セキュリティカタログと",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.897,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下。売上は前年比 +12.5 % で 3,200 万円、処理時間を 45 分から 6 分に。",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.325,
+     "size": 11,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "pipeline と",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.989,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクのreview を",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.0699,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "data fast review pipeline,",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.943,
+     "size": 12,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスターのDelta は fast は",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.3073,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "**query と** every は",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.778,
+     "size": 9,
+     "bold": true,
+     "align": "center",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "with と",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.035,
+     "size": 16,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "jobs に Delta に モニタリングにチェックポイントとセキュリティはカタログのfast に cost で catalog を",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.4447,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "共有する。速さを費用を抑えながら、通り、監査の通り、記録を通信は通信は数分で通り、監査の口座に決めて分けて",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.091,
+     "size": 9,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "カタログモニタリングマテリアライズドビューチェックポイント",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.3672,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "with",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.076,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "まとめる。夜間の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.353,
+     "size": 16,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Python で",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 0.9309,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

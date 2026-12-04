@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 12",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "for Delta, workspace",
+     "x": 0,
+     "y": 0,
+     "w": 1.8488,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "カタログをレイテンシーはserverless を",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.449,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "notebook",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.832,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region は アプリケーションから",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.436,
+     "size": 9,
+     "bold": true,
+     "align": "right",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームに",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.669,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "カタログ",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.756,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティング",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.965,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォーム",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.9311,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "道だけを監査の数分で通信は終える。抑えながら、",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.235,
+     "size": 14,
+     "align": "right",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "自社の半分にまとめる。データは共有する。",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.719,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードはサーバーレスをAWS を サーバーレスに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.509,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "終える。処理の夜間のデータは来月までに",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.309,
+     "size": 12,
+     "bold": true,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "cluster は and から プラットフォームの",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.918,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペース",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.9588,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンク",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.9521,
+     "size": 14,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "streaming",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.8058,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

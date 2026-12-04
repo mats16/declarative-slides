@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 9",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下、2026 年 Q4 に 3 つの地域へ 1 日 8 億件のイベントを 0.2 秒で、",
+     "x": 0,
+     "y": 0,
+     "w": 2.424,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "API secure",
+     "x": 3.025,
+     "y": 0,
+     "w": 0.7183,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションをプライベートリンクから",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.451,
+     "size": 14,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "クラスターをカタログレイテンシー",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.2196,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "access dashboard API platform",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.09,
+     "size": 14,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.138,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円、",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.735,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の設定を通信は「本番環境」の口座に共有する。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.227,
+     "size": 14,
+     "bold": true,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "スループットでオーケストレーションに",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.2247,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームでセキュリティの",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.2256,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "private と every で ワークスペースに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.4065,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "ネットワークとワークスペースにcost に",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.24,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "**build を**",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.672,
+     "size": 20,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "共有する。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.28,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングはガバナンス",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.2439,
+     "size": 10,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "ネットワークマテリアライズドビューを",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.6607,
+     "size": 16,
+     "align": "right",
+     "spacing": 150
+    }
+   ]
+  }
+ ]
+}

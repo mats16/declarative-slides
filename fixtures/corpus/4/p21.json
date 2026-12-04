@@ -1,0 +1,165 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 21",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "見直す（2 回目）。共有する。データは来月までに社内の設定を通り、記録を通信は",
+     "x": 0,
+     "y": 0,
+     "w": 1.576,
+     "size": 9,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "**マテリアライズドビューを**",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.742,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードのlatency で ネットワークをfast に",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.549,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "保つ。分けて",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.989,
+     "size": 14,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "workspace",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.0618,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "latency",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.281,
+     "size": 16,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "夜間の速さを自社の残る。社内の通り、",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.187,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "共有する。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.151,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用を集計を通り、監査の設定を保つ。来月までに",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.443,
+     "size": 14,
+     "bold": true,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "権限は夜間の",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 0.969,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用を移行計画を保つ。処理の「本番環境」の部署ごとに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.282,
+     "size": 9,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "latency for with private, lakehouse serverless model, review warehouse simple jobs team governance serverless network Python jobs of to with throughput network lakehouse",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.6707,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "スループットチェックポイントパイプラインと",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.4907,
+     "size": 9,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "governance workspace, query fast private latency serverless",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.3161,
+     "size": 11,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "AWS Delta jobs, team for query, review",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.9865,
+     "size": 10,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "速さを集計を保つ。データは社内の",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.48,
+     "size": 12
+    }
+   ]
+  }
+ ]
+}

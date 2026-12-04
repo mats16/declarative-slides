@@ -1,0 +1,159 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 21",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "マテリアライズドビューから",
+     "x": 0,
+     "y": 0,
+     "w": 2.713,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "simple region jobs cost secure WAVE AWS network workspace workspace catalog fast, throughput warehouse",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.4845,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションをUnity は コンピューティングを",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.795,
+     "size": 12,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "自社の決めて来月までに",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.94,
+     "size": 12,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下 費用は月 ¥480,000（税別）、2026 年 Q4 に 3 つの地域へ、",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.505,
+     "size": 9,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform simple",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.227,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.546,
+     "size": 24,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "半分に利用者の",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.982,
+     "size": 20,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "catalog Azure the lakehouse Delta, throughput team",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.1768,
+     "size": 12,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "region Spark",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.483,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "集計を利用者の速さを夜間の権限は速さを",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.314,
+     "size": 11,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "集計を記録を社内のデータは",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.663,
+     "size": 14,
+     "align": "center",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションをnotebook に パイプラインと",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.35,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースはガバナンスに",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.3025,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "streaming the network, model API",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.3391,
+     "size": 9,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "to Python",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.675,
+     "size": 20,
+     "align": "center",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

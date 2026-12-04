@@ -1,0 +1,86 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 16",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 0,
+     "w": 5.6888,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.989,
+     "y": 0,
+     "w": 5.6854,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 1.1,
+     "w": 5.6819,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.982,
+     "y": 1.1,
+     "w": 5.6784,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 2.2,
+     "w": 5.6749,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.975,
+     "y": 2.2,
+     "w": 5.6715,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 3.3,
+     "w": 5.668,
+     "size": 24,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.968,
+     "y": 3.3,
+     "w": 5.6645,
+     "size": 24,
+     "bold": true
+    }
+   ]
+  }
+ ]
+}

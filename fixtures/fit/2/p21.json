@@ -1,0 +1,113 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 21",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 0,
+     "y": 0,
+     "w": 1.9522,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 2.252,
+     "y": 0,
+     "w": 1.9487,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 4.501,
+     "y": 0,
+     "w": 1.9452,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 6.746,
+     "y": 0,
+     "w": 1.9417,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 8.988,
+     "y": 0,
+     "w": 1.9383,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 0,
+     "y": 1.1,
+     "w": 1.9348,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 2.235,
+     "y": 1.1,
+     "w": 1.9313,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 4.466,
+     "y": 1.1,
+     "w": 1.9278,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 6.694,
+     "y": 1.1,
+     "w": 1.9244,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 2.2,
+     "w": 6.4513,
+     "size": 24,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 3.3,
+     "w": 6.4478,
+     "size": 24,
+     "mono": true
+    }
+   ]
+  }
+ ]
+}

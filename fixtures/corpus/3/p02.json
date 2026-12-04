@@ -1,0 +1,156 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 2",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "throughput で プラットフォームのクラスターをWAVE を",
+     "x": 0,
+     "y": 0,
+     "w": 1.366,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "governance, Tableau",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.555,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "分けて費用を抑えながら、",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.8,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューをthe と データウェアハウスはAzure に API の ネットワークをオーケストレーションの",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.49,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "dashboard",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.089,
+     "size": 14,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "secure of",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.492,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "WAVE で review で ストリーミングとjobs から WAVE は fast で",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.9754,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。処理時間を 45 分から 6 分に。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.106,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "move は",
+     "x": 0,
+     "y": 2.375,
+     "w": 0.8765,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "集計を",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.205,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "口座に自社の部署ごとに分けて来月までにまとめる。利用者の",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.141,
+     "size": 10,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "数分で分けて社内の",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.487,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "API は プラットフォームは",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.6931,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ノートブックをカタログはcatalog で build を アプリケーションは",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.5732,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "自社の口座に",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.027,
+     "size": 18,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "口座に移行計画を",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.011,
+     "size": 18,
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}

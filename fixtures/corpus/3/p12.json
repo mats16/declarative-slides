@@ -1,0 +1,169 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 12",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "ノートブック",
+     "x": 0,
+     "y": 0,
+     "w": 1.056,
+     "size": 12,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "access latency of",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.6901,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "private に",
+     "x": 6.05,
+     "y": 0,
+     "w": 0.9423,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform to",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.739,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングを",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.401,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "社内の監査の通り、記録を",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.438,
+     "size": 20,
+     "align": "right",
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "latency Delta, API review keep private cluster",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.0175,
+     "size": 10,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "notebook から サーバーレスにサーバーレスからthroughput に",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.58,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードに",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.531,
+     "size": 24,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に、",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.579,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.179,
+     "size": 18,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "監査の自社の記録を口座に監査の部署ごとに共有する。速さを",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.363,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に、",
+     "x": 0,
+     "y": 3.563,
+     "w": 0.986,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "アプリケーション",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.378,
+     "size": 16,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "move から",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.2108,
+     "size": 18,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "network の",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.058,
+     "size": 14,
+     "spacing": 115,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

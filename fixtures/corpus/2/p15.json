@@ -1,0 +1,166 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 15",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "to",
+     "x": 0,
+     "y": 0,
+     "w": 1.029,
+     "size": 14,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用を管理する。一か所に",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.13,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "throughput Unity pipeline AWS warehouse cost move and",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.1743,
+     "size": 11,
+     "align": "right",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーのコンピューティング",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.6537,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "パイプラインとlakehouse に",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.6265,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "ストリーミング",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.0758,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Python",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.5,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Tableau の カタログにAWS から",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.155,
+     "size": 9,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "半分にデータは権限は",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.707,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティを カタログ",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.943,
+     "size": 20,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "プラットフォーム",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.768,
+     "size": 11,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "終える。集計を管理する。",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.276,
+     "size": 10,
+     "align": "right",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "fast と サーバーレスと",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.251,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューから",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.2318,
+     "size": 9,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "serverless cost query with",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.9116,
+     "size": 9,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "team catalog",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.2324,
+     "size": 11,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

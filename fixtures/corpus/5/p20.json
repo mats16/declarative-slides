@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 20",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "access Delta AWS cluster access",
+     "x": 0,
+     "y": 0,
+     "w": 1.3403,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "権限は監査の通信は記録を自社の自社の",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.955,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "notebook data jobs workspace workspace cost",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.3443,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントとプラットフォームから",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.055,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントで ストリーミングアプリケーションレイテンシー モニタリング モニタリング レイテンシーセキュリティ",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.8947,
+     "size": 9,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクレイテンシー",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.1516,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "ノートブックモニタリングの",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.413,
+     "size": 14,
+     "bold": true,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "notebook API lakehouse network serverless keep AWS workspace and",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.3163,
+     "size": 11,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "通信は",
+     "x": 0,
+     "y": 2.375,
+     "w": 0.976,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "**pipeline に** streaming の",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.189,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.004,
+     "size": 16,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "workspace",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.258,
+     "size": 18,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.0714,
+     "size": 11,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "and から",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.958,
+     "size": 20,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "集計を通信は口座に分けて",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.898,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "build pipeline",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.2178,
+     "size": 10,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

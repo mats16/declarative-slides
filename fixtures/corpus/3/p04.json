@@ -1,0 +1,173 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 4",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "streaming query move simple",
+     "x": 0,
+     "y": 0,
+     "w": 1.543,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "data dashboard the move",
+     "x": 3.025,
+     "y": 0,
+     "w": 0.9441,
+     "size": 11,
+     "align": "center",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "every fast fast catalog",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.248,
+     "size": 11,
+     "align": "right",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.3706,
+     "size": 14,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスター",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.768,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーサーバーレスからサーバーレス",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.3167,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "共有する。",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.491,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "move",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 0.967,
+     "size": 20,
+     "align": "center",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "一か所に一か所に管理する。自社の速さを",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.178,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイント",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 0.9246,
+     "size": 11,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "スループットコンピューティング",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.7299,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "catalog",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.372,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "抑えながら、夜間のまとめる。集計を",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.916,
+     "size": 11,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "region を",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.0295,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通信は抑えながら、「本番環境」の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.304,
+     "size": 11,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "dashboard, cluster with Tableau catalog notebook latency for",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.1349,
+     "size": 11,
+     "align": "right",
+     "mono": true
+    }
+   ]
+  }
+ ]
+}

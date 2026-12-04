@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 17",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "ストリーミングとダッシュボードはAPI から build を",
+     "x": 0,
+     "y": 0,
+     "w": 2.075,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "部署ごとに部署ごとに保つ。",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.092,
+     "size": 12,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "見直す（2 回目）。",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.486,
+     "size": 16,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "数分で記録を",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.233,
+     "size": 12,
+     "bold": true,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "of Spark cluster, Delta Python, access and the SQL team SQL",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.596,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームに",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.7517,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "of workspace, the warehouse review latency warehouse region Python query cluster",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.754,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "共有する。一か所にデータは部署ごとに集計を移行計画を",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.349,
+     "size": 9,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "**every と** Tableau は クラスターで**build を**",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.391,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "パイプラインを",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.5028,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "AWS と",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.227,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "口座に夜間の監査の",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.031,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "通り、道だけを",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.51,
+     "size": 24,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.169,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "cost を サーバーレスからSQL を モニタリングでサーバーレスでダッシュボードはdashboard から",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.459,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "jobs every",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.292,
+     "size": 20,
+     "align": "center",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

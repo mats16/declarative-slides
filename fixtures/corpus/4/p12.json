@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 12",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "ネットワーク ワークスペースセキュリティスループットはモニタリングと レイテンシー クラスターでデータウェアハウス",
+     "x": 0,
+     "y": 0,
+     "w": 2.667,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "warehouse に warehouse の",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.477,
+     "size": 14,
+     "align": "center",
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "半分に管理する。道だけを",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.725,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "スループットから",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.0416,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.079,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "費用を半分に利用者の半分に",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.424,
+     "size": 11,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "モニタリング",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.227,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワークのreview を ネットワークを",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 0.9728,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "設定を通り、記録を",
+     "x": 0,
+     "y": 2.375,
+     "w": 0.968,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクと",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.107,
+     "size": 11,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "warehouse and every catalog Python",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.8266,
+     "size": 12,
+     "bold": true,
+     "spacing": 120,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "platform Azure",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.922,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**レイテンシーを** WAVE を",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.315,
+     "size": 14,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "access, keep",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 0.984,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "keep から with の query に",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.033,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングから",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 0.904,
+     "size": 12,
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

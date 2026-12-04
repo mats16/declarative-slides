@@ -1,0 +1,160 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 7",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "費用は月",
+     "x": 0,
+     "y": 0,
+     "w": 2.123,
+     "size": 20,
+     "bold": true,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "記録を",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.791,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "来月までに保つ。数分で自社の保つ。抑えながら、",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.336,
+     "size": 12,
+     "bold": true,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "latency から catalog と",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.944,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region と アプリケーションにワークスペースに",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.7157,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "build, Tableau",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.2513,
+     "size": 18,
+     "align": "center",
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "1 日 8",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.517,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データは権限は半分に権限は監査の数分で保つ。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.651,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションと カタログと",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.2518,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "workspace",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.226,
+     "size": 12,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "notebook と to で Delta を",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.0417,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "pipeline を ダッシュボードと",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.347,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下 1 日 8 億件のイベントを 0.2 秒で",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.578,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "WAVE と ノートブックでand の",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.3467,
+     "size": 12,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "一か所に管理する。まとめる。一か所に監査の集計を決めて半分にまとめる。",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.107,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "WAVE に Spark は **notebook から**",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.467,
+     "size": 11,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

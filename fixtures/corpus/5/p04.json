@@ -1,0 +1,165 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 4",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "レイテンシーはnotebook で",
+     "x": 0,
+     "y": 0,
+     "w": 1.29,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "platform notebook review network Tableau API pipeline",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.896,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングとワークスペース",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.92,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングからレイテンシーと**サーバーレスに** serverless から fast と and と アプリケーションの**with と** throughput から cost で",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.743,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "モニタリング",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.319,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "サーバーレス プラットフォーム",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.746,
+     "size": 14,
+     "bold": true,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "カタログとパイプラインはサーバーレスは",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.627,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "パイプラインコンピューティング ダッシュボード ガバナンス クラスター",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.4856,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "keep cluster governance",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.8655,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "カタログからwarehouse を",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.136,
+     "size": 11,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.308,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "保つ。夜間の",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.357,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "workspace と secure から ネットワークでダッシュボードは",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.791,
+     "size": 11,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "team WAVE AWS cluster access keep",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.936,
+     "size": 11,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.054,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスに",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.698,
+     "size": 20,
+     "align": "right",
+     "spacing": 115,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

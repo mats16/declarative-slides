@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 13",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "network Azure Spark latency every secure cost notebook move catalog",
+     "x": 0,
+     "y": 0,
+     "w": 2.752,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "口座に終える。処理の",
+     "x": 3.025,
+     "y": 0,
+     "w": 0.996,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "共有する。記録を管理する。利用者の夜間の設定を数分でまとめる。費用を一か所に分けて",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.675,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "API",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.916,
+     "size": 16,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "pipeline Python throughput",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.969,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースからネットワーク",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.0609,
+     "size": 10,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "セキュリティを",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.531,
+     "size": 14,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームと",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.202,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "SQL governance Spark, throughput access",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.2263,
+     "size": 14,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "streaming の AWS は platform に to は カタログでsecure は cost の",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.819,
+     "size": 11,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.021,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "保つ。",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.153,
+     "size": 24,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスのダッシュボードと ノートブック チェックポイント レイテンシー",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.546,
+     "size": 10,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Python と プライベートリンクから",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.188,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "ノートブックをlatency で ガバナンスをprivate で",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.0636,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）。",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.108,
+     "size": 16,
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

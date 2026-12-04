@@ -1,0 +1,166 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 19",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "network から ガバナンスから",
+     "x": 0,
+     "y": 0,
+     "w": 1.4082,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**チェックポイントから**",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.441,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.008,
+     "size": 18,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "secure,",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.0712,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "latency",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.66,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングの",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.448,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "Tableau",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 0.957,
+     "size": 14,
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューに",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.3009,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "共有する。「本番環境」の",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.284,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングをプラットフォームの",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.4834,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "the query with, Spark",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.2118,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "費用は月",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.576,
+     "size": 16,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "build warehouse secure Python jobs",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.212,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "口座に費用を夜間の処理の",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.614,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "model, network warehouse streaming",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.86,
+     "size": 9,
+     "align": "right",
+     "spacing": 120,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.111,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

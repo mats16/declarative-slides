@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 5",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "review pipeline, streaming pipeline WAVE catalog Tableau",
+     "x": 0,
+     "y": 0,
+     "w": 1.844,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "workspace warehouse API",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.4421,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングにサーバーレスで",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.356,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "team から",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.2845,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングでwith の",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.9844,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "cost で コンピューティングと",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.305,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "AWS keep Azure cost the workspace",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.0696,
+     "size": 9,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "Unity から catalog は",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.715,
+     "size": 20,
+     "bold": true,
+     "align": "right",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "クラスター コンピューティング",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.6654,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "口座に決めて",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.247,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "notebook は review に Delta で lakehouse に team から every から",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.991,
+     "size": 10,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.327,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "パイプラインをplatform は",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.128,
+     "size": 11,
+     "align": "center",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform latency to notebook simple cost of",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.5723,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "処理時間を",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.061,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "ノートブックをネットワークから",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.692,
+     "size": 18,
+     "bold": true,
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}

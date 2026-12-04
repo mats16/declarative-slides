@@ -1,0 +1,159 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 19",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "プライベートリンク",
+     "x": 0,
+     "y": 0,
+     "w": 1.3039,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティング",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.2533,
+     "size": 18,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "データは",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.462,
+     "size": 20,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングに",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.1677,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform は クラスターとcluster の",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.2462,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "道だけを数分で監査の来月までに来月までに",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.9,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーでprivate の pipeline と",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.2277,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.2233,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーはチェックポイントの",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.155,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーにアプリケーション",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 0.956,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.0944,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "simple で",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.562,
+     "size": 24,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "スループットオーケストレーションモニタリングデータウェアハウスカタログレイテンシーセキュリティカタログ ストリーミング",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.321,
+     "size": 10,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "the API secure",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.1,
+     "size": 16,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "抑えながら、一か所に",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.972,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "secure region cluster AWS",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.04,
+     "size": 12
+    }
+   ]
+  }
+ ]
+}

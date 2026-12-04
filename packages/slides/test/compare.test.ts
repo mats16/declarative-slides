@@ -2,7 +2,7 @@
 // 期待値（fixtures/compare/expected.json）は見本・ページ・大きさごとの違う画素の割合の上限と、形の差。描画を直して差が減ったら
 // OD_UPDATE_COMPARE=1 bun test packages/slides/test/compare.test.ts で数を書き直す（notes は残る）。
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { main } from "../src/cli.ts";
@@ -333,6 +333,31 @@ describe.skipIf(!fonts.length)("全見本を保存した Google の画像と比�
   }
 });
 
+// 行の切れ目を Google の画像と比べる見本。corpus は合わせ込みに使わない控え（packages/slides/tools/gen_corpus.ts）、
+// fit は行に収める余裕を決めた見本（gen_fit.ts）。行の差の一覧が変わらないことを見る。
+// engine を直して差が消えたら OD_UPDATE_COMPARE=1 で一覧を書き直す（docs/compare.md の「差分テストの見本」）
+for (const set of ["corpus", "fit"]) {
+  const file = join(ROOT, "fixtures/compare", set, "expected.json");
+  describe.skipIf(!fonts.length)(`${set} の見本を保存した Google の画像と行で比べる`, () => {
+    const want: Record<string, string[]> = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+    const decks = readdirSync(join(ROOT, "fixtures/compare", set)).filter((d) => /^\d+$/.test(d)).sort((a, b) => Number(a) - Number(b));
+    test("一覧と保存した画像のデッキが同じ", () => { if (!UPDATE) expect(Object.keys(want).sort()).toEqual([...decks].sort()); });
+    for (const deck of decks) {
+      test(`${deck}: 行の差と測れない枠が一覧と同じ`, async () => {
+        const l = await loadDeck(join(ROOT, "fixtures", set, deck, "deck.json"), { copyright: "© Example", company: "Example", assetsDirs: [] });
+        const got = await compare(presentationOf(l) as Presentation, readReference(join(ROOT, "fixtures/compare", set, deck, "large")), { fonts, text: true });
+        // moved は字の位置の 0.5 pt を超える差で数が多く、行の切れ目とは別に詰めるので一覧に入れない。同じ文字の枠が並ぶので枠の番号も書く
+        const lines = got.flatMap((r) => [
+          ...r.text!.findings.filter((f) => f.kind !== "moved").map((f) => `p${r.page} #${f.frame} ${f.kind}「${f.text}」`),
+          ...r.text!.unmeasured.map((u) => `p${r.page} #${u.frame} 測れない「${u.text}」`),
+        ]);
+        if (UPDATE) { want[deck] = lines; writeFileSync(file, `${JSON.stringify(want, null, 1)}\n`); }
+        expect(lines).toEqual(want[deck]!);
+      }, 300_000);
+    }
+  });
+}
+
 const CHROME = process.env.OD_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 describe.skipIf(!existsSync(CHROME))("書体に依存しないブラウザーの画素", () => {
   test("半分だけ黒いページを同じ大きさ・画素で撮る", async () => {
@@ -593,7 +618,7 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
     let w = 300;
     while (lines(at(w)).length < 3) w -= 5;
     const r = await measure([at(300)], [at(w)]);
-    expect(r.findings).toEqual([{ cause: "engine", kind: "wrap", text: r.findings[0]!.text, what: expect.stringMatching(/^Google 3 行、手元 2 行（墨の量 (0\.9\d|1\.0\d) 倍）$/) }]);
+    expect(r.findings).toEqual([{ cause: "engine", kind: "wrap", frame: 1, text: r.findings[0]!.text, what: expect.stringMatching(/^Google 3 行、手元 2 行（墨の量 (0\.9\d|1\.0\d) 倍）$/) }]);
   });
 
   test("行の数は同じで 1 語が次の行に移った写しは wrap?", async () => {

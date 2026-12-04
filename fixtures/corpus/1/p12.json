@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 12",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "serverless jobs, Unity build query query model build WAVE keep fast streaming data cost build query simple governance Python access",
+     "x": 0,
+     "y": 0,
+     "w": 2.744,
+     "size": 11,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "チェックポイント",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.861,
+     "size": 14,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションで",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.105,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクの",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.1644,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "fast of simple region to cluster move with SQL keep catalog build API of Spark, move lakehouse workspace",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.648,
+     "size": 10,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "保つ。一か所に抑えながら、道だけを数分でまとめる。速さを自社の処理のまとめる。自社の",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.621,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスデータウェアハウスセキュリティ クラスターは アプリケーションは",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.6506,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "pipeline の コンピューティングにSQL の SQL から",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.976,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "来月までに",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.712,
+     "size": 14,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.709,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "model は Azure と every は",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.536,
+     "size": 14,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "**region は** model に **platform は** **ストリーミングの** パイプラインでUnity と",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.444,
+     "size": 9,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。費用は月 ¥480,000（税別）。",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.964,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "道だけを自社の移行計画を速さを",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.978,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "model private Azure review workspace API, cluster platform pipeline, pipeline",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.4534,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングにnetwork から",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.328,
+     "size": 10,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

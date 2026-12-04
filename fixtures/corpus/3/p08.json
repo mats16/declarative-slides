@@ -1,0 +1,169 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 8",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "ガバナンスとto と プライベートリンクとストリーミングにof から review の ガバナンスにand と",
+     "x": 0,
+     "y": 0,
+     "w": 2.562,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "一か所に",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.198,
+     "size": 14,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "パイプラインと",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.381,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューレイテンシー アプリケーション",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.669,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "fast と dashboard の スループットで",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.066,
+     "size": 9,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "パイプラインにnetwork と パイプラインと",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.9908,
+     "size": 12,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "社内の自社の分けて道だけを設定を",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.472,
+     "size": 10,
+     "bold": true,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワーク ガバナンス",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.6953,
+     "size": 11,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "権限は社内の共有する。一か所に",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.773,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングとコンピューティングと",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.6576,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスで**the と** keep で",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.282,
+     "size": 12,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "クラスターは",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.535,
+     "size": 18,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "for build, API lakehouse for governance",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.1955,
+     "size": 11,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "the を workspace から dashboard から ダッシュボードにSQL に",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.4251,
+     "size": 10,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円。1 日 8 億件のイベントを 0.2 秒で",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.36,
+     "size": 14,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "口座に道だけを残る。半分に道だけを保つ。",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.998,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,163 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 9",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "cost は ストリーミングはカタログはevery の サーバーレスと",
+     "x": 0,
+     "y": 0,
+     "w": 2.0074,
+     "size": 12,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "Python to notebook",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.679,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードでクラスターで",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.271,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region Python, private,",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.435,
+     "size": 9,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "通信は終える。「本番環境」の",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.239,
+     "size": 20,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "WAVE に ダッシュボードにオーケストレーションに",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 0.999,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "決めて設定を数分で来月までに",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.618,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "dashboard に network で simple に simple と",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.7395,
+     "size": 11,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "private throughput",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.0008,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "SQL",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.176,
+     "size": 14,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーション",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.7452,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "夜間の",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 0.907,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングのワークスペース",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.078,
+     "size": 12,
+     "align": "right",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.616,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーション",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.3193,
+     "size": 18,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.296,
+     "size": 16,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

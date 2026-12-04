@@ -1,0 +1,171 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 8",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Unity move Python query",
+     "x": 0,
+     "y": 0,
+     "w": 1.9647,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の夜間の設定を監査の移行計画を道だけを社内の",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.398,
+     "size": 11,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ノートブックサーバーレスからコンピューティング",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.6439,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "終える。監査の",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.041,
+     "size": 12,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "監査のデータは抑えながら、",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.243,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "keep の データウェアハウスをコンピューティングから",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.4582,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "カタログにquery で ネットワークに",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.2426,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "fast, warehouse, jobs and Azure platform cost latency review query the",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.392,
+     "size": 11,
+     "align": "right",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "lakehouse workspace private",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.583,
+     "size": 16,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "Delta catalog team Python jobs and",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.6614,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "model で model で",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.483,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションは",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.07,
+     "size": 11,
+     "bold": true,
+     "align": "center",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "cost",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.222,
+     "size": 24,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.394,
+     "size": 11,
+     "bold": true,
+     "align": "right",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "access の アプリケーションから",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.9765,
+     "size": 12,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "the は コンピューティングと",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.2849,
+     "size": 11,
+     "align": "right",
+     "spacing": 120,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

@@ -9,6 +9,8 @@ Create office documents declaratively (slides and docs). It compiles declarative
 - `packages/docs` (`d2docs`, private): `doc.md` → Google Docs (`md.ts`, `doc.ts`, `write.ts`, `google.ts`), checks of the built document (`check.ts`, `lint.ts`), `cli.ts` (`dslides` hands a `doc.md` with `apiVersion: docs/v1` in its front matter to it). Python parity: `fixtures/docs/` (`python3 tools/export_docs.py <ai-desktools checkout>`). See packages/docs/README.md.
 - `fixtures/python/`: golden output from the Python implementation. Spec (resolved form, errors, schema), text and masters tests still compare against it by value.
 - `fixtures/slides/`: expected Deck output (requests, `local.json`, meta, specimen pages, page hashes). Deck output no longer follows Python since boxes became a background plus a text frame in a group (docs/slides-text-shape-grouping.md).
+- `fixtures/corpus/`: generated specimens for differential testing of line breaks against Google (`packages/slides/tools/gen_corpus.ts`; Google images in `fixtures/compare/corpus/`). A holdout: never use it to choose values (docs/compare.md).
+- `fixtures/fit/`: specimens that measured how far Google lets a line overflow before wrapping (`packages/slides/tools/gen_fit.ts`; Google images in `fixtures/compare/fit/`). Use these to choose line-break values (docs/rendering.md).
 - Remaining work and its order is tracked in issue #12. One issue per PR.
 
 ## Commands

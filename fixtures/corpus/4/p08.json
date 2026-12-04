@@ -1,0 +1,165 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 8",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "fast team",
+     "x": 0,
+     "y": 0,
+     "w": 0.8857,
+     "size": 12,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "記録を通り、管理する。",
+     "x": 3.025,
+     "y": 0,
+     "w": 0.937,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーション レイテンシーの ダッシュボード カタログ ダッシュボード",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.456,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.224,
+     "size": 24,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "ネットワーク マテリアライズドビューを",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.687,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "region に **throughput を**",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.543,
+     "size": 12,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "API WAVE pipeline",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.417,
+     "size": 12,
+     "align": "right",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ノートブックの",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.2182,
+     "size": 11,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "AWS を コンピューティングをworkspace の",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.505,
+     "size": 10,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントはマテリアライズドビューから",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.2053,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "パイプラインと",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.035,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "secure",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.146,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "一か所に集計をデータは",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.586,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "simple API",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.27,
+     "size": 18,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "simple, every, dashboard of serverless SQL governance cost dashboard, Unity Tableau, AWS every warehouse",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.404,
+     "size": 10,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.443,
+     "size": 12,
+     "align": "center",
+     "spacing": 115,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

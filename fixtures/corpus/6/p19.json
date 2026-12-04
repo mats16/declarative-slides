@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 19",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "セキュリティにwith の",
+     "x": 0,
+     "y": 0,
+     "w": 1.975,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse team private",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.3981,
+     "size": 16,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームを",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.924,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "見直す（2",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.9,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワークのストリーミングの",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.634,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通り、数分で通り、半分に終える。",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.159,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "道だけを利用者の来月までにまとめる。データは",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.272,
+     "size": 14,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントを",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.418,
+     "size": 14,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスは",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.109,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "夜間の費用を終える。「本番環境」の",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.469,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.3339,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "private の to から ネットワークと",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.237,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "team Tableau the to pipeline warehouse lakehouse lakehouse lakehouse governance",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.756,
+     "size": 11,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションと",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.608,
+     "size": 18,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.689,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "move the platform team",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.9104,
+     "size": 16
+    }
+   ]
+  }
+ ]
+}

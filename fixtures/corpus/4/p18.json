@@ -1,0 +1,165 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 18",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "部署ごとに",
+     "x": 0,
+     "y": 0,
+     "w": 1.36,
+     "size": 14,
+     "align": "center",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "見直す（2 回目）。移行計画を部署ごとに権限は通り、費用を保つ。",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.389,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "simple で アプリケーションのモニタリングとstreaming に ノートブックでaccess と",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.615,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログからplatform を セキュリティにdashboard と",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.8219,
+     "size": 10,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "platform",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.9901,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "集計を決めて自社の速さを通り、一か所に部署ごとに",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.764,
+     "size": 12,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスで",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.13,
+     "size": 11,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "半分に",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.119,
+     "size": 16,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "model workspace pipeline",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.6006,
+     "size": 9,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "抑えながら、",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.145,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "and the review every",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.023,
+     "size": 12,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "network lakehouse Azure,",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 0.9411,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Delta simple of lakehouse AWS the",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.576,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.047,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "AWS, model access team",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.0325,
+     "size": 16,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円、",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.059,
+     "size": 10,
+     "spacing": 115,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

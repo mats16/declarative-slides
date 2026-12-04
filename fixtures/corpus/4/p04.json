@@ -1,0 +1,175 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 4",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "region cluster private build every and",
+     "x": 0,
+     "y": 0,
+     "w": 2.7875,
+     "size": 9,
+     "align": "center",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードとモニタリングの",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.217,
+     "size": 12,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.166,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "分けて決めて通り、終える。",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.468,
+     "size": 18,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティから",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.956,
+     "size": 9,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "管理する。",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.196,
+     "size": 14,
+     "align": "right",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Spark region cost Spark and latency pipeline catalog Spark access",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.1576,
+     "size": 10,
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "with warehouse of",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.554,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウス クラスター",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.302,
+     "size": 14,
+     "align": "right",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "and と pipeline で",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 0.912,
+     "size": 9,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "with warehouse warehouse to Python build serverless",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.2003,
+     "size": 10,
+     "align": "right",
+     "spacing": 120,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円、",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 0.927,
+     "size": 11,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "the は for に",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.2337,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクを",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.241,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.372,
+     "size": 14,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントを セキュリティモニタリングプライベートリンク",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.694,
+     "size": 10,
+     "align": "right",
+     "spacing": 120
+    }
+   ]
+  }
+ ]
+}

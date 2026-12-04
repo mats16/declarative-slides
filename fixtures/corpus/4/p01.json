@@ -1,0 +1,165 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 1",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で。",
+     "x": 0,
+     "y": 0,
+     "w": 1.316,
+     "size": 11,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "model に data に",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.6033,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "自社の処理の管理する。利用者の終える。保つ。移行計画を共有する。権限は残る。管理する。社内の一か所に記録を",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.07,
+     "size": 9,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "Azure の",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.477,
+     "size": 16,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。応答は 99.9 % の月で 120 ms 以下 費用は月 ¥480,000（税別）。",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.083,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードはsecure から model の",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.589,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "権限は決めて終える。",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.304,
+     "size": 14,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "build と ストリーミングは",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.3318,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "of WAVE region WAVE governance for",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.423,
+     "size": 14,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "クラスターにアプリケーションは",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.242,
+     "size": 18,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "社内の見直す（2 回目）。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.374,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "社内の夜間の「本番環境」の保つ。監査の見直す（2 回目）。社内の速さを決めて処理の",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.699,
+     "size": 9,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "fast の",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.923,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "latency cluster, review",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.51,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "build は データウェアハウスの",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.342,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "cluster, SQL with cost of Unity notebook catalog review Azure cluster streaming",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.728,
+     "size": 14
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 5",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "of with region cost data, Delta Delta jobs access",
+     "x": 0,
+     "y": 0,
+     "w": 2.258,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーでガバナンスにストリーミングはガバナンスでネットワークはevery を",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.769,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "to と オーケストレーションに",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.33,
+     "size": 11,
+     "bold": true,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ、",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.27,
+     "size": 12,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "workspace に",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.7102,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "keep は ノートブックにモニタリングで",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.3656,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "通信は「本番環境」の分けて",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.48,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "数分で数分で抑えながら、自社の残る。権限は管理する。口座に集計を部署ごとにデータは移行計画を終える。社内の通り、権限は",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.552,
+     "size": 10,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "ノートブックはprivate で **every と**",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.146,
+     "size": 12,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "dashboard",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.932,
+     "size": 18,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "latency API the governance model notebook",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.6653,
+     "size": 9,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスのストリーミングからstreaming を",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.13,
+     "size": 9,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "抑えながら、保つ。自社の部署ごとに",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.757,
+     "size": 18,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "残る。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 0.934,
+     "size": 16,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースから",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.534,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "保つ。記録を処理の見直す（2 回目）。見直す（2 回目）。まとめる。移行計画を監査の残る。保つ。半分に",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.432,
+     "size": 10
+    }
+   ]
+  }
+ ]
+}

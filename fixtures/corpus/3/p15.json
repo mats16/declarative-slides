@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 15",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "ガバナンス オーケストレーションデータウェアハウス",
+     "x": 0,
+     "y": 0,
+     "w": 1.661,
+     "size": 11,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードから",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.947,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "governance workspace Unity to API query platform",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.1795,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンク ガバナンスに クラスター レイテンシー オーケストレーションで プラットフォームセキュリティは",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.774,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "道だけを社内の自社の費用を道だけを「本番環境」の集計を数分で記録をデータは終える。数分で",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.374,
+     "size": 10,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスのDelta から",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.118,
+     "size": 10,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.396,
+     "size": 18,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 %",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.531,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "WAVE と ダッシュボードはUnity に",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.838,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "監査の半分に",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.591,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通信は一か所に監査の処理の設定を",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.761,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "jobs から private から secure で to は カタログのSQL に",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.747,
+     "size": 9,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワークの**streaming に** **warehouse の** lakehouse に build を **ネットワークから**",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.77,
+     "size": 11,
+     "bold": true,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "Azure を",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.1367,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティは",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.5363,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.193,
+     "size": 24
+    }
+   ]
+  }
+ ]
+}
