@@ -7,6 +7,13 @@ import { join, relative } from "node:path";
 const ROOT = join(import.meta.dir, "../../..");
 
 for (const tool of ["gen_corpus.ts", "gen_fit.ts"]) {
+  test(`${tool} は出力先の省略と空文字を引数の検証で止める`, () => {
+    for (const args of [[], ["--out", ""]]) {
+      const result = spawnSync(process.execPath, [join(ROOT, "packages/slides/tools", tool), ...args], { cwd: ROOT, encoding: "utf8" });
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain("--out で空の出力先を指定する");
+    }
+  });
   test(`${tool} は既存のファイルとフォルダとリンクを消さずに止まる`, () => {
     const dir = mkdtempSync(join(tmpdir(), "od-specimen-")), out = join(dir, "out");
     try {

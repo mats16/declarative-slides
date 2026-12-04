@@ -1,6 +1,6 @@
 // 手元の行と Google の行を比べる差分テストの見本を作る（docs/compare.md の「差分テストの見本」）。
 // 合わせ込みに使っていない文字の枠で、engine の折り返しが Google と同じかを確かめるためのもの。
-// usage: bun packages/slides/tools/gen_corpus.ts [--seed 1] [--pages 21] [--out fixtures/corpus/1]
+// usage: bun packages/slides/tools/gen_corpus.ts --out <空の出力先> [--seed 1] [--pages 21]
 //   --out に deck.json・pNN.json と、枠ごとの条件（frames.json）を書く。63 ページを 1 つのデッキにすると Google で組めなかった（docs/compare.md）
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,7 +15,8 @@ import { specMd } from "../src/spec/md.ts";
 
 type Obj = Record<string, any>;
 const ROOT = join(import.meta.dir, "../../..");
-const { values } = parseArgs({ options: { seed: { type: "string", default: "1" }, pages: { type: "string", default: "21" }, out: { type: "string", default: "fixtures/corpus/1" } } });
+const { values } = parseArgs({ options: { seed: { type: "string", default: "1" }, pages: { type: "string", default: "21" }, out: { type: "string" } } });
+if (!values.out) throw new OdError("--out で空の出力先を指定する");
 const OUT = join(ROOT, values.out!), PAGES = Number(values.pages), SEED = Number(values.seed);
 mkdirSync(OUT, { recursive: true });
 if (readdirSync(OUT).length) throw new OdError(`出力先は空のフォルダを指定する: ${OUT}`);
