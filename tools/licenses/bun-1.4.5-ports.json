@@ -1,0 +1,695 @@
+[
+  {
+    "reference": "https://github.com/A11yance/aria-query",
+    "repo": "A11yance/aria-query",
+    "commit": "c151dafa6ab17143479e5aeaa0826a3d657cc5be"
+  },
+  {
+    "reference": "https://github.com/JoshuaKGoldberg/ts-api-utils",
+    "repo": "JoshuaKGoldberg/ts-api-utils",
+    "commit": "0bf77242f323a9f42cd17beac98da63ccdb4d1a7"
+  },
+  {
+    "reference": "https://github.com/acornjs/acorn",
+    "repo": "acornjs/acorn",
+    "commit": "e4516ce0f49aea06b98ae1a551644119958ed4e1"
+  },
+  {
+    "reference": "https://github.com/ajv-validator/ajv",
+    "repo": "ajv-validator/ajv",
+    "commit": "f177fe323420ccb23e1a79445fd470cbf80aee7c"
+  },
+  {
+    "reference": "https://github.com/aklomp/base64/blob/master/LICENSE",
+    "repo": "aklomp/base64",
+    "commit": "5d5074cb856b9a53fe64f04ddf47812a85f4fb5a"
+  },
+  {
+    "reference": "https://github.com/angular/angular",
+    "repo": "angular/angular",
+    "commit": "250ca0795363827975a2610854f1273ed768c5ca"
+  },
+  {
+    "reference": "https://github.com/babel/babel",
+    "repo": "babel/babel",
+    "commit": "24f41d12f2df9929c27c33a2c633f4d02cfa9e3b"
+  },
+  {
+    "reference": "https://github.com/biomejs/biome",
+    "repo": "biomejs/biome",
+    "commit": "73125bdb0326e211b796f1bf893e844609dc6b70"
+  },
+  {
+    "reference": "https://github.com/c-ares/c-ares",
+    "repo": "c-ares/c-ares",
+    "commit": "0b88066f79ac9745d6819899f1794df91b73c873"
+  },
+  {
+    "reference": "https://github.com/cloudflare/lol-html/tree/master/c-api",
+    "repo": "cloudflare/lol-html",
+    "commit": "688644c3a38bf3a75ee0414860918c861938a363"
+  },
+  {
+    "reference": "https://github.com/cvazac/eslint-plugin-react-perf",
+    "repo": "cvazac/eslint-plugin-react-perf",
+    "commit": "811b182f60294377dbb8c7d671d15052e5b2b177"
+  },
+  {
+    "reference": "https://github.com/dryoma/postcss-media-query-parser",
+    "repo": "dryoma/postcss-media-query-parser",
+    "commit": "640b0a662b8e918561b69ab79f7723327b3bbcbb"
+  },
+  {
+    "reference": "https://github.com/ebiggers/libdeflate",
+    "repo": "ebiggers/libdeflate",
+    "commit": "92e6a0db9fa848d742f9eb286c92afc60f2c3dda"
+  },
+  {
+    "reference": "https://github.com/eslint-community/eslint-plugin-es-x",
+    "repo": "eslint-community/eslint-plugin-es-x",
+    "commit": "95718b914cd090bdd195aa87bd0cbfb0d360d09d"
+  },
+  {
+    "reference": "https://github.com/eslint-community/eslint-plugin-n",
+    "repo": "eslint-community/eslint-plugin-n",
+    "commit": "6e1353be12a49ca570b750eb7386215d881ee6a3"
+  },
+  {
+    "reference": "https://github.com/eslint-community/eslint-plugin-promise",
+    "repo": "eslint-community/eslint-plugin-promise",
+    "commit": "51c6308694dacaf338c42c4a3e5031583416b877"
+  },
+  {
+    "reference": "https://github.com/eslint-community/eslint-utils",
+    "repo": "eslint-community/eslint-utils",
+    "commit": "3d8d9476c382318bf1a620fc1f6a1ac14dabaaf4"
+  },
+  {
+    "reference": "https://github.com/eslint-community/regexpp",
+    "repo": "eslint-community/regexpp",
+    "commit": "1eb755f7e4327cefb0b78c95be346b9c4b9dc5ff"
+  },
+  {
+    "reference": "https://github.com/eslint/eslint",
+    "repo": "eslint/eslint",
+    "commit": "48207902fccd37450823b8fd07736d84449ec8e7"
+  },
+  {
+    "reference": "https://github.com/eslint/eslintrc",
+    "repo": "eslint/eslintrc",
+    "commit": "89f721f5393bbe085a0adf86d0bc4c7e5a225fce"
+  },
+  {
+    "reference": "https://github.com/eslint/js/tree/main/packages/espree",
+    "repo": "eslint/js",
+    "commit": "a62e81cc00c1ae5ce9593178d50fb755ab0fded2"
+  },
+  {
+    "reference": "https://github.com/eslint/rewrite",
+    "repo": "eslint/rewrite",
+    "commit": "58e24e33b4e4a719e27c5cc8d8575429050f82fc"
+  },
+  {
+    "reference": "https://github.com/estools/esquery",
+    "repo": "estools/esquery",
+    "commit": "444da2c9b1f973555102b0e3a2c62f5d607dc6fe"
+  },
+  {
+    "reference": "https://github.com/evanw/esbuild",
+    "repo": "evanw/esbuild",
+    "commit": "f6058f8364fe7ab91ca57a83e02577ed74c9cae4"
+  },
+  {
+    "reference": "https://github.com/facebook/react/tree/main/packages/eslint-plugin-react-hooks",
+    "repo": "facebook/react",
+    "commit": "63d9c806be677e9c2394696ca4a91f52e01eec6d"
+  },
+  {
+    "reference": "https://github.com/facebook/zstd",
+    "repo": "facebook/zstd",
+    "commit": "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
+  },
+  {
+    "reference": "https://github.com/fisker/editorconfig-core-js-without-wasm",
+    "repo": "fisker/editorconfig-core-js-without-wasm",
+    "commit": "4808f7b4371a87c473a995b0b6daf3be156a28fc"
+  },
+  {
+    "reference": "https://github.com/fisker/git-hooks-list",
+    "repo": "fisker/git-hooks-list",
+    "commit": "79ffa6ce10ef9b5b1c7f898de19cedffd36b7e93"
+  },
+  {
+    "reference": "https://github.com/gkz/levn",
+    "repo": "gkz/levn",
+    "commit": "bfe5bbd351804304d12adc0de70e512b5f7709f3"
+  },
+  {
+    "reference": "https://github.com/gkz/optionator",
+    "repo": "gkz/optionator",
+    "commit": "4babe25432de186943d78f8f69875d1255802f72"
+  },
+  {
+    "reference": "https://github.com/glimmerjs/glimmer-vm",
+    "repo": "glimmerjs/glimmer-vm",
+    "commit": "3c206686cea0c2dafad98eb4c3a8dc65cc572318"
+  },
+  {
+    "reference": "https://github.com/google/brotli",
+    "repo": "google/brotli",
+    "commit": "db24a98aed38a16de78cc05ca15cdd8dc2a0d92d"
+  },
+  {
+    "reference": "https://github.com/google/diff-match-patch",
+    "repo": "google/diff-match-patch",
+    "commit": "62f2e689f498f9c92dbc588c58750addec9b1654"
+  },
+  {
+    "reference": "https://github.com/google/highway",
+    "repo": "google/highway",
+    "commit": "2607d3b5b0113992fe84d3848859eae13b3b52c1"
+  },
+  {
+    "reference": "https://github.com/graphql/graphql-js",
+    "repo": "graphql/graphql-js",
+    "commit": "52f67c02ffb6aeb72a0e67f4be150665aa229f43"
+  },
+  {
+    "reference": "https://github.com/gulpjs/glob-parent",
+    "repo": "gulpjs/glob-parent",
+    "commit": "14213ad96719c9035b94613709dea4f1687933a4"
+  },
+  {
+    "reference": "https://github.com/h2o/picohttpparser",
+    "repo": "h2o/picohttpparser",
+    "commit": "f4d94b48b31e0abae029ebeafcfd9ca0680ede58"
+  },
+  {
+    "reference": "https://github.com/handlebars-lang/handlebars-parser",
+    "repo": "handlebars-lang/handlebars-parser",
+    "commit": "c3c048f8fdd5039840351ef81aaa45309c9c66e1"
+  },
+  {
+    "reference": "https://github.com/ianvs/prettier-plugin-sort-imports",
+    "repo": "ianvs/prettier-plugin-sort-imports",
+    "commit": "26bc50bd2f9846898fa3f8f4bac82cc1f55d7480"
+  },
+  {
+    "reference": "https://github.com/import-js/eslint-plugin-import",
+    "repo": "import-js/eslint-plugin-import",
+    "commit": "a60d71548b0d12b750f7a7040285774fed25975a"
+  },
+  {
+    "reference": "https://github.com/inspect-js/is-core-module",
+    "repo": "inspect-js/is-core-module",
+    "commit": "335346560808d35b44a2bded673c0cc3376e29bb"
+  },
+  {
+    "reference": "https://github.com/jacobsandlund/uucode",
+    "repo": "jacobsandlund/uucode",
+    "commit": "1fb73433bba5d93366c57f23ff2e9d7939746500"
+  },
+  {
+    "reference": "https://github.com/jarred-sumner/uwebsockets",
+    "repo": "jarred-sumner/uwebsockets",
+    "commit": "8b4206edb96799df8c5fc01d43a4e51373064162"
+  },
+  {
+    "reference": "https://github.com/jest-community/eslint-plugin-jest",
+    "repo": "jest-community/eslint-plugin-jest",
+    "commit": "53507db5d43ebeda66b6a647427886d19305ccc8"
+  },
+  {
+    "reference": "https://github.com/jestjs/jest/tree/main/packages/jest-docblock",
+    "repo": "jestjs/jest",
+    "commit": "aa88f7cf0bfc7a3a2efbfcab97914886b22d4454"
+  },
+  {
+    "reference": "https://github.com/jhchen/fast-diff",
+    "repo": "jhchen/fast-diff",
+    "commit": "0e27223f8792083f5a49a193eb1ddbf26125fdb2"
+  },
+  {
+    "reference": "https://github.com/jonschlinkert/is-extglob",
+    "repo": "jonschlinkert/is-extglob",
+    "commit": "d508f2ed92ddaf8deef6d64d2f749ca1322f883e"
+  },
+  {
+    "reference": "https://github.com/jsx-eslint/eslint-plugin-jsx-a11y",
+    "repo": "jsx-eslint/eslint-plugin-jsx-a11y",
+    "commit": "8f75961d965e47afb88854d324bd32fafde7acfe"
+  },
+  {
+    "reference": "https://github.com/jsx-eslint/eslint-plugin-react",
+    "repo": "jsx-eslint/eslint-plugin-react",
+    "commit": "61b91b612eed65386e1d2bda39b9afeb7c92c708"
+  },
+  {
+    "reference": "https://github.com/jsx-eslint/jsx-ast-utils",
+    "repo": "jsx-eslint/jsx-ast-utils",
+    "commit": "7cc40c4d2b88f221eae5ec2868754d31a85d8d71"
+  },
+  {
+    "reference": "https://github.com/kaelzhang/node-ignore",
+    "repo": "kaelzhang/node-ignore",
+    "commit": "367788faa2b149217dbd382ae7eeddb433d952e6"
+  },
+  {
+    "reference": "https://github.com/keithamus/sort-package-json",
+    "repo": "keithamus/sort-package-json",
+    "commit": "c09b95d1ae966a38e5036287d23629641f86d33e"
+  },
+  {
+    "reference": "https://github.com/libarchive/libarchive",
+    "repo": "libarchive/libarchive",
+    "commit": "27cbc7827172698143e440801fc0ba39ccb4f1f5"
+  },
+  {
+    "reference": "https://github.com/libarchive/libarchive/blob/master/COPYING",
+    "repo": "libarchive/libarchive",
+    "commit": "27cbc7827172698143e440801fc0ba39ccb4f1f5"
+  },
+  {
+    "reference": "https://github.com/libjpeg-turbo/libjpeg-turbo",
+    "repo": "libjpeg-turbo/libjpeg-turbo",
+    "commit": "c85e6b905bf237038faa936dab160ebfc5da0344"
+  },
+  {
+    "reference": "https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/LICENSE.md",
+    "repo": "libjpeg-turbo/libjpeg-turbo",
+    "commit": "c85e6b905bf237038faa936dab160ebfc5da0344"
+  },
+  {
+    "reference": "https://github.com/libuv/libuv",
+    "repo": "libuv/libuv",
+    "commit": "e5dab8432177f43af97bbe032037d273234642ac"
+  },
+  {
+    "reference": "https://github.com/litejs/natural-compare-lite",
+    "repo": "litejs/natural-compare-lite",
+    "commit": "a8e1e32c85713ba7d079445207a808ce6f4852f9"
+  },
+  {
+    "reference": "https://github.com/litespeedtech/ls-hpack",
+    "repo": "litespeedtech/ls-hpack",
+    "commit": "cf0f70dd10b352194c97448eb5d00b4aa484f531"
+  },
+  {
+    "reference": "https://github.com/litespeedtech/ls-qpack",
+    "repo": "litespeedtech/ls-qpack",
+    "commit": "91567706c41c0d97ab8dc576873ecd472d7869fa"
+  },
+  {
+    "reference": "https://github.com/litespeedtech/lsquic",
+    "repo": "litespeedtech/lsquic",
+    "commit": "f52c00172e04f9b889ab9e28d21e5d1805133cfb"
+  },
+  {
+    "reference": "https://github.com/litespeedtech/lsquic/blob/master/LICENSE.chrome",
+    "repo": "litespeedtech/lsquic",
+    "commit": "f52c00172e04f9b889ab9e28d21e5d1805133cfb"
+  },
+  {
+    "reference": "https://github.com/llvm/llvm-project/blob/llvmorg-19.1.0/libcxxabi/src/cxa_thread_atexit.cpp",
+    "repo": "llvm/llvm-project",
+    "commit": "a4bf6cd7cfb1a1421ba92bca9d017b49936c55e4"
+  },
+  {
+    "reference": "https://github.com/mathiasbynens/emoji-regex",
+    "repo": "mathiasbynens/emoji-regex",
+    "commit": "28a10d9e23663582faed522853d2ddae38868ca9"
+  },
+  {
+    "reference": "https://github.com/micromark/micromark",
+    "repo": "micromark/micromark",
+    "commit": "6577c200155e9c6b85a42b26d298f8affc348f2f"
+  },
+  {
+    "reference": "https://github.com/micromatch/is-glob",
+    "repo": "micromatch/is-glob",
+    "commit": "789e8bbc62e1fff7a2762449b3a7bac75c08916d"
+  },
+  {
+    "reference": "https://github.com/microsoft/TypeScript",
+    "repo": "microsoft/TypeScript",
+    "commit": "9c4ad5cbc5a24f3e8893c6e395ac8981c1154c16"
+  },
+  {
+    "reference": "https://github.com/microsoft/mimalloc",
+    "repo": "microsoft/mimalloc",
+    "commit": "2d63a0bab31d03d67b247d8a6e3cb4fce0202289"
+  },
+  {
+    "reference": "https://github.com/microsoft/typescript-go",
+    "repo": "microsoft/typescript-go",
+    "commit": "89d5d5b2849a0db0957065889ca58536fa6d2e4a"
+  },
+  {
+    "reference": "https://github.com/oxc-project/oxc",
+    "repo": "oxc-project/oxc",
+    "commit": "59526106ddafb07b1c97854af24f3cf4e44c32c3"
+  },
+  {
+    "reference": "https://github.com/oxc-project/oxc/tree/main/crates/oxc_formatter",
+    "repo": "oxc-project/oxc",
+    "commit": "59526106ddafb07b1c97854af24f3cf4e44c32c3"
+  },
+  {
+    "reference": "https://github.com/oxc-project/tsgolint",
+    "repo": "oxc-project/tsgolint",
+    "commit": "3c3441597fd823d4d3174d02a32b6f6c03a1df16"
+  },
+  {
+    "reference": "https://github.com/postcss/postcss",
+    "repo": "postcss/postcss",
+    "commit": "b6316e5d61e5cc26c32d050eeb8d856cb410d8be"
+  },
+  {
+    "reference": "https://github.com/postcss/postcss-selector-parser",
+    "repo": "postcss/postcss-selector-parser",
+    "commit": "44deaeb329a74aedb1e21709028bd2566a6b24fc"
+  },
+  {
+    "reference": "https://github.com/prettier/eslint-plugin-prettier",
+    "repo": "prettier/eslint-plugin-prettier",
+    "commit": "e6dd27a4e4015748b2e87c646be2c1a530789343"
+  },
+  {
+    "reference": "https://github.com/prettier/prettier",
+    "repo": "prettier/prettier",
+    "commit": "ebd4a0eeb2f4e41a69b972975f786e3e656933d2"
+  },
+  {
+    "reference": "https://github.com/prettier/prettier-linter-helpers",
+    "repo": "prettier/prettier-linter-helpers",
+    "commit": "f29e489a48ad57b8efd518673d1796bbf282ac03"
+  },
+  {
+    "reference": "https://github.com/randy408/libspng",
+    "repo": "randy408/libspng",
+    "commit": "fb768002d4288590083a476af628e51c3f1d47cd"
+  },
+  {
+    "reference": "https://github.com/simdutf/simdutf",
+    "repo": "simdutf/simdutf",
+    "commit": "177945073a2e44f6ef252aa2b9cf1ecb8e4d2ab0"
+  },
+  {
+    "reference": "https://github.com/sindresorhus/eslint-plugin-unicorn",
+    "repo": "sindresorhus/eslint-plugin-unicorn",
+    "commit": "f2242f762b5a3b2a3aaaaf5be2eb069ed2f77f3b"
+  },
+  {
+    "reference": "https://github.com/sindresorhus/get-east-asian-width",
+    "repo": "sindresorhus/get-east-asian-width",
+    "commit": "a1b1c31d2347d10667c4bcad34c58bc531db3b41"
+  },
+  {
+    "reference": "https://github.com/sindresorhus/globals",
+    "repo": "sindresorhus/globals",
+    "commit": "3080111aa55079a19fb9bc65fccc685b3ae262f6"
+  },
+  {
+    "reference": "https://github.com/sveltejs/prettier-plugin-svelte",
+    "repo": "sveltejs/prettier-plugin-svelte",
+    "commit": "183298a9e3eabed84f7801ee6d39822384008a5b"
+  },
+  {
+    "reference": "https://github.com/sveltejs/svelte",
+    "repo": "sveltejs/svelte",
+    "commit": "a0823d965a7894b621e0e30ad845ddd5a05d9d39"
+  },
+  {
+    "reference": "https://github.com/tailwindlabs/prettier-plugin-tailwindcss",
+    "repo": "tailwindlabs/prettier-plugin-tailwindcss",
+    "commit": "5b27f947f5d3e6de8702dc40d4054e02fbf4cdd8"
+  },
+  {
+    "reference": "https://github.com/tigerbeetle/tigerbeetle/blob/532c8b70b9142c17e07737ab6d3da68d7500cbca/src/io/windows.zig#L1",
+    "repo": "tigerbeetle/tigerbeetle",
+    "commit": "532c8b70b9142c17e07737ab6d3da68d7500cbca"
+  },
+  {
+    "reference": "https://github.com/tildeio/simple-html-tokenizer",
+    "repo": "tildeio/simple-html-tokenizer",
+    "commit": "f6190ebf9296154bbf065894e768eaa0795cd119"
+  },
+  {
+    "reference": "https://github.com/tinycc/tinycc",
+    "repo": "tinycc/tinycc",
+    "commit": "0f004a0883c640528d69a006706f867d56c809e5"
+  },
+  {
+    "reference": "https://github.com/trivago/prettier-plugin-sort-imports",
+    "repo": "trivago/prettier-plugin-sort-imports",
+    "commit": "6dd24da61506f647195d6725295d0cd49b4dffb4"
+  },
+  {
+    "reference": "https://github.com/typescript-eslint/typescript-eslint",
+    "repo": "typescript-eslint/typescript-eslint",
+    "commit": "c4bddb15e6c019470db5ac00eed6a0a5bcff7996"
+  },
+  {
+    "reference": "https://github.com/uNetworking/uSockets",
+    "repo": "uNetworking/uSockets",
+    "commit": "166a04810c9fa970fc22096a7b35b792378364fb"
+  },
+  {
+    "reference": "https://github.com/unicode-org/icu",
+    "repo": "unicode-org/icu",
+    "commit": "dd2fbe1822d2ed0dafcd2c659c5e923e854c834d"
+  },
+  {
+    "reference": "https://github.com/unicode-org/icu/blob/main/icu4c/LICENSE",
+    "repo": "unicode-org/icu",
+    "commit": "dd2fbe1822d2ed0dafcd2c659c5e923e854c834d"
+  },
+  {
+    "reference": "https://github.com/v8/v8",
+    "repo": "v8/v8",
+    "commit": "e88118f63dd96f24a9acb8bd0665e7880063f5c0"
+  },
+  {
+    "reference": "https://github.com/vercel/next.js/tree/canary/packages/eslint-plugin-next",
+    "repo": "vercel/next.js",
+    "commit": "73850bf357137d87f8f2dce1e67ffb40674a9f28"
+  },
+  {
+    "reference": "https://github.com/vitest-dev/eslint-plugin-vitest",
+    "repo": "vitest-dev/eslint-plugin-vitest",
+    "commit": "c5df1054a25044a7ca5baf07461b7aee1f15f5f2"
+  },
+  {
+    "reference": "https://github.com/webmproject/libwebp",
+    "repo": "webmproject/libwebp",
+    "commit": "b7e29b9d75bd31422b00c2a446d49d7af06c328d"
+  },
+  {
+    "reference": "https://github.com/zlib-ng/zlib-ng",
+    "repo": "zlib-ng/zlib-ng",
+    "commit": "12731092979c6d07f42da27da673a9f6c7b13586"
+  },
+  {
+    "reference": "https://npmjs.com/package/angular-estree-parser",
+    "npm": {
+      "name": "angular-estree-parser",
+      "version": "15.5.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/angular-html-parser",
+    "npm": {
+      "name": "angular-html-parser",
+      "version": "10.13.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/assert",
+    "npm": {
+      "name": "assert",
+      "version": "1.5.1"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/browserify-zlib",
+    "npm": {
+      "name": "browserify-zlib",
+      "version": "0.2.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/buffer",
+    "npm": {
+      "name": "buffer",
+      "version": "6.0.3"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/constants-browserify",
+    "npm": {
+      "name": "constants-browserify",
+      "version": "1.0.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/crypto-browserify",
+    "npm": {
+      "name": "crypto-browserify",
+      "version": "3.12.1"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/domain-browser",
+    "npm": {
+      "name": "domain-browser",
+      "version": "5.7.0-next.1703844645.bc61548e104afd2d3de10f37566a59cd044b8429"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/events",
+    "npm": {
+      "name": "events",
+      "version": "3.3.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/https-browserify",
+    "npm": {
+      "name": "https-browserify",
+      "version": "1.0.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/narrow-emojis",
+    "npm": {
+      "name": "narrow-emojis",
+      "version": "0.0.3"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/os-browserify",
+    "npm": {
+      "name": "os-browserify",
+      "version": "0.3.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/path-browserify",
+    "npm": {
+      "name": "path-browserify",
+      "version": "1.0.1"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/postcss-less",
+    "npm": {
+      "name": "postcss-less",
+      "version": "7.1.1"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/postcss-scss",
+    "npm": {
+      "name": "postcss-scss",
+      "version": "4.0.9"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/postcss-values-parser",
+    "npm": {
+      "name": "postcss-values-parser",
+      "version": "7.0.1"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/process",
+    "npm": {
+      "name": "process",
+      "version": "0.11.10"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/punycode",
+    "npm": {
+      "name": "punycode",
+      "version": "2.3.1"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/querystring-es3",
+    "npm": {
+      "name": "querystring-es3",
+      "version": "1.0.0-0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/stream-browserify",
+    "npm": {
+      "name": "stream-browserify",
+      "version": "3.0.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/stream-http",
+    "npm": {
+      "name": "stream-http",
+      "version": "3.2.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/string_decoder",
+    "npm": {
+      "name": "string_decoder",
+      "version": "1.3.0"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/timers-browserify",
+    "npm": {
+      "name": "timers-browserify",
+      "version": "2.0.12"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/tty-browserify",
+    "npm": {
+      "name": "tty-browserify",
+      "version": "0.0.1"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/url",
+    "npm": {
+      "name": "url",
+      "version": "0.11.4"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/util",
+    "npm": {
+      "name": "util",
+      "version": "0.12.5"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/vm-browserify",
+    "npm": {
+      "name": "vm-browserify",
+      "version": "1.1.2"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/yaml",
+    "npm": {
+      "name": "yaml",
+      "version": "3.0.0-2"
+    }
+  },
+  {
+    "reference": "https://npmjs.com/package/yaml-unist-parser",
+    "npm": {
+      "name": "yaml-unist-parser",
+      "version": "3.2.1"
+    }
+  }
+]

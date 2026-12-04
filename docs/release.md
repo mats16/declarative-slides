@@ -11,7 +11,8 @@
 | `d2slides-<版>.tgz` | npm に出す tarball（`dist/npm` を `npm pack` したもの） |
 | `slides-v1.schema.json`・`slides-v2.schema.json` | `d2slides schema`・`schema --v2` の JSON Schema |
 | `SHA256SUMS` | 上の全部の SHA-256 |
-| `THIRD_PARTY_LICENSES.md` | 単体バイナリに同梱した依存と Bun の許諾（npm の tarball と wheel の中にも入れる） |
+| `THIRD_PARTY_LICENSES.md` | 単体バイナリに同梱した依存と Bun の許諾、target ごとの SPDX の式、LGPL の部品を組み直す手順（wheel にも入れる。npm の tarball には Bun を除いた版を入れる。[licenses.md](licenses.md)） |
+| `bun-runtime-<target>.txt` | バイナリに埋め込んだ Bun の `--revision` と SHA-256 |
 
 npm の tarball は依存を持たない。非公開の `@od/core` も、pptxgenjs・resvg・jSquash・BudouX も JS にまとめ、wasm・白紙の pptx は隣のファイルにする（組み込みのテーマは JS に入る）。まとめた依存の許諾は `THIRD_PARTY_LICENSES.md` に書く。入口は `d2slides`（Node）、`d2slides/browser`、`d2slides/viewer` と CLI の `d2slides`。型の宣言も入れる。組むのは `tools/build_npm.ts`、`packages/slides/package.json` の名前・版・説明・repository を写す。
 
@@ -34,9 +35,9 @@ uvx twine check --strict dist/d2slides-*.whl   # PyPI が受け付ける METADAT
 
 ## 出す手順
 
-1. `packages/slides/package.json` の `version` を上げて main に入れる。
+1. `packages/slides/package.json` の `version` を上げて main に入れる。Bun か `@resvg/resvg-wasm`・`@jsquash/webp` を上げたときは、先に `gen_notices.ts` の固定情報を更新し、`bun tools/gen_notices.ts` で許諾の補いを組み直す。`tools/licenses/sources.json` の `release` が変わったら、main で Actions の Sources を回し、対応するソースの写しを置く（[licenses.md](licenses.md)）。
 2. `v<版>` のタグを付けて push する。`.github/workflows/release.yml` が、Bun 1.4.5 でテスト・型・npm の tarball の点検をし、3 つの OS・CPU の runner でバイナリを組んで動かす。同じジョブで wheel に詰め、タグと `twine check --strict` で点検し、pip で入れたものと uvx でも動かす（Linux はタグと同じ下限の manylinux のコンテナでも動かす）。タグと版が違えば止まる。
-3. 全部通ると、成果物と `SHA256SUMS` を付けた下書きのリリースができる。版に `-` があれば（`1.0.0-rc.1`）GitHub でも prerelease にする。中身を確かめて公開する。
+3. 全部通り、対応するソースの写しのリリース（`sources.json` の `release`）があると、成果物と `SHA256SUMS` を付けた下書きのリリースができる。版に `-` があれば（`1.0.0-rc.1`）GitHub でも prerelease にする。中身を確かめて公開する。
 4. 公開すると `.github/workflows/publish.yml` が、リリースの tarball を `SHA256SUMS` と版で確かめてから `npm publish` する。版に `-` があれば（`1.0.0-rc.1`）dist-tag を `next` にする。
 5. 同じ `publish.yml` の `pypi` のジョブが、npm とは別に（片方が落ちてももう片方は止まらない）wheel を出す。リリースの wheel がちょうど 3 つで、名前・WHEEL のタグ・METADATA の版がタグを PEP 440 にした版（`v1.0.0-rc.1` → `1.0.0rc1`）と合い、`SHA256SUMS` に wheel ごとの行があって値が合うことを `tools/check_release_wheels.py` で確かめる。GitHub の prerelease の印と版（`-` の有無）が食い違えば止める。prerelease は TestPyPI、正式な版は PyPI に Trusted Publishing で出す。続く `pypi-install` が、3 つの OS・CPU の runner で、出した版を `uvx` と空の venv の `pip` で索引から入れ、`--version` を確かめる。
 

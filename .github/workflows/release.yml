@@ -57,7 +57,11 @@ jobs:
         with:
           bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
-      - run: bun build --compile --target=bun-${{ matrix.target }} packages/slides/src/cli.ts --outfile dist/release/d2slides-${{ matrix.target }}
+      # 埋め込む Bun を、取ってくるのではなく、ここで走っている bun に決める（docs/licenses.md）
+      - run: bun build --compile --target=bun-${{ matrix.target }} --compile-executable-path "$(command -v bun)" packages/slides/src/cli.ts --outfile dist/release/d2slides-${{ matrix.target }}
+      - name: 埋め込んだ Bun の版と SHA-256 を残す
+        run: |
+          { echo "d2slides-${{ matrix.target }} に埋め込んだ Bun"; echo "revision: $(bun --revision)"; echo "sha256: $(shasum -a 256 "$(command -v bun)" | cut -d' ' -f1)"; } | tee dist/release/bun-runtime-${{ matrix.target }}.txt
       - name: Node・Bun のない PATH で動かす
         run: sh tools/smoke_bin.sh dist/release/d2slides-${{ matrix.target }} "$(jq -r .version packages/slides/package.json)"
       - name: 同梱した依存と Bun の許諾
@@ -79,6 +83,15 @@ jobs:
             -e V="$(jq -r .version packages/slides/package.json)" "quay.io/pypa/${tag##*-}" \
             sh -c '/opt/python/cp312-cp312/bin/python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --no-index dist/release/d2slides-*.whl && sh tools/smoke_bin.sh /tmp/venv/bin/d2slides "$V"'
       - uses: astral-sh/setup-uv@v7
+      - name: wheel の License-Expression が SPDX の式として通るか
+        run: |
+          uvx --from 'packaging>=24.2' python - dist/release/d2slides-*.whl <<'EOF'
+          import sys, zipfile
+          from packaging.licenses import canonicalize_license_expression
+          z = zipfile.ZipFile(sys.argv[1])
+          meta = z.read(next(n for n in z.namelist() if n.endswith(".dist-info/METADATA"))).decode()
+          print(canonicalize_license_expression(next(l.split(": ", 1)[1] for l in meta.splitlines() if l.startswith("License-Expression: "))))
+          EOF
       - name: uvx で動かす
         run: test "$(uvx --no-index --from dist/release/d2slides-*.whl d2slides --version)" = "$(jq -r .version packages/slides/package.json)"
       - name: PyPI が受け付ける METADATA か
@@ -95,6 +108,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
+      - name: LGPL・MPL の部品の、対応するソースの写しがあるか（docs/licenses.md）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh tools/archive_sources.sh --check
       - uses: actions/download-artifact@v7
         with:
           path: dist/release

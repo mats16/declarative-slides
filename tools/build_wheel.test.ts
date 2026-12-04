@@ -4,6 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { basename, delimiter, join } from "node:path";
 
+const notices = ["linux-x64", "linux-arm64", "darwin-arm64"].map((t) => `SPDX-License-Expression ${t}: MIT AND LGPL-2.1-or-later AND (MIT OR Apache-2.0)`).join("\n");
+
 const script = join(import.meta.dir, "build_wheel.py");
 const read = `import json, sys, zipfile
 z = zipfile.ZipFile(sys.argv[1])
@@ -17,7 +19,7 @@ test("バイナリを .data/scripts に実行の権限で置き、RECORD に sha
   const d = mkdtempSync(join(tmpdir(), "od-wheel-"));
   const binary = join(d, "d2slides-linux-x64"), bytes = "\x7fELF fake";
   writeFileSync(binary, bytes);
-  writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), "# 同梱した依存の許諾\n");
+  writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), `# 同梱した依存の許諾\n\n${notices}\n`);
   const r = run(script, binary, "linux-x64", "1.2.3-beta.4", join(d, "out"));
   expect(r.stderr.toString()).toBe("");
   const wheel = r.stdout.toString().trim();
@@ -34,6 +36,7 @@ test("バイナリを .data/scripts に実行の権限で置き、RECORD に sha
   expect(files["d2slides-1.2.3b4.data/scripts/d2slides"]![0]).toBe(0o100755);
   expect(files["d2slides-1.2.3b4.dist-info/WHEEL"]![1]).toContain("Tag: py3-none-manylinux_2_28_x86_64\n");
   expect(files["d2slides-1.2.3b4.dist-info/METADATA"]![1]).toContain("Version: 1.2.3b4\n");
+  expect(files["d2slides-1.2.3b4.dist-info/METADATA"]![1]).toContain("License-Expression: MIT AND LGPL-2.1-or-later AND (MIT OR Apache-2.0)\n");
   const digest = createHash("sha256").update(bytes).digest("base64url");
   expect(files["d2slides-1.2.3b4.dist-info/RECORD"]![1]).toContain(`d2slides-1.2.3b4.data/scripts/d2slides,sha256=${digest},${bytes.length}\n`);
 });
@@ -43,6 +46,8 @@ test("表にない target と、書き換えられない版では止める", () 
   const binary = join(d, "d2slides");
   writeFileSync(binary, "");
   writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), "");
+  expect(run(script, binary, "linux-x64", "1.0.0", d).stderr.toString()).toContain("linux-x64 の SPDX-License-Expression がない");
+  writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), notices);
   expect(run(script, binary, "windows-x64", "1.0.0", d).stderr.toString()).toContain("target windows-x64");
   expect(run(script, binary, "linux-x64", "1.0.0-next.1", d).stderr.toString()).toContain("PEP 440");
 });
@@ -52,7 +57,7 @@ function inspect(target: string, commands: Record<string, string>) {
   try {
     const binary = join(d, "d2slides");
     writeFileSync(binary, "not a binary");
-    writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), "");
+    writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), notices);
     const built = run(script, binary, target, "1.0.0", d);
     expect(built.exitCode).toBe(0);
     for (const [name, body] of Object.entries(commands)) {
@@ -112,7 +117,7 @@ test("公開の前に、wheel 3 つの名前・版・SHA256SUMS と prerelease �
   try {
     const rel = join(d, "rel"), binary = join(d, "d2slides");
     writeFileSync(binary, "bin");
-    writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), "");
+    writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), notices);
     const wheels = ["darwin-arm64", "linux-x64", "linux-arm64"].map((t) => run(script, binary, t, "1.0.0-rc.1", rel).stdout.toString().trim());
     const sums = wheels.map((w) => `${createHash("sha256").update(readFileSync(w)).digest("hex")}  ${basename(w)}`);
     const check = (tag: string, pre: string, lines = sums) => {

@@ -38,7 +38,8 @@ for (const f of readdirSync(types, { recursive: true, encoding: "utf8" }).filter
 }
 if (unresolved.length) throw new Error(`向け直していない import がある:\n${unresolved.join("\n")}`);
 
-writeLicenses(join(out, "THIRD_PARTY_LICENSES.md"));
+// license は本体の MIT ではなく、tarball にまとめたもの全部の式にする（docs/licenses.md）
+const license = writeLicenses(join(out, "THIRD_PARTY_LICENSES.md")).get("")!;
 
 cpSync(join(root, "README.md"), join(out, "README.md"));
 cpSync(join(root, "LICENSE"), join(out, "LICENSE"));
@@ -46,6 +47,7 @@ const entry = (n: string) => ({ types: `./types/slides/src/${n}.d.ts`, default: 
 const { private: _, dependencies: __, bin: ___, exports: ____, imports: _____, ...meta } = pkg; // imports（#host）はまとめるときに解いてある
 writeFileSync(join(out, "package.json"), JSON.stringify({
   ...meta,
+  license,
   engines: { node: ">=24" },
   bin: { "d2slides": "./cli.js" },
   types: "./types/slides/src/index.d.ts",
