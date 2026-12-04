@@ -90,7 +90,7 @@ export type Diagnostic = {
   severity: "error" | "warn";
   /** ページの番号（1 から）。デッキ全体の指摘は 0 */
   page: number;
-  /** Python の指摘から「p3: 」を除いた文 */
+  /** 何が問題か・引用・JSON での直し方（ページの番号は page に持つので書かない） */
   message: string;
   objectId?: string;
   /** Google の要素に対応した、手元の要素とページ（Google の ID・ページ番号は上に保つ） */
@@ -138,6 +138,22 @@ const WARN_RULES: [RuleId, RegExp][] = [
   ["json/confidential", /Internal Only|Internal Use|Confidential|社外秘|社内限り/iu],
   ["json/desu-masu", /(です|ます|でした|ました|ません|ください)(。|$|」)/u],
 ];
+/** 表記の決まりの指摘の文: [何が問題か, 直し方]。引用（「…」）の前に「」を書かない（specWhere が最初の「」で場所を引く） */
+const SAY: Partial<Record<RuleId, [string, string]>> = {
+  "json/emoji": ["絵文字がある", "言葉にするか、icon の部品を使う"],
+  "json/long-dash": ["長いダッシュ（— ―）がある", "読点・コロン・括弧で書き換える"],
+  "json/leftover": ["置き換え忘れ（TODO・XXX・〇〇 など）がある", "中身を書くか、消す"],
+  "json/stub-page": ["差し替えの仮ページの印（差し替え：）がある", "中身を書いたページに替える"],
+  "json/empty-phrase": ["中身のない言い回し", "何がどう変わるかを具体的に書く"],
+  "json/hype": ["あおる言い回し", "事実と数字で書く"],
+  "json/caps-label": ["英語の大文字だけのラベル", "日本語の言葉にするか、英語なら先頭だけ大文字にする"],
+  "json/ja-latin-space": ["和文と英数字の間にスペースがない", "間に半角スペースを入れる"],
+  "json/punct-space": ["約物（、。括弧）の前後にスペースがある", "スペースを消す"],
+  "json/tbd": ["要確認・TBD が残っている", "確かめて書き直す"],
+  "json/confidential": ["社外秘の表示がある", "社内向けなら意図どおり。顧客向けなら外す"],
+  "json/desu-masu": ["スライドの文が です・ます", "言い切りの形にする（speakerNotes はどちらでもよい）"],
+};
+const say = (k: RuleId, quote: string): string => `${SAY[k]![0]}${quote}。${SAY[k]![1]}`;
 const CONFIDENTIAL = WARN_RULES.find(([k]) => k === "json/confidential")![1];
 // Python の \b・\d は Unicode の語と数字で見る（和文の前後に境目はない）
 const W = "[\\p{L}\\p{N}_]";
@@ -262,7 +278,7 @@ function axisNear(arrows: Box[], boxes: Box[]): string[] {
     if (!above.length || !below.length) continue;
     const g = Math.min(Math.min(...above), Math.min(...below));
     if (0.01 * EMU < g && g < AXIS_GAP)
-      out.push(`${f2(y / EMU)} in の矢印が、上の箱から ${f2(Math.min(...above) / EMU)} in・下の箱から ${f2(Math.min(...below) / EMU)} in。上下の箱の真ん中に引く`);
+      out.push(`y=${f2(y / EMU)} in で、上の箱から ${f2(Math.min(...above) / EMU)} in・下の箱から ${f2(Math.min(...below) / EMU)} in。上下の箱の真ん中に引く`);
   }
   return out;
 }
@@ -394,18 +410,18 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
         || (legacyFooter && b[1]! >= (FOOTER.copyright.y - 0.13) * EMU);
       if (e.shape && !footer && !reuse) {
         const m = tightPad(e.shape, b, own ? b : (outer(uid) ?? ub));
-        if (m) hit("layout/pad", i, m, e.objectId);
+        if (m) hit("layout/pad", i, `塗りの箱の端と文字の間が 1 字分より狭い: ${m}。pad を広げるか、言葉を削る`, e.objectId);
       }
       if (e.shape) {
         const ps = paras(sh.text);
         if (!isMono(sh, mono) && ps.some((x) => SOURCE_HEAD.test(strip(ptext(x)))) && !ps.some((x) => x[1].some(([, st]) => "link" in st)))
-          hit("json/source-link", i, `「${cut(shapeText(e), 30)}」`, e.objectId);
+          hit("json/source-link", i, `出典にリンクがない「${cut(shapeText(e), 30)}」。この出典を [名前](URL) でリンクにするか、本文から外してページの source にリンク付きで移す`, e.objectId);
       }
       const urls = new Set(texts.flatMap(([text]) => paras(text).flatMap((x) => x[1].filter(([, st]) => "link" in st).map(([, st]) => String((st.link as Dict).url ?? "")))));
-      for (const u of urls) if (FEED.test(u)) hit("json/feed-link", i, `${cut(u, 80)}。フィードやデータでなく、人の読むページにつなぐ`, e.objectId);
+      for (const u of urls) if (FEED.test(u)) hit("json/feed-link", i, `人の読むページでないリンク（RSS・Atom など）${cut(u, 80)}。フィードやデータでなく、人の読むページにつなぐ`, e.objectId);
       for (const [text, f] of texts) {
         const items = paras(text).filter((x) => x[0].bullet && strip(ptext(x))).map((x) => strip(ptext(x)));
-        if (new Set(items.map((x) => x.endsWith("。"))).size > 1) hit("json/bullet-period", i, `「${cut(items[0]!, 20)}」から ${items.length} 項目。文なら全部に「。」、語なら全部なし`, e.objectId);
+        if (new Set(items.map((x) => x.endsWith("。"))).size > 1) hit("json/bullet-period", i, `箇条書きの句点がそろっていない「${cut(items[0]!, 20)}」から ${items.length} 項目。文なら全部に「。」、語なら全部なし`, e.objectId);
         for (const para of paras(text)) {
           const pt = ptext(para), st0 = strip(pt);
           if (!st0) continue;
@@ -416,34 +432,37 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
             for (const rule of [...TEXT_RULES, ...WARN_RULES].filter(([k]) => !(footer && k === "json/confidential") && !(monoPara && k === "json/caps-label"))) {
               // 和欧の隣接だけは改行を境目にする。他の規則では改行を空白とみなさない。
               const t = rule[0] === "json/ja-latin-space" ? para[1].map(([c]) => c).join("").replaceAll("\v", " ") : pt;
-              for (const [k, m] of scan(t, [rule])) hit(k, i, m, e.objectId);
+              for (const [k, m] of scan(t, [rule])) hit(k, i, say(k, m), e.objectId);
             }
           const raw = para[1].filter(([, st]) => st.fontFamily !== mono).map(([c]) => c).join("");
           const ob = /\v\s*[（「『]/u.exec(raw);
           if (ob) {
             const a = chars(raw.slice(0, ob.index)).length, z = a + chars(ob[0]).length, rc = chars(raw);
-            hit("json/open-bracket", i, `「${rc.slice(Math.max(0, a - 12), z + 12).join("").replaceAll("\v", "⏎")}」。括弧の前で改行せず、括弧の後か句読点で改行する`, e.objectId);
+            hit("json/open-bracket", i, `<br> のすぐ後の行頭に全角の開き括弧「${rc.slice(Math.max(0, a - 12), z + 12).join("").replaceAll("\v", "⏎")}」。括弧の前で改行せず、括弧の後か句読点で改行する`, e.objectId);
           }
           if (!dark.at(-1) && /^[\p{Nd}.,]+$/u.test(st0) && Math.max(...para[1].map(([, st]) => size(st) ?? 0)) >= BIG_NUM_PT)
-            hit("json/number-unit", i, `「${st0}」。単位と何の数かを数字と同じ枠に書く（例: 16 モデル）`, e.objectId);
+            hit("json/number-unit", i, `大きな数字に単位がない「${st0}」。単位と何の数かを数字と同じ枠に書く（stat なら unit と label。例: 16 モデル）`, e.objectId);
           if (pt.includes("出典") || SOURCE_IN.test(pt)) hasSrc = true;
           else if (!footer && !monoPara && NUM.test(pt)) nums.push(pt);
           for (const [c, st] of para[1]) {
             const txt = strip(c), sz = size(st);
             if (!txt) continue;
             if (st.fontFamily === mono) {
-              if (/[^\x00-\x7e]/u.test(txt)) hit("json/mono-ja", i, (mono !== MONO_DEFAULT ? mono : "") + `「${cut(txt, 20)}」`, e.objectId);
+              if (/[^\x00-\x7e]/u.test(txt)) hit("json/mono-ja", i, `等幅の書体（${mono}）に和文がある「${cut(txt, 20)}」。和文は code・mono の外に書く`, e.objectId);
             } else if (st.fontFamily !== undefined && st.fontFamily !== font)
-              hit("json/font", i, `${st.fontFamily}` + (font !== FONT ? `（このデッキはテンプレートの ${font}）` : "") + `「${cut(txt, 20)}」`, e.objectId);
+              hit("json/font", i, `書体 ${st.fontFamily} がデッキの書体（${font}）でない「${cut(txt, 20)}」。書体はテーマが決める。画面で替えた書体を戻す`, e.objectId);
             if (sz === undefined) continue; // プレースホルダーから継承（ページ番号など）
             const minimum = copyrightFooter ? COPYRIGHT_PT : e.shape && (f || framed) ? FIG_MIN_PT : MIN_PT;
-            if (sz < minimum && !reuse) hit(copyrightFooter ? "layout/copyright-size" : "layout/min-size", i, `${sz}pt「${cut(txt, 20)}」`, e.objectId);
+            if (sz < minimum && !reuse)
+              hit(copyrightFooter ? "layout/copyright-size" : "layout/min-size", i, copyrightFooter
+                ? `著作権表示が ${sz}pt（${COPYRIGHT_PT}pt 以上）「${cut(txt, 20)}」。build は ${COPYRIGHT_PT}pt で組むので、raw か画面で縮めた大きさを戻す`
+                : `${minimum}pt 未満の文字（${sz}pt）「${cut(txt, 20)}」。size を ${minimum} 以上にし、入らなければ言葉を削る`, e.objectId);
             const col = hexof(st.foregroundColor as Dict, scheme);
             let ground = f ?? under;
             if (col && !ground && onImage) { // 画像の色によらず読めるかを、とりうる地の輝度の範囲で見る
               const [lo, hi] = [lum(onImage[0]), lum(onImage[1])], l = lum(col);
               if (l >= lo && l <= hi) {
-                if (!warnedImage) hit("layout/text-on-image", i, `「${cut(shapeText(e), 20)}」。画像の色によっては読めない。読めるかを画像で確かめる（overlay の不透明度を上げると、確かめずに済む）`, e.objectId);
+                if (!warnedImage) hit("layout/text-on-image", i, `画像の上の文字が、画像の色によっては読めない「${cut(shapeText(e), 20)}」。読めるかを画像で確かめる（background の overlay の opacity を上げると、確かめずに済む）`, e.objectId);
                 warnedImage = true;
               } else ground = l > hi ? onImage[1] : onImage[0];
             }
@@ -462,30 +481,30 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
     }
     for (const [fg, ground, need, ts] of pairs.values()) {
       const c = contrast(fg, ground);
-      if (c < need) hit("layout/contrast", i, `${fg} / ${ground}  ${f2(c)}（基準 ${need}）  ${ts.length} か所  例:「${cut(ts[0]!, 20)}」`);
+      if (c < need) hit("layout/contrast", i, `文字と地のコントラストが足りない: ${fg} / ${ground}  ${f2(c)}（基準 ${need}）  ${ts.length} か所  例:「${cut(ts[0]!, 20)}」。文字の color を書かずに塗りから決めるか、地の色を替える`);
     }
     if (top[1]) best = top;
     if (best[1]) {
       const [, e, b] = best as [number, Dict, Box];
       const ps = cells(e).flatMap(([text]) => paras(text)).filter((x) => strip(ptext(x)));
       const ts = ps.map(ptext), head = ts.join("").replace(/\s+$/u, ""), shown = cut(ts.join(" / "), 30);
-      if (head.includes("。")) hit("json/head-period", i, `「${shown}」`, e.objectId);
-      if (POLITE_END.test(head)) hit("json/head-polite", i, `「${shown}」。頼みごとはリードか本文で言う`, e.objectId);
+      if (head.includes("。")) hit("json/head-period", i, `見出しに句点がある「${shown}」。句点を消す`, e.objectId);
+      if (POLITE_END.test(head)) hit("json/head-polite", i, `見出しが ください・します で終わる「${shown}」。頼みごとは lead か本文で言う`, e.objectId);
       if (!dark.at(-1) && head.includes("、") && CLAIM_END.test(head) && !/\p{Nd}+ つ$/u.test(head)) claims.push(i);
       // 見出しの行は scene で数える（Python は字幅の和を枠の幅で割る）
       const n = e.shape ? L.of(e.shape, b[2]!)?.n ?? 1 : 1;
-      if (top[1] && selected.extends === "page" && n > 1) hit("layout/two-lines", i, `見出し: 「${shown}」`, e.objectId);
+      if (top[1] && selected.extends === "page" && n > 1) hit("layout/two-lines", i, `見出しが 2 行になる見込み「${shown}」。言い方を縮め、細かいことは lead か本文に移す`, e.objectId);
     }
     for (const [e, b] of els) // リード（組み込みの版面は上端 1.20 in）
       if (e.shape && e !== best[1] && Math.abs(b[1]! / EMU - LEAD_Y) < 0.12) {
         const lead = shapeText(e);
-        if ((L.of(e.shape, b[2]!)?.n ?? 0) > 1) hit("layout/two-lines", i, `リード: 「${cut(lead, 30)}」`, e.objectId);
+        if ((L.of(e.shape, b[2]!)?.n ?? 0) > 1) hit("layout/two-lines", i, `リードが 2 行になる見込み「${cut(lead, 30)}」。言い方を縮める`, e.objectId);
       }
     if (!dark.at(-1) && !reuse) {
       const cardsOn = els.filter(([e, b]) => e.shape && b[2]! >= 1.0 * EMU && b[3]! >= 0.4 * EMU && solid(e.shape.shapeProperties?.shapeBackgroundFill, scheme)).map(([, b]) => b);
-      for (const m of axisNear(arrows, cardsOn)) hit("layout/axis-near", i, m);
+      for (const m of axisNear(arrows, cardsOn)) hit("layout/axis-near", i, `箱の列の間の矢印が、上か下の箱に近い: ${m}`);
     }
-    for (const m of offCenterArrows(lines, boxes)) hit("layout/arrow-mid", i, m);
+    for (const m of offCenterArrows(lines, boxes)) hit("layout/arrow-mid", i, `横向きの矢印が、両側の箱の上下の中央から ${m}。arrow の from・to を箱の id でつなぐか、row の arrows: true で並べる`);
     // 文字が枠の下からはみ出して下の文字に届く（lint.py の text_over）。下にそろえた文字は上に伸びるので見ない
     const ts = els.filter(([e]) => hasText(e));
     for (const [e, b] of ts) {
@@ -493,8 +512,8 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       if (e.shape.shapeProperties?.contentAlignment === "BOTTOM" || bot === null || bot <= b[1]! + b[3]! - (INSET - 0.02) * EMU) continue;
       const below = ts.find(([e2, b2]) => e2 !== e && b2[1]! > b[1]! + b[3]! / 2 && b2[0]! < b[0]! + b[2]! && b[0]! < b2[0]! + b2[2]! && b2[1]! + (INSET + 0.02) * EMU < bot);
       if (below)
-        hit("layout/text-over", i, `「${cut(ptext(paras(e.shape.text)[0]!), 20)}」が「${cut(ptext(paras(below[0].shape.text)[0]!), 20)}」に ${f2((bot - below[1][1]!) / EMU - INSET)} in 重なる。`
-          + "言い方を縮めるか、枠を広げる（見込みなので画像で確かめる）", e.objectId);
+        hit("layout/text-over", i, `文字が枠の下からはみ出し、下の文字に重なる見込み: 「${cut(ptext(paras(e.shape.text)[0]!), 20)}」が「${cut(ptext(paras(below[0].shape.text)[0]!), 20)}」に ${f2((bot - below[1][1]!) / EMU - INSET)} in 重なる。`
+          + "言葉を削るか、row の widths で文字の多い部品を広げる（見込みなので画像で確かめる）", e.objectId);
     }
     for (const [e, b] of els) { // 本文の領域の文字の枠の行数（見出し・出典・フッター・表・コードは数えない）
       const sh = e.shape;
@@ -502,7 +521,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       const text = strip(paras(sh.text).map(ptext).join("\n"));
       if (!text || SOURCE_HEAD.test(text)) continue;
       const n = L.of(sh, b[2]!)?.n;
-      if (n !== undefined && n > 8) hit("layout/body-lines", i, `${n} 行の見込み「${cut(paras(sh.text).map(ptext).join(" / "), 30)}」`, e.objectId);
+      if (n !== undefined && n > 8) hit("layout/body-lines", i, `本文が ${n} 行になる見込み（8 行まで）「${cut(paras(sh.text).map(ptext).join(" / "), 30)}」。言葉を削るか、ページを分ける`, e.objectId);
     }
     // 塗りの箱（自分か、下の塗り）から文字がはみ出す。両方の描画が同じに崩れても、ここで見つける。
     // 行の箱は字の見た目より上下に広い（札や番号の丸は行の箱が 0.04 in ほど出る）ので、枠の内側の余白（0.1 in）を超えたものだけ
@@ -512,29 +531,29 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       const bot = L.bottom(e.shape, b);
       if (!box || bot === null || e.shape.shapeProperties?.contentAlignment === "BOTTOM") continue;
       const over = bot - (box[1]! + box[3]!);
-      if (over > INSET * EMU) hit("layout/text-overflow", i, `「${cut(shapeText(e), 20)}」が塗りの箱の下から ${f2(over / EMU)} in はみ出す見込み。言い方を縮めるか、箱を広げる`, e.objectId);
+      if (over > INSET * EMU) hit("layout/text-overflow", i, `文字が塗りの箱の下から ${f2(over / EMU)} in はみ出す見込み「${cut(shapeText(e), 20)}」。言葉を削るか、row の widths で箱を広げる`, e.objectId);
     }
     for (const [e, b] of els) {
       const tol = 0.01 * EMU;
       if (b[0]! < -tol || b[1]! < -tol || b[0]! + b[2]! > pageW + tol || b[1]! + b[3]! > pageH + tol)
-        hit("layout/off-page", i, `${e.table ? "表" : e.line ? "線" : e.image ? "画像" : "図形"}がページからはみ出す（${f2(b[0]! / EMU)}, ${f2(b[1]! / EMU)} in から ${f2(b[2]! / EMU)} × ${f2(b[3]! / EMU)} in）`, e.objectId);
+        hit("layout/off-page", i, `${e.table ? "表" : e.line ? "線" : e.image ? "画像" : "図形"}がページからはみ出す（${f2(b[0]! / EMU)}, ${f2(b[1]! / EMU)} in から ${f2(b[2]! / EMU)} × ${f2(b[3]! / EMU)} in）。frame の x・y・w・h を見直す`, e.objectId);
     }
-    if (nums.length && !hasSrc) hit("json/no-source", i, `「${cut(nums[0]!, 30)}」`);
+    if (nums.length && !hasSrc) hit("json/no-source", i, `数字があるのに出典がない「${cut(nums[0]!, 30)}」。ページの source に出典を書く`);
     for (const line of noteText(s).split("\n"))
-      if (strip(line)) for (const [k, m] of scan(line, TEXT_RULES)) hit(k, i, `ノート: ${m}`);
+      if (strip(line)) for (const [k, m] of scan(line, TEXT_RULES)) hit(k, i, `speakerNotes: ${say(k, m)}`);
   });
 
-  if (dark.length && !dark[0] && !reuse) hit("json/no-cover", 1, "1 枚目が濃紺の地でない。表紙を付ける（定例の資料も）");
+  if (dark.length && !dark[0] && !reuse) hit("json/no-cover", 1, "1 枚目が表紙でない。pages の先頭に type: cover のページを置く（定例の資料も）");
   const divs = dark.flatMap((d, k) => (d && k > 0 ? [k + 1] : []));
-  if (dark.length > DIVIDER_MIN && !divs.length) hit("json/no-divider", 0, `${dark.length} 枚。テーマの切り替わりに扉を置く（意味のある単位で、挟みすぎない）`);
+  if (dark.length > DIVIDER_MIN && !divs.length) hit("json/no-divider", 0, `${dark.length} 枚あるのに章の扉がない（${DIVIDER_MIN} 枚を超えたら置く）。テーマの切り替わりに type: divider のページを置く（意味のある単位で、挟みすぎない）`);
   divs.forEach((a, j) => {
     const b = divs[j + 1] ?? dark.length + 1;
-    if (b - a <= 2) hit("json/short-chapter", a, `扉のあとが ${b - a === 2 ? `p${a + 1} だけ` : "1 枚もない"}。前後の章とまとめる`);
+    if (b - a <= 2) hit("json/short-chapter", a, `扉のあとが ${b - a === 2 ? `p${a + 1} だけ` : "1 枚もない"}。前後の章とまとめるか、扉を消す`);
   });
   if (claims.length > CLAIM_MAX)
-    hit("json/head-claims", 0, `${claims.length} 枚（${claims.map((k) => `p${k}`).join(", ")}）。名詞句にし、言い切りは判断を頼むページと数字の結論のページの 2〜3 枚に絞る（deck-content-041、deck-writing）`);
+    hit("json/head-claims", 0, `言い切りの見出しが ${claims.length} 枚（${claims.map((k) => `p${k}`).join(", ")}）。名詞句にし、言い切りは判断を頼むページと数字の結論のページの 2〜3 枚に絞る`);
   if (footSecret.length)
-    hit("json/confidential", 0, `フッター: ${footSecret.length} ページ（p${footSecret[0]}〜p${footSecret.at(-1)}）。社内向けなら意図どおり、顧客向けなら外す`);
+    hit("json/confidential", 0, `フッターに社外秘の表示: ${footSecret.length} ページ（p${footSecret[0]}〜p${footSecret.at(-1)}）。社内向けなら意図どおり。顧客向けならデッキの name の末尾（Internal Only・Confidential）と著作権表示（--copyright かテーマの copyright）を確認し、社外秘の表示を外す`);
   if (o.local) googleLayer(p, o.local, out);
   return out;
 }
@@ -568,7 +587,7 @@ function googleLayer(g: Dict, local: NonNullable<LintOpts["local"]>, out: Diagno
   const sourceIds = new Map<string, string>();
   const hit = (rule: RuleId, page: number, message: string, objectId?: string) =>
     out.push({ rule, layer: "google", severity: RULES[rule].severity, page, message, ...(objectId ? { objectId } : {}) });
-  if (!deckMark(g)) hit("google/theme-mark", 0, "マスターにテーマの目印がない（書体・等幅・著作権表示を既定の値で見た）。template でテーマに合わせ直す");
+  if (!deckMark(g)) hit("google/theme-mark", 0, "マスターにテーマの目印がない（書体・等幅・著作権表示を既定の値で見た）。d2slides template <テーマ> --presentation <デッキ> でテーマに合わせ直す");
   const matched = localPages(g, local);
   const layouts = new Map<string, Dict>((g.layouts ?? []).map((l: Dict) => [l.objectId, l]));
   (g.slides ?? []).forEach((s: Dict, k: number) => {

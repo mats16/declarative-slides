@@ -373,7 +373,7 @@ export class Deck {
       }
       for (const ln of full.split(/[\n\v]/)) {
         const [n, last] = wrapLines(ln, avail, size, mono, allBold(parts, bold));
-        if (n > 1 && last <= 2 && !over.has(ln)) this.warn(`折り返した最終行が 2 字以下の見込み「${ln}」（${n} 行。言い換えか \\v で行を決める）`);
+        if (n > 1 && last <= 2 && !over.has(ln)) this.warn(`折り返した最終行が 2 字以下の見込み「${ln}」（${n} 行。言い換えか <br> で行を決める）`);
       }
     }
     if (spacing === null) spacing = estLines(full.replace(/^\n+|\n+$/g, ""), avail, size, mono, allBold(parts, bold)) > 1 ? 125 : 100;

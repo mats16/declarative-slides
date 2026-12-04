@@ -31,7 +31,7 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 ```
 
 - `page` は 1 から。デッキ全体の指摘は 0。
-- `message` は Python の指摘から頭の「p3: 」を除いた文（「p3 の見出し: 」は「見出し: 」）。
+- `message` は、何が問題か・引用（「…」）・JSON（slides/v2）での直し方の順の文（`見出しに句点がある「…」。句点を消す`）。ページの番号は `page` に持つので書かない。引用より前に「」を書かない（`where` を引用した文から引くため）。
 - `where` は元の JSON の場所（`diagram.json.body[1].items[0]`）。Deck が組んだ図形の ID から引き（`Deck.specLocs`）、図形のない指摘は引用した文から引く（`specWhere`）。Google のデッキは、照合した手元の要素の `sourceObjectId` と `sourcePage` から引く。`objectId` と `page` は Google 側のまま保つので、全文を置換したり、保存先でページを並べ替えたりしても元の場所を返す。
 - `path` は元の JSON の場所を指す JSON Pointer（`/body/1/items/0`）、`file` はそのページを読んだパス（仮想ファイルは正規化したキー、ディスクは symlink の解釈を保つ読込時の絶対パス。値で渡した JSON ならない）。`where` の表示名は変えず、`html` と `compileDeck` が付ける。
 - `estimate` は字幅と行の高さの見込みから出したもの。Google の画像で確かめる。
@@ -45,7 +45,7 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 
 ## 文と言い回しの点検をどこが持つか
 
-- textlint.py の表記の決まり（絵文字・長いダッシュ・置き換え忘れ・空疎な言い回し・和欧間のスペースなど、正規表現で決まるもの）は `json` の層に写した。名前と抜き出し方（前後 12 字）は Python と同じ。
+- textlint.py の表記の決まり（絵文字・長いダッシュ・置き換え忘れ・空疎な言い回し・和欧間のスペースなど、正規表現で決まるもの）は `json` の層に写した。抜き出し方（前後 12 字）は Python と同じ。
 - yomiyasu の言い回し（動詞を名詞にした語・直訳の語・たとえの動詞・見出しと箇条の間の読点。deck-lint-027）と、その記録（wording.py、deck-lint-028）は ai-desktools に残す。yomiyasu を取り込み、判断（keep・ask・ok）をワークスペースのファイルに残す仕組みなので、ライブラリに入れない。
 - 出典の表にない数字（deck-lint-026）とワークスペースの点検（`checks.py`）も ai-desktools に残す（資料のフォルダとワークスペースのファイルを読む）。
 - `d2docs` を作るときに、textlint.py の表記の決まりを `@od/core` に移して Docs と分け合う（#12）。
@@ -82,5 +82,5 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 ## Python との照合
 
 - 見本: 正常は `fixtures/python/<テーマ>/local.json`（3 テーマ、22 ページ）、異常は `fixtures/lint/cases.json`（規則ごとに当たるページ）と `chapters.json`（表紙・扉）。`tools/export_lint.py` が組み、Python の指摘を `fixtures/lint/python/<名前>.json` に書く（ai-desktools の commit 8e99259 の lint.py）。
-- テストは、移した規則ごとに指摘の文まで同じかを見る（コントラストは色の組と数）。いまの見本では意図した差はない。
+- テストは、移した規則ごとに同じページで指摘が出るかを見る（コントラストは色の組と数）。指摘の文は d2slides の JSON での直し方を書くので、Python とは比べない。
 - 意図した違い: 行の数と文字の下端は scene の行で数える（禁則・英数字の語の送り・段落の前後の空きも入る。Python は字幅の和を枠の幅で割る）。`layout/contrast` はページごとに出す（Python はデッキ全体の表）。

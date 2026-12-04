@@ -1,4 +1,5 @@
-// lint（#7）。Python の lint.py の指摘（fixtures/lint/python。tools/export_lint.py が書く）と、移した規則ごとに文まで同じかを見る。
+// lint（#7）。Python の lint.py の指摘（fixtures/lint/python。tools/export_lint.py が書く）と、移した規則ごとに同じページで出るかを見る。
+// 指摘の文は d2slides の JSON での直し方を書くので、Python とは比べない。
 // 見本は正常（fixtures/python/<テーマ>/local.json）と異常（fixtures/lint/cases.json・chapters.json）。TS は字幅の見積もり（metrics なし）で比べる。
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -26,31 +27,40 @@ const FIXTURES: [string, string][] = [["cases", "fixtures/lint/cases.json"], ["c
   ...["navy", "white", "blue"].map((t): [string, string] => [t, `fixtures/python/${t}/local.json`])];
 const OPTS = { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures/assets")] };
 
-/** Python の指摘の頭（「p3 の見出し: 」「p1 が」）を TS の page と message の形にそろえる */
-const fromPy = (h: string) => h.replace(/^(p\d+) の/u, "$1: ").replace(/^(p\d+) が/u, "$1: 1 枚目が");
-const toPy = (d: Diagnostic) => (d.page ? `p${d.page}: ${d.message}` : d.message);
+/** Python の指摘の頭（「p3: 」「p3 の見出し: 」「p1 が」）のページ。デッキ全体の指摘は 0 */
+const pyPage = (h: string) => Number(/^p(\d+)(?=[: ])/u.exec(h)?.[1] ?? 0);
 /** Python の誤りで、TS では出さない指摘。Python は <br> を消して前後の行をつないで見るので、行をまたいで和欧の間の空きがないと出す */
 const PY_ONLY = new Set(["p11: 「取り込み1 日 1 回」"]);
 
-describe("Python の lint.py と同じ指摘", () => {
+describe("Python の lint.py と同じページで指摘する", () => {
   for (const [name, file] of FIXTURES)
     test(name, async () => {
       const py = read(`fixtures/lint/python/${name}.json`);
       const ds = await lint(read(file), { copyright: "© Example" });
       for (const [id, r] of Object.entries(RULES) as [string, Rule][]) {
         if (!r.python) continue;
-        expect([id, ds.filter((d) => d.rule === id).map(toPy)]).toEqual([id, (py.hits[r.python] ?? []).map(fromPy).filter((h: string) => !PY_ONLY.has(h))]);
+        expect([id, ds.filter((d) => d.rule === id).map((d) => d.page)]).toEqual([id, (py.hits[r.python] ?? []).filter((h: string) => !PY_ONLY.has(h)).map(pyPage)]);
       }
       // コントラスト: Python はデッキ全体で色の組ごとに数える
       const pairs = new Map<string, number>();
       for (const d of ds.filter((d) => d.rule === "layout/contrast")) {
-        const m = /^(\w{6}) \/ (\w{6}) {2}[\d.]+（基準 ([\d.]+)） {2}(\d+) か所/u.exec(d.message)!;
+        const m = /(\w{6}) \/ (\w{6}) {2}[\d.]+（基準 ([\d.]+)） {2}(\d+) か所/u.exec(d.message)!;
         const k = `${m[1]} ${m[2]} ${m[3]}`;
         pairs.set(k, (pairs.get(k) ?? 0) + Number(m[4]));
       }
       expect(Object.fromEntries(pairs)).toEqual(Object.fromEntries(py.contrast.map(([fg, bg, need, n]: [string, string, number, number]) => [`${fg} ${bg} ${need}`, n])));
       expect(ds.some((d) => d.severity === "error")).toBe(py.hard > 0);
     });
+
+  test("指摘の文は、何が問題かを先に言い、Python 版の前提（濃紺の地・ai-desktools の決まりの ID）を書かない", async () => {
+    const ds = [...await lint(read("fixtures/lint/cases.json")), ...await lint(read("fixtures/lint/chapters.json"))];
+    expect(new Set(ds.map((d) => d.rule)).size).toBeGreaterThan(30);
+    expect(ds.filter((d) => /^「|濃紺|deck-(content|writing|lint)|slides-lint/u.test(d.message)).map((d) => d.message)).toEqual([]);
+    expect(ds.find((d) => d.rule === "json/emoji")?.message).toBe("絵文字がある「できた✅」。言葉にするか、icon の部品を使う");
+    expect(ds.find((d) => d.rule === "json/no-cover")?.message).toBe("1 枚目が表紙でない。pages の先頭に type: cover のページを置く（定例の資料も）");
+    expect(ds.find((d) => d.rule === "json/font")?.message).toContain("画面で替えた書体を戻す");
+    expect(ds.find((d) => d.rule === "json/font")?.message).not.toContain("raw");
+  });
 
   test("TS にしかない配置の規則は、正常な見本では出ず、異常の見本で出る", async () => {
     for (const t of ["navy", "white", "blue"]) {
@@ -60,6 +70,37 @@ describe("Python の lint.py と同じ指摘", () => {
     const ds = await lint(read("fixtures/lint/cases.json"));
     expect(ds.filter((d) => d.rule === "layout/off-page" || d.rule === "layout/text-overflow").map((d) => [d.rule, d.page])).toEqual([["layout/text-overflow", 10], ["layout/off-page", 10]]);
   });
+});
+
+test("出典のリンクは指摘された本文に付けるか、本文から source に移すと解消する", async () => {
+  const check = async (text: string | null, source = "") => {
+    const l = await loadDeck({ apiVersion: "slides/v2", kind: "page", title: "資料", source,
+      body: text ? [{ type: "text", text }] : [] }, OPTS);
+    return locate((await lint(presentationOf(l))).filter((d) => d.rule === "json/source-link"), l.deck);
+  };
+  const link = "[Example](https://example.com)";
+  const flagged = await check("出典: Example", link);
+  expect(flagged).toHaveLength(1);
+  expect(flagged[0]!.where).toContain("body[0]");
+  expect(flagged[0]!.message).toContain("この出典を [名前](URL) でリンクにするか、本文から外してページの source にリンク付きで移す");
+  expect(await check(`出典: ${link}`)).toEqual([]);
+  expect(await check(null, link)).toEqual([]);
+});
+
+test("フッターの社外秘表示はデッキ名の末尾と著作権表示の両方を案内する", async () => {
+  const check = async (name: string, copyright = "© Example") => {
+    const file = join(ROOT, "lint-footer.json");
+    const l = await loadDeck({ apiVersion: "slides/v2", kind: "deck", name, pages: [file] }, {
+      ...OPTS, copyright, files: { [file]: JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "資料", body: [] }) },
+    });
+    return (await lint(presentationOf(l))).filter((d) => d.rule === "json/confidential");
+  };
+  for (const [name, copyright] of [["例｜Confidential", "© Example"], ["例|Internal Only", "© Example"], ["例", "© Example｜Confidential"]] as const) {
+    const ds = await check(name, copyright);
+    expect(ds).toHaveLength(1);
+    expect(ds[0]!.message).toContain("デッキの name の末尾（Internal Only・Confidential）と著作権表示（--copyright かテーマの copyright）");
+  }
+  expect(await check("例")).toEqual([]);
 });
 
 test("Google と手元の形が同じでも、両方に共通の配置不良を出す", async () => {
