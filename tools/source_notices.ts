@@ -13,7 +13,7 @@ const LEGAL = /copyright|©|permission is hereby granted|redistribution and use|
 const COPYRIGHT = /\bcopyright\b|©|\(c\)\s*\d{4}/i;
 const LICENSE_NAME = /^(licen[cs]e|copying|notice|copyright|patents)([._-]|$)/i;
 // 配布物に入らない場所（試験・ベンチマーク・例・文書）
-export const NOT_SHIPPED = /(^|\/)(tests?|testing|testdata|test-data|fuzz(ing)?|bench(es|marks?)?|examples?|docs?|win32|LayoutTests|JSTests|PerformanceTests)(\/|$)/i;
+export const NOT_SHIPPED = /(^|\/)(tests?|testing|test[_-]?data|fuzz(ing)?|bench(es|marks?)?|examples?|docs?|win32|LayoutTests|JSTests|PerformanceTests)(\/|$)/i;
 
 // キーワードは塊を選ぶためだけに使う。本文の終わりや著作権者を推定すると、条件や続きの行を落とす。
 export function sourceNotices(dir: string, files: string[]): string[] {

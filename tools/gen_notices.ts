@@ -242,6 +242,12 @@ const WEBKIT_SPDX = "LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AN
 // Bun の LICENSE.md の表にある、Bun に移植したコード・polyfill・uSockets など
 const BUN_SPDX = "MIT AND Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND ISC AND (Apache-2.0 WITH LLVM-exception)";
 const ICU_SPDX = "Unicode-3.0 AND ICU AND BSD-3-Clause AND NAIST-2003";
+// deps/*.ts にはない、Linux GNU の CI sysroot が持ち込む静的ランタイム。
+const GCC = {
+  version: "13.1.0", commit: "cc035c5d8672f87dc8c2756d9f8367903aa72d93", package: "13.1.0-8ubuntu1~20.04.2",
+  archives: ["a2b3b6e10b175bbaaefeb3e9e703ca26a97ed6c1f19ca842d3e0b0c8f941e65b", "be19db90d94c52c6061280bbadcaad9b09db1e9f2e77a12f8c18c5425d2eb056"],
+};
+const GCC_SPDX = "GPL-3.0-or-later WITH GCC-exception-3.1";
 
 // 移植元の著作権表示は Bun のソースに残らないものもある。上流が列挙する全参照を、Bun のタグ以前の commit に固定して保存する。
 async function bunPortNotices(markdown: string, native: Map<string, { commit: string }>): Promise<Notice[]> {
@@ -362,6 +368,13 @@ async function bun(): Promise<string> {
   const wk: Notice[] = [{ title: `oven-sh/WebKit@${webkit.slice(0, 10)}`, texts: [...await Promise.all(WEBKIT_FILES.map((f) => raw("oven-sh/WebKit", webkit, f))), ...scan("oven-sh/WebKit", webkit, ["/Source/JavaScriptCore/", "/Source/WTF/", "/Source/bmalloc/"])] }];
   const icuVersion = JSON.parse(await raw("oven-sh/WebKit", webkit, "icu/source.json")).version;
   const icu: Notice[] = [{ title: `ICU ${icuVersion}`, texts: [await raw("unicode-org/icu", `release-${icuVersion}`, "LICENSE"), ...scan("unicode-org/icu", `release-${icuVersion}`, ["/icu4c/source/common/", "/icu4c/source/i18n/", "/icu4c/source/stubdata/"])] }];
+  const flags = readFileSync(join(dir, "scripts/build/flags.ts"), "utf8"), image = readFileSync(join(dir, "scripts/build/ci-images/spec.ts"), "utf8");
+  if (!["-static-libstdc++", "-static-libgcc"].every((s) => flags.includes(s)) || !GCC.archives.every((s) => image.includes(s))) throw new Error("Bun の Linux GNU のリンク設定と GCC sysroot の固定情報を点検する");
+  const gcc: Notice[] = [{ title: `GCC ${GCC.version} libstdc++・libgcc（Ubuntu ${GCC.package}、${GCC_SPDX}）`, texts: [
+    readFileSync(join(out, `gcc-${GCC.version}-ubuntu.txt`), "utf8"),
+    ...await Promise.all(["COPYING", "COPYING3", "COPYING.RUNTIME"].map((f) => raw("gcc-mirror/gcc", GCC.commit, f))),
+    ...scan("gcc-mirror/gcc", GCC.commit, ["/COPYING*", "/libgcc/", "/libstdc++-v3/include/", "/libstdc++-v3/libsupc++/", "/libstdc++-v3/src/", "/libiberty/cp-demangle*", "/include/demangle.h", "/include/ansidecl.h", "/include/libiberty.h", "/gcc/libgcc2.*", "/gcc/unwind*", "/gcc/gthr*", "/gcc/tsystem.h"]),
+  ] }];
   const sqliteVersion = readFileSync(join(dir, "src/jsc/bindings/sqlite/sqlite3.c"), "utf8").match(/#define SQLITE_VERSION\s+"([^"]+)"/)![1];
   const mpl = r.crates.filter((x) => /MPL/.test(x.license));
   sources.push(
@@ -369,7 +382,7 @@ async function bun(): Promise<string> {
     { file: `WebKit-${webkit.slice(0, 10)}.tar.gz`, repo: "oven-sh/WebKit", ref: webkit, exclude: ["LayoutTests", "JSTests", "PerformanceTests", "ManualTests", "Websites", "WebDriverTests"] },
     ...mpl.map((x) => ({ file: `${x.name}-${x.version}.crate`, url: `https://static.crates.io/crates/${x.name}/${x.name}-${x.version}.crate` })),
   );
-  const expr = (t: Target) => and("MIT", BUN_SPDX, WEBKIT_SPDX, ...cExpr, r.expr(t), "MIT OR Apache-2.0", "Apache-2.0 WITH LLVM-exception", ...(LINUX.includes(t) ? [ICU_SPDX, "blessing"] : []));
+  const expr = (t: Target) => and("MIT", BUN_SPDX, WEBKIT_SPDX, ...cExpr, r.expr(t), "MIT OR Apache-2.0", "Apache-2.0 WITH LLVM-exception", ...(LINUX.includes(t) ? [ICU_SPDX, "blessing", GCC_SPDX] : []));
   const upstream = await raw("oven-sh/bun", `bun-v${BUN}`, "LICENSE.md");
   const ports = await bunPortNotices(upstream, native);
   const fallbacks = join(dir, "src/node-fallbacks");
@@ -449,6 +462,13 @@ async function bun(): Promise<string> {
     `### Rust の標準ライブラリ（MIT OR Apache-2.0、nightly-${toolchain} をソースから組んだもの）`,
     "",
     section("####", std),
+    `### GCC の静的ランタイム（${LINUX.join("・")} だけ）`,
+    "",
+    `Linux GNU は -static-libstdc++・-static-libgcc で libstdc++・libgcc を静的リンクする。Bun の scripts/build/ci-images/spec.ts が固定する GCC sysroot は ${GCC.package}。`,
+    `そのパッケージの copyright と、GCC ${GCC.version}（https://github.com/gcc-mirror/gcc/tree/${GCC.commit}）のランタイムの各ファイル・GPL・GCC Runtime Library Exception の原文を載せる。`,
+    "GCC Runtime Library Exception 3.1 は、対象コードを Independent Modules と組み合わせた実行形式の配布を許す追加許諾である。d2slides 本体の MIT は変えない。",
+    "",
+    section("####", gcc),
     "## 許諾の本文",
     "",
     "上の [B番号] が指す本文。原文の塊が完全に同じものは 1 度だけ書いた。",

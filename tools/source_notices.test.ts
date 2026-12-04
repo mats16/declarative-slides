@@ -2,7 +2,13 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { NoticeBook, noticeReferences, sourceNotices } from "./source_notices.ts";
+import { NOT_SHIPPED, NoticeBook, noticeReferences, sourceNotices } from "./source_notices.ts";
+
+test("文字コードの試験データは表記によらず除き、実装のデータと許諾ファイルは残す", () => {
+  for (const name of ["test_data", "test-data", "testdata"]) expect(NOT_SHIPPED.test(`src/${name}/shift_jis_in.txt`)).toBe(true);
+  expect(NOT_SHIPPED.test("src/data.rs")).toBe(false);
+  expect(NOT_SHIPPED.test("LICENSE-WHATWG")).toBe(false);
+});
 
 test("上流の表と本文の移植元を、npm と GitHub の参照として重複なく拾う", () => {
   expect(noticeReferences("| [port](https://github.com/a/b) | MIT |\n[author](https://github.com/a) [npm](https://npmjs.com/package/x) [again](https://github.com/a/b)\n[credit](https://github.com/c/d/blob/abc/LICENSE)"))

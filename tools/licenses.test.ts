@@ -27,6 +27,11 @@ test("SPDX の式を平らにして、同じ項と OR の並びが違うだけ�
     .toBe("MIT AND (MIT OR Apache-2.0) AND BSD-2-Clause AND (CC0-1.0 OR Apache-2.0) AND Zlib");
   expect(spdxAnd("(BSD-2-Clause AND BSD-3-Clause AND (CC0-1.0 OR OpenSSL)) AND IJG")).toBe("BSD-2-Clause AND BSD-3-Clause AND (CC0-1.0 OR OpenSSL) AND IJG");
   expect(spdxAnd("Apache-2.0 WITH LLVM-exception OR MIT")).toBe("(Apache-2.0 WITH LLVM-exception OR MIT)");
+  expect(spdxAnd("MIT OR Apache-2.0 AND BSD-3-Clause")).toBe("(MIT OR Apache-2.0 AND BSD-3-Clause)");
+  expect(spdxAnd("(MIT OR Apache-2.0 AND BSD-3-Clause) AND Zlib", "Apache-2.0 AND BSD-3-Clause OR MIT"))
+    .toBe("(MIT OR Apache-2.0 AND BSD-3-Clause) AND Zlib");
+  expect(spdxAnd("MIT AND Apache-2.0 OR BSD-3-Clause AND Zlib", "ISC"))
+    .toBe("(MIT AND Apache-2.0 OR BSD-3-Clause AND Zlib) AND ISC");
 });
 
 test("npm の式に Bun は入らず、バイナリの式は target ごとに Bun の LGPL を含む", () => {
@@ -38,10 +43,16 @@ test("npm の式に Bun は入らず、バイナリの式は target ごとに Bu
   expect([...bin.keys()].sort()).toEqual(["darwin-arm64", "linux-arm64", "linux-x64"]);
   for (const e of bin.values()) expect(e).toContain("LGPL-2.1-or-later");
   expect(bin.get("linux-x64")).toContain("blessing");
+  for (const target of ["linux-x64", "linux-arm64"]) expect(bin.get(target)).toContain("GPL-3.0-or-later WITH GCC-exception-3.1");
+  expect(npm.get("")).not.toContain("GCC-exception");
+  expect(bin.get("darwin-arm64")).not.toContain("GCC-exception");
   expect(bin.get("darwin-arm64")).not.toContain("blessing");
   // 式は表示の先頭に書き、補いのファイルの式の行は本文に残さない
   const text = readFileSync(join(d, "bin.md"), "utf8");
   for (const author of ["Devon Govett", "Stephen Gregoratto", "shulaoda", "Evan Wallace", "James Long", "Jacob Sandlund"]) expect(text).toContain(author);
+  expect(text).toContain("GCC RUNTIME LIBRARY EXCEPTION");
+  expect(text).toContain("Version 3.1, 31 March 2009");
+  expect(text).toContain(readFileSync(join(import.meta.dir, "licenses/gcc-13.1.0-ubuntu.txt"), "utf8").trim());
   expect(text).toContain(`SPDX-License-Expression linux-x64: ${bin.get("linux-x64")}\n`);
   expect(text.match(/^SPDX-License-Expression/gm)!.length).toBe(3);
 });

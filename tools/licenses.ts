@@ -35,11 +35,16 @@ export function spdxAnd(...exprs: string[]): string {
   const add = (e: string): void => {
     e = e.trim();
     while (wrapped(e)) e = e.slice(1, -1).trim();
+    // OR の方が弱く結び付くので、その内側の AND は分解しない。
+    const ors = split(e, " OR ");
+    if (ors.length > 1) {
+      const key = [...ors].sort().join(" OR ");
+      if (!terms.has(key)) terms.set(key, `(${e})`);
+      return;
+    }
     const ands = split(e, " AND ");
     if (ands.length > 1) return ands.forEach(add);
-    const ors = split(e, " OR ");
-    const key = [...ors].sort().join(" OR ");
-    if (!terms.has(key)) terms.set(key, ors.length > 1 ? `(${e})` : e);
+    if (!terms.has(e)) terms.set(e, e);
   };
   exprs.forEach(add);
   return [...terms.values()].join(" AND ");

@@ -8,6 +8,7 @@ npm の tarball・単体バイナリ・wheel に入れた依存の許諾の表�
 |---|---|---|
 | `resvg-wasm-2.6.2.txt` | MPL-2.0 の本文と、wasm に入っている Rust のクレート 107 個（ソースの著作権の行を含む）・Rust の標準ライブラリ | `gen_notices.ts` |
 | `webp-1.5.0.txt` | libwebp と Emscripten 2.0.34 の実行時の部品（musl・libc++・libc++abi・compiler-rt）のソースにある著作権の行と本文 | `gen_notices.ts` |
+| `gcc-13.1.0-ubuntu.txt` | Bun の GNU Linux sysroot に入る Ubuntu GCC パッケージの copyright 原文（両 CPU で同一） | 下の「GCC ランタイム」 |
 | `bun-1.4.5.txt` | Bun の LICENSE.md と、その表に抜けている部品、各部品のソースにある著作権の行と本文 | `gen_notices.ts` |
 | `budoux-0.9.3.txt` | npm に入っていない LICENSE | 手で置いた |
 | `resvg-wasm-2.6.2.Cargo.lock` | resvg-js v2.6.2 を組んだときの依存の版（組み直したもの） | 下の「resvg-wasm」 |
@@ -32,14 +33,25 @@ npm の tarball・単体バイナリ・wheel に入れた依存の許諾の表�
 
 ### Bun 1.4.5
 
-Bun の LICENSE.md は、ライブラリの表と JavaScriptCore の節だけで、原文を含まない。表にない部品もある。`gen_notices.ts` は、`bun-v1.4.5` のタグの `scripts/build/deps/*.ts` から依存と commit を読み、3 つの target に入るものの原文を集める。
+Bun の LICENSE.md は、ライブラリの表と JavaScriptCore の節だけで、原文を含まない。表にない部品もある。`gen_notices.ts` は、`bun-v1.4.5` のタグの `scripts/build/deps/*.ts` から依存と commit を読み、3 つの target に入るものの原文を集める。依存の記述だけでなく、リンクの flags と CI の sysroot が持ち込む静的ランタイムも数える。
 
 - C・C++ の依存：boringssl、brotli、c-ares、hdrhistogram（表にない）、highway、libarchive、libdeflate、libjpeg-turbo（README.ijg も）、libspng、libwebp、ls-hpack（同梱の xxhash も）、ls-qpack、lsquic、mimalloc、picohttpparser、tinycc、zlib-ng、zstd。libuv は Windows だけなので入れない。
 - WebKit（`d6375c72`）：JavaScriptCore の COPYING.LIB（LGPL-2）、WebCore の LICENSE-APPLE・LGPL-2・LGPL-2.1、WTF の同梱物（LLVM・dragonbox・libc++・simde・simdutf）。
-- Linux だけ：ICU 78.3（WebKit の `icu/source.json`。macOS は OS の libicucore を使う）、SQLite 3.54.1（静的に入れるのは Linux だけ）。
+- Linux だけ：GCC 13.1.0 の libstdc++・libgcc（`GPL-3.0-or-later WITH GCC-exception-3.1`。下の「GCC ランタイム」）、ICU 78.3（WebKit の `icu/source.json`。macOS は OS の libicucore を使う）、SQLite 3.54.1（静的に入れるのは Linux だけ）。
 - Rust：Bun 1.4 は Rust で書かれている。`cargo tree -p bun_runtime --target <triple> -e normal,no-proc-macro` のうち、ワークスペースの外にあるクレート（64 個）を載せる。LICENSE.md の表にないもので、MPL-2.0 の cssparser・selectors・dtoa-short も入っている。標準ライブラリは nightly-2026-09-15 をソースから組んだものである。
 - `--compile` の単体バイナリは Bun の実行ファイルそのものを含む。だから、Bun のビルドの道具（`bun lint`・`bun fmt` の移植元など）の表示も、LICENSE.md のまま載せる。
 - workspace 内と上流の移植元のコード：`src/` と `packages/bun-usockets`・`packages/bun-uws` の許諾ファイル、著作権・許諾コメントも集める。Bun 自身の MIT だけでは、glob の移植元などの著作権表示は満たせない。さらに上流 LICENSE.md の全 GitHub・npm 参照の原文と、`src/node-fallbacks/bun.lock` の推移的な npm 依存の許諾も集める。
+
+### GCC ランタイム
+
+Bun の `scripts/build/flags.ts` は、Linux GNU で `-static-libstdc++`・`-static-libgcc` を渡す。これらは `scripts/build/deps` の表や Cargo のグラフには出ない。`scripts/build/ci-images/spec.ts` の `glibcSysroot.gccDebs` が固定するアーカイブを調べると、両 CPU とも `libstdc++-13-dev`・`libgcc-13-dev` は `13.1.0-8ubuntu1~20.04.2` だった。公式 Linux x64 Bun の ELF の `.comment` にも同じ GCC の版と、静的 libstdc++ のプローブが残っていた。
+
+- 取得元：`https://github.com/oven-sh/WebKit/releases/download/gcc-13-focal-debs/gcc-13-focal-<amd64|arm64>.tar.gz`。
+- SHA-256：amd64 は `a2b3b6e10b175bbaaefeb3e9e703ca26a97ed6c1f19ca842d3e0b0c8f941e65b`、arm64 は `be19db90d94c52c6061280bbadcaad9b09db1e9f2e77a12f8c18c5425d2eb056`。両方とも Bun の固定値と一致した。生成時も upstream の値と照合し、変わっていれば点検を求めて止まる。
+- 保存した原文：`gcc-13-base` の `/usr/share/doc/gcc-13-base/copyright`（SHA-256 `8ba50f4dfe8dadecf284eded29df23e05824a417e814b86b113b4c924a795bd5`）。amd64・arm64 で同一だった。GCC 全体の説明も含むが、コンパイラ全体が実行形式に入るという意味ではない。
+- `gen_notices.ts` はこの原文に加え、GCC 13.1.0 の固定 commit `cc035c5d8672f87dc8c2756d9f8367903aa72d93` の GPL・GCC Runtime Library Exception、libgcc・libstdc++ の実装・ヘッダーと demangler の個別表示を集める。
+
+Linux のバイナリと wheel にだけ GCC の式を足す。macOS の C++ ランタイムは OS の共有ライブラリなので、この項は足さない。GCC Runtime Library Exception 3.1 は、対象ランタイムと Independent Modules を組み合わせた実行形式の配布を認める追加許諾であり、d2slides 本体の MIT は変えない。GNU の GPL と例外の原文は表示に同梱する。
 
 ## 配る物ごとの SPDX の式
 
@@ -87,7 +99,7 @@ BUN_WEBKIT_PATH=<WebKit の絶対パス> bun scripts/build.ts --profile=debug-lo
 BSD・MIT・zlib などが、実行形式の配布物に求めるのは、著作権の表示と、条件・免責の本文を添えることである。ソースそのものを添える必要はない。最上位の LICENSE・COPYING だけでは、ファイルごとの著作権者が足りないことがある（libarchive の COPYING は「各ファイルの表示に従う」とだけ書く）。そこで `tools/source_notices.ts` を使い、ソースから許諾の原文の塊を集める。集めた塊は条件や著作権者に分解せず、そのまま残す。
 
 - 集める範囲は、配布物に入りうる部品の**ソース全部**である。コンパイルのグラフからは選ばない（ヘッダー・生成物・ほかの言語を取りこぼすため）。C・C++ の依存は、`scripts/build/deps` の commit のリポジトリ全体を読む。WebKit は JavaScriptCore・WTF・bmalloc、ICU は common・i18n・stubdata を読む。ほかに、Bun の `src/`・`packages/bun-usockets`・`packages/bun-uws`、polyfill の node_modules、Rust のクレート、libwebp と Emscripten の `system/lib`、npm にまとめる JS も読む。
-- 除くのは、配布物に入らない場所だけである：試験・ベンチマーク・例・文書・`win32`（`NOT_SHIPPED`）。
+- 除くのは、配布物に入らない場所だけである：試験（`test_data`・`test-data`・`testdata` を含む）・ベンチマーク・例・文書・`win32`（`NOT_SHIPPED`）。文字コードの試験用バイト列を本文として UTF-8 に変換しないよう、これらは読み込む前に除く。
 - 本文は、許諾・NOTICE・PATENTS のファイル全体、README の License の節、許諾に触れるコメント全体から取る。コメントは拡張子や行数で切らない。コメントの外や未対応の記法の著作権表示も、途中の改行で著作権者を落とさないよう、空行で区切った段落ごと残す。
 - 原文に許諾のキーワードがあることは、集める塊を選ぶためだけに使う。本文の終わりをキーワードから推定しない。例えば zlib の条件は「次の制限に従う」の後に続くが、条件の段落自体に license などの単語があるとは限らない。
 - 部品ごとに `[B12]` のような番号で原文を指す。完全に同じ塊だけを共有し、補いのファイルの末尾に 1 度だけ書く。著作権の表示・条件・免責・句読点・住所・付録は全部残す。文字数による切り詰めや、本文と著作権者の分離はしない。同じ原文の集合を持つ部品は、見出しをまとめる。npm の tarball と wheel の圧縮で残りの繰り返しも小さくなる。
@@ -98,7 +110,7 @@ BSD・MIT・zlib などが、実行形式の配布物に求めるのは、著作
 | | 補いのファイル | 配る `THIRD_PARTY_LICENSES.md` |
 |---|---|---|
 | npm の tarball | resvg-wasm 367 KB、webp 962 KB | 2.35 MB（gzip で 431 KB） |
-| 単体バイナリ・wheel | 上に加えて Bun 9.65 MB | 12.0 MB（gzip で 1.74 MB。wheel は deflate で詰める） |
+| 単体バイナリ・wheel | 上に加えて Bun 9.64 MB | 12.0 MB（gzip で 1.79 MB。wheel は deflate で詰める） |
 
 本文を切り詰めていた方式より増えるが、原文の完全一致で共有することで、意味を解釈して条件を落とす処理を不要にした。ソースのアーカイブを同梱するより小さく、重複は配布形式の圧縮でも抑える。
 
