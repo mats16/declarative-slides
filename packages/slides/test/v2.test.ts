@@ -51,10 +51,10 @@ test("従来の共通色の raw 引数は v1・v2 とも昇格できる", async 
 
 test("カードの帯の色は v1・v2 を往復でき、組む要求も同じ", async () => {
   for (const [v1Color, v2Color] of [["RED", "ACCENT"], ["NAVY", "INVERSE"]]) {
-    const body = [{ type: "card", text: "帯の見本", edge: "left", edge_color: v1Color }];
+    const body = [{ type: "card", text: "帯の見本", border_left_color: v1Color }];
     const unresolved: Unresolved[] = [];
     const v2 = toV2(body, true, unresolved);
-    expect(v2[0]!.edge_color).toBe(v2Color);
+    expect(v2[0]!.border_left_color).toBe(v2Color);
     expect(unresolved).toEqual([]);
     expect(fromV2(v2, "page")).toEqual(body);
     const page = { kind: "page", title: "帯" };

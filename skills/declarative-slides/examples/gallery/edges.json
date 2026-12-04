@@ -1,9 +1,9 @@
 {"apiVersion": "slides/v2", "kind": "page",
- "title": "カードの左か上に色の帯を引く", "lead": "注記や前提を本文から分けたいときは左、列の見出しをそろえたいときは上に帯を置く", "kicker": "card の edge",
+ "title": "カードの左か上に色の帯を引く", "lead": "注記や前提を本文から分けたいときは左、列の見出しをそろえたいときは上に帯を置く", "kicker": "card の border_left_color・border_top_color",
  "body": [
-  {"type": "card", "edge": "left", "edge_color": "INVERSE", "fill": "PANEL", "text": "**本資料**　Production planning の Phase 1〜5（前半）。各 Phase のベストプラクティスは、Well-Architected に沿う"},
+  {"type": "card", "border_left_color": "INVERSE", "fill": "PANEL", "text": "**本資料**　Production planning の Phase 1〜5（前半）。各 Phase のベストプラクティスは、Well-Architected に沿う"},
   {"type": "row", "items": [
-    {"type": "card", "edge": "top", "head": "取り込む", "text": "届いたままの形で残す"},
-    {"type": "card", "edge": "top", "head": "整える", "text": "- 型をそろえる\n- 重複を外す"},
-    {"type": "card", "edge": "top", "edge_color": "INVERSE", "icon": "tabler:chart-bar", "head": "見る", "text": "ダッシュボード"}]}],
- "authorNotes": ["上は左の帯の注記のカード、下は上の帯のカードの列。帯のあるカードの角は四角になり、corner の round・pill とは書けない。帯の色の既定は ACCENT。"]}
+    {"type": "card", "border_top_color": "ACCENT", "head": "取り込む", "text": "届いたままの形で残す"},
+    {"type": "card", "border_top_color": "ACCENT", "head": "整える", "text": "- 型をそろえる\n- 重複を外す"},
+    {"type": "card", "border_top_color": "INVERSE", "icon": "tabler:chart-bar", "head": "見る", "text": "ダッシュボード"}]}],
+ "authorNotes": ["上は左の帯の注記のカード、下は上の帯のカードの列。帯のあるカードの角は四角になる（shape を round_rectangle・pill にすると帯は描かず、警告が出る）。"]}

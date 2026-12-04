@@ -43,7 +43,7 @@ dslides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "
 dslides html deck.json --copyright … --out view                  # a single index.html (opens from file://; fonts are WOFF2 subsets of the characters used)
 dslides template save <template URL> --out tpl                   # save masters, layouts and decoration images
 dslides render deck.json --copyright … --template tpl --out render  # draw the cover and section decorations locally with the saved template
-dslides serve deck.json --copyright …                            # redraw whenever the JSON changes
+dslides serve deck.json --copyright …                            # open it in the browser and redraw whenever the JSON changes (--no-open only prints the URL)
 dslides build <Google Slides URL> deck.json --copyright …        # build only the pages that changed
 dslides thumbnails <Google Slides URL> --size large --lossless --out img
 dslides compare deck.json --presentation <Google Slides URL> --copyright … --out cmp   # draw locally at the size of Google's images and compare (saved in cmp/google)

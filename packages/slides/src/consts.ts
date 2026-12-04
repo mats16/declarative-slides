@@ -17,6 +17,8 @@ export const CORNERS = ["round", "square", "pill"] as const;
 /** カードの帯（edge）を置ける辺と、帯の太さ（in）。 */
 export const CARD_EDGES = ["left", "top"] as const;
 export const CARD_EDGE_W = 0.06;
+/** card・label の JSON の shape の値。pill は短い辺の半分の丸み。 */
+export const BOX_SHAPES = ["rectangle", "round_rectangle", "pill"] as const;
 export const PILL_MAX = 1.2;
 export const EMPH_PT = 2;
 

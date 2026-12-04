@@ -250,12 +250,12 @@
     "valign": "MIDDLE",
     "dash": false,
     "weight": null,
-    "kind": "HOME_PLATE",
     "size": 11,
     "color": "303F47",
     "align": "CENTER",
     "mono": false,
-    "fill": "LIGHT2"
+    "fill": "LIGHT2",
+    "kind": "HOME_PLATE"
    },
    {
     "call": "text",
@@ -278,12 +278,12 @@
     "valign": "MIDDLE",
     "dash": false,
     "weight": null,
-    "kind": "CHEVRON",
     "size": 11,
     "color": "303F47",
     "align": "CENTER",
     "mono": false,
-    "fill": "LIGHT2"
+    "fill": "LIGHT2",
+    "kind": "CHEVRON"
    },
    {
     "call": "text",
@@ -306,12 +306,12 @@
     "valign": "MIDDLE",
     "dash": false,
     "weight": null,
-    "kind": "CHEVRON",
     "size": 11,
     "color": "FFFFFF",
     "align": "CENTER",
     "mono": false,
-    "fill": "DARK1"
+    "fill": "DARK1",
+    "kind": "CHEVRON"
    }
   ],
   "speakerNotes": "記法は太字、赤の太字、一部の大きさ、リンク、段落の中の改行。箇条書きは別の text に分ける。"

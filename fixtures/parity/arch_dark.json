@@ -82,7 +82,7 @@
      "line": "SUB_ON_NAVY",
      "dash": true,
      "shape": "round_rectangle",
-     "radius": 0.12
+     "raw": {"radius": 0.12}
     },
     {
      "type": "text",
