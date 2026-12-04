@@ -1,0 +1,163 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 11",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "来月までに",
+     "x": 0,
+     "y": 0,
+     "w": 2.552,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォーム チェックポイント",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.104,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームはネットワークをfast と Azure の",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.793,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスで クラスター チェックポイント コンピューティングプラットフォームと",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.271,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "スループット セキュリティとチェックポイントダッシュボード",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.9921,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "Azure",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.189,
+     "size": 16,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "every build latency streaming",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.6868,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "速さを",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.349,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードをダッシュボードの",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.056,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミング",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.546,
+     "size": 20,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.457,
+     "size": 16,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングのスループットで",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.035,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションは",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.528,
+     "size": 11,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "移行計画を道だけを決めて決めて道だけを",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.45,
+     "size": 12,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.07,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "keep catalog Delta team query streaming cost jobs",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.2475,
+     "size": 10,
+     "bold": true,
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

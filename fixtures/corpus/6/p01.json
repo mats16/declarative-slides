@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 1",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "「本番環境」の利用者の抑えながら、一か所に費用を見直す（2 回目）。移行計画を数分で権限は設定を口座に自社の口座に費用を監査の監査の",
+     "x": 0,
+     "y": 0,
+     "w": 2.143,
+     "size": 9,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスを",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.419,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "まとめる。移行計画を通り、",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.642,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "自社の社内の監査の",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.277,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Delta network platform lakehouse",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.7801,
+     "size": 10,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "model cluster jobs access, team Tableau keep serverless notebook network secure",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.1784,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "一か所に移行計画を",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.711,
+     "size": 14,
+     "bold": true,
+     "align": "right",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ 1 日 8 億件のイベントを 0.2 秒で。処理時間を 45 分から 6 分に、",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.957,
+     "size": 9,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーション",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.1055,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスの",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.467,
+     "size": 12,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングのスループットモニタリングに パイプライン",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.8211,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "カタログとdata から",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.379,
+     "size": 18,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングに",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.3063,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "ネットワークは",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.795,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "query は プラットフォームからfast を query の catalog で cluster を",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.3887,
+     "size": 10,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスからアプリケーションをクラスターとモニタリングから",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.3669,
+     "size": 9,
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

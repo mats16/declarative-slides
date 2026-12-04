@@ -1,0 +1,170 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 5",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "売上は前年比",
+     "x": 0,
+     "y": 0,
+     "w": 2.076,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログ",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.1452,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューアプリケーション",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.495,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューで",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.1022,
+     "size": 11,
+     "align": "right",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**dashboard で** ネットワークで",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.946,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログと",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.149,
+     "size": 18,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "数分で",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 0.91,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform model, build Delta, jobs",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.184,
+     "size": 12,
+     "bold": true,
+     "align": "right",
+     "spacing": 125,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "governance",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.181,
+     "size": 16,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "**オーケストレーションと** **カタログで** notebook を throughput は **ワークスペースに**",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.525,
+     "size": 9,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "スループットとダッシュボードパイプラインワークスペーススループットクラスター",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.023,
+     "size": 10,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データは自社のまとめる。社内の集計を",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.415,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンス",
+     "x": 0,
+     "y": 3.563,
+     "w": 0.941,
+     "size": 20,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "分けてデータは",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.145,
+     "size": 12,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "notebook から ワークスペースを",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.936,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "部署ごとに残る。数分で部署ごとに",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.015,
+     "size": 10,
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}

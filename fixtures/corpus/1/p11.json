@@ -1,0 +1,158 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 11",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "セキュリティカタログ",
+     "x": 0,
+     "y": 0,
+     "w": 1.306,
+     "size": 12,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "監査の残る。「本番環境」の見直す（2 回目）。「本番環境」の自社の見直す（2 回目）。「本番環境」の一か所に移行計画を",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.291,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "ネットワークでスループットからモニタリングをチェックポイントはAzure を",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.607,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティから",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.429,
+     "size": 24,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "スループットの",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.838,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通り、通り、",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.23,
+     "size": 20,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.533,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "cost, WAVE team review notebook secure, move platform Unity simple",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.196,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューは",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.252,
+     "size": 18,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "共有する。共有する。保つ。速さを設定を保つ。自社の管理する。利用者の社内のデータは",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.211,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "for",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.232,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "監査の半分に速さをデータは",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.664,
+     "size": 14,
+     "align": "right",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "region と モニタリングに",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.465,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクと",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.1092,
+     "size": 16,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "分けて来月までに自社の社内の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.305,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "governance の カタログで",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.294,
+     "size": 14
+    }
+   ]
+  }
+ ]
+}

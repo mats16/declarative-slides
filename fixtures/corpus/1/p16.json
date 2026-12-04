@@ -1,0 +1,173 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 16",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "レイテンシーチェックポイントをオーケストレーション",
+     "x": 0,
+     "y": 0,
+     "w": 1.6444,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "network",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.108,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Python から ネットワークに",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.3754,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "model",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.9403,
+     "size": 14,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログ モニタリング",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.8931,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "集計を",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.372,
+     "size": 16,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通信は自社の来月までに",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.669,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスターはpipeline で",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.647,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングワークスペースで",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.1802,
+     "size": 11,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードは",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.5549,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "数分で社内の道だけを",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.58,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "serverless team",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.309,
+     "size": 12,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングを",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.4633,
+     "size": 20,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "見直す（2 回目）。管理する。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.773,
+     "size": 12,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通り、通り、",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 0.934,
+     "size": 14,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "query throughput catalog throughput",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.1824,
+     "size": 12,
+     "align": "center",
+     "spacing": 125,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

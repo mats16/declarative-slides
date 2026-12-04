@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 7",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 0,
+     "y": 0,
+     "w": 1.819,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform access secure, the data keep warehouse of to the and data",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.387,
+     "size": 9,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "費用は月",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.484,
+     "size": 16,
+     "align": "center",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンス",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.8107,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "記録を",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.193,
+     "size": 14,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "network latency platform WAVE",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.2195,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "速さを",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.96,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**レイテンシーと**",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.935,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "and に lakehouse から notebook で",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.62,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションのダッシュボードはサーバーレスをdata を",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.683,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "to review, with,",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.367,
+     "size": 18,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "and から",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 0.8794,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通り、決めて共有する。保つ。決めて費用を",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.852,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスターに",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.696,
+     "size": 24,
+     "align": "center",
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューから",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.9601,
+     "size": 11,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "data を API は クラスターからWAVE に pipeline と Spark は アプリケーションはTableau で for と notebook に",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.03,
+     "size": 10
+    }
+   ]
+  }
+ ]
+}

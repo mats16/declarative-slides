@@ -1,0 +1,160 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 6",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Unity と",
+     "x": 0,
+     "y": 0,
+     "w": 2.77,
+     "size": 24,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "半分に口座に",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.59,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "to と チェックポイントを",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.35,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "SQL の",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.9979,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）。1 日 8 億件のイベントを 0.2 秒で、費用は月 ¥480,000（税別） 費用は月 ¥480,000（税別）。",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.718,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の権限は道だけを監査の保つ。",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.292,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ、1 日 8 億件のイベントを 0.2 秒で",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.067,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "部署ごとに一か所に利用者の集計を保つ。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.521,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で。",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.764,
+     "size": 16,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "カタログからmodel を lakehouse は",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.018,
+     "size": 10,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "ノートブック",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 0.9786,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "throughput と",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.17,
+     "size": 16,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "**move に**",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.79,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "速さを処理の部署ごとに",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.562,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクサーバーレスコンピューティング",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.713,
+     "size": 12,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログをレイテンシーに",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.9311,
+     "size": 20,
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,163 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 6",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "処理の設定を",
+     "x": 0,
+     "y": 0,
+     "w": 1.243,
+     "size": 20,
+     "bold": true,
+     "align": "right",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "データは半分に分けて通り、来月までに",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.435,
+     "size": 9,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.346,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.9353,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリング",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.106,
+     "size": 16,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングにreview に マテリアライズドビューとquery で クラスターにbuild は",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.506,
+     "size": 10,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスから セキュリティ ガバナンス データウェアハウスマテリアライズドビューから",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.9883,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.17,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "team every fast Tableau Azure API every, jobs notebook network streaming keep team latency notebook network cluster network",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.5891,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "権限は",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.798,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ 費用は月 ¥480,000（税別）。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.737,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**ノートブックで**",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.491,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスと",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.167,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データは",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.041,
+     "size": 14,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Unity の of を catalog から ノートブックでストリーミングからSQL の パイプラインの",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.6401,
+     "size": 9,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "every で セキュリティをネットワークと",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.362,
+     "size": 12
+    }
+   ]
+  }
+ ]
+}

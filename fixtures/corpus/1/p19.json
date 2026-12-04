@@ -1,0 +1,165 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 19",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Spark に workspace に クラスターのノートブックからレイテンシーとto から build の マテリアライズドビューで",
+     "x": 0,
+     "y": 0,
+     "w": 2.382,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.495,
+     "size": 14,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の",
+     "x": 6.05,
+     "y": 0,
+     "w": 0.986,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスカタログの ダッシュボードと",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.407,
+     "size": 11,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "model API platform secure private every",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.1853,
+     "size": 11,
+     "align": "right",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "for Spark region every",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.519,
+     "size": 11,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プラットフォームネットワーク",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 0.995,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "with data",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.995,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "数分で権限は半分に部署ごとに移行計画を決めて速さを自社の",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.427,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "model",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.407,
+     "size": 20,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "分けて集計を通り、見直す（2 回目）。部署ごとに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.49,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "notebook",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 0.9075,
+     "size": 24,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "model pipeline streaming",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.515,
+     "size": 20,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "governance の",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.1227,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**and を** データウェアハウスの",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.129,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "セキュリティに",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.451,
+     "size": 18,
+     "spacing": 125,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

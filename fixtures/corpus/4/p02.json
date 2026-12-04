@@ -1,0 +1,158 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 2",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "ネットワーク",
+     "x": 0,
+     "y": 0,
+     "w": 1.338,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）。",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.243,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "data は",
+     "x": 6.05,
+     "y": 0,
+     "w": 0.8703,
+     "size": 12,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "review と governance と",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.531,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.059,
+     "size": 10,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データは権限は",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.525,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーにプラットフォームと",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.083,
+     "size": 12,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "パイプラインを",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.7199,
+     "size": 14,
+     "bold": true,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Azure は データウェアハウスは",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.0006,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Azure team Python API team every",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.4436,
+     "size": 12,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "数分で残る。来月までに",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.53,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "口座に共有する。「本番環境」の",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.477,
+     "size": 11,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングと",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.0064,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "latency を チェックポイントとレイテンシーは",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.5011,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.19,
+     "size": 10,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "数分で保つ。保つ。部署ごとに一か所に社内の",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.789,
+     "size": 9,
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}

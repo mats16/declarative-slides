@@ -1,0 +1,172 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 19",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "集計を来月までに",
+     "x": 0,
+     "y": 0,
+     "w": 1.224,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform platform of Python streaming the network warehouse cluster",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.6298,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "費用を移行計画を監査の社内の権限は",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.345,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "model の マテリアライズドビューは",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.9125,
+     "size": 10,
+     "align": "right",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.612,
+     "size": 14,
+     "align": "right",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "query throughput build",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.8348,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.453,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse で モニタリングと**ネットワークに**",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.06,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "一か所にまとめる。まとめる。",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.156,
+     "size": 12,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の半分に移行計画を",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.056,
+     "size": 12,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "クラスターからモニタリングにplatform から チェックポイントで**レイテンシーに** **ノートブックを**",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.503,
+     "size": 9,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリング ネットワークワークスペースと",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.1176,
+     "size": 14,
+     "align": "center",
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "監査の移行計画を通信は抑えながら、集計を半分に",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.683,
+     "size": 12,
+     "align": "right",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログは",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.146,
+     "size": 16,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースパイプラインで",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.559,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "レイテンシー",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.1561,
+     "size": 14,
+     "spacing": 115,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

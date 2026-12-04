@@ -1,0 +1,163 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 1",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "ガバナンスのSpark から",
+     "x": 0,
+     "y": 0,
+     "w": 1.755,
+     "size": 9,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボード",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.887,
+     "size": 14,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "with every region secure Tableau",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.895,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）、",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.023,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "for dashboard",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.082,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "notebook simple, governance WAVE",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.5667,
+     "size": 12,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "モニタリング コンピューティングで",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.2024,
+     "size": 11,
+     "bold": true,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "来月までに",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.482,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "and fast streaming of Spark serverless SQL Python WAVE lakehouse for jobs",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.1906,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "ワークスペース プラットフォーム",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.104,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.752,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "レイテンシーパイプラインをパイプラインワークスペース",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.886,
+     "size": 12,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "セキュリティを",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.348,
+     "size": 18,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "道だけを数分で集計を監査の",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.912,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "latency, notebook pipeline with",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.6993,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "governance, workspace jobs",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.049,
+     "size": 9,
+     "bold": true,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

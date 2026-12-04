@@ -1,0 +1,169 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 21",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "パイプラインはネットワークをAzure と",
+     "x": 0,
+     "y": 0,
+     "w": 2.446,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "governance に",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.262,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "モニタリングにカタログ",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.688,
+     "size": 10,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "速さを残る。自社の",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.763,
+     "size": 14,
+     "bold": true,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "終える。",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.123,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用を権限は通信は",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.52,
+     "size": 10,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下、",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.402,
+     "size": 11,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理の分けて保つ。「本番環境」の残る。終える。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.901,
+     "size": 10,
+     "bold": true,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "利用者の保つ。口座に残る。「本番環境」の費用を夜間の抑えながら、共有する。集計を「本番環境」の設定を監査の",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.407,
+     "size": 9,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "fast に オーケストレーションと",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.793,
+     "size": 14,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "共有する。処理の通り、",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.38,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "access",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.938,
+     "size": 20,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティで",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.187,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "権限は通信はデータは費用を",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.242,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "pipeline",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.929,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスターでモニタリングに",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.184,
+     "size": 16,
+     "spacing": 115
+    }
+   ]
+  }
+ ]
+}

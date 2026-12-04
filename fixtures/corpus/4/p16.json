@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 16",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で",
+     "x": 0,
+     "y": 0,
+     "w": 1.55,
+     "size": 11,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "move",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.076,
+     "size": 16,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Delta and team private Spark secure latency notebook with the,",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.866,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティプライベートリンク",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.641,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "スループットは",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.116,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "一か所に管理する。共有する。",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.61,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "network SQL Azure notebook API with WAVE access simple region,",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.2898,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションとノートブックにアプリケーションに",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.159,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "serverless で サーバーレスでプライベートリンクで**access に** Unity で **Delta に** カタログを",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.47,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "夜間の移行計画を保つ。処理のデータは部署ごとに",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.52,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントにカタログ マテリアライズドビュー ノートブックネットワーク",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.1688,
+     "size": 12,
+     "align": "right",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "半分に",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.219,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円。応答は 99.9 % の月で 120 ms 以下。売上は前年比 +12.5 % で 3,200 万円",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.296,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションにcatalog と",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.068,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "夜間の監査の分けて「本番環境」の権限は移行計画を利用者の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.257,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "利用者の通り、移行計画を社内の夜間の移行計画を",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.343,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

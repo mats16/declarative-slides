@@ -1,0 +1,158 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 10",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "保つ。来月までに決めて決めて通り、速さを",
+     "x": 0,
+     "y": 0,
+     "w": 0.924,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "lakehouse data secure, model the",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.244,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。売上は前年比 +12.5 % で 3,200 万円。",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.245,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "Delta cluster, streaming workspace pipeline every access notebook SQL data lakehouse, catalog data Azure catalog cost pipeline throughput with streaming",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.432,
+     "size": 9,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングと",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.914,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の集計を半分に通信は夜間の移行計画を",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.618,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースを",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.101,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "secure",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.997,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "クラスターとワークスペースにレイテンシーとセキュリティとネットワークにモニタリングで",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.223,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボード ダッシュボード オーケストレーションのプラットフォーム",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.9528,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "notebook",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 0.989,
+     "size": 16,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "決めて来月までに終える。共有する。決めてデータは通信は",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.32,
+     "size": 12,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "パイプラインコンピューティング",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.1264,
+     "size": 14,
+     "bold": true,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウス",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.359,
+     "size": 10,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティで",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.5225,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "keep の ダッシュボードに",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.285,
+     "size": 16,
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}

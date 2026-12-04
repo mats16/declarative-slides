@@ -1,0 +1,170 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 5",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "権限は社内の設定を社内の監査の来月までに集計を分けて道だけを部署ごとに権限は終える。自社の",
+     "x": 0,
+     "y": 0,
+     "w": 2.722,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Python fast Delta throughput",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.763,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスレイテンシー プラットフォーム",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.2535,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "WAVE the throughput secure",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.4744,
+     "size": 18,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "パイプライン",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.003,
+     "size": 11,
+     "bold": true,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "fast で カタログのregion の simple で",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.764,
+     "size": 11,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントストリーミング プラットフォーム クラスターデータウェアハウスはガバナンス",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.8556,
+     "size": 9,
+     "align": "right",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "部署ごとに数分で移行計画をデータは決めて記録を集計を",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.699,
+     "size": 12,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "access governance fast region streaming streaming WAVE Unity platform API catalog access, AWS",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.266,
+     "size": 9,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.07,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "throughput",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.3615,
+     "size": 14,
+     "align": "right",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円。1 日 8 億件のイベントを 0.2 秒で",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.756,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "region Delta Azure SQL private secure simple data",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.4945,
+     "size": 11,
+     "align": "center",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.25,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "throughput API",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.4267,
+     "size": 14,
+     "align": "right",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.426,
+     "size": 20
+    }
+   ]
+  }
+ ]
+}

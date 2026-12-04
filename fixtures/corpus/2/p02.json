@@ -1,0 +1,169 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 2",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "of を ワークスペースとnetwork の カタログをパイプラインと",
+     "x": 0,
+     "y": 0,
+     "w": 1.922,
+     "size": 9,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "notebook with with cost",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.2979,
+     "size": 14,
+     "bold": true,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "catalog fast, Spark, SQL,",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.66,
+     "size": 18,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "費用を一か所に分けて保つ。",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.587,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイント",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.1501,
+     "size": 12,
+     "align": "right",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "夜間の速さを通り、管理する。通り、利用者の部署ごとに分けて道だけをまとめる。通信はまとめる。",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.373,
+     "size": 10,
+     "align": "right",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "スループットでワークスペースから",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.044,
+     "size": 16,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "管理する。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.177,
+     "size": 20,
+     "align": "right",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "governance",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.958,
+     "size": 20,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "latency Python",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.276,
+     "size": 14,
+     "align": "right",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "監査の集計を",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.652,
+     "size": 18,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform model dashboard throughput governance catalog WAVE",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.572,
+     "size": 12,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "アプリケーションは",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.118,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.235,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "1 日 8",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.108,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "for の サーバーレスのオーケストレーションから",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.121,
+     "size": 11,
+     "bold": true,
+     "align": "right",
+     "spacing": 125,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 12",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "社内の移行計画を",
+     "x": 0,
+     "y": 0,
+     "w": 1.521,
+     "size": 12,
+     "bold": true,
+     "align": "right",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "fast に マテリアライズドビューにダッシュボードに",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.406,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "社内の部署ごとに",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.682,
+     "size": 16,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Delta review",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.484,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "and",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.9761,
+     "size": 18,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.521,
+     "size": 10,
+     "align": "right",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "分けてまとめる。一か所に",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.344,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理の数分でデータは来月までに",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.918,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "access throughput, Tableau platform WAVE for serverless API",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.581,
+     "size": 14,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "Unity with move serverless API the private workspace",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.273,
+     "size": 10,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.102,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "access access Unity",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.47,
+     "size": 16,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通り、残る。社内の自社の終える。移行計画を",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.542,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントの",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.808,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "team serverless network to",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.6898,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "口座に",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 0.95,
+     "size": 14,
+     "spacing": 120,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

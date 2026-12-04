@@ -1,0 +1,326 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 1",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 0,
+     "y": 0,
+     "w": 0.6799,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 0.98,
+     "y": 0,
+     "w": 0.6764,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 1.956,
+     "y": 0,
+     "w": 0.6729,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 2.929,
+     "y": 0,
+     "w": 0.6694,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 3.899,
+     "y": 0,
+     "w": 0.666,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 4.865,
+     "y": 0,
+     "w": 0.6625,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 5.827,
+     "y": 0,
+     "w": 0.659,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 6.786,
+     "y": 0,
+     "w": 0.6556,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 7.742,
+     "y": 0,
+     "w": 0.6521,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 8.694,
+     "y": 0,
+     "w": 0.6486,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 9.642,
+     "y": 0,
+     "w": 0.6451,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 0.633,
+     "w": 2.2512,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 2.551,
+     "y": 0.633,
+     "w": 2.2478,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.099,
+     "y": 0.633,
+     "w": 2.2443,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 7.643,
+     "y": 0.633,
+     "w": 2.2408,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 1.267,
+     "w": 2.2374,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 2.537,
+     "y": 1.267,
+     "w": 2.2339,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.071,
+     "y": 1.267,
+     "w": 2.2304,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 7.602,
+     "y": 1.267,
+     "w": 2.2269,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 1.9,
+     "w": 2.2235,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 2.524,
+     "y": 1.9,
+     "w": 2.22,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 5.044,
+     "y": 1.9,
+     "w": 2.2165,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 7.56,
+     "y": 1.9,
+     "w": 1.5296,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 9.39,
+     "y": 1.9,
+     "w": 1.5261,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 0,
+     "y": 2.533,
+     "w": 1.5226,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 1.823,
+     "y": 2.533,
+     "w": 1.5192,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 3.642,
+     "y": 2.533,
+     "w": 1.5157,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 5.458,
+     "y": 2.533,
+     "w": 1.5122,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 7.27,
+     "y": 2.533,
+     "w": 1.5088,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 9.079,
+     "y": 2.533,
+     "w": 1.5053,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 0,
+     "y": 3.167,
+     "w": 1.5018,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 1.802,
+     "y": 3.167,
+     "w": 1.4983,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビュー",
+     "x": 3.6,
+     "y": 3.167,
+     "w": 1.4949,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 5.395,
+     "y": 3.167,
+     "w": 2.4949,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 8.19,
+     "y": 3.167,
+     "w": 2.4914,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 3.8,
+     "w": 2.4879,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 2.788,
+     "y": 3.8,
+     "w": 2.4844,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 5.572,
+     "y": 3.8,
+     "w": 2.481,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 8.353,
+     "y": 3.8,
+     "w": 2.4775,
+     "size": 10
+    }
+   ]
+  }
+ ]
+}

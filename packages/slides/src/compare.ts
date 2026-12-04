@@ -273,14 +273,15 @@ export async function compare(deck: Presentation, ref: Reference, o: { fonts: Fo
 
 // ---- 行（--text。docs/compare-text-lines.md） ----
 /** 行の差。cause は直す場所: engine は折り返し・字幅、svg は手元の余白・ベースライン、google は Google の自動縮小 */
-export type TextFinding = { cause: "engine" | "svg" | "google"; kind: "wrap" | "wrap?" | "width" | "range" | "moved" | "shrink?"; text: string; what: string };
+// frame はページ内の枠の 1 始まりの番号（TextLine と同じ）。同じ文字の枠が並ぶページでも枠を取り違えないため
+export type TextFinding = { cause: "engine" | "svg" | "google"; kind: "wrap" | "wrap?" | "width" | "range" | "moved" | "shrink?"; frame: number; text: string; what: string };
 /** そろえ方（START・CENTER・END）ごとの中央値（pt） */
 export type ByAlign = Partial<Record<string, number>>;
 /** 画像から測った行の端と墨の重心（ページの pt） */
 export type TextBounds = { x0: number; y0: number; x1: number; y1: number; cx: number; cy: number };
 /** 対応を確かめられた行。frame・line はページ内の枠・枠内の行の 1 始まりの番号。差は Google − 手元（pt）、dw は実測幅の差 */
 export type TextLine = { frame: number; line: number; text: string; align: string; local: TextBounds; google: TextBounds; dx: number; dy: number; dw: number };
-export type TextReport = { frames: number; lines: TextLine[]; unmeasured: { text: string; reason: string }[]; findings: TextFinding[]; dx: ByAlign; dy: ByAlign };
+export type TextReport = { frames: number; lines: TextLine[]; unmeasured: { frame: number; text: string; reason: string }[]; findings: TextFinding[]; dx: ByAlign; dy: ByAlign };
 type Rect = [number, number, number, number]; // x0, y0, x1, y1（画素。x1・y1 は含まない）
 type Band = { y0: number; y1: number; x0: number; x1: number; mass: number; cx: number; cy: number; sd: number };
 // 行の位置の差を出す下限（pt）。全見本の large で、ページ全体のずれ（±0.25 pt ほど。ページの中央値に出る）より上に置いた（docs/compare.md）
@@ -394,7 +395,8 @@ function bands(px: number[][], ink: Float32Array, w: number, font: number, remov
   const enqueue = (i: number, j: number) => {
     const a = glyphs[i]!, b = glyphs[j]!, ah = height(a.e), bh = height(b.e), aw = width(a.e), bw = width(b.e);
     const gap = Math.max(a.e[1] - b.e[3], b.e[1] - a.e[3]);
-    if (gap < 0 || height(join(a.e, b.e)) > 1.25 * font || Math.min(a.e[2], b.e[2]) - Math.max(a.e[0], b.e[0]) < 0.5 * Math.min(aw, bw)) return;
+    // 1〜2 画素だけ上下に重なる上下の画（「ら」の上の点と本体）もつなぐ。大きく重なるものは次の行の組み分けで同じ行にする
+    if (gap < -0.1 * font || height(join(a.e, b.e)) > 1.25 * font || Math.min(a.e[2], b.e[2]) - Math.max(a.e[0], b.e[0]) < 0.5 * Math.min(aw, bw)) return;
     // 幾何の測定から取り消し線の近くを抜いても、同じ字の上下のつながりまで失わない
     const top = a.e[3] <= b.e[1] ? a.e : b.e, bottom = top === a.e ? b.e : a.e;
     let bridge = false;
@@ -459,7 +461,8 @@ function bands(px: number[][], ink: Float32Array, w: number, font: number, remov
     changed = false;
     for (let i = 0; i < groups.length; i++) {
       const a = groups[i]!;
-      const j = groups.findIndex((b, j) => j > i && height(join(a.e, b.e)) <= font && a.glyphs.some((x) => b.glyphs.some((y) => {
+      // 行末の読点・コンマは下に垂れるので、字の高さより少し高い帯まで許す（字の上端から 1.05 em ほど。差分テストの見本で見た）
+      const j = groups.findIndex((b, j) => j > i && height(join(a.e, b.e)) <= 1.25 * font && a.glyphs.some((x) => b.glyphs.some((y) => {
         const dx = Math.max(x[0] - y[2], y[0] - x[2]), dy = Math.max(x[1] - y[3], y[1] - x[3]);
         return dx >= 0 && dx <= 0.5 * font && dy <= 0.5 * font;
       })));
@@ -525,10 +528,10 @@ export function textLines(g: Pixels, local: Pixels, bare: Pixels, frames: TextFr
     const region = regions[i]!, core = cores[i]!, [x0, y0, x1, y1] = region;
     const sizes = f.lines.map((l) => l.size), font = Math.max(...sizes) * ky;
     const give = (reason: string) => {
-      report.unmeasured.push({ text: f.text, reason });
+      report.unmeasured.push({ frame: i + 1, text: f.text, reason });
       for (let y = core[1]; y < core[3]; y++) text.fill(1, y * W + core[0], y * W + core[2]);
     };
-    const find = (kind: TextFinding["kind"], cause: TextFinding["cause"], what: string) => { report.findings.push({ cause, kind, text: f.text, what }); marked.push(core); };
+    const find = (kind: TextFinding["kind"], cause: TextFinding["cause"], what: string) => { report.findings.push({ cause, kind, frame: i + 1, text: f.text, what }); marked.push(core); };
     if (core[0] >= core[2] || core[1] >= core[3]) return give("文字がページ外にある");
     if (bad.has(i)) return give(bad.get(i)!);
     // 規則で字を取りこぼさないかを、手元の本当の字（下地と同じ座標で違う画素）で確かめる。下地は Google でも同じはず

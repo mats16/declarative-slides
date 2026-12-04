@@ -1,0 +1,155 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 14",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "通信は監査の速さを見直す（2 回目）。",
+     "x": 0,
+     "y": 0,
+     "w": 2.648,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下。1 日 8 億件のイベントを 0.2 秒で。",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.279,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ガバナンスにガバナンスとregion に ワークスペースは",
+     "x": 6.05,
+     "y": 0,
+     "w": 0.907,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントでカタログからガバナンスをto で catalog と オーケストレーションの",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.7555,
+     "size": 9
+    },
+    {
+     "type": "text",
+     "text": "終える。一か所に自社の通信は残る。",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.895,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスワークスペースの",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.9659,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "処理の「本番環境」の来月までに移行計画を",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.982,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイント",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 0.931,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングをレイテンシーはノートブック サーバーレスを チェックポイントは カタログ アプリケーション ストリーミング",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.524,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "データはまとめる。一か所に権限は",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.282,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "jobs governance access move, warehouse",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 0.952,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "team Python region, with keep Spark",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.2733,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "pipeline jobs and secure cluster",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.3172,
+     "size": 14,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスから",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.646,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "to with, pipeline notebook",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.241,
+     "size": 12,
+     "bold": true,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "マテリアライズドビューで",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.94,
+     "size": 20,
+     "spacing": 125
+    }
+   ]
+  }
+ ]
+}

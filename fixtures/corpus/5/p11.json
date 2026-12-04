@@ -1,0 +1,169 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 11",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "データは一か所に決めて処理の道だけを半分に権限は",
+     "x": 0,
+     "y": 0,
+     "w": 2.068,
+     "size": 11,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "latency and serverless region",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.079,
+     "size": 11,
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "セキュリティと",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.3019,
+     "size": 24,
+     "align": "right",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "まとめる。処理の半分に数分で権限は",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.936,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "lakehouse",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.147,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "カタログ アプリケーションに",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.23,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングと",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.257,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "cost",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.557,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "社内の社内の",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.323,
+     "size": 12,
+     "align": "center",
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "ネットワークからmove に team から access と",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.0812,
+     "size": 9,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "Azure は レイテンシーは",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.2337,
+     "size": 10,
+     "align": "right",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "catalog",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.0254,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "the region Unity of, secure,",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.1974,
+     "size": 11,
+     "bold": true,
+     "align": "center",
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.608,
+     "size": 24,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "来月までに",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.544,
+     "size": 14,
+     "bold": true,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ノートブックワークスペース",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.0437,
+     "size": 10,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

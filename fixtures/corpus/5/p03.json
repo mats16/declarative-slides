@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 3",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "Spark latency",
+     "x": 0,
+     "y": 0,
+     "w": 0.9665,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "governance simple private cost",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.3088,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "build を fast から region で",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.4993,
+     "size": 9,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "利用者の",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.561,
+     "size": 18,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "platform の",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.154,
+     "size": 12,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワークの",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.7314,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスはSpark で cluster で ワークスペースにDelta の serverless で every から throughput を",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.3106,
+     "size": 9,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "サーバーレスをkeep を",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.365,
+     "size": 10,
+     "bold": true,
+     "align": "center",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミング チェックポイントでワークスペース モニタリングノートブックは",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.7971,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1,
+     "size": 14,
+     "bold": true,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "and を to に セキュリティにnotebook から platform の",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.542,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "サーバーレス チェックポイントで ダッシュボードデータウェアハウス",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.4629,
+     "size": 11,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "カタログ ノートブック",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.964,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用を設定を",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.39,
+     "size": 24,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペース",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.3676,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Tableau の",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 0.8374,
+     "size": 12,
+     "bold": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 10",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円",
+     "x": 0,
+     "y": 0,
+     "w": 2.742,
+     "size": 18,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "カタログにnetwork の サーバーレスをsecure と",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.49,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ クラスターは",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.5185,
+     "size": 9,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "共有する。終える。速さを通信は保つ。来月までに監査の記録を管理する。移行計画を決めて記録を",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.559,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "SQL の network を lakehouse は Spark から",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.475,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "review と with に",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.689,
+     "size": 20,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "every WAVE data",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.4692,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "warehouse から モニタリングから",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.837,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペース",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.1559,
+     "size": 12,
+     "align": "center",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "for は Azure で スループットにパイプラインをthe を スループットに",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.445,
+     "size": 12,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "来月までに終える。費用を来月までに夜間のまとめる。管理する。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.683,
+     "size": 9,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクは",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.4958,
+     "size": 11,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "ネットワークと",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.236,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードの",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.9524,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 %",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.213,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "throughput の throughput を",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.2044,
+     "size": 12,
+     "align": "right",
+     "spacing": 150
+    }
+   ]
+  }
+ ]
+}

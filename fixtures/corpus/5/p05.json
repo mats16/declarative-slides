@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 5",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "処理の",
+     "x": 0,
+     "y": 0,
+     "w": 0.997,
+     "size": 18,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Azure の オーケストレーションと",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.1279,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "notebook serverless for serverless Unity move platform lakehouse data cost review API move jobs",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.8626,
+     "size": 10,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "dashboard dashboard",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.2642,
+     "size": 16,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "速さを",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.38,
+     "size": 24,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "workspace data secure Delta for jobs review to API",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.7799,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "ノートブックに",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.3905,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "API を",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 0.92,
+     "size": 14,
+     "bold": true,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse と",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.1,
+     "size": 12,
+     "align": "center",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の来月までに",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 0.927,
+     "size": 11,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "Azure cluster team",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.2166,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "AWS",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.199,
+     "size": 18,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.683,
+     "size": 20,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングは ストリーミング",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.347,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "自社の",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.309,
+     "size": 24,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "dashboard of Tableau build lakehouse,",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.7623,
+     "size": 12,
+     "bold": true
+    }
+   ]
+  }
+ ]
+}

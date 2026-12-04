@@ -1,0 +1,260 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "行に収める余裕 8",
+ "kicker": "fit",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 0,
+     "y": 0,
+     "w": 3.4592,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションプラットフォーム",
+     "x": 3.759,
+     "y": 0,
+     "w": 3.4557,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 7.515,
+     "y": 0,
+     "w": 1.1453,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 8.96,
+     "y": 0,
+     "w": 1.1418,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 10.402,
+     "y": 0,
+     "w": 1.1384,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 0,
+     "y": 0.767,
+     "w": 1.1349,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 1.435,
+     "y": 0.767,
+     "w": 1.1314,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 2.866,
+     "y": 0.767,
+     "w": 1.1279,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 4.294,
+     "y": 0.767,
+     "w": 1.1245,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 5.719,
+     "y": 0.767,
+     "w": 1.121,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 7.14,
+     "y": 0.767,
+     "w": 1.1175,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 8.557,
+     "y": 0.767,
+     "w": 1.114,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 9.971,
+     "y": 0.767,
+     "w": 1.1106,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 1.533,
+     "w": 3.7657,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 4.066,
+     "y": 1.533,
+     "w": 3.7623,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 8.128,
+     "y": 1.533,
+     "w": 3.7588,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 2.3,
+     "w": 3.7553,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 4.055,
+     "y": 2.3,
+     "w": 3.7518,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 8.107,
+     "y": 2.3,
+     "w": 3.7484,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 3.067,
+     "w": 3.7449,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 4.045,
+     "y": 3.067,
+     "w": 3.7414,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 8.086,
+     "y": 3.067,
+     "w": 3.738,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 0,
+     "y": 3.833,
+     "w": 3.7345,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Tableau, AWS, and Azure keep data",
+     "x": 4.035,
+     "y": 3.833,
+     "w": 3.731,
+     "size": 14,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 8.066,
+     "y": 3.833,
+     "w": 1.1453,
+     "size": 14,
+     "bold": true,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 9.511,
+     "y": 3.833,
+     "w": 1.1418,
+     "size": 14,
+     "bold": true,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "Delta Lake",
+     "x": 10.953,
+     "y": 3.833,
+     "w": 1.1384,
+     "size": 14,
+     "bold": true,
+     "mono": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,165 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 4",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "warehouse を keep を",
+     "x": 0,
+     "y": 0,
+     "w": 1.728,
+     "size": 18,
+     "bold": true,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "設定を記録を通り、抑えながら、",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.612,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "governance と",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.469,
+     "size": 12,
+     "align": "right",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードとストリーミングの",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.5644,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "まとめる。費用を",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.737,
+     "size": 18,
+     "align": "center",
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "**data で**",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.338,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "データウェアハウスにワークスペースのコンピューティングと",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.138,
+     "size": 12,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "Unity を",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.123,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "with と Delta から ネットワークで",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.739,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "道だけを通り、通り、監査の部署ごとに自社の",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.69,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "共有する。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.685,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "the workspace with Unity Spark with platform to",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.8987,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ。",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.706,
+     "size": 24,
+     "align": "right",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "keep governance of",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.164,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "設定を",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.951,
+     "size": 24,
+     "align": "center",
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "warehouse から throughput に",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.839,
+     "size": 11,
+     "align": "right",
+     "spacing": 115,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

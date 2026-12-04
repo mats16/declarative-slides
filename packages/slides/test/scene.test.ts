@@ -13,7 +13,7 @@ import { net } from "../src/google/net.ts";
 import { saveTemplate } from "../src/google/pages.ts";
 import { htmlSlides, imageResolver, toHtml } from "../src/html.ts";
 import { checkFonts, fetchFonts, fontMetrics, rasterPixels, renderImages, type FontFile } from "../src/raster.ts";
-import { Faces, layoutText } from "../src/scene.ts";
+import { Faces, layoutText, weight } from "../src/scene.ts";
 import { toSvg, type Presentation } from "../src/svg.ts";
 import { loadTheme, themePages } from "../src/theme.ts";
 
@@ -51,10 +51,36 @@ describe("行を決める（書体なし）", () => {
     expect(lines("あいうえおーか", 50)).toEqual(["あいうえ", "おーか"]);
     expect(lines("あいうえおっか", 50)).toEqual(["あいうえ", "おっか"]);
   });
+  test("Cascadia Mono の太字は普通の太さで測って描く（Google と同じ）", () => {
+    expect(weight({ bold: true, fontFamily: "Cascadia Mono" })).toBe(400);
+    expect(weight({ bold: true })).toBe(700);
+  });
+  test("通貨の記号を行末に置かず、続く数字と一緒に送る（Google と同じ）", () => {
+    expect(lines("あいうえ¥12345", 55)).toEqual(["あいうえ", "¥12345"]);
+  });
   test("英数字の語は切らず、行より長い語だけ字で切る", () => {
     expect(lines("ab Lakehouse", 60)).toEqual(["ab ", "Lakehouse"]);
     expect(lines("Lakehouse", 20).join("")).toBe("Lakehouse");
     expect(lines("Lakehouse", 20).length).toBeGreaterThan(1);
+  });
+  test("行より長い語は前の語の後ろで切らず、次の行の頭から字で切る（Google と同じ）", () => {
+    const got = lines("ab Lakehouse", 30);
+    expect(got[0]).toBe("ab ");
+    expect(got.slice(1).join("")).toBe("Lakehouse");
+  });
+  test("長い語を次の行へ送るときも通貨の記号と開き括弧を行末に残さない", () => {
+    for (const s of ["¥123456789012", "あ（LakehouseLongWord", "あ「（LakehouseLongWord"]) {
+      const got = lines(s, 30);
+      expect(got.join("")).toBe(s);
+      expect(got.every((line) => !/[¥（「]$/u.test(line))).toBe(true);
+      expect(got.every((line) => line.length > 0)).toBe(true);
+    }
+  });
+  test("行頭の空白だけでは長い語の前に空行を作らない", () => {
+    expect(lines("  Lakehouse", 30)).toEqual(["  Lake", "house"]);
+    expect(lines("\v  Lakehouse", 30)).toEqual(["", "  Lake", "house"]);
+    expect(lines("ab\v  Lakehouse", 30)).toEqual(["ab", "  Lake", "house"]);
+    expect(lines("  ¥123456789012", 30).every((line) => line.trim().length > 0)).toBe(true);
   });
 });
 
@@ -144,12 +170,13 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
   });
 
   test("違う太さの書体に代えるときも、計測・本文は選んだ太さで描き、箇条書きの印は書体を使わない", async () => {
-    const available = fonts.filter((f) => f.family === "Noto Sans JP" ? f.weight === 400 : f.weight === 700);
+    // Cascadia Mono の太字は普通の太さで描く（Google と同じ）。和文の字は Noto Sans JP の、ある方の太さ（700）で描く
+    const available = fonts.filter((f) => f.family === "Noto Sans JP" ? f.weight === 700 : f.weight === 400);
     const p = { slides: [{ pageElements: [box("t", 300, textOf([["ls 一覧", { fontFamily: "Cascadia Mono", bold: true }]]))] }] };
     const used = new Set<string>();
     const svg = toSvg(p, 0, { metrics: fontMetrics(available), fonts: used });
-    expect([...used].sort()).toEqual(["Cascadia Mono:700", "Noto Sans JP:400"]);
-    expect(svg).toContain(`font-family="'Noto Sans JP'" font-size="14" font-weight="400"`);
+    expect([...used].sort()).toEqual(["Cascadia Mono:400", "Noto Sans JP:700"]);
+    expect(svg).toContain(`font-family="'Noto Sans JP'" font-size="14" font-weight="700"`);
     expect(() => checkFonts(used, available)).not.toThrow();
     expect((await renderImages(p, { fonts: available, size: "small" })).length).toBe(1);
     const metrics: Metrics[] = [{ family: "Body", weight: 400, upem: 1000, ascent: 800, descent: 200, lineGap: 0, widths: { A: 500 } }];

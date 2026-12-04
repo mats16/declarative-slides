@@ -59,6 +59,11 @@ bun .agents/skills/tune-svg-google/compare_pages.ts parity --text --out tmp/cmp
    ```
 3. 各候補のページごとの差と合計を記録し、作業前の値（`"$tuning_baseline"`）と比べる。1 ページだけでなく、**全見本の large の合計**がいちばん小さい値を選ぶ。直したいページが減っても、ほかのページが増える値は取らない。選ばなかった候補は、自分が変えたコードの値だけを戻す。fixture を `git checkout` で戻さない。
 4. 選んだ候補で全見本の small・medium も同じスクリプトの `--size small`・`--size medium` で測り、全サイズ・各ページを作業前の値と比べる。増えたページがあれば採用せず原因を調べる。続けて、**期待値を更新せずに**回帰を確かめる（元の期待値 + 0.2% が上限）。
+   差分テストの見本（`fixtures/corpus`。合わせ込みに使わない控えの枠、docs/compare.md）の行の差も、ここで初めて見る。値を選ぶ前に見ない（見て選ぶと控えでなくなる）。一覧から差が消えたか、増えていないかを確かめる。
+   ```sh
+   bun test packages/slides/test/compare.test.ts -t 見本を保存した
+   ```
+   行の切れ目の値（`scene.ts` の `FIT`・`KERN_FIT`）は `fixtures/fit` で振る（gen_fit.ts。docs/rendering.md）。控えで見つけた差を直したら、その種は控えでなくなる。新しい種の見本を作って Google で組み、確かめる（下の 5）。
    ```sh
    bun test packages/slides/test/compare.test.ts
    ```

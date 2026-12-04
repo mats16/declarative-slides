@@ -1,0 +1,162 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 21",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "WAVE から fast の SQL は",
+     "x": 0,
+     "y": 0,
+     "w": 2.0536,
+     "size": 18,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "通信は",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.382,
+     "size": 18,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "model で ガバナンスはモニタリングのwith の ガバナンスと",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.029,
+     "size": 9,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "of query",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.797,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "チェックポイントの",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.562,
+     "size": 14,
+     "align": "center",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクから",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.1074,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.195,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワークは",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.783,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "権限はまとめる。監査の",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.086,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションから",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.258,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "throughput lakehouse",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.2787,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。売上は前年比 +12.5 % で 3,200 万円。",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.579,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ノートブックにストリーミングでデータウェアハウスから",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.999,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースに",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.064,
+     "size": 18,
+     "align": "center",
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "**ストリーミングは** **streaming で**",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.319,
+     "size": 10,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミング",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.7389,
+     "size": 18,
+     "bold": true,
+     "align": "center"
+    }
+   ]
+  }
+ ]
+}

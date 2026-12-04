@@ -1,0 +1,161 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 16",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3 つの地域へ、",
+     "x": 0,
+     "y": 0,
+     "w": 2.683,
+     "size": 18,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "notebook WAVE latency",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.9086,
+     "size": 18,
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.845,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "クラスターレイテンシーモニタリング",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.8306,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下 処理時間を 45 分から 6 分に、",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.629,
+     "size": 14,
+     "bold": true,
+     "align": "center",
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "query",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.089,
+     "size": 18,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ネットワークを",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.5442,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "of latency serverless API",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.869,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "review",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.387,
+     "size": 16,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "SQL と",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.811,
+     "size": 20,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "設定を数分で見直す（2 回目）。",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.944,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "半分に",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.326,
+     "size": 18,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8 億件のイベントを 0.2 秒で、",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.835,
+     "size": 12,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "throughput dashboard region",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.4745,
+     "size": 16,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "クラスターセキュリティ サーバーレス",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.7033,
+     "size": 18
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードを",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.668,
+     "size": 16,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

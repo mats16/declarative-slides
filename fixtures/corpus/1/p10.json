@@ -1,0 +1,169 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 10",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "ネットワーク",
+     "x": 0,
+     "y": 0,
+     "w": 1.178,
+     "size": 14,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通信は来月までに終える。通り、集計を集計を",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.334,
+     "size": 10,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "query は モニタリングはプラットフォームに",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.559,
+     "size": 12,
+     "bold": true,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "「本番環境」の",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.693,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比 +12.5 % で 3,200 万円。",
+     "x": 0,
+     "y": 1.188,
+     "w": 1.52,
+     "size": 11,
+     "bold": true,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "move team cost move governance data throughput,",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.5988,
+     "size": 10,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "セキュリティサーバーレスプラットフォーム ダッシュボードガバナンスから",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.3569,
+     "size": 10,
+     "align": "right",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）。費用は月 ¥480,000（税別）。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.672,
+     "size": 10,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボードサーバーレス",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.1224,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "自社の通り、利用者の共有する。部署ごとに",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.617,
+     "size": 11,
+     "align": "center",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "secure for dashboard fast",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.696,
+     "size": 14,
+     "align": "center",
+     "mono": true
+    },
+    {
+     "type": "text",
+     "text": "口座に費用を",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 0.999,
+     "size": 14,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "保つ。残る。集計を",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.432,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "来月までに口座に保つ。自社の決めて口座に見直す（2 回目）。",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.723,
+     "size": 10,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "コンピューティングのfor を スループットのカタログはcatalog で dashboard に Tableau で",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.7112,
+     "size": 10,
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "管理する。",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.027,
+     "size": 20,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

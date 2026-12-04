@@ -1,0 +1,166 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 4",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "社内の社内の口座に抑えながら、決めて",
+     "x": 0,
+     "y": 0,
+     "w": 2.575,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "access",
+     "x": 3.025,
+     "y": 0,
+     "w": 0.7256,
+     "size": 18,
+     "align": "center",
+     "spacing": 120
+    },
+    {
+     "type": "text",
+     "text": "自社の数分で「本番環境」の",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.731,
+     "size": 18,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "secure,",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.574,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.124,
+     "size": 12,
+     "align": "right",
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "WAVE throughput jobs of serverless review private Spark",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.6055,
+     "size": 10,
+     "align": "center",
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンク ワークスペースカタログにカタログノートブックアプリケーションで",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.527,
+     "size": 11,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "監査の半分に",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 1.186,
+     "size": 12,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "処理時間を 45 分から 6 分に。応答は 99.9 % の月で 120 ms 以下、",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.464,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "1 日 8",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.029,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスター",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.363,
+     "size": 16,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "設定を口座に通り、データは",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.5,
+     "size": 11
+    },
+    {
+     "type": "text",
+     "text": "simple,",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.547,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "まとめる。決めて社内の抑えながら、",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.597,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "lakehouse Spark and Tableau, network",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.504,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "夜間のまとめる。",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.172,
+     "size": 12,
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

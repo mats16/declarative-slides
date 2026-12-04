@@ -1,0 +1,164 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 21",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "決めて処理の",
+     "x": 0,
+     "y": 0,
+     "w": 0.904,
+     "size": 11,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "with に ガバナンスにAzure で スループットで",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.1363,
+     "size": 14
+    },
+    {
+     "type": "text",
+     "text": "来月までに見直す（2 回目）。",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.107,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "throughput と secure で cluster を region から region を",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.684,
+     "size": 14,
+     "spacing": 125
+    },
+    {
+     "type": "text",
+     "text": "serverless keep Azure for the, data,",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.5151,
+     "size": 10,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリング データウェアハウス",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 2.442,
+     "size": 11,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "latency を of から スループットにmodel から",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.605,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Tableau に review と AWS で and に マテリアライズドビューで",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.2869,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "通り、抑えながら、",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.365,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "移行計画を",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.088,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**latency の**",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 0.935,
+     "size": 10,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "private simple catalog network of query lakehouse",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.5597,
+     "size": 9,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ノートブックの",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.364,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "ネットワーク",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 2.707,
+     "size": 18,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "夜間の部署ごとに利用者の来月までに来月までに",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.879,
+     "size": 10,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "保つ。",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 0.998,
+     "size": 18,
+     "align": "center",
+     "spacing": 120,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

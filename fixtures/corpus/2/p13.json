@@ -1,0 +1,159 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 13",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "cluster の every の",
+     "x": 0,
+     "y": 0,
+     "w": 2.652,
+     "size": 16,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "network warehouse",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.0341,
+     "size": 14,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "抑えながら、通信は",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.279,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**ノートブックで**",
+     "x": 9.075,
+     "y": 0,
+     "w": 2.168,
+     "size": 16,
+     "bold": true,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "dashboard を Tableau に",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.8554,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "売上は前年比",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.231,
+     "size": 14,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "クラスター",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 1.2206,
+     "size": 18,
+     "bold": true
+    },
+    {
+     "type": "text",
+     "text": "AWS は オーケストレーションは",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.4168,
+     "size": 11,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "ストリーミングサーバーレスから",
+     "x": 0,
+     "y": 2.375,
+     "w": 2.1505,
+     "size": 12,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "利用者のまとめる。費用を一か所に",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.348,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "API cost of keep cluster",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 1.6136,
+     "size": 16
+    },
+    {
+     "type": "text",
+     "text": "WAVE に catalog と",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 1.624,
+     "size": 12,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "Python を",
+     "x": 0,
+     "y": 3.563,
+     "w": 2.093,
+     "size": 24,
+     "spacing": 115
+    },
+    {
+     "type": "text",
+     "text": "of の ネットワークでmove から",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.208,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "2026 年 Q4 に 3",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.38,
+     "size": 20
+    },
+    {
+     "type": "text",
+     "text": "**ダッシュボードに** **パイプラインは** secure から",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.035,
+     "size": 10,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

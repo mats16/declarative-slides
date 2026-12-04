@@ -1,0 +1,169 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 10",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "分けて一か所に",
+     "x": 0,
+     "y": 0,
+     "w": 2.434,
+     "size": 24
+    },
+    {
+     "type": "text",
+     "text": "Delta は ワークスペースからネットワークからプラットフォームは",
+     "x": 3.025,
+     "y": 0,
+     "w": 2.353,
+     "size": 10,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "モニタリングからスループットの",
+     "x": 6.05,
+     "y": 0,
+     "w": 1.3729,
+     "size": 10,
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "監査の設定を夜間の通り、集計を速さを",
+     "x": 9.075,
+     "y": 0,
+     "w": 1.104,
+     "size": 12,
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "text": "ダッシュボード",
+     "x": 0,
+     "y": 1.188,
+     "w": 0.904,
+     "size": 12,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "WAVE で Python は ダッシュボードから",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.349,
+     "size": 9,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "利用者の",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.398,
+     "size": 20,
+     "align": "center",
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "費用は月 ¥480,000（税別）。",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 0.992,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースで",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.315,
+     "size": 12,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "ワークスペースと**ノートブックから**",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 1.319,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "**スループットに**",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.631,
+     "size": 20,
+     "bold": true,
+     "spacing": 120,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "保つ。権限は設定を監査の記録を通信は",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.033,
+     "size": 12,
+     "bold": true,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通信は決めて処理の残る。「本番環境」の",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.774,
+     "size": 10,
+     "spacing": 125,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "serverless から Azure から カタログから",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.911,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "費用は月",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 2.773,
+     "size": 20,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "プライベートリンクとアプリケーションはteam の ノートブックをパイプラインの",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 2.709,
+     "size": 10,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}

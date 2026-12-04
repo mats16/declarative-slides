@@ -1,0 +1,173 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "title": "差分テストの見本 9",
+ "kicker": "corpus",
+ "body": [
+  {
+   "type": "frame",
+   "h": 4.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "監査の",
+     "x": 0,
+     "y": 0,
+     "w": 1.447,
+     "size": 16,
+     "align": "center",
+     "spacing": 115,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "応答は",
+     "x": 3.025,
+     "y": 0,
+     "w": 1.426,
+     "size": 24,
+     "spacing": 150
+    },
+    {
+     "type": "text",
+     "text": "応答は 99.9 % の月で 120 ms 以下。",
+     "x": 6.05,
+     "y": 0,
+     "w": 2.464,
+     "size": 14,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "管理する。",
+     "x": 9.075,
+     "y": 0,
+     "w": 0.907,
+     "size": 12,
+     "bold": true,
+     "spacing": 150,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "オーケストレーションはチェックポイントレイテンシーサーバーレスで ガバナンスマテリアライズドビューガバナンスモニタリング レイテンシー パイプライン",
+     "x": 0,
+     "y": 1.188,
+     "w": 2.738,
+     "size": 10
+    },
+    {
+     "type": "text",
+     "text": "半分に終える。",
+     "x": 3.025,
+     "y": 1.188,
+     "w": 1.523,
+     "size": 12,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "一か所に",
+     "x": 6.05,
+     "y": 1.188,
+     "w": 2.307,
+     "size": 20,
+     "bold": true,
+     "align": "right",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "throughput warehouse of for streaming Spark",
+     "x": 9.075,
+     "y": 1.188,
+     "w": 2.723,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "カタログサーバーレス",
+     "x": 0,
+     "y": 2.375,
+     "w": 1.3041,
+     "size": 16,
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "text": "every keep every Azure throughput",
+     "x": 3.025,
+     "y": 2.375,
+     "w": 2.013,
+     "size": 12,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "モニタリング ノートブックをプライベートリンク",
+     "x": 6.05,
+     "y": 2.375,
+     "w": 2.2003,
+     "size": 12
+    },
+    {
+     "type": "text",
+     "text": "セキュリティ ガバナンスの",
+     "x": 9.075,
+     "y": 2.375,
+     "w": 2.06,
+     "size": 11,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "notebook",
+     "x": 0,
+     "y": 3.563,
+     "w": 1.0645,
+     "size": 14,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "model governance Delta latency",
+     "x": 3.025,
+     "y": 3.563,
+     "w": 1.349,
+     "size": 10,
+     "bold": true,
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "notebook",
+     "x": 6.05,
+     "y": 3.563,
+     "w": 1.449,
+     "size": 18,
+     "bold": true,
+     "align": "center",
+     "fill": "PANEL"
+    },
+    {
+     "type": "text",
+     "text": "通り、通信は残る。終える。",
+     "x": 9.075,
+     "y": 3.563,
+     "w": 1.931,
+     "size": 11,
+     "bold": true,
+     "align": "right",
+     "spacing": 115,
+     "fill": "PANEL"
+    }
+   ]
+  }
+ ]
+}
