@@ -19,7 +19,7 @@ const SOURCE = /^(出典|Sources?)[：:]/;
 
 /** 幅の属性は数値の妥当性とは別に切り出す。不正な値を本文や題として組まない。 */
 function dimensions(text: string, multiple = false): [string, number[] | null] {
-  const at = text.indexOf("{width");
+  const at = text.search(/\{widths?(?=$|[\s:=}+\-.\d])/u);
   if (at < 0) return [text.trim(), null];
   const attr = /^\{(widths?)\s*[:=]?\s*([^{}]*)\}\s*$/u.exec(text.slice(at));
   if (!attr || (!multiple && attr[1] !== "width")) throw new OdError("図表の幅の属性は {width: 数値} か {widths: 数値の並び} にする");
