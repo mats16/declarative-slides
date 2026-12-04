@@ -6,10 +6,10 @@ import { join } from "node:path";
 import { state } from "@od/core/text";
 import { COLOR_NAMES } from "../src/consts.ts";
 import { loadDeck } from "../src/engine.ts";
-import { specSchema, specUpgrade } from "../src/spec/schema.ts";
+import { specSchema } from "../src/spec/schema.ts";
 import { fromV2, schemaV2, toV2, V2_NAMES, type Unresolved } from "../src/spec/v2.ts";
 import { readTheme } from "../src/theme.ts";
-import { upgradeDeckV2, upgradeThemeV2 } from "../src/upgrade.ts";
+import { upgradeDeckV2, upgradeThemeV2, upgradeRaw } from "../src/upgrade.ts";
 
 const root = join(import.meta.dir, "../../..");
 const opts = { copyright: "© Example", company: "Example", run: "r0", assetsDirs: [join(root, "fixtures/assets")] };
@@ -30,7 +30,7 @@ test("帯の raw 引数は v1・v2 とも upgrade で書き換えず、要求を
     const source = JSON.stringify(page);
     writeFileSync(file, source);
     const before = await loadDeck(file, opts);
-    expect(specUpgrade([file], () => {})).toBe(0);
+    expect(await upgradeRaw([file], opts, () => {})).toBe(0);
     expect(readFileSync(file, "utf8")).toBe(source);
     expect((await loadDeck(file, opts)).requests).toEqual(before.requests);
   }
@@ -43,7 +43,7 @@ test("従来の共通色の raw 引数は v1・v2 とも昇格できる", async 
       { type: "card", text: "本文", raw: { fill: "PANEL", line: "RULE" } },
     ] }));
     const before = await loadDeck(file, opts);
-    expect(specUpgrade([file], () => {})).toBe(2);
+    expect(await upgradeRaw([file], opts, () => {})).toBe(2);
     expect(JSON.parse(readFileSync(file, "utf8")).body[0]).toEqual({ type: "card", text: "本文", fill: "PANEL", line: "RULE" });
     expect((await loadDeck(file, opts)).requests).toEqual(before.requests);
   }

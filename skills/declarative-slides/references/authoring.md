@@ -24,6 +24,10 @@ Print every key with `dslides schema --brief --v2` (quick reference) or `dslides
 | `component` | A file with a single component. Use it to try rendering one component |
 
 - Start every file with `"apiVersion": "slides/v2"`. Do not mix in v1 files (colors written as `NAVY`, `RED`). To convert v1 to v2, run `dslides upgrade --v2 deck.json`.
+
+`dslides upgrade <file>…` promotes supported `raw` arguments only after compiling the original and proposed files and confirming identical requests and image references. If compilation fails or the output changes (for example, promoting a card fill would remove its default border), the command stops without saving any input file. Supply the same `--theme-file`, `--assets`, and `--template` options used to build the material. If a symlink followed by `..` makes path normalization select a different file, the command refuses the path and reports the actual file to use.
+
+References through symlinks and hard links share the proposed contents of their target, while each reference keeps its own folder for relative paths. Supplying several aliases of the same file rewrites and counts that file once. If a reference changes its target during validation, the command stops before saving.
 - Name page files so the order is clear (`01-cover.json`, `02-flow.json`). A link inside a page, `[詳細](#p05)`, points to the page in `p05.json`, so give linked pages that kind of name.
 
 ## Page types

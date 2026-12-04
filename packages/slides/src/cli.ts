@@ -22,9 +22,9 @@ import { renderImages, SIZES, type FontFile, type Size } from "./raster.ts";
 import { lint, locate, type Diagnostic } from "./lint.ts";
 import { readFont } from "@od/core/font";
 import { specFiles } from "./spec/files.ts";
-import { specBrief, specSchema, specUpgrade } from "./spec/schema.ts";
+import { specBrief, specSchema } from "./spec/schema.ts";
 import { briefV2, schemaV2 } from "./spec/v2.ts";
-import { upgradeDeckV2, upgradeThemeV2 } from "./upgrade.ts";
+import { upgradeDeckV2, upgradeThemeV2, upgradeRaw } from "./upgrade.ts";
 import type { Presentation } from "./svg.ts";
 import { deckTheme, loadTheme, useBrand, wsTheme, type Dict } from "./theme.ts";
 
@@ -38,7 +38,7 @@ const USAGE = `usage: dslides <コマンド> [引数]
     render <deck.json> [--size large|medium|small] [--pages 3,5] (--out <フォルダ> | --base64)
     html <deck.json> [--out <フォルダ>]       JSON・JS・書体を埋め込んだ index.html を 1 つ書く
     serve <deck.json> [--port 8080]           JSON が変わったら描き直すページを開く
-    upgrade <ファイル>…                       raw のうち形のキーで書けるものを書き換える
+    upgrade <ファイル>…                       raw を形のキーに書き換える（組む要求が変わらなければ保存）
     upgrade --v2 <deck.json> [<テーマのファイル>…]   slides/v2 に書き換える（組む要求が変わらないことを確かめてから書く）
   Google（トークンは GOOGLE_OAUTH_ACCESS_TOKEN か、GOOGLE_APPLICATION_CREDENTIALS・gcloud の ADC）:
     new <テンプレート> <Drive のフォルダ> <YYYYMMDD_名前> <deck.json>   テンプレートを複製して組む
@@ -214,7 +214,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
         const r = await upgradeDeckV2(deck!, loadOpts(a));
         return out({ ...r, themes: themes.filter((t) => upgradeThemeV2(t)) });
       }
-      return out(`${specUpgrade(a.pos.slice(1), (s) => console.error(s))} か所を書き換えた`);
+      return out(`${await upgradeRaw(a.pos.slice(1), loadOpts(a), (s) => console.error(s))} か所を書き換えた`);
     case "new": {
       need(a, 5);
       const [, tpl, folder, name, file] = a.pos as [string, string, string, string, string];
