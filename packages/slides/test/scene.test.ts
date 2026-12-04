@@ -29,6 +29,18 @@ const svgLines = (svg: string): string[] => [...svg.matchAll(/<text [^>]*data-od
 describe("行を決める（書体なし）", () => {
   const faces = new Faces([]);
   const lines = (s: string, w: number) => layoutText(faces, textOf([[s, { fontSize: pt(10) }]]), w).lines.map((l) => l.pieces.map((q) => q.text).join(""));
+  test("セルは最終行の範囲と全体の高さから行間の増分を除き、行の位置は保つ", () => {
+    for (const lineSpacing of [100, 120]) {
+      const text = textOf([["表の行\v次の行", { fontSize: pt(72) }]], { lineSpacing });
+      const box = layoutText(faces, text, 600), cell = layoutText(faces, text, 600, true);
+      expect(cell.lines.map(({ top, base }) => [top, base])).toEqual(box.lines.map(({ top, base }) => [top, base]));
+      expect(cell.lines[0]).toEqual(box.lines[0]!);
+      expect(cell.lines[1]!.height).toBeCloseTo(86.4);
+      expect(cell.lines[1]!.top + cell.lines[1]!.height).toBeCloseTo(cell.height);
+      expect(box.height - cell.height).toBeCloseTo(86.4 * (lineSpacing / 100 - 1));
+    }
+    expect(layoutText(faces, undefined, 600, true)).toEqual({ lines: [], height: 0 });
+  });
   test("行頭に句読点・閉じ括弧を置かず、前の字と一緒に送る", () => {
     // 10 pt の和文は 1 字 10 pt。50 pt の行に 5 字。6 字目の「。」を行頭に置かない
     expect(lines("あいうえお。かき", 50)).toEqual(["あいうえ", "お。かき"]);

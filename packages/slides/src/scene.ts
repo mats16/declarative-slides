@@ -183,5 +183,9 @@ export function layoutText(faces: Faces, text: Obj | undefined, w: number, cell 
   }
   // 表のセルでは、Google は最後の行の行間で増えた分を高さに数えない（行の高さと上下の寄せ。文字の枠では数える）。Google の large の画像で測った
   const last = lines.at(-1);
-  return { lines, height: cell && last ? cy - (last.height - last.big * LINE) : cy };
+  if (cell && last) {
+    cy -= last.height - last.big * LINE;
+    last.height = last.big * LINE;
+  }
+  return { lines, height: cy };
 }

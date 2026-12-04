@@ -645,6 +645,23 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
     expect(s.kinds).not.toContain("shrink?");
   });
 
+  test("行間を広げた表の隣り合うセルも、最終行の余白を重なりにせず測る", async () => {
+    for (const valign of ["TOP", "MIDDLE", "BOTTOM"]) {
+      const text = { textElements: [
+        { paragraphMarker: { style: { lineSpacing: 120 } } },
+        { textRun: { content: "表の行\v次の行\n", style: { fontSize: { magnitude: 72, unit: "PT" } } } },
+      ] };
+      const table = box("table", 40, 10, 600, 400, { shape: undefined, table: {
+        rows: 2, columns: 1,
+        tableColumns: [{ columnWidth: { magnitude: 600, unit: "PT" } }],
+        tableRows: Array.from({ length: 2 }, () => ({ tableCells: [{ text, tableCellProperties: { contentAlignment: valign } }] })),
+      } });
+      const r = await measure([table]);
+      expect({ valign, unmeasured: r.unmeasured, findings: r.findings }).toEqual({ valign, unmeasured: [], findings: [] });
+      expect(r.lines).toHaveLength(4);
+    }
+  });
+
   test("上下に近い 2 つの枠は両方を測り、上の枠が下の枠まで伸びたら range か wrap にする", async () => {
     const top = (w: number) => frame("a", 100, 100, w, 20, [[TEXT, 14]]), bottom = frame("b", 100, 122, 300, 20, [["その下の補足の行", 14]]);
     const same = await measure([top(400), bottom]);
