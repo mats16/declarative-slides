@@ -126,4 +126,4 @@ d2slides compare fixtures/parity/deck.json --google fixtures/compare/parity/larg
 
 - 見本を組み直したり、テーマを替えたりしたら、Google の画像を取り直す（`googleReference(pid, { size, out: "fixtures/compare/<名前>/<size>" })`。small・large の `presentation.json` は medium と同じなので消す）。
 - resvg がアイコン（512 px の PNG）を縮めるときの粗さ。手元の画像と compare にだけ出る（ブラウザーでは出ない）。
-- ガントの見出し行は、空のセルの既定の字の大きさで伸び、バー・節目・今日の線とずれる（samples p15）。保存した Google の画像にも同じずれがあり、SVG だけを直すと両者が離れる。配置計算を両方で直す作業は [#29](https://github.com/mats16/open-declarative-office/issues/29) で扱う。
+- ガントの見出し行は、空のセルの既定の字の大きさで伸び、バー・節目・今日の線とずれる（samples p15）。保存した Google の画像にも同じずれがあり、SVG だけを直すと両者が離れる。配置計算を両方で直す作業は [#29](https://github.com/mats16/declarative-documents/issues/29) で扱う。

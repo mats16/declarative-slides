@@ -38,10 +38,10 @@ When unsure, check the key in `d2slides schema --brief --v2` and the sample page
 
 ## Writing and filing the issue
 
-Issues go to [mats16/open-declarative-office](https://github.com/mats16/open-declarative-office/issues). Search first, including closed issues, to avoid a duplicate:
+Issues go to [mats16/declarative-documents](https://github.com/mats16/declarative-documents/issues). Search first, including closed issues, to avoid a duplicate:
 
 ```sh
-gh issue list -R mats16/open-declarative-office --state all --search "<words from the symptom>"
+gh issue list -R mats16/declarative-documents --state all --search "<words from the symptom>"
 ```
 
 Write the draft in a file (`issue.md`), in this shape:
@@ -66,9 +66,9 @@ Version: d2slides <version> (<runner>, <OS>), theme <name>
 - **The repository is public. Show the draft to the user and file it only after they agree.** Then:
 
 ```sh
-gh issue create -R mats16/open-declarative-office --title "<title>" --body-file issue.md
+gh issue create -R mats16/declarative-documents --title "<title>" --body-file issue.md
 ```
 
 - `gh` cannot attach images. If an image helps (the local WebP, Google's thumbnail, or `compare`'s `compare-p-NN.webp`), tell the user which files to drag into the issue in the browser.
-- If `gh` is not available or not signed in, give the user the draft and the reproduction folder, and the link https://github.com/mats16/open-declarative-office/issues/new.
+- If `gh` is not available or not signed in, give the user the draft and the reproduction folder, and the link https://github.com/mats16/declarative-documents/issues/new.
 - After filing, put the issue URL in the page's `authorNotes` next to the workaround, and give it to the user.

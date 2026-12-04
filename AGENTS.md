@@ -1,6 +1,6 @@
 # AGENTS.md
 
-A library that compiles declarative slide JSON into both local SVG and Google Slides. See [README.md](README.md) for the CLI and [PORTING.md](PORTING.md) for the rules of the port from Python.
+Create office documents declaratively (slides and docs). Today it compiles declarative slide JSON into both local SVG and Google Slides; Google Docs comes later. See [README.md](README.md) (Japanese: [README.ja.md](README.ja.md)) for the CLI and [PORTING.md](PORTING.md) for the rules of the port from Python.
 
 ## Layout
 

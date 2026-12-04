@@ -27,7 +27,7 @@ uvx d2slides --version        # uv がある環境
 pip install d2slides          # pip しかない環境
 ```
 
-使い方は https://github.com/mats16/open-declarative-office
+使い方は https://github.com/mats16/declarative-documents
 """
 root = Path(__file__).resolve().parent.parent
 
@@ -51,7 +51,7 @@ def build(binary: Path, target: str, version: str, out: Path) -> Path:
     if not expr: sys.exit(f"{licenses['THIRD_PARTY_LICENSES.md']} に {target} の SPDX-License-Expression がない（licenses.ts の --binary 版か）")
     metadata = "\n".join([
         "Metadata-Version: 2.4", "Name: d2slides", f"Version: {v}", f"Summary: {pkg['description']}",
-        "Project-URL: Source, https://github.com/mats16/open-declarative-office",
+        "Project-URL: Source, https://github.com/mats16/declarative-documents",
         f"License-Expression: {expr[1]}", *(f"License-File: {n}" for n in licenses), "Description-Content-Type: text/markdown", "", DESCRIPTION,
     ])
     wheel = f"Wheel-Version: 1.0\nGenerator: d2slides tools/build_wheel.py\nRoot-Is-Purelib: false\nTag: py3-none-{tag}\n"

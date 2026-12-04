@@ -1,51 +1,55 @@
-# open-declarative-office
+# declarative-documents
 
-宣言的に書いたスライドの JSON を、手元の SVG と Google Slides の両方に組むライブラリ。[AI Desk Tools](https://github.com/mats16/ai-desktools) の `build-slides` が使う。
+English | [日本語](README.ja.md)
 
-| パッケージ | 中身 |
+Create office documents declaratively (slides and docs).
+
+A library that compiles declarative slide JSON into both local SVG and Google Slides. It is used by `build-slides` in [AI Desk Tools](https://github.com/mats16/ai-desktools).
+
+| Package | Contents |
 |---|---|
-| `d2slides` | JSON のページ（`slides/v1`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `d2slides` |
-| `@od/core` | 公開しない共通の部分（字幅の表、和文の改行、BudouX、色のコントラスト、Python と同じ丸め方） |
+| `d2slides` | Resolves and lays out JSON pages (`slides/v1`), then draws them as SVG, WebP and `index.html`, or builds them in Google Slides. The CLI is `d2slides` |
+| `@od/core` | Shared internals, not published (glyph width tables, Japanese line breaking, BudouX, color contrast, Python-compatible rounding) |
 
-`d2docs`（Google Docs）は、あとで足す。`packages/docs` は未実装の雛形で、npm には公開しない。
+`d2docs` (Google Docs) comes later. `packages/docs` is an unimplemented placeholder and is not published to npm.
 
-手元の描画は、書体のファイルの字幅で行を決めてから描く（CLI・ブラウザー・`index.html` で同じ行）。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
+Local rendering decides the lines from the glyph widths in the font files before drawing (the same lines in the CLI, the browser and `index.html`). How it works and the measured values are in [docs/rendering.md](docs/rendering.md).
 
-## 今の段階
+## Status
 
-ai-desktools の Python の実装（`build_slides.py`）と同じ出力を出す TS に移しているところ。解いた形は `fixtures/python/` の見本（Python の出力）と同じになることを確かめる。組む要求と presentations.get の形は、箱を背景と文字の枠のグループにしたので Python と分かれ、期待値は `fixtures/slides/` にある。手元の SVG と Google の差を詰めるのは、その次の段階。進め方は [PORTING.md](PORTING.md)。
+The Python implementation in ai-desktools (`build_slides.py`) is being ported to TypeScript with the same output. The resolved form is checked against the samples in `fixtures/python/` (Python output). The build requests and the presentations.get shape diverged from Python when boxes became a group of a background and a text frame; their expected values are in `fixtures/slides/`. Narrowing the gap between local SVG and Google comes next. See [PORTING.md](PORTING.md) for how the port proceeds.
 
-## 入れ方
+## Install
 
-現在は [GitHub Releases](https://github.com/mats16/open-declarative-office/releases) の単体バイナリを使う。macOS arm64・Linux x64・arm64 向けで、Node も Bun も要らない（[macOS でのダウンロード](docs/release.md#macos-でのダウンロード)）。
+For now, use the standalone binaries from [GitHub Releases](https://github.com/mats16/declarative-documents/releases). They are built for macOS arm64, Linux x64 and arm64, and need neither Node nor Bun ([downloading on macOS](docs/release.md#macos-でのダウンロード)).
 
-PyPI への公開は、同梱物の許諾の作業（#38）と初回の設定が済んでから始める。**以下は最初の PyPI 公開後に使えるコマンド**：
+Publishing to PyPI starts after the license work for bundled components (#38) and the first-time setup are done. **The commands below work after the first PyPI release:**
 
 ```sh
-uvx d2slides --version            # uv がある環境（PyPI の wheel。中身は Node も Bun も要らない単体バイナリ）
-pip install d2slides              # pip しかない環境（pipx run d2slides でもよい）
+uvx d2slides --version            # with uv (a PyPI wheel; inside is the standalone binary that needs neither Node nor Bun)
+pip install d2slides              # with pip only (pipx run d2slides also works)
 ```
 
-PyPI の wheel は macOS arm64・Linux x64・arm64（glibc）向け。rc は TestPyPI に出す予定で、公開後は `uvx --default-index https://test.pypi.org/simple/ --from d2slides==<版> d2slides` で使える（[公開手順](docs/release.md)）。
+The PyPI wheels are for macOS arm64 and Linux x64 and arm64 (glibc). Release candidates are planned for TestPyPI; once published, use `uvx --default-index https://test.pypi.org/simple/ --from d2slides==<version> d2slides` ([release steps](docs/release.md)).
 
-## 使い方
+## Usage
 
 ```sh
-d2slides lint deck.json --copyright "© 2026 Example, Inc. All rights reserved."   # 点検（JSON・配置。--presentation <URL> で保存したデッキも。docs/lint.md）
-d2slides render deck.json --copyright … --out render              # p-01.webp …（既定は medium の 800×450、品質 80）
+d2slides lint deck.json --copyright "© 2026 Example, Inc. All rights reserved."   # check JSON and layout (--presentation <URL> also checks a saved deck; docs/lint.md)
+d2slides render deck.json --copyright … --out render              # p-01.webp … (default medium, 800×450, quality 80)
 d2slides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
-d2slides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける。書体は使う字だけの WOFF2）
-d2slides template save <テンプレートの URL> --out tpl                # masters・layouts と装飾の画像を保存する
-d2slides render deck.json --copyright … --template tpl --out render  # 保存したテンプレートで、表紙・扉の装飾まで手元で描く
-d2slides serve deck.json --copyright …                            # JSON を直すたびに描き直す
-d2slides build <Google Slides の URL> deck.json --copyright …     # 変わったページだけを組む
-d2slides thumbnails <Google Slides の URL> --size large --lossless --out img
-d2slides compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
-d2slides compare deck.json --google cmp/google/medium --copyright … --out cmp             # 保存した画像で比べ直す（Google を呼ばない）
-d2slides schema --brief --v2                                      # 色を使い方の名前で書く slides/v2 の早見表
+d2slides html deck.json --copyright … --out view                  # a single index.html (opens from file://; fonts are WOFF2 subsets of the characters used)
+d2slides template save <template URL> --out tpl                   # save masters, layouts and decoration images
+d2slides render deck.json --copyright … --template tpl --out render  # draw the cover and section decorations locally with the saved template
+d2slides serve deck.json --copyright …                            # redraw whenever the JSON changes
+d2slides build <Google Slides URL> deck.json --copyright …        # build only the pages that changed
+d2slides thumbnails <Google Slides URL> --size large --lossless --out img
+d2slides compare deck.json --presentation <Google Slides URL> --copyright … --out cmp   # draw locally at the size of Google's images and compare (saved in cmp/google)
+d2slides compare deck.json --google cmp/google/medium --copyright … --out cmp           # compare again with the saved images (no Google calls)
+d2slides schema --brief --v2                                      # quick reference for slides/v2, which names colors by their use
 ```
 
-ライブラリからは、JSON のファイルのパスか JSON の値をそのまま渡すと、1 つで開ける `index.html` の中身が返る（書体・画像・lint の結果を埋め込む。値で渡したときは、中のパスと `assetsDirs` をカレントディレクトリから解く）。
+From the library, pass a JSON file path or a JSON value and get back the contents of a self-contained `index.html` (fonts, images and lint results embedded). When you pass a value, paths inside it and `assetsDirs` resolve from the current directory.
 
 ```ts
 import { htmlSlides } from "d2slides";
@@ -53,28 +57,28 @@ const html = await htmlSlides("deck.json", { copyright: "© 2026 Example, Inc." 
 const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "見出し", body: [] });
 ```
 
-ビューアーは、ページの左下に重ねた操作（前へ・ページ番号・次へ・⋮ のメニュー）を、マウスがその上にあるときだけ見せる。キーは ← →・Home・End（ページ）、N（ノート）、L（レーザーポインター）、Shift+L（ペン。ペンの間はパネルにペンと消しゴムが出て、ペンを押すと赤・黒・青・緑から色を選べる）、E（書いた線を消す。ページを替えても消える）、C（点検）、F（全画面）、Esc（レーザー・ペンを止める）。`#p12` でそのページを開く。
+The viewer shows its controls (previous, page number, next, and the ⋮ menu) over the bottom left of the page only while the mouse is over them. Keys: ← →, Home, End (pages), N (notes), L (laser pointer), Shift+L (pen; while it is on, the panel shows a pen and an eraser, and pressing the pen picks red, black, blue or green), E (erase drawn lines; they also clear when the page changes), C (checks), F (full screen), Esc (stop the laser or pen). `#p12` opens that page.
 
-タイトルの位置や本文の領域、フッターの位置はテーマの `pageLayouts`・`footer` で変え、ページは `pageLayout` で版面を選ぶ（組み込みは `page`・`image-left`・`image-right` と、表紙の `cover`・扉の `section`）。表紙や扉の装飾の画像は、版面の領域（`areas`）か、ページの背景（`background`。半透明の色を `overlay` で重ねる）に置き、画像は `"fit": "cover"` で枠を埋めて中央で切れる。書き方と見本は [docs/slides-layouts.md](docs/slides-layouts.md) と `fixtures/parity/deck_layouts.json`。
+Change the title position, body area and footer position with the theme's `pageLayouts` and `footer`, and pick a page layout per page with `pageLayout` (built in: `page`, `image-left`, `image-right`, plus `cover` for covers and `section` for section pages). Place cover and section decoration images in the layout's areas (`areas`) or the page background (`background`, with a translucent color laid over it by `overlay`); `"fit": "cover"` fills the frame with the image and crops it at the center. See [docs/slides-layouts.md](docs/slides-layouts.md) and `fixtures/parity/deck_layouts.json` for how to write them and examples.
 
-全部のコマンドは `d2slides` を引数なしで動かすと出る。Google のトークンは `GOOGLE_OAUTH_ACCESS_TOKEN`、なければ `GOOGLE_APPLICATION_CREDENTIALS` か gcloud の ADC から取る。
+Run `d2slides` with no arguments to list every command. The Google token comes from `GOOGLE_OAUTH_ACCESS_TOKEN`, or else from `GOOGLE_APPLICATION_CREDENTIALS` or gcloud ADC.
 
-AI エージェント（Claude Code など）にスライドを組ませるときは、利用者向けのスキル [skills/declarative-slides](skills/declarative-slides/SKILL.md) を入れる（JSON を書き、lint と WebP で確かめ、頼まれたら Google Slides に公開する）。
+To have an AI agent (such as Claude Code) build slides, install the user skill [skills/declarative-slides](skills/declarative-slides/SKILL.md) (it writes the JSON, checks it with lint and WebP, and publishes to Google Slides when asked).
 
-## 開発
+## Development
 
-Bun 1.4.5 を使う（`.bun-version` と `packageManager` に固定）。ビューアーの生成結果は Bun のバージョンで変わるため、生成とテストには同じバージョンを使う。
+Use Bun 1.4.5 (pinned in `.bun-version` and `packageManager`). The generated viewer changes with the Bun version, so generate and test with the same version.
 
-Bun は TypeScript の入口を直接使う。Node 向けの公開パッケージは `bun run build:npm` で `dist/npm` に組む。リリースの手順と出すものは [docs/release.md](docs/release.md)。
+Bun runs the TypeScript entry points directly. The public package for Node is built into `dist/npm` with `bun run build:npm`. Release steps and artifacts are in [docs/release.md](docs/release.md).
 
 ```sh
 bun install
 bun test
 bunx tsc --noEmit -p .
-python3 tools/export_python.py <ai-desktools の checkout>   # Python の見本を作り直す（export_spec.py・export_google.py・export_template.py も同じ）
-bun run build:bin   # 単体バイナリ dist/d2slides（Node も Bun も要らない）。sh tools/smoke_bin.sh dist/d2slides で動かす
-bun run build:npm   # 公開する npm パッケージ dist/npm（依存と @od/core をまとめた JS、型、wasm・テーマ）
-bun run test:node   # dist/npm を pack した tarball を空のフォルダに入れ、Node・npx・bunx で動かす
-OD_LIVE_FOLDER=<Drive のフォルダの ID> bun test packages/slides/test/live.test.ts   # 本物の Google で組む（渡したときだけ。docs/live-check.md）
-OD_UPDATE_COMPARE=1 bun test packages/slides/test/compare.test.ts   # 描画を直して Google との差が減ったら、期待値を書き直す（docs/compare.md）
+python3 tools/export_python.py <ai-desktools checkout>   # regenerate the Python samples (same for export_spec.py, export_google.py, export_template.py)
+bun run build:bin   # standalone binary dist/d2slides (needs neither Node nor Bun); run it with sh tools/smoke_bin.sh dist/d2slides
+bun run build:npm   # the public npm package dist/npm (JS bundling the dependencies and @od/core, types, wasm and themes)
+bun run test:node   # install the packed tarball of dist/npm in an empty folder and run it with Node, npx and bunx
+OD_LIVE_FOLDER=<Drive folder ID> bun test packages/slides/test/live.test.ts   # build in real Google (opt-in only; docs/live-check.md)
+OD_UPDATE_COMPARE=1 bun test packages/slides/test/compare.test.ts   # after improving rendering and narrowing the gap with Google, rewrite the expected values (docs/compare.md)
 ```
