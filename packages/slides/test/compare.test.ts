@@ -369,11 +369,11 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
   type El = ReturnType<typeof box>;
   const BLACK = { solidFill: { color: { rgbColor: {} } } };
   /** 文字の枠。paras は段落ごとの [文字, 字の大きさ] */
-  const frame = (id: string, x: number, y: number, w: number, h: number, paras: [string, number][], o: { valign?: string; color?: object; underline?: boolean; align?: string; family?: string } = {}) =>
+  const frame = (id: string, x: number, y: number, w: number, h: number, paras: [string, number][], o: { valign?: string; color?: object; underline?: boolean; strikethrough?: boolean; spacing?: number; align?: string; family?: string } = {}) =>
     box(id, x, y, w, h, { shape: { shapeType: "TEXT_BOX", shapeProperties: { contentAlignment: o.valign ?? "TOP" }, text: { textElements: paras.flatMap(([t, size]) => [
-      { paragraphMarker: { style: { alignment: o.align ?? "START" } } },
+      { paragraphMarker: { style: { alignment: o.align ?? "START", ...(o.spacing !== undefined && { lineSpacing: o.spacing }) } } },
       { textRun: { content: `${t}\n`, style: { fontSize: { magnitude: size, unit: "PT" }, ...(o.family && { fontFamily: o.family }), ...(o.underline && { underline: true }),
-        ...(o.color && { foregroundColor: { opaqueColor: { rgbColor: o.color } } }) } } },
+        ...(o.strikethrough && { strikethrough: true }), ...(o.color && { foregroundColor: { opaqueColor: { rgbColor: o.color } } }) } } },
     ]) } } });
   const fill = (id: string, x: number, y: number, w: number, h: number) =>
     box(id, x, y, w, h, { shape: { shapeType: "RECTANGLE", shapeProperties: { shapeBackgroundFill: BLACK, outline: { propertyState: "NOT_RENDERED" } } } });
@@ -396,6 +396,39 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
     return frames[0]!.lines;
   };
   const TEXT = "表と図を並べて、それぞれの数字を見比べられるようにする";
+
+  test("狭い行間の英字も完全な行の帯に分け、2 行から 3 行への折り返しを出す", async () => {
+    for (const spacing of [100, 90, 80]) {
+      const at = (w: number) => frame("t", 100, 100, w, 100, [["Typography adjust glyphs jumping through typographic shapes", 14]], { family: "Noto Sans JP", spacing });
+      expect([lines(at(275)).length, lines(at(200)).length]).toEqual([2, 3]);
+      const r = await measure([at(275)], [at(200)]);
+      expect({ spacing, findings: r.kinds, unmeasured: r.unmeasured }).toEqual({ spacing, findings: ["wrap"], unmeasured: [] });
+      const same = await measure([at(275)]);
+      expect([same.unmeasured, same.findings]).toEqual([[], []]);
+      expect(same.lines).toHaveLength(2);
+    }
+  });
+
+  test("重なって分離できない行は、下地の差と決めず測れないとする", async () => {
+    const at = (w: number) => frame("t", 100, 100, w, 100, [["Typography adjust glyphs jumping through typographic shapes", 14]], { family: "Noto Sans JP", spacing: 30 });
+    const r = await measure([at(275)], [at(200)]);
+    expect(r.unmeasured.map((u) => u.reason)).toEqual(["字と図形を分けられない"]);
+    expect(r.lines).toEqual([]);
+  });
+
+  test("片側だけの下線と取り消し線は文字の印に含め、独立した罫線は残す", async () => {
+    const at = (o = {}) => frame("t", 100, 100, 300, 30, [["minimum minimum minimum", 14]], { family: "Noto Sans JP", ...o });
+    for (const o of [{ underline: true }, { strikethrough: true }]) {
+      for (const [a, b] of [[at(), at(o)], [at(o), at()]]) {
+        const r = await measure([a!], [b!]);
+        expect({ o, outside: r.outsideText, unmeasured: r.unmeasured }).toEqual({ o, outside: 0, unmeasured: [] });
+      }
+    }
+    for (const rule of [fill("long", 90, 119, 330, 1), fill("near", 100, 128, 300, 1)]) {
+      const r = await measure([at()], [at(), rule]);
+      expect(r.outsideText).toBeGreaterThan(0);
+    }
+  });
 
   test("ページ外の文字枠は、ページ内の図形の差を文字の印で隠さない", () => {
     const local = { width: 100, height: 100, rgba: new Uint8Array(100 * 100 * 4).fill(255) };
@@ -428,6 +461,27 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
   test("1 pt ずらした写しは moved に出す", async () => {
     const r = await measure([frame("t", 100, 100, 300, 60, [[TEXT, 14]])], [frame("t", 100, 101, 300, 60, [[TEXT, 14]])]);
     expect(r.kinds).toEqual(["moved"]);
+  });
+
+  test("対応する全行の端・重心・差を pt で残し、改行が違う枠には対応を作らない", async () => {
+    const at = (x: number) => frame("t", x, 100, 300, 100, [["数字を見比べる", 14], ["表と図を並べる", 14], ["色で分ける", 14]]);
+    const google = at(100.6), elements = (google.shape as { text?: { textElements: { paragraphMarker?: { style: object } }[] } }).text!.textElements;
+    Object.assign(elements[2]!.paragraphMarker!.style, { spaceAbove: { magnitude: 1.2, unit: "PT" } });
+    Object.assign(elements[4]!.paragraphMarker!.style, { spaceAbove: { magnitude: 2.4, unit: "PT" } });
+    const r = await measure([at(100)], [google]);
+    expect(r.lines).toHaveLength(3);
+    r.lines.forEach((l, j) => {
+      expect([l.frame, l.line, l.align]).toEqual([1, j + 1, "START"]);
+      expect(Math.abs(l.dx - 0.6)).toBeLessThan(0.1);
+      expect(Math.abs(l.dy - [0, 1.2, 3.6][j]!)).toBeLessThan(0.1);
+      expect(l.dw).toBeCloseTo(l.google.x1 - l.google.x0 - l.local.x1 + l.local.x0);
+      expect(l.dx).toBeCloseTo(l.google.cx - l.local.cx);
+      expect(l.dy).toBeCloseTo(l.google.cy - l.local.cy);
+      expect(l.google.y1).toBeGreaterThan(l.google.y0);
+    });
+    const wrap = await measure([frame("w", 100, 100, 400, 100, [[TEXT, 14]])], [frame("w", 100, 100, 200, 100, [[TEXT, 14]])]);
+    expect(wrap.kinds).toEqual(["wrap"]);
+    expect(wrap.lines).toEqual([]);
   });
 
   test("探索領域の左右・上下で切れた行は、幅や位置を確定せず range にする", async () => {
@@ -478,6 +532,7 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
       const at = (size: number) => frame("t", 100, 100, 100, 80, paras.map(([t]) => [t, size]));
       const r = await measure([at(12)], [at(10.8)]);
       expect(r.kinds).toEqual(["shrink?"]);
+      expect(r.lines).toHaveLength(paras.length);
       expect(Math.abs(Number(/字 ([\d.]+) 倍/.exec(r.findings[0]!.what)![1]) - 0.9)).toBeLessThanOrEqual(0.03);
     }
   });

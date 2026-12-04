@@ -276,7 +276,11 @@ export async function compare(deck: Presentation, ref: Reference, o: { fonts: Fo
 export type TextFinding = { cause: "engine" | "svg" | "google"; kind: "wrap" | "wrap?" | "width" | "range" | "moved" | "shrink?"; text: string; what: string };
 /** そろえ方（START・CENTER・END）ごとの中央値（pt） */
 export type ByAlign = Partial<Record<string, number>>;
-export type TextReport = { frames: number; unmeasured: { text: string; reason: string }[]; findings: TextFinding[]; dx: ByAlign; dy: ByAlign };
+/** 画像から測った行の端と墨の重心（ページの pt） */
+export type TextBounds = { x0: number; y0: number; x1: number; y1: number; cx: number; cy: number };
+/** 対応を確かめられた行。frame・line はページ内の枠・枠内の行の 1 始まりの番号。差は Google − 手元（pt）、dw は実測幅の差 */
+export type TextLine = { frame: number; line: number; text: string; align: string; local: TextBounds; google: TextBounds; dx: number; dy: number; dw: number };
+export type TextReport = { frames: number; lines: TextLine[]; unmeasured: { text: string; reason: string }[]; findings: TextFinding[]; dx: ByAlign; dy: ByAlign };
 type Rect = [number, number, number, number]; // x0, y0, x1, y1（画素。x1・y1 は含まない）
 type Band = { y0: number; y1: number; x0: number; x1: number; mass: number; cx: number; cy: number; sd: number };
 // 行の位置の差を出す下限（pt）。全見本の large で、ページ全体のずれ（±0.25 pt ほど。ページの中央値に出る）より上に置いた（docs/compare.md）
@@ -377,19 +381,49 @@ function candidates(P: Pixels, bare: Pixels, keep: (i: number) => boolean, regio
   });
 }
 
-/** 字の候補を縦に投影して行の帯に分ける。つないでもその高さの手元の行の字の大きさ（font）より低い帯（i の点、「二」の 2 画）はつなぐ。
+/** 字の候補を縦に投影して行の帯に分ける。つないでもその高さの手元の行の字の大きさ（font）の 1.25 倍までの帯（j の点と descender、「二」の 2 画）はつなぐ。
  * 隙間の幅ではつながない（大きさの違う行の間は、Google では 1〜2 画素しか空かない） */
 function bands(px: number[][], ink: Float32Array, w: number, [, y0, , y1]: Rect, font: (y: number) => number): Band[] {
-  const rows = new Uint8Array(Math.max(0, y1 - y0));
-  for (const p of px) for (const i of p) rows[Math.floor(i / w) - y0] = 1;
+  const rows = new Uint32Array(Math.max(0, y1 - y0));
+  for (const p of px) for (const i of p) rows[Math.floor(i / w) - y0]!++;
   const runs: [number, number][] = [];
   for (let y = 0; y < rows.length; y++) {
     if (!rows[y]) continue;
     const last = runs.at(-1);
-    if (last && (last[1] === y || y + 1 - last[0] <= font(y0 + (last[0] + y + 1) / 2))) last[1] = y + 1;
+    if (last && last[1] === y) last[1] = y + 1;
     else runs.push([y, y + 1]);
   }
-  const out = runs.map(([a, b]) => ({ y0: a + y0, y1: b + y0, x0: Infinity, x1: -Infinity, mass: 0, cx: 0, cy: 0, sd: 0 }));
+  // 狭い行間では descender と次の行の ascender が縦の投影で触れる。字の本体の集まりと墨の谷の両方で切れる所だけ分ける
+  const split = runs.flatMap(([a, b]): [number, number][] => {
+    const fs = font(y0 + (a + b) / 2);
+    if (b - a <= 1.5 * fs) return [[a, b]];
+    const centers = px.map((p) => extent(p, w)).filter((e) => e[1] >= y0 + a && e[3] <= y0 + b && e[3] - e[1] >= 0.4 * fs && e[3] - e[1] <= fs).map((e) => (e[1] + e[3]) / 2 - y0).sort((x, y) => x - y);
+    const groups: number[][] = [];
+    for (const c of centers) {
+      if (groups.length && c - groups.at(-1)!.at(-1)! <= 0.5 * fs) groups.at(-1)!.push(c);
+      else groups.push([c]);
+    }
+    const cuts = [a];
+    for (let j = 1; j < groups.length; j++) {
+      const left = median(groups[j - 1]!), right = median(groups[j]!);
+      if (right - left < 0.7 * fs) continue;
+      const lo = Math.ceil(left + (right - left) / 4), hi = Math.floor(right - (right - left) / 4);
+      let at = lo;
+      for (let y = lo + 1; y <= hi; y++) if (rows[y]! < rows[at]!) at = y;
+      const peak = (from: number, to: number) => Math.max(...rows.slice(Math.max(0, Math.floor(from)), Math.min(rows.length, Math.ceil(to))));
+      if (rows[at]! <= 0.25 * Math.min(peak(left - fs / 4, left + fs / 4), peak(right - fs / 4, right + fs / 4))) cuts.push(at);
+    }
+    cuts.push(b);
+    return cuts.slice(1).map((v, j) => [cuts[j]!, v]);
+  });
+  const joined: [number, number][] = [];
+  for (const [a, b] of split) {
+    const last = joined.at(-1);
+    // 次の帯の先頭だけで決めると、次の行の本体までつながってしまう
+    if (last && b - last[0] <= 1.25 * font(y0 + (last[0] + b) / 2)) last[1] = b;
+    else joined.push([a, b]);
+  }
+  const out = joined.map(([a, b]) => ({ y0: a + y0, y1: b + y0, x0: Infinity, x1: -Infinity, mass: 0, cx: 0, cy: 0, sd: 0 }));
   const of = new Int32Array(rows.length).fill(-1);
   out.forEach((b, k) => of.fill(k, b.y0 - y0, b.y1 - y0));
   const yy = new Float64Array(out.length);
@@ -420,7 +454,7 @@ export const bareSvg = (svg: string): string => svg.replace(/(<circle [^>]*\/>)?
 export function textLines(g: Pixels, local: Pixels, bare: Pixels, frames: TextFrame[], [kx, ky]: [number, number], diff: Uint8Array, tol = TOLERANCE): { report: TextReport; outsideText: number; outsideArea: number; marked: Rect[] } {
   const { width: W, height: H } = g, rx = Math.ceil(W * tol), ry = Math.ceil(H * tol);
   const gInk = inkOf(g, bare), lInk = inkOf(local, bare), L = local.rgba, B = bare.rgba;
-  const report: TextReport = { frames: frames.length, unmeasured: [], findings: [], dx: {}, dy: {} };
+  const report: TextReport = { frames: frames.length, lines: [], unmeasured: [], findings: [], dx: {}, dy: {} };
   const text = new Uint8Array(W * H), marked: Rect[] = [], dxs: Record<string, number[]> = {}, dys: Record<string, number[]> = {};
   const clip = (r: Rect): Rect => [Math.min(W, Math.max(0, Math.floor(r[0]))), Math.min(H, Math.max(0, Math.floor(r[1]))), Math.max(0, Math.min(W, Math.ceil(r[2]))), Math.max(0, Math.min(H, Math.ceil(r[3])))];
   // 芯: 手元の行の範囲（グラフの目盛りのように枠が重なっても、行が重ならなければ測る）。探す領域は枠まで広げる
@@ -478,7 +512,18 @@ export function textLines(g: Pixels, local: Pixels, bare: Pixels, frames: TextFr
     };
     const both = (c: number[][]) => c.map((px) => px.filter((j) => !lost(j))).filter((px) => px.length);
     const gb = bands(both(gc), gInk, W, region, (y) => line(y).size * ky), lb = bands(both(lc), lInk, W, region, (y) => line(y).size * ky);
-    if ([...gb, ...lb].some((b) => b.y1 - b.y0 > 2 * lineH[i]!)) return give("下地が違う（行より高い墨の帯がある）");
+    // 字の幅に収まる、字の色の細い横線だけは印に戻す。長い罫線・離れた罫線・縦の枠線は戻さない
+    const decorations = (P: Pixels, cut: (j: number) => boolean, bs: Band[]) => {
+      for (const px of blobs(cut, W, region)) {
+        const e = extent(px, W);
+        if (e[3] - e[1] > 0.15 * font || e[2] - e[0] <= 1.1 * font) continue;
+        if (!bs.some((b) => e[0] >= b.x0 - 2 && e[2] <= b.x1 + 2 && e[1] >= b.y0 && e[3] <= b.y1 + 0.3 * font)) continue;
+        for (const j of px) if (colors.some((c) => mix(P.rgba, j * 4, c, 0, B, j * 4, 0.2))) text[j] = 1;
+      }
+    };
+    decorations(local, lu.cut, lb);
+    decorations(g, gu.cut, gb);
+    if ([...gb, ...lb].some((b) => b.y1 - b.y0 > 1.5 * font)) return give("行の帯を分けられない（行の重なりか、字でない墨がある）");
     if ([...gb, ...lb].some((b) => b.x0 <= x0 || b.x1 >= x1 || b.y0 <= y0 || b.y1 >= y1))
       return find("range", "engine", `探す領域（x ${Math.round(x0 / kx)}〜${Math.round(x1 / kx)} pt・y ${Math.round(y0 / ky)}〜${Math.round(y1 / ky)} pt）の端に行がかかる`);
     // 字の比 s（字の大きさが同じ枠だけ）と墨の量の比 m
@@ -508,6 +553,12 @@ export function textLines(g: Pixels, local: Pixels, bare: Pixels, frames: TextFr
         ? find("wrap?", "engine", off.map((j) => `${j + 1} 行目 ${f1(dw[j]!)} pt`).join("、"))
         : find("width", "engine", `${off[0]! + 1} 行目の幅 ${f1(dw[off[0]!]!)} pt${sNote}`);
     }
+    const bounds = (b: Band): TextBounds => ({ x0: b.x0 / kx, y0: b.y0 / ky, x1: b.x1 / kx, y1: b.y1 / ky, cx: b.cx / kx, cy: b.cy / ky });
+    gb.forEach((b, j) => {
+      const a = lb[j]!, local = bounds(a), google = bounds(b);
+      report.lines.push({ frame: i + 1, line: j + 1, text: f.text, align: line(a.cy).align, local, google,
+        dx: google.cx - local.cx, dy: google.cy - local.cy, dw: google.x1 - google.x0 - local.x1 + local.x0 });
+    });
     // 1 行の高さだけでは字の形の差と見分けにくいので、1 行の枠は幅の比も合うときだけ（幅の 1.5 画素の分解能まで）
     if (!one && (gb.length > 1 || Math.abs(wr - s) <= Math.max(0.03, 1.5 / (lb[0]!.x1 - lb[0]!.x0)))) {
       const pitch = gb.length > 1 ? median(gb.slice(1).map((b, j) => (b.cy - gb[j]!.cy) / (lb[j + 1]!.cy - lb[j]!.cy))) : NaN;

@@ -56,7 +56,7 @@ Google の画像と手元の画像を、同じ方法で測って比べる。engi
 `PageReport` に次を足す（`--text` のとき）。
 
 - `pixels.outsideText`・`outsideArea`: 文字の印を除いた、違う画素の割合と、比べた面積の割合。
-- `text: { frames: number; unmeasured: { text: string; reason: string }[]; findings: TextFinding[]; dx: {...}; dy: {...} }`。`TextFinding` は `structure` の `Finding` と同じく、直す場所（`cause`）・種類・枠の先頭の文字・内容を持つ。測れなかった枠も理由とともに出し、黙って落とさない。
+- `text: { frames: number; lines: TextLine[]; unmeasured: { text: string; reason: string }[]; findings: TextFinding[]; dx: {...}; dy: {...} }`。`TextFinding` は `structure` の `Finding` と同じく、直す場所（`cause`）・種類・枠の先頭の文字・内容を持つ。`lines` に対応の確かな行の端・重心・差（Google − 手元）を pt で残す。枠と行は 1 始まりの番号で識別し、改行などで対応が曖昧なら組にしない。測れなかった枠も理由とともに出し、黙って落とさない。
 
 | 種類 | 条件（初期値。全見本の large で分布を見て決め直す） | 直す場所の目安 |
 |---|---|---|
