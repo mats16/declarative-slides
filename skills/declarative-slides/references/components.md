@@ -24,7 +24,10 @@ The meaning and allowed values of each key are in `dslides schema --brief` (it m
 - `x`, `y`: position in inches from the top left of the enclosing `frame`. Only inside a `frame`.
 - `raw`: writing outside the defined shapes. Last resort; lint flags it for review.
 
-Units: text sizes and line widths are in pt (`fontSize`, `headFontSize`, `paragraphGap`, `borderWidth`, `lineWidth`); lengths are in inches (`w`, `h`, `x`, `y`, `gap`, `padding`, `itemGap`, `offset`, `depth`, `icon` `size`); `lineSpacing` is a percentage (100 is single spacing). Color keys take a role name: `fill`, `color`, `borderColor`, `borderLeftColor`, `borderTopColor`, `markFill`, `markColor`, `backgroundColor`.
+Units: text sizes and line widths are in pt (`fontSize`, `titleFontSize`, `paragraphSpacing`, `borderWidth`, `lineWidth`); lengths are in inches (`w`, `h`, `x`, `y`, `gap`, `padding`, `itemPitch`, `offset`, `depth`, `icon` `size`); `lineSpacing` is a percentage (100 is single spacing). Color keys take a role name: `fill`, `color`, `borderColor`, `accentBar.color`, `markFill`, `markColor`, `backgroundColor`.
+
+Names: `title` is a page or component heading; `name` identifies a deck, series, category, or Gantt task; `caption` says what a number or chart measures; `label` is a short annotation on an arrow or reference line. `text` is body content, `subtitle` a subheading, `kicker` a category above the title, and `lead` the introduction. Plain list items, table cells, and takeaways may still be strings; use objects only for extra settings. These names aim to reduce ambiguity; their effect on AI generation has not been measured.
+
 
 ## Page types
 
@@ -112,7 +115,7 @@ Paragraphs, bullets and boxed text. [text.json](../examples/gallery/text.json)
 {"type": "text", "text": "**定着**", "shape": "chevron", "fill": "INVERSE", "align": "center"}
 ```
 
-Keys: `text` (required, markup), `fontSize` (pt), `color`, `bold`, `align` (`left`/`center`/`right`), `valign` (`top`/`middle`/`bottom`), `mono`, `lineSpacing` (%), `paragraphGap` (pt between paragraphs), `fill`, `borderColor`, `dash`, `borderWidth` (pt), `padding` (in), `shape` (`rectangle`, `round-rectangle`, `pill`, `ellipse`, `chevron`, `home-plate`, `folded-corner`, `can`; a box with a fill is `round-rectangle` when left out, `pill` rounds the ends by half the short side).
+Keys: `text` (required, markup), `fontSize` (pt), `color`, `bold`, `align` (`left`/`center`/`right`), `valign` (`top`/`middle`/`bottom`), `mono`, `lineSpacing` (%), `paragraphSpacing` (pt between paragraphs), `fill`, `borderColor`, `dash`, `borderWidth` (pt), `padding` (in), `shape` (`rectangle`, `round-rectangle`, `pill`, `ellipse`, `chevron`, `home-plate`, `folded-corner`, `can`; a box with a fill is `round-rectangle` when left out, `pill` rounds the ends by half the short side).
 
 Markup works in `text`, table cells, `source` and list items: `**bold**`, `***accent bold***`, `{32:text}` (32pt), `[name](https://…)`, `[name](#cards)` (link to the page in `cards.json`), `<br>` (break inside a paragraph), `\n` (new paragraph; paragraphs all starting with `- ` become bullets).
 
@@ -137,14 +140,14 @@ A heading with text, optionally led by an icon, number or logo. The default buil
 ![choices](../examples/gallery/images/choices.webp) ![corners](../examples/gallery/images/corners.webp) ![edges](../examples/gallery/images/edges.webp)
 
 ```json
-{"type": "card", "icon": "tabler:database", "head": "取り込む", "text": "届いたままの形で残す"}
-{"type": "card", "num": 2, "head": "整える", "text": "- 型をそろえる\n- 重複を外す"}
-{"type": "card", "head": "今", "items": [{"head": "取り込み", "text": "手で回す"}, {"head": "確かめ", "text": "目で見る"}]}
+{"type": "card", "icon": "tabler:database", "title": "取り込む", "text": "届いたままの形で残す"}
+{"type": "card", "num": 2, "title": "整える", "text": "- 型をそろえる\n- 重複を外す"}
+{"type": "card", "title": "今", "items": [{"title": "取り込み", "text": "手で回す"}, {"title": "確かめ", "text": "目で見る"}]}
 ```
 
-Keys: `head`, `text` (markup), `items` (`[{"head", "text"}, …]` instead of `text`), `icon` (Iconify name), `num`, `image` (logo; same as `image` `src`), `fill`, `borderColor`, `fontSize` (body pt, default 11), `headFontSize` (pt), `itemGap` (in from the top of one of the `items` to the top of the next), `numShape` (`ellipse`/`round-rectangle`, for the number), `align` (`left`/`center`), `valign` (`top`/`middle`), `shape` (`round-rectangle` default, `rectangle`, `pill`), `borderLeftColor` or `borderTopColor` (the color of a bar on that side, such as `ACCENT`; the card becomes `rectangle`, and a `round-rectangle` or `pill` card skips the bar with a warning). Cards side by side keep the same size; set `fontSize`/`headFontSize` on all of them.
+Keys: `title`, `text` (markup), `items` (`[{"title", "text"}, …]` instead of `text`), `icon` (Iconify name), `num`, `image` (logo; same as `image` `src`), `fill`, `borderColor`, `fontSize` (body pt, default 11), `titleFontSize` (pt), `itemPitch` (in from the top of one of the `items` to the top of the next), `numShape` (`ellipse`/`round-rectangle`, for the number), `align` (`left`/`center`), `valign` (`top`/`middle`), `shape` (`round-rectangle` default, `rectangle`, `pill`), `accentBar` (`{"side":"left","color":"ACCENT"}`; `side` is `left` or `top`, the bar is inside that side; the card becomes `rectangle`, and a `round-rectangle` or `pill` card skips the bar with a warning). Cards side by side keep the same size; set `fontSize`/`titleFontSize` on all of them.
 
-`align` and `valign` work on cards with an `icon`, `num` or `image`, or with a dark fill such as `INVERSE`. Do not combine `align: "center"` and `valign: "middle"`. `itemGap` requires `items` with plain text and a light fill such as `CARD` or `PANEL`; it is not the `gap` between components.
+`align` and `valign` work on cards with an `icon`, `num` or `image`, or with a dark fill such as `INVERSE`. Do not combine `align: "center"` and `valign: "middle"`. `itemPitch` requires `items` with plain text and a light fill such as `CARD` or `PANEL`; it is not the `gap` between components.
 
 `upgrade` leaves `raw.edge` and `raw.edge_color` untouched. Use the declarative keys above when authoring new cards.
 
@@ -173,11 +176,11 @@ A vertical list led by numbers, icons or logos. [list.json](../examples/gallery/
 ![list](../examples/gallery/images/list.webp)
 
 ```json
-{"type": "list", "items": ["利用者数を数える", {"head": "見出しのある項目", "text": "本文は灰色の補足になる"}, {"icon": "tabler:database", "text": "アイコンも交ぜられる"}]}
+{"type": "list", "items": ["利用者数を数える", {"title": "見出しのある項目", "text": "本文は灰色の補足になる"}, {"icon": "tabler:database", "text": "アイコンも交ぜられる"}]}
 {"type": "list", "icon": "tabler:circle-check", "items": ["同じアイコンは list に 1 回だけ書く"]}
 ```
 
-Keys: `items` (required; markup strings or `{"text", "head", "icon", "num", "image"}`), `icon` (one mark for every item; numbers when left out), `start` (first number), `digits` (zero-pad, `2` gives `09`), `size` (`xsmall`/`small`/`medium`/`large`), `shape` (`ellipse`/`round-rectangle`), `gap` (in), `markColor` (icon color), `markFill` (number circle color).
+Keys: `items` (required; markup strings or `{"text", "title", "icon", "num", "image"}`), `icon` (one mark for every item; numbers when left out), `start` (first number), `digits` (zero-pad, `2` gives `09`), `size` (`xsmall`/`small`/`medium`/`large`), `shape` (`ellipse`/`round-rectangle`), `gap` (in), `markColor` (icon color), `markFill` (number circle color).
 
 ### `num`
 
@@ -208,23 +211,23 @@ A comparison table. [table.json](../examples/gallery/table.json), merged cells: 
 ![table and code](../examples/gallery/images/table.webp) ![merged table](../examples/gallery/images/table_merge.webp)
 
 ```json
-{"type": "table", "widths": [1, 2, 2], "headerColumn": true,
+{"type": "table", "columnRatios": [1, 2, 2], "headerColumn": true,
  "rows": [["", "今", "これから"],
           ["取り込み", "手で回す", {"text": "**毎朝の定時に回す**", "fill": "ACCENT_SOFT"}]]}
 ```
 
-Keys: `rows` (required; cells are markup strings or `{"text", "colspan", "rowspan", "fill", "color", "align", "valign"}`; leave out the cells a span covers, as in HTML), `widths` (column ratios), `headerRows` (`true`/`false` or the number of header rows), `headerColumn` (column 1 as a header, default `true`), `zebra`, `align` (per column), `valign`, `borders` (`rows` default, `grid`, `none`), `monoColumns` (1-based), `fontSize`, `rowHeight` (in, one value or one per row), `fills` (`[[row, col, color], …]`, `"all"` for a whole row or column).
+Keys: `rows` (required; cells are markup strings or `{"text", "colspan", "rowspan", "fill", "color", "align", "valign"}`; leave out the cells a span covers, as in HTML), `columnRatios` (column ratios), `headerRows` (a non-negative integer; 0 disables headers, default 1), `headerColumn` (column 1 as a header, default `true`), `zebra`, `columnAlign` (per column), `valign`, `borders` (`rows` default, `grid`, `none`), `monoColumns` (1-based), `fontSize`, `rowHeight` (in, one value or one per row), `fills` (`[[row, col, color], …]`, `"all"` for a whole row or column).
 
 ### `code`
 
 Code or a terminal session. Same page as `table` above.
 
 ```json
-{"type": "code", "text": "cd slides\ndslides lint deck.json", "highlight": [2]}
+{"type": "code", "text": "cd slides\ndslides lint deck.json", "highlightLines": [2]}
 {"type": "code", "title": "ターミナル", "text": "$ dslides --version\n0.1.0"}
 ```
 
-Keys: `text` (required), `highlight` (1-based lines in accent bold), `fontSize`, `title` (draws a terminal window; lines starting with `$ ` are commands, others output).
+Keys: `text` (required), `highlightLines` (1-based lines in accent bold), `fontSize`, `title` (draws a terminal window; lines starting with `$ ` are commands, others output).
 
 ## Charts and schedules
 
@@ -252,23 +255,23 @@ A schedule by month or quarter. [gantt.json](../examples/gallery/gantt.json), wi
 
 ```json
 {"type": "gantt", "periods": ["10 月", "11 月", "12 月", "1 月"], "today": 2.5,
- "rows": [{"head": "データ基盤", "bars": [{"from": 1, "to": 2, "text": "設計", "status": "done"}, {"from": 3, "to": 3, "text": "移行", "status": "critical"}], "note": "権限は 11 月に決める"},
-          {"head": "使い始め", "marks": [{"at": 4, "text": "開始"}]}]}
+ "rows": [{"name": "データ基盤", "bars": [{"from": 1, "to": 2, "text": "設計", "status": "done"}, {"from": 3, "to": 3, "text": "移行", "status": "critical"}], "note": "権限は 11 月に決める"},
+          {"name": "使い始め", "marks": [{"at": 4, "text": "開始"}]}]}
 ```
 
-Keys: `periods` (required, column names), `rows` (required; each `{"head", "bars", "marks", "note"}`), `today` (position of today's line; `1` is the left edge of column 1, `1.5` its middle). Bars: `from`, `to` (columns, required), `text`, `status` (`plan` default, `tbd`, `done`, `critical`). Marks: `at`, `text` (both required).
+Keys: `periods` (required, column names), `rows` (required; each `{"name", "bars", "marks", "note"}`), `today` (position of today's line; `1` is the left edge of column 1, `1.5` its middle). Bars: `from`, `to` (columns, required), `text`, `status` (`plan` default, `tbd`, `done`, `critical`). Marks: `at`, `text` (both required). `to` includes the entire final period: a bar ending at `to: 2` ends at position `at: 3`, the next period boundary.
 
 ## Layout
 
 ### `row`
 
-Components side by side. `arrows: true` puts arrows between them (steps); `widths` sets the ratios; `valign: "middle"` centers the last row in the space left below it ([choices.json](../examples/gallery/choices.json)).
+Components side by side. `arrows: true` puts arrows between them (steps); `itemRatios` sets the ratios; `valign: "middle"` centers the last row in the space left below it ([choices.json](../examples/gallery/choices.json)).
 
 ```json
-{"type": "row", "arrows": true, "widths": [1, 1, 2], "items": [{"type": "card", "head": "1"}, {"type": "card", "head": "2"}, {"type": "card", "head": "3"}]}
+{"type": "row", "arrows": true, "itemRatios": [1, 1, 2], "items": [{"type": "card", "title": "1"}, {"type": "card", "title": "2"}, {"type": "card", "title": "3"}]}
 ```
 
-Keys: `items` (required), `gap` (in), `widths`, `arrows`, `valign` (`top`/`middle`).
+Keys: `items` (required), `gap` (in), `itemRatios`, `arrows`, `valign` (`top`/`middle`).
 
 ### `stack`
 
@@ -337,5 +340,5 @@ Keys: `src` (required; path relative to the page JSON, `asset:<path>` looked up 
 A file with `"kind": "component"` holds one component, to render it alone while trying it out. [component.json](../examples/gallery/component.json)
 
 ```json
-{"apiVersion": "slides/v1", "kind": "component", "type": "card", "icon": "tabler:database", "head": "部品 1 つ", "text": "部品だけを確かめる", "w": 4}
+{"apiVersion": "slides/v1", "kind": "component", "type": "card", "icon": "tabler:database", "title": "部品 1 つ", "text": "部品だけを確かめる", "w": 4}
 ```

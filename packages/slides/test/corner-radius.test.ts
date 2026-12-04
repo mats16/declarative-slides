@@ -24,7 +24,7 @@ const circles = async (el: Record<string, unknown>, radius?: unknown) =>
     .map((r) => Math.round((r.createShape.elementProperties.size.height.magnitude / EMU) * 1000) / 1000);
 
 test("角丸の半径はテーマの cornerRadius。書かなければ 0.1 in、pill には効かない", async () => {
-  const card = { type: "card", head: "h", text: "b" };
+  const card = { type: "card", title: "h", text: "b" };
   expect(Math.max(...(await circles(card)))).toBe(0.2);
   expect(Math.max(...(await circles(card, 0.2)))).toBe(0.4);
   expect(new Set(await circles({ type: "tag", text: "札", w: 2 }, 0.2))).toEqual(new Set([0.4]));
@@ -32,18 +32,18 @@ test("角丸の半径はテーマの cornerRadius。書かなければ 0.1 in、
 });
 
 test("cornerRadius 0 は角丸を四角 1 つで描き、コードの窓も組める", async () => {
-  expect(await circles({ type: "card", head: "h", text: "b" }, 0)).toEqual([]);
+  expect(await circles({ type: "card", title: "h", text: "b" }, 0)).toEqual([]);
   const kinds = ((await page({ type: "code", text: "$ ls", title: "zsh" }, 0)).requests as any[]).filter((r) => r.createShape).map((r) => r.createShape.shapeType);
   expect(kinds).not.toContain("ROUND_RECTANGLE");
 });
 
 test("cornerRadius は 0 以上の数だけ", async () => {
-  await expect(page({ type: "card", head: "h" }, -0.1)).rejects.toThrow("cornerRadius");
-  await expect(page({ type: "card", head: "h" }, "0.2")).rejects.toThrow("cornerRadius");
+  await expect(page({ type: "card", title: "h" }, -0.1)).rejects.toThrow("cornerRadius");
+  await expect(page({ type: "card", title: "h" }, "0.2")).rejects.toThrow("cornerRadius");
 });
 
 test("cornerRadius はデッキの目印に残り、テーマのファイルがなくても同じ要求で組む", async () => {
-  const el = [{ apiVersion: "slides/v1", kind: "page", title: "t", body: [{ type: "card", head: "h", text: "b" }] }];
+  const el = [{ apiVersion: "slides/v1", kind: "page", title: "t", body: [{ type: "card", title: "h", text: "b" }] }];
   const o = { copyright: "c", run: "r0", theme: "rounded" };
   const byFile = await loadDeck(el, { ...o, themeFiles: [theme(0.25)] });
   const byDeck = await loadDeck(el, { ...o, deck: themePages("rounded", readTheme(theme(0.25))) });
@@ -58,10 +58,10 @@ test("大きな cornerRadius の丸みが文字にかかる見込みを知らせ
 });
 
 test("カードの大きな角丸も知らせ、四角と帯のカードは除く", async () => {
-  const card = { type: "card", w: 3, h: 2, head: "MMMMMMMM", text: "body" };
+  const card = { type: "card", w: 3, h: 2, title: "MMMMMMMM", text: "body" };
   for (const shape of [undefined, "round-rectangle"])
     expect((await page({ ...card, ...(shape ? { shape } : {}) }, 1)).deck.warnings.join()).toContain("角丸の丸み");
-  for (const extra of [{ shape: "rectangle" }, { borderLeftColor: "ACCENT" }])
+  for (const extra of [{ shape: "rectangle" }, { accentBar: { side: "left", color: "ACCENT" } }])
     expect((await page({ ...card, ...extra }, 1)).deck.warnings.join()).not.toContain("角丸の丸み");
   expect((await page(card, 0.2)).deck.warnings.join()).not.toContain("角丸の丸み");
 });
@@ -72,13 +72,13 @@ test("テーマの半径は単独の Deck と makeDeck、および先に作っ�
   const held = new Deck("held");
   const before = new Deck("before"); draw(before);
   expect(new Set(diameters(before))).toEqual(new Set([0.2]));
-  await page({ type: "card", head: "h" }, 0.3);
+  await page({ type: "card", title: "h" }, 0.3);
   const after = new Deck("after"); draw(after); draw(held);
   expect(diameters(after)).toEqual(diameters(before));
   expect(diameters(held)).toEqual(diameters(before));
   expect(diameters(makeDeck((d) => { draw(d); }, "made"))).toEqual(diameters(before));
   const custom = new Deck("custom", { radius: 0.4 });
-  await page({ type: "card", head: "h" }, 0.1);
+  await page({ type: "card", title: "h" }, 0.1);
   draw(custom); draw(custom, 0.25);
   expect(new Set(diameters(custom))).toEqual(new Set([0.8, 0.5]));
 });

@@ -484,7 +484,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       const below = ts.find(([e2, b2]) => e2 !== e && b2[1]! > b[1]! + b[3]! / 2 && b2[0]! < b[0]! + b[2]! && b[0]! < b2[0]! + b2[2]! && b2[1]! + (INSET + 0.02) * EMU < bot);
       if (below)
         hit("layout/text-over", i, `文字が枠の下からはみ出し、下の文字に重なる見込み: 「${cut(ptext(paras(e.shape.text)[0]!), 20)}」が「${cut(ptext(paras(below[0].shape.text)[0]!), 20)}」に ${f2((bot - below[1][1]!) / EMU - INSET)} in 重なる。`
-          + "言葉を削るか、row の widths で文字の多い部品を広げる（見込みなので画像で確かめる）", e.objectId);
+          + "言葉を削るか、row の itemRatios で文字の多い部品を広げる（見込みなので画像で確かめる）", e.objectId);
     }
     for (const [e, b] of els) { // 本文の領域の文字の枠の行数（見出し・出典・フッター・表・コードは数えない）
       const sh = e.shape;
@@ -502,7 +502,7 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       const bot = L.bottom(e.shape, b);
       if (!box || bot === null || e.shape.shapeProperties?.contentAlignment === "BOTTOM") continue;
       const over = bot - (box[1]! + box[3]!);
-      if (over > INSET * EMU) hit("layout/text-overflow", i, `文字が塗りの箱の下から ${f2(over / EMU)} in はみ出す見込み「${cut(shapeText(e), 20)}」。言葉を削るか、row の widths で箱を広げる`, e.objectId);
+      if (over > INSET * EMU) hit("layout/text-overflow", i, `文字が塗りの箱の下から ${f2(over / EMU)} in はみ出す見込み「${cut(shapeText(e), 20)}」。言葉を削るか、row の itemRatios で箱を広げる`, e.objectId);
     }
     for (const [e, b] of els) {
       const tol = 0.01 * EMU;

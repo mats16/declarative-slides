@@ -4,7 +4,7 @@ import { CARD_EDGE_W, EMU } from "../src/consts.ts";
 import { loadDeck } from "../src/engine.ts";
 
 const page = (el: Record<string, unknown>) => loadDeck([{ apiVersion: "slides/v1", kind: "page", type: "page", title: "t", body: [el] }], { copyright: "c", run: "r0" });
-const load = (card: Record<string, unknown>) => page({ type: "card", head: "h", text: "b", ...card });
+const load = (card: Record<string, unknown>) => page({ type: "card", title: "h", text: "b", ...card });
 /** 図形の [x, y, w, h]（in）と塗り。 */
 const shapes = async (card: Record<string, unknown>, el = false) => {
   const rs = (await (el ? page(card) : load(card))).requests as any[];
@@ -16,14 +16,14 @@ const shapes = async (card: Record<string, unknown>, el = false) => {
 };
 
 test("左の帯は、四角のカードの左端に、カードと同じ高さで重なる", async () => {
-  const [card, bar] = (await shapes({ borderLeftColor: "INVERSE" })).filter((s) => s.kind === "RECTANGLE" && s.fill);
+  const [card, bar] = (await shapes({ accentBar: { side: "left", color: "INVERSE" } })).filter((s) => s.kind === "RECTANGLE" && s.fill);
   expect(card!.box[2]).toBeGreaterThan(1);
   expect(bar!.box).toEqual([card!.box[0]!, card!.box[1]!, CARD_EDGE_W, card!.box[3]!]);
-  expect(bar!.fill).toEqual({ themeColor: "DARK1" }); // v2 の INVERSE は NAVY
+  expect(bar!.fill).toEqual({ themeColor: "DARK1" }); // INVERSE は内部の NAVY
 });
 
 test("上の帯はカードの幅いっぱい", async () => {
-  const s = await shapes({ borderTopColor: "ACCENT" });
+  const s = await shapes({ accentBar: { side: "top", color: "ACCENT" } });
   const bar = s.find((v) => v.box[3] === CARD_EDGE_W)!, card = s[s.indexOf(bar) - 1]!;
   expect(card.kind).toBe("RECTANGLE");
   expect(bar.box).toEqual([card.box[0]!, card.box[1]!, card.box[2]!, CARD_EDGE_W]);
@@ -32,7 +32,7 @@ test("上の帯はカードの幅いっぱい", async () => {
 
 test("薄いカードの帯はカードの高さ・幅を超えない", async () => {
   for (const edge of ["top", "left"]) {
-    const s = (await shapes({ [`border${edge === "left" ? "Left" : "Top"}Color`]: "ACCENT", h: edge === "top" ? 0.03 : 1, w: edge === "left" ? 0.03 : 2, head: "", text: "" }))
+    const s = (await shapes({ accentBar: { side: edge, color: "ACCENT" }, h: edge === "top" ? 0.03 : 1, w: edge === "left" ? 0.03 : 2, title: "", text: "" }))
       .filter((v) => v.kind === "RECTANGLE" && v.fill);
     const [card, bar] = s;
     expect(bar!.box).toEqual(card!.box);
@@ -40,15 +40,15 @@ test("薄いカードの帯はカードの高さ・幅を超えない", async ()
 });
 
 test("帯は左か上の 1 つだけ。カードに描けない形は止める", async () => {
-  await expect(load({ borderLeftColor: "ACCENT", borderTopColor: "ACCENT" })).rejects.toThrow("帯は borderLeftColor か borderTopColor のどちらか 1 つ");
+  await expect(load({ accentBar: { side: "right", color: "ACCENT" } })).rejects.toThrow("accentBar");
   await expect(load({ shape: "chevron" })).rejects.toThrow("shape");
 });
 
 test("帯は四角のカードにだけ描き、角丸・ピルのカードでは描かずに警告する", async () => {
-  const sq = await shapes({ shape: "rectangle", borderLeftColor: "ACCENT" });
+  const sq = await shapes({ shape: "rectangle", accentBar: { side: "left", color: "ACCENT" } });
   expect(sq.filter((s) => s.kind === "RECTANGLE" && s.fill).length).toBe(2);
   for (const shape of ["round-rectangle", "pill"]) {
-    const d = await load({ shape, borderLeftColor: "ACCENT" });
+    const d = await load({ shape, accentBar: { side: "left", color: "ACCENT" } });
     expect(d.requests).toEqual((await load({ shape })).requests);
     expect(d.deck.warnings.join()).toContain(`shape: ${shape} のカードには描かない`);
   }
@@ -56,8 +56,8 @@ test("帯は四角のカードにだけ描き、角丸・ピルのカードで�
 
 test("0.1.x の corner・edge・edge_color・radius は、書き換え先を示して止める", async () => {
   await expect(load({ corner: "square" })).rejects.toThrow("corner: shape に変わった（round → round-rectangle、square → rectangle、pill → pill）");
-  await expect(load({ edge: "left" })).rejects.toThrow("edge: borderLeftColor か borderTopColor に変わった");
-  await expect(load({ edge_color: "ACCENT" })).rejects.toThrow("edge_color: borderLeftColor か borderTopColor に変わった");
+  await expect(load({ edge: "left" })).rejects.toThrow("edge: accentBar に変わった");
+  await expect(load({ edge_color: "ACCENT" })).rejects.toThrow("edge_color: accentBar に変わった");
   await expect(page({ type: "tag", text: "札", radius: 0.2 })).rejects.toThrow("radius: 書けなくなった");
   await expect(page({ type: "box", h: 1, fill: "PANEL", radius: 0.2 })).rejects.toThrow("radius: 書けなくなった");
 });

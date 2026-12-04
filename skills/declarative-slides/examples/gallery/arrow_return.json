@@ -2,10 +2,10 @@
  "title": "前の手順へ戻る線は、同じ向きの辺どうしを U 字で結ぶ", "lead": "from・to に同じ向きの辺を書くと U 字になる。底の深さは、ほかの部品と線と札をよけて決まる", "kicker": "arrow U",
  "body": [
   {"type": "frame", "h": 2.7, "items": [
-    {"type": "card", "id": "plan", "head": "構成案", "text": "ページの流れを決める", "x": 0, "y": 0, "w": 2.0, "h": 1.5},
-    {"type": "card", "id": "three", "head": "代表の 3 枚", "text": "見た目の型を決める", "x": 2.45, "y": 0, "w": 2.0, "h": 1.5},
-    {"type": "card", "id": "rest", "head": "残りと全体", "text": "残りのページを組み、全体を見る", "x": 4.9, "y": 0, "w": 2.0, "h": 1.5},
-    {"type": "card", "id": "back", "head": "返す", "text": "保存したリビジョンと照らし合わせる", "x": 7.35, "y": 0, "w": 2.0, "h": 1.5},
+    {"type": "card", "id": "plan", "title": "構成案", "text": "ページの流れを決める", "x": 0, "y": 0, "w": 2.0, "h": 1.5},
+    {"type": "card", "id": "three", "title": "代表の 3 枚", "text": "見た目の型を決める", "x": 2.45, "y": 0, "w": 2.0, "h": 1.5},
+    {"type": "card", "id": "rest", "title": "残りと全体", "text": "残りのページを組み、全体を見る", "x": 4.9, "y": 0, "w": 2.0, "h": 1.5},
+    {"type": "card", "id": "back", "title": "返す", "text": "保存したリビジョンと照らし合わせる", "x": 7.35, "y": 0, "w": 2.0, "h": 1.5},
     {"type": "arrow", "from": "plan", "to": "three"},
     {"type": "arrow", "from": "three", "to": "rest"},
     {"type": "arrow", "from": "rest", "to": "back"},

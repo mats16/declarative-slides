@@ -3,9 +3,9 @@
  "body": [
   {"type": "frame", "h": 3.3, "items": [
     {"type": "tag", "id": "cache", "text": "キャッシュ", "x": 8.4, "y": 0, "w": 2.4, "h": 0.5},
-    {"type": "card", "id": "app", "icon": "tabler:device-mobile", "head": "アプリ", "valign": "middle", "x": 0, "y": 1.2, "w": 2.4, "h": 0.8},
-    {"type": "card", "id": "srv", "icon": "tabler:server", "head": "サーバー", "valign": "middle", "x": 4.2, "y": 1.2, "w": 2.4, "h": 0.8},
-    {"type": "card", "id": "px", "icon": "tabler:arrows-exchange", "head": "プロキシ", "valign": "middle", "x": 8.4, "y": 1.2, "w": 2.4, "h": 0.8},
+    {"type": "card", "id": "app", "icon": "tabler:device-mobile", "title": "アプリ", "valign": "middle", "x": 0, "y": 1.2, "w": 2.4, "h": 0.8},
+    {"type": "card", "id": "srv", "icon": "tabler:server", "title": "サーバー", "valign": "middle", "x": 4.2, "y": 1.2, "w": 2.4, "h": 0.8},
+    {"type": "card", "id": "px", "icon": "tabler:arrows-exchange", "title": "プロキシ", "valign": "middle", "x": 8.4, "y": 1.2, "w": 2.4, "h": 0.8},
     {"type": "tag", "id": "db", "text": "配信の DB", "x": 4.2, "y": 2.7, "w": 2.4, "h": 0.6},
     {"type": "arrow", "from": "app", "to": "srv", "offset": -0.2, "num": 1, "color": "INVERSE"},
     {"type": "arrow", "from": "srv", "to": "db", "num": 2, "color": "INVERSE"},

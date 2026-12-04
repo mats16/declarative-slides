@@ -4,4 +4,4 @@
  "copyright": "© 2026 Example, Inc. All rights reserved.", "company": "Example, Inc.",
  "colors": {"INVERSE": "002B5C", "ACCENT": "E4002B", "ACCENT_TEXT": "C8102E", "INVERSE_ACCENT": "FF8A9A", "TEXT": "303F47", "HEADING": "002B5C"},
  "cover": ["Title Slide 1", {"layout": "Title Slide 2", "w": 7.08, "tone": "light"}],
- "section": ["Section Break 1"]}
+ "divider": ["Section Break 1"]}

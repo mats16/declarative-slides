@@ -144,7 +144,7 @@
      "exclusiveMinimum": 0,
      "description": "行間（%。100 で 1 行の高さ）"
     },
-    "paragraphGap": {
+    "paragraphSpacing": {
      "type": "number",
      "minimum": 0,
      "description": "段落の間（pt。文字の大きさと同じ単位）"
@@ -436,7 +436,7 @@
     "kind": {
      "const": "component"
     },
-    "head": {
+    "title": {
      "type": "string"
     },
     "text": {
@@ -448,7 +448,7 @@
      "items": {
       "type": "object",
       "properties": {
-       "head": {
+       "title": {
         "type": "string",
         "description": "見出し"
        },
@@ -458,7 +458,7 @@
        }
       },
       "required": [
-       "head",
+       "title",
        "text"
       ],
       "additionalProperties": false
@@ -518,7 +518,7 @@
      ],
      "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
     },
-    "itemGap": {
+    "itemPitch": {
      "type": "number",
      "exclusiveMinimum": 0,
      "description": "items の項目の上端から次の項目の上端まで（in）。items と使い、説明に記法を書かず、淡い地（CARD・PANEL）のカードだけ。部品の間の gap とは別"
@@ -528,7 +528,7 @@
      "exclusiveMinimum": 0,
      "description": "本文の大きさ（pt。既定 11）"
     },
-    "headFontSize": {
+    "titleFontSize": {
      "type": "number",
      "exclusiveMinimum": 0,
      "description": "見出しの大きさ（pt。既定は fontSize と同じ大きさの太字）"
@@ -572,59 +572,49 @@
      ],
      "description": "カードの輪郭（既定は round-rectangle。帯を書けば rectangle）。pill は短い辺の半分の丸み"
     },
-    "borderLeftColor": {
-     "enum": [
-      "TEXT",
-      "BACKGROUND",
-      "INVERSE",
-      "PANEL",
-      "ACCENT",
-      "ACCENT_TEXT",
-      "INVERSE_BLOCK",
-      "MUTED",
-      "STAGE_GA",
-      "STAGE_PREVIEW",
-      "STAGE_OSS",
-      "STAGE_PUBLIC_PREVIEW",
-      "ON_STAGE",
-      "INVERSE_ACCENT",
-      "ACCENT_SOFT",
-      "ON_ACCENT",
-      "HEADING",
-      "CARD",
-      "RULE",
-      "ON_INVERSE_MUTED",
-      "ON_INVERSE",
-      "DECORATION"
+    "accentBar": {
+     "type": "object",
+     "properties": {
+      "side": {
+       "enum": [
+        "left",
+        "top"
+       ]
+      },
+      "color": {
+       "enum": [
+        "TEXT",
+        "BACKGROUND",
+        "INVERSE",
+        "PANEL",
+        "ACCENT",
+        "ACCENT_TEXT",
+        "INVERSE_BLOCK",
+        "MUTED",
+        "STAGE_GA",
+        "STAGE_PREVIEW",
+        "STAGE_OSS",
+        "STAGE_PUBLIC_PREVIEW",
+        "ON_STAGE",
+        "INVERSE_ACCENT",
+        "ACCENT_SOFT",
+        "ON_ACCENT",
+        "HEADING",
+        "CARD",
+        "RULE",
+        "ON_INVERSE_MUTED",
+        "ON_INVERSE",
+        "DECORATION"
+       ],
+       "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
+      }
+     },
+     "required": [
+      "side",
+      "color"
      ],
-     "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
-    },
-    "borderTopColor": {
-     "enum": [
-      "TEXT",
-      "BACKGROUND",
-      "INVERSE",
-      "PANEL",
-      "ACCENT",
-      "ACCENT_TEXT",
-      "INVERSE_BLOCK",
-      "MUTED",
-      "STAGE_GA",
-      "STAGE_PREVIEW",
-      "STAGE_OSS",
-      "STAGE_PUBLIC_PREVIEW",
-      "ON_STAGE",
-      "INVERSE_ACCENT",
-      "ACCENT_SOFT",
-      "ON_ACCENT",
-      "HEADING",
-      "CARD",
-      "RULE",
-      "ON_INVERSE_MUTED",
-      "ON_INVERSE",
-      "DECORATION"
-     ],
-     "description": "役割の名前。値はテーマのファイルが決める（6 桁は書けない）"
+     "additionalProperties": false,
+     "description": "カードの内側の装飾帯。side は left・top、color は色の役割。四角のカードにだけ描く"
     },
     "id": {
      "type": "string",
@@ -665,7 +655,33 @@
    "required": [
     "type"
    ],
-   "additionalProperties": false
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "not": {
+      "required": [
+       "icon",
+       "num"
+      ]
+     }
+    },
+    {
+     "not": {
+      "required": [
+       "icon",
+       "image"
+      ]
+     }
+    },
+    {
+     "not": {
+      "required": [
+       "num",
+       "image"
+      ]
+     }
+    }
+   ]
   },
   "el_stat": {
    "type": "object",
@@ -854,7 +870,7 @@
     "text": {
      "type": "string"
     },
-    "highlight": {
+    "highlightLines": {
      "type": "array",
      "items": {
       "type": "integer",
@@ -1017,7 +1033,7 @@
              "center",
              "right"
             ],
-            "description": "そのセルの横の寄せ（書かなければ列の align）"
+            "description": "そのセルの横の寄せ（書かなければ columnAlign）"
            },
            "valign": {
             "enum": [
@@ -1123,7 +1139,7 @@
             "center",
             "right"
            ],
-           "description": "そのセルの横の寄せ（書かなければ列の align）"
+           "description": "そのセルの横の寄せ（書かなければ columnAlign）"
           },
           "valign": {
            "enum": [
@@ -1145,7 +1161,7 @@
      "minItems": 1,
      "description": "1 行目が見出しの行。セルは記法つきの文字か {\"text\": …}。結合したセルが覆う位置には、セルを書かない（HTML と同じ。上の rowspan が全部の列を覆う行は []）"
     },
-    "widths": {
+    "columnRatios": {
      "type": "array",
      "items": {
       "type": "number",
@@ -1154,16 +1170,9 @@
      "description": "比"
     },
     "headerRows": {
-     "anyOf": [
-      {
-       "type": "boolean"
-      },
-      {
-       "type": "integer",
-       "minimum": 0
-      }
-     ],
-     "description": "見出しの行の数（true は 1、false は 0）"
+     "type": "integer",
+     "minimum": 0,
+     "description": "見出しの行の数（0 以上の整数。0 はなし、既定 1）"
     },
     "headerColumn": {
      "type": "boolean",
@@ -1172,7 +1181,7 @@
     "zebra": {
      "type": "boolean"
     },
-    "align": {
+    "columnAlign": {
      "type": "array",
      "items": {
       "enum": [
@@ -1600,7 +1609,7 @@
           "type": "string",
           "description": "本文（見出しがあれば灰色の補足）"
          },
-         "head": {
+         "title": {
           "type": "string",
           "description": "見出し（太字。本文と同じ大きさ）"
          },
@@ -1628,11 +1637,37 @@
          },
          {
           "required": [
-           "head"
+           "title"
           ]
          }
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+         {
+          "not": {
+           "required": [
+            "icon",
+            "num"
+           ]
+          }
+         },
+         {
+          "not": {
+           "required": [
+            "icon",
+            "image"
+           ]
+          }
+         },
+         {
+          "not": {
+           "required": [
+            "num",
+            "image"
+           ]
+          }
+         }
+        ]
        }
       ]
      },
@@ -2068,7 +2103,7 @@
      "items": {
       "type": "object",
       "properties": {
-       "head": {
+       "name": {
         "type": "string",
         "description": "項目（表のセル。記法なし）"
        },
@@ -2135,7 +2170,7 @@
        }
       },
       "required": [
-       "head"
+       "name"
       ],
       "additionalProperties": false
      }
@@ -2525,7 +2560,7 @@
      "minimum": 0,
      "description": "部品の間（in）"
     },
-    "widths": {
+    "itemRatios": {
      "type": "array",
      "items": {
       "type": "number",
@@ -3636,7 +3671,10 @@
     "pageLayouts": {
      "type": "object",
      "propertyNames": {
-      "pattern": "^[a-z0-9-]+$"
+      "pattern": "^[a-z0-9-]+$",
+      "not": {
+       "const": "section"
+      }
      },
      "additionalProperties": {
       "type": "object",
@@ -3645,7 +3683,7 @@
         "enum": [
          "page",
          "cover",
-         "section"
+         "divider"
         ],
         "description": "元にする組み込みの版面（組み込みの名前の上書きには書かない）"
        },
@@ -3780,7 +3818,7 @@
       },
       "additionalProperties": false
      },
-     "description": "名前つきの版面。組み込み（page・cover・section・image-left・image-right）と同じ名前は上書きし、新しい名前は extends を書く。x は見えている文字の左端、y は文字の枠の上端（in）"
+     "description": "名前つきの版面。組み込み（page・cover・divider・image-left・image-right）と同じ名前は上書きし、新しい名前は extends を書く。x は見えている文字の左端、y は文字の枠の上端（in）"
     },
     "cover": {
      "type": "array",
@@ -3808,7 +3846,10 @@
          },
          "pageLayout": {
           "type": "string",
-          "description": "このパターンの版面（cover 系・section 系の版面の名前。既定は cover・section）"
+          "not": {
+           "const": "section"
+          },
+          "description": "このパターンの版面（cover 系・divider 系の版面の名前。既定は cover・divider）"
          }
         },
         "required": [
@@ -3820,7 +3861,7 @@
      },
      "description": "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は dslides template が書き込む"
     },
-    "section": {
+    "divider": {
      "type": "array",
      "items": {
       "anyOf": [
@@ -3846,7 +3887,10 @@
          },
          "pageLayout": {
           "type": "string",
-          "description": "このパターンの版面（cover 系・section 系の版面の名前。既定は cover・section）"
+          "not": {
+           "const": "section"
+          },
+          "description": "このパターンの版面（cover 系・divider 系の版面の名前。既定は cover・divider）"
          }
         },
         "required": [

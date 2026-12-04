@@ -1643,7 +1643,7 @@
      ]
     ],
     "size": 11,
-    "header": true,
+    "header": 1,
     "first_col": true,
     "zebra": true,
     "align": [

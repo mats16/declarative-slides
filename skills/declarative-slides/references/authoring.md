@@ -60,7 +60,7 @@ Keys of a body page:
 | Numbered list (vertical) | `list` |
 | Big numbers, one each | `stat` (`value`, `unit`, `caption`) in a `row` |
 | Comparing numbers, trends | `bars` (vertical for time; `horizontal: true` for rankings and long names; highlight a bar with `"highlight": true` on its item) |
-| Comparing items in a table | `table` (`widths` for column ratios, `headerColumn` makes column 1 a header; on by default) |
+| Comparing items in a table | `table` (`columnRatios` for column ratios, `headerColumn` makes column 1 a header; on by default) |
 | Schedule, phases | `gantt` |
 | Code, commands | `code` (with `title` it becomes a terminal window) |
 | Architecture diagram | Give `box` or `card` an `id` and connect them with `arrow` `from`/`to`. Place them with `row`, `stack`, `grid`; write `x`/`y` in a `frame` only when nothing else works |
@@ -70,7 +70,7 @@ When unsure, put `card`s in a `row`. Fewer components on a page get the point ac
 
 ## Layout and sizes
 
-- Nest `row` (horizontal), `stack` (vertical) and `grid` (`columns` columns). Spacing is `gap` (in); horizontal ratios are `widths` on the `row`.
+- Nest `row` (horizontal), `stack` (vertical) and `grid` (`columns` columns). Spacing is `gap` (in); horizontal ratios are `itemRatios` on the `row`.
 - Usually do not write width or height; components size themselves from their content. Never write `h` on `row`, `stack`, `grid`, `gantt`, `list`, `icon`, `num`, `arrow`.
 - The page is 16:9 (13.333 × 7.5 in). If the body is likely to exceed 8 lines (lint's `layout/body-lines`), split the page.
 - `frame` requires `h`; components inside it are placed by `x`/`y` (in, from the frame's top left). Use it only inside diagrams.

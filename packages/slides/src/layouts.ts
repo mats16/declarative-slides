@@ -46,6 +46,7 @@ export const FAMILIES: readonly Family[] = ["page", "cover", "section"];
 const BLOCKS: Record<Family, string[]> = { page: ["title", "body", "source"], cover: ["title", "company", "speaker"], section: ["title"] };
 const ALL_BLOCKS = ["title", "body", "source", "company", "speaker"];
 const NAME = /^[a-z0-9-]+$/;
+const publicName = (n: string): string => n === "section" ? "divider" : n;
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -75,7 +76,7 @@ function overlay(base: PageLayout, raw: Record<string, any>, where: string): Pag
     if (k === "extends") continue;
     if (k === "areas") continue;
     if (!ALL_BLOCKS.includes(k)) throw new OdError(`${where}: 知らないキー ${k}（書けるもの: extends・${BLOCKS[fam].join("・")}・areas）`);
-    if (!BLOCKS[fam].includes(k)) throw new OdError(`${where}.${k}: ${fam} の版面には書けない（${fam} 系の版面のかたまりは ${BLOCKS[fam].join("・")}）`);
+    if (!BLOCKS[fam].includes(k)) throw new OdError(`${where}.${k}: ${publicName(fam)} の版面には書けない（${publicName(fam)} 系の版面のかたまりは ${BLOCKS[fam].join("・")}）`);
   }
   if (raw.title !== undefined) out.title = { ...base.title, ...rect(raw.title, `${where}.title`, ["x", "y", "w"], []) };
   for (const k of ["source", "company", "speaker"] as const)
@@ -109,17 +110,17 @@ export function layoutDefs(t: { pageLayouts?: unknown; footer?: unknown }, where
   const ls: Record<string, PageLayout> = { ...BUILTIN };
   const entries = Object.entries(raw as Record<string, any>);
   for (const [n, v] of entries) {
-    const at = `${where}.pageLayouts.${n}`;
+    const at = `${where}.pageLayouts.${publicName(n)}`;
     if (!NAME.test(n)) throw new OdError(`${where}.pageLayouts: 版面の名前「${n}」は英小文字・数字・- だけにする`);
     if (!v || typeof v !== "object" || Array.isArray(v)) throw new OdError(`${at}: {…} で書く`);
     if (n in BUILTIN) {
-      if ("extends" in v && v.extends !== BUILTIN[n]!.extends) throw new OdError(`${at}.extends: 組み込みの版面 ${n} は ${BUILTIN[n]!.extends} 系。extends は書かない`);
-    } else if (!("extends" in v)) throw new OdError(`${at}: extends がない（元にする版面 ${FAMILIES.join("・")} を書く）`);
-    else if (!(FAMILIES as readonly unknown[]).includes(v.extends)) throw new OdError(`${at}.extends: ${JSON.stringify(v.extends)} は元にできない（${FAMILIES.join("・")} のどれか）`);
+      if ("extends" in v && v.extends !== BUILTIN[n]!.extends) throw new OdError(`${at}.extends: 組み込みの版面 ${publicName(n)} は ${publicName(BUILTIN[n]!.extends)} 系。extends は書かない`);
+    } else if (!("extends" in v)) throw new OdError(`${at}: extends がない（元にする版面 ${FAMILIES.map(publicName).join("・")} を書く）`);
+    else if (!(FAMILIES as readonly unknown[]).includes(v.extends)) throw new OdError(`${at}.extends: ${JSON.stringify(v.extends)} は元にできない（${FAMILIES.map(publicName).join("・")} のどれか）`);
   }
   // 組み込みの名前の上書きを先に（extends の元は、テーマで上書きした page・cover・section）
-  for (const [n, v] of entries) if (n in BUILTIN) ls[n] = overlay(BUILTIN[n]!, v, `${where}.pageLayouts.${n}`);
-  for (const [n, v] of entries) if (!(n in BUILTIN)) ls[n] = overlay(ls[v.extends]!, v, `${where}.pageLayouts.${n}`);
+  for (const [n, v] of entries) if (n in BUILTIN) ls[n] = overlay(BUILTIN[n]!, v, `${where}.pageLayouts.${publicName(n)}`);
+  for (const [n, v] of entries) if (!(n in BUILTIN)) ls[n] = overlay(ls[v.extends]!, v, `${where}.pageLayouts.${publicName(n)}`);
   const f = t.footer ?? {};
   if (!f || typeof f !== "object" || Array.isArray(f)) throw new OdError(`${where}.footer: {"copyright": {x, y, w}, "pageNumber": {x, y, w}} で書く`);
   const bad = Object.keys(f).filter((k) => k !== "copyright" && k !== "pageNumber");
@@ -137,8 +138,8 @@ export function layoutDefs(t: { pageLayouts?: unknown; footer?: unknown }, where
 /** 表紙・扉のパターンが選んだ版面の名前を確かめる。 */
 export function checkPattern(defs: LayoutDefs, kind: "cover" | "section", name: string, where: string): void {
   const l = defs.pageLayouts[name];
-  if (!l) throw new OdError(`${where}.pageLayout: 版面「${name}」がない（${kind} 系の版面: ${names(defs, kind).join("・")}）`);
-  if (l.extends !== kind) throw new OdError(`${where}.pageLayout: 版面「${name}」は ${l.extends} 系。${kind === "cover" ? "表紙" : "扉"}のパターンには ${kind} 系（${names(defs, kind).join("・")}）を選ぶ`);
+  if (!l) throw new OdError(`${where}.pageLayout: 版面「${publicName(name)}」がない（${publicName(kind)} 系の版面: ${names(defs, kind).map(publicName).join("・")}）`);
+  if (l.extends !== kind) throw new OdError(`${where}.pageLayout: 版面「${publicName(name)}」は ${publicName(l.extends)} 系。${kind === "cover" ? "表紙" : "扉"}のパターンには ${publicName(kind)} 系（${names(defs, kind).map(publicName).join("・")}）を選ぶ`);
 }
 
 export const names = (defs: LayoutDefs, fam: Family): string[] => Object.keys(defs.pageLayouts).filter((n) => defs.pageLayouts[n]!.extends === fam);
@@ -146,7 +147,7 @@ export const names = (defs: LayoutDefs, fam: Family): string[] => Object.keys(de
 /** ページが選んだ版面（page 系だけ）。 */
 export function pageLayoutOf(defs: LayoutDefs, name: string | null | undefined, where: string): PageLayout {
   const n = name ?? "page", l = defs.pageLayouts[n];
-  if (!l || l.extends !== "page") throw new OdError(`${where}.pageLayout: ${l ? `版面「${n}」は ${l.extends} 系で、本文のページには使えない` : `版面「${n}」がない`}（本文のページの版面: ${names(defs, "page").join("・")}）`);
+  if (!l || l.extends !== "page") throw new OdError(`${where}.pageLayout: ${l ? `版面「${n}」は ${publicName(l.extends)} 系で、本文のページには使えない` : `版面「${n}」がない`}（本文のページの版面: ${names(defs, "page").join("・")}）`);
   return l;
 }
 
@@ -163,7 +164,7 @@ export function layoutWarnings(defs: LayoutDefs): string[] {
     if (l.body) rs.push(["body", [l.body.x, l.body.y, l.body.w, l.body.bottom - l.body.y]]);
     if (l.source) rs.push(["source", [l.source.x, l.source.y, l.source.w ?? 0, 0.3]]);
     for (const [k, a] of Object.entries(l.areas)) rs.push([`areas.${k}`, [a.x, a.y, a.w, a.h]]);
-    for (const [k, r] of rs) if (r[1] + r[3] > top + 0.001 && (hits(r, cb) || hits(r, nb))) out.push(`テーマの版面 ${name} の ${k} が、フッターの行（${top} in から ${cb[3]} in）に重なる`);
+    for (const [k, r] of rs) if (r[1] + r[3] > top + 0.001 && (hits(r, cb) || hits(r, nb))) out.push(`テーマの版面 ${publicName(name)} の ${k} が、フッターの行（${top} in から ${cb[3]} in）に重なる`);
   }
   return out;
 }

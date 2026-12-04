@@ -207,8 +207,8 @@ describe("spec", () => {
   for (const [mark, v] of [["icon", "tabler:database"], ["num", 1], ["image", "asset:gcp/bigquery.png"]] as const)
     test(`印のあるカード（${mark}）: 背景・印・見出し・本文が 1 つのグループに入り、矢印はカードのつなぎ先につなぐ`, async () => {
       const { reqs, g } = await load([{ type: "row", items: [
-        { type: "card", id: "a", [mark]: v, head: "見出し", text: "本文" },
-        { type: "card", id: "b", head: "次", text: "本文" }] },
+        { type: "card", id: "a", [mark]: v, title: "見出し", text: "本文" },
+        { type: "card", id: "b", title: "次", text: "本文" }] },
       { type: "arrow", from: "a", to: "b" }]);
       const [[a]] = connections(reqs) as [[string, string]];
       const card = g.top(a);

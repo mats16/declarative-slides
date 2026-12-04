@@ -1,8 +1,8 @@
 {"apiVersion": "slides/v1", "kind": "page", "type": "page",
  "kicker": "版面の上書き", "title": "タイトルを上げて、本文の領域を広げる", "lead": "テーマの pageLayouts.page で title と body の上端を上げた。出典と結論バンドの位置は版面から決まる。",
  "body": [{"type": "row", "items": [
-   {"type": "card", "head": "タイトル", "text": "キッカーの上端 0.3 in（組み込みは 0.4 in）"},
-   {"type": "card", "head": "本文", "text": "リードがなければ上端 1.45 in（組み込み 1.62 in）"},
-   {"type": "card", "head": "フッター", "text": "著作権表示とページ番号の上端 7.1 in（組み込み 7.08 in）"}]}],
+   {"type": "card", "title": "タイトル", "text": "キッカーの上端 0.3 in（組み込みは 0.4 in）"},
+   {"type": "card", "title": "本文", "text": "リードがなければ上端 1.45 in（組み込み 1.62 in）"},
+   {"type": "card", "title": "フッター", "text": "著作権表示とページ番号の上端 7.1 in（組み込み 7.08 in）"}]}],
  "takeaway": {"text": "書かなかった値は、組み込みの版面のまま", "subtitle": "下端は body の y + h（6.6 in）"},
  "source": "出典: [docs/slides-layouts.md](https://github.com/)"}

@@ -57,7 +57,7 @@ Diagnostics with `estimate: true` are predictions. Confirm in the image that the
 |---|---|
 | `layout/two-lines` (title or lead on two lines) | Shorten the statement; move details to `lead` or the body |
 | `layout/body-lines` (body over 8 lines) | Cut text or split the page |
-| `layout/text-over`, `layout/text-overflow` (text overflows) | Cut text. Widen the text-heavy component with the `row`'s `widths`. Do not cram it in by lowering `fontSize` |
+| `layout/text-over`, `layout/text-overflow` (text overflows) | Cut text. Widen the text-heavy component with the `row`'s `itemRatios`. Do not cram it in by lowering `fontSize` |
 | `layout/min-size` (under 11pt) | Set `fontSize` to 11 or more. If it no longer fits, cut text |
 | `layout/contrast` (text and background too close) | Remove the text color and let the fill decide it. Use a different role for the background, such as `PANEL` or `INVERSE` |
 | `layout/text-on-image` (text on an image is hard to read) | Make the `overlay` of `background` stronger, or move the text off the image |

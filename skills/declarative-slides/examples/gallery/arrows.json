@@ -4,7 +4,7 @@
   {"type": "frame", "h": 2.8, "items": [
     {"type": "tag", "id": "up", "text": "上の箱", "x": 0, "y": 0, "w": 2.2, "h": 0.6},
     {"type": "tag", "id": "down", "text": "下の箱", "x": 0, "y": 2.2, "w": 2.2, "h": 0.6},
-    {"type": "card", "id": "root", "icon": "tabler:git-fork", "head": "分ける", "valign": "middle", "x": 3.6, "y": 0, "w": 2.6, "h": 0.8},
+    {"type": "card", "id": "root", "icon": "tabler:git-fork", "title": "分ける", "valign": "middle", "x": 3.6, "y": 0, "w": 2.6, "h": 0.8},
     {"type": "tag", "id": "left", "text": "左の枝", "x": 2.9, "y": 2.2, "w": 1.8, "h": 0.6, "fill": "CARD"},
     {"type": "tag", "id": "right", "text": "右の枝", "x": 5.1, "y": 2.2, "w": 1.8, "h": 0.6, "fill": "INVERSE"},
     {"type": "tag", "id": "from", "text": "左の箱", "x": 7.6, "y": 1.1, "w": 2.0, "h": 0.6},

@@ -97,7 +97,7 @@
      "type": "text",
      "text": "Hxg 段落の間 8pt\nHxg 2 段落目\nHxg 3 段落目",
      "fontSize": 12,
-     "paragraphGap": 8,
+     "paragraphSpacing": 8,
      "x": 6.2,
      "y": 1.6,
      "w": 2.8,

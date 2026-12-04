@@ -227,6 +227,18 @@ export function readTheme(path: string): Theme {
   });
 }
 
+/** 公開 JSON の divider と、Google に保存する section の境界だけを変換する。 */
+function themeLayoutNames(t: Theme, from: string, to: string): Theme {
+  const name = (v: unknown) => v === from ? to : v;
+  return Object.fromEntries(Object.entries(t).map(([k, v]) => {
+    if (k === "pageLayouts" && v && typeof v === "object" && !Array.isArray(v))
+      return [k, Object.fromEntries(Object.entries(v).map(([n, l]: [string, any]) => [name(n), { ...l, ...(Object.hasOwn(l, "extends") ? { extends: name(l.extends) } : {}) }]))];
+    if ((k === "cover" || k === from) && Array.isArray(v))
+      return [name(k), v.map((l) => l && typeof l === "object" && Object.hasOwn(l, "pageLayout") ? { ...l, pageLayout: name(l.pageLayout) } : l)];
+    return [k, v];
+  }));
+}
+
 /** テーマのファイルの中身 o を確かめて、テーマの表にする（path はエラーに書く名前）。 */
 function themeOf(o: any, path: string): Theme {
   if (!o || typeof o !== "object" || Array.isArray(o) || o.apiVersion !== API_VERSION || o.kind !== "theme")
@@ -234,18 +246,23 @@ function themeOf(o: any, path: string): Theme {
   const { apiVersion: _v, kind: _k, $schema: _s, ...rest } = o;
   if (rest.colors && typeof rest.colors === "object") rest.colors = themeColorsFromRoles(rest.colors, `${path}（theme）`); // 中では 内部の名前で持つ
   specCheck(rest, SPEC_THEME, `${path}（theme）`);
+  for (const [n, l] of Object.entries(rest.pageLayouts ?? {}) as [string, any][])
+    if (n === "section" || l?.extends === "section") throw new OdError(`${path}（theme）.pageLayouts.${n}: section は divider に変わった`);
+  for (const k of ["cover", "divider"]) for (const l of rest[k] ?? [])
+    if (l?.pageLayout === "section") throw new OdError(`${path}（theme）.${k}.pageLayout: section は divider に変わった`);
+  const input = themeLayoutNames(rest, "divider", "section");
   const t: Theme = {};
-  for (const [k, v] of Object.entries(rest)) if (k !== "colors") t[k] = v;
+  for (const [k, v] of Object.entries(input)) if (k !== "colors") t[k] = v;
   for (const [k, v] of Object.entries((rest.colors ?? {}) as Record<string, string>)) t[k] = v.toUpperCase();
   for (const k of ["cover", "section"]) if (k in t) t[k] = t[k].map((l: unknown) => (typeof l === "string" ? { layout: l } : l));
   const covers = new Set((t.cover ?? []).map((l: Layout) => l.layout));
   const both = [...new Set((t.section ?? []).map((l: Layout) => l.layout))].filter((l) => covers.has(l)).sort();
-  if (both.length) throw new OdError(`${path}: レイアウト「${both.join("」「")}」が cover と section の両方にある。どちらか一方に書く`);
+  if (both.length) throw new OdError(`${path}: レイアウト「${both.join("」「")}」が cover と divider の両方にある。どちらか一方に書く`);
   themeValues(t);
   themeFont(t);
   const defs = layoutDefs(t, `${path}（theme）`);
   for (const k of ["cover", "section"] as const)
-    (t[k] ?? []).forEach((l: Layout, i: number) => { if (l.pageLayout !== undefined) checkPattern(defs, k, l.pageLayout, `${path}（theme）.${k}[${i}]`); });
+    (t[k] ?? []).forEach((l: Layout, i: number) => { if (l.pageLayout !== undefined) checkPattern(defs, k, l.pageLayout, `${path}（theme）.${k === "section" ? "divider" : k}[${i}]`); });
   return t;
 }
 
@@ -428,6 +445,8 @@ export const pyIn = (x: unknown, xs: readonly unknown[]): boolean => xs.some((y)
 
 /** テーマの表 t を、テーマのファイルの形（apiVersion・kind と colors の入れ子）にする（read_theme の逆）。 */
 export function themeFile(t: Theme): Dict {
+  if (t.pageLayouts && Object.hasOwn(t.pageLayouts, "divider"))
+    throw new OdError("テーマの書き出し: 保存済みのカスタム版面 divider は、公開 JSON の組み込み名 divider と衝突する。カスタム版面とその参照先を別名へ移行してから書き出す（保存済みテンプレートの読み戻しはできる）");
   const out: Dict = { apiVersion: API_VERSION, kind: "theme" };
   for (const k of THEME_KEYS) {
     if (k === "colors") {
@@ -436,7 +455,7 @@ export function themeFile(t: Theme): Dict {
       if (Object.keys(colors).length) out[k] = themeColorsToRoles(colors);
     } else if (k in t) out[k] = t[k];
   }
-  return out;
+  return themeLayoutNames(out, "section", "divider");
 }
 
 const markNum = (m: RegExpMatchArray) => parseInt(m[2]!, 10);

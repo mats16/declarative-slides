@@ -7,7 +7,7 @@ const TO_INTERNAL: Record<string, string> = Object.fromEntries(ROLE_COLOR_NAMES.
 const TO_ROLE: Record<string, string> = Object.fromEntries(ROLE_COLOR_NAMES.filter((k) => k !== "ON_INVERSE").map((k) => [ROLE_COLORS[k]![0], k]));
 
 /** 色を書くキー（文字列の値だけ）。fills は [行, 列, 色] の並び。raw の中は Deck の引数なので、内部の名前のまま読む。 */
-export const COLOR_KEYS = new Set(["fill", "borderColor", "color", "backgroundColor", "borderLeftColor", "borderTopColor", "markFill", "markColor"]);
+export const COLOR_KEYS = new Set(["fill", "borderColor", "color", "backgroundColor", "markFill", "markColor"]);
 
 type Obj = Record<string, unknown>;
 

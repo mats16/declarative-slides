@@ -72,8 +72,8 @@ Put one page in each file and list them in order in `pages` of `deck.json`. Ever
 {"apiVersion": "slides/v1", "kind": "page",
  "kicker": "これから", "title": "取り込み・整形・集計を 1 本の流れにする",
  "body": [{"type": "row", "arrows": true, "items": [
-   {"type": "card", "num": 1, "head": "取り込む", "text": "届いたままの形で残す"},
-   {"type": "card", "num": 2, "head": "整える", "text": "- 型をそろえる\n- 重複を外す"}]}]}
+   {"type": "card", "num": 1, "title": "取り込む", "text": "届いたままの形で残す"},
+   {"type": "card", "num": 2, "title": "整える", "text": "- 型をそろえる\n- 重複を外す"}]}]}
 ```
 
 - Choosing components, markup, images and icons, and common mistakes: [references/authoring.md](references/authoring.md).

@@ -44,7 +44,7 @@ describe("版面とフッター", () => {
   test("書かなければ組み込みの値。組み込みと同じ値を書いても、要求は同じ", async () => {
     const a = await load([COVER, PAGE, { type: "divider", num: "01", title: "扉" }]);
     const b = await load([COVER, PAGE, { type: "divider", num: "01", title: "扉" }], { footer: { copyright: { x: 0.6, y: 7.08, w: 10.73 } },
-      pageLayouts: { page: { title: { x: 0.6, y: 0.4, w: 12.13 }, body: { x: 0.6, y: 1.62, w: 12.13, h: 4.98 }, source: { y: 6.68 } }, section: { title: { y: 1.9 } } } });
+      pageLayouts: { page: { title: { x: 0.6, y: 0.4, w: 12.13 }, body: { x: 0.6, y: 1.62, w: 12.13, h: 4.98 }, source: { y: 6.68 } }, divider: { title: { y: 1.9 } } } });
     expect(b.requests).toEqual(a.requests);
     expect(a.deck.pageLayouts).toEqual(Object.fromEntries(a.deck.slides.map((s, i) => [s, ["cover", "page", "section"][i]])));
   });
@@ -69,7 +69,7 @@ describe("版面とフッター", () => {
     const bad = (o: Dict) => () => readTheme(themeFile(o));
     expect(bad({ pageLayouts: { Photo: { extends: "page" } } })).toThrow("版面の名前「Photo」は英小文字・数字・- だけにする");
     expect(bad({ pageLayouts: { photo: {} } })).toThrow("photo: extends がない");
-    expect(bad({ pageLayouts: { photo: { extends: "image-left" } } })).toThrow("photo.extends: \"image-left\" は元にできない（page・cover・section のどれか）");
+    expect(bad({ pageLayouts: { photo: { extends: "image-left" } } })).toThrow("photo.extends: \"image-left\" は元にできない（page・cover・divider のどれか）");
     expect(bad({ pageLayouts: { page: { extends: "cover" } } })).toThrow("組み込みの版面 page は page 系。extends は書かない");
     expect(bad({ pageLayouts: { page: { title: { x: 12, w: 5 } } } })).toThrow("page.title: ページ（13.333 × 7.5 in）の外にはみ出す");
     expect(bad({ pageLayouts: { page: { body: { h: 0 } } } })).toThrow("page.body.h: 0 は書けない（0 より大きい数");
@@ -182,7 +182,7 @@ describe("版面とフッター", () => {
   });
 
   test("表紙と扉の x だけを動かすと、元の右端までの幅を使う。文字の幅が残らなければ止める", async () => {
-    for (const [type, family] of [["cover", "cover"], ["divider", "section"]] as const) {
+    for (const [type, family] of [["cover", "cover"], ["divider", "divider"]] as const) {
       const page = type === "cover" ? COVER : { type, num: "01", title: "扉" };
       for (const measured of [false, true]) {
         const pattern = measured ? { [family]: [{ layout: family, w: 7.08, tone: "dark", pageLayout: "shifted" }] } : {};
@@ -215,8 +215,8 @@ describe("版面とフッター", () => {
 
   test("表紙と扉のパターンが選んだ版面で組み、話す人（speaker）を置く", async () => {
     const l = await load([{ ...COVER, speaker: "山田" }, { type: "divider", num: "01", title: "扉", variant: 1 }], {
-      cover: [{ layout: "Title Slide", w: 7.08, tone: "dark", pageLayout: "cover-right" }], section: [{ layout: "Section", tone: "dark", pageLayout: "section-low" }],
-      pageLayouts: { "cover-right": { extends: "cover", title: { x: 7, y: 2, w: 5.5 }, speaker: { y: 5.8 } }, "section-low": { extends: "section", title: { y: 2.5 } } } });
+      cover: [{ layout: "Title Slide", w: 7.08, tone: "dark", pageLayout: "cover-right" }], divider: [{ layout: "Section", tone: "dark", pageLayout: "section-low" }],
+      pageLayouts: { "cover-right": { extends: "cover", title: { x: 7, y: 2, w: 5.5 }, speaker: { y: 5.8 } }, "section-low": { extends: "divider", title: { y: 2.5 } } } });
     close(at(l.requests, "社内"), [6.9, 2, 5.7]);
     close(at(l.requests, "表紙"), [6.9, 2.4, 5.7]);
     close(at(l.requests, "山田"), [0.5, 5.8, 5.7]);
@@ -253,7 +253,7 @@ describe("ページ番号の枠（footer.pageNumber）", () => {
 
 describe("本文のページの名前つきの版面と areas", () => {
   test("image-left: 画像は領域の大きさ、本文は右の半分に流れ、領域の部品から本文へ矢印を引ける", async () => {
-    const l = await load([{ type: "page", pageLayout: "image-left", title: "左に画像", body: [{ type: "card", id: "t", head: "本文", h: 1 }, { type: "arrow", from: "p", to: "t" }],
+    const l = await load([{ type: "page", pageLayout: "image-left", title: "左に画像", body: [{ type: "card", id: "t", title: "本文", h: 1 }, { type: "arrow", from: "p", to: "t" }],
       areas: { image: [{ type: "image", id: "p", src: photo, fit: "cover", alt: "写真" }] } }]);
     const img = kinds(l.requests, "createImage")[0]!.elementProperties;
     close([img.transform.translateX, img.transform.translateY, img.size.width.magnitude, img.size.height.magnitude].map((v) => v / EMU), [0, 0, 6.667, 6.95]);
@@ -293,7 +293,7 @@ describe("本文のページの名前つきの版面と areas", () => {
   });
 
   test("テーマで名前を足した版面の領域が 2 つ。領域を越えたら警告", async () => {
-    const l = await load([{ type: "blank", pageLayout: "two", areas: { a: [{ type: "text", text: "左" }], b: [{ type: "card", head: "右", text: "長い\n本文\nの\nカード", h: 3 }] } }],
+    const l = await load([{ type: "blank", pageLayout: "two", areas: { a: [{ type: "text", text: "左" }], b: [{ type: "card", title: "右", text: "長い\n本文\nの\nカード", h: 3 }] } }],
       { pageLayouts: { two: { extends: "page", areas: { a: { x: 0.6, y: 1, w: 5, h: 2 }, b: { x: 7, y: 1, w: 5, h: 2 } } } } });
     close(at(l.requests, "左"), [0.5, 0.9, 5.2]);
     expect(l.deck.warnings).toEqual(["[p1] 領域 b の中身が、領域の下端を越える見込み（spec[0].areas.b の下端 4.00 in > 3.00 in）。中身を減らすか、版面の領域を広げる"]);
@@ -331,7 +331,7 @@ describe("本文のページの名前つきの版面と areas", () => {
   });
 
   test("lint: 表紙と扉は系統ごとのタイトル位置を使い、大きな装飾文字と区別する", async () => {
-    for (const [type, family] of [["cover", "cover"], ["divider", "section"]]) {
+    for (const [type, family] of [["cover", "cover"], ["divider", "divider"]]) {
       const l = await load([{ type, ...(type === "cover" ? { kicker: "社内" } : { num: "01" }), title: "改善します。\n見出しの二行目", areas: { decor: [{ type: "text", text: "AI", fontSize: 48, color: "ON_INVERSE" }] } }],
         { pageLayouts: { [family!]: { title: { y: 1 }, areas: { decor: { x: 7, y: 2, w: 5, h: 2 } } } } });
       const p = presentationOf(l), sid = p.slides[0].objectId, hash = "0123456789abcdef";
@@ -427,10 +427,10 @@ describe("画像の fit とページの背景", () => {
   });
 
   test("表紙と扉の領域のグループは作ってから下に送り、背景はさらに下にする", async () => {
-    for (const kind of ["cover", "section"]) for (const background of [false, true]) {
+    for (const kind of ["cover", "divider"]) for (const background of [false, true]) {
       const page = kind === "cover" ? COVER : { type: "divider", num: "01", title: "扉" };
       const l = await load([{ ...page, ...(background ? { background: { src: photo, overlay: { color: "INVERSE", opacity: 0.5 } } } : {}),
-        areas: { decor: [{ type: "card", head: "領域のカード", text: "本文", h: 1.2 }] } }],
+        areas: { decor: [{ type: "card", title: "領域のカード", text: "本文", h: 1.2 }] } }],
       { pageLayouts: { [kind]: { areas: { decor: { x: 7, y: 1, w: 5, h: 3 } } } } });
       const known = new Set(l.deck.slides), sid = l.deck.slides[0]!;
       for (const r of l.requests) {

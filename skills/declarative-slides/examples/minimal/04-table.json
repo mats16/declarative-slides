@@ -1,7 +1,7 @@
 {"apiVersion": "slides/v1", "kind": "page",
  "kicker": "比べる", "title": "今とこれからの違い",
  "body": [
-  {"type": "table", "widths": [1, 2, 2], "headerColumn": true,
+  {"type": "table", "columnRatios": [1, 2, 2], "headerColumn": true,
    "rows": [["", "今", "これから"],
             ["取り込み", "担当者が手で回す", "毎朝の定時に回す"],
             ["確かめ", "画面で目で見る", "lint と画像で見る"],
