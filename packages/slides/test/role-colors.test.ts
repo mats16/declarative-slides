@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { state } from "@od/core/text";
 import { COLOR_NAMES } from "../src/consts.ts";
-import { loadDeck } from "../src/engine.ts";
+import { loadDeck, presentationOf } from "../src/engine.ts";
+import { toSvg, type TextFrame } from "../src/svg.ts";
 import { specSchema } from "../src/spec/schema.ts";
 import { ROLE_COLOR_NAMES } from "../src/spec/colors.ts";
 import { readTheme } from "../src/theme.ts";
@@ -195,6 +196,9 @@ test("記法と raw の上書き後の文字サイズで、文字を横切る矢
     [{ fontSize: 11, raw: { fill: "PANEL" } }, true],
     [{ fontSize: 36, text: "iiiiiiiiii", mono: true }, true],
     [{ fontSize: 36, text: "iiiiiiiiii", mono: true, raw: { mono: false } }, false],
+    [{ fontSize: 36, text: "- 文字文字" }, true],
+    [{ fontSize: 36, text: "文字文字", raw: { bullets: true } }, true],
+    [{ fontSize: 36, raw: { align: "JUSTIFIED" } }, true],
   ] as const) {
     const l = await loadDeck({ apiVersion: "slides/v1", kind: "page", title: "t", body: [
       { type: "frame", h: 3, items: [
@@ -215,6 +219,26 @@ test("矢印の札も記法で大きくした文字が収まる幅を使う", as
   const label = l.deck.resolved[0]!.els.find((e: any) => e.call === "text" && e.loc.endsWith(".label"))!;
   expect(label.w).toBeGreaterThanOrEqual(4);
   expect(label.parts).toEqual([["文字文字文字文字", { size: 36 }]]);
+});
+
+test("段落の寄せ・箇条書き・折り返しを組み合わせても、描いた文字を横切る線を見落とさない", async () => {
+  for (const align of ["START", "CENTER", "END", "JUSTIFIED"]) for (const bullets of [false, true])
+    for (const s of ["文字文字", "文字".repeat(16), "文字文字\n文字", "文字文字<br>文字", "文字😀文字"]) {
+      const text = { type: "text", text: bullets ? "- " + s.replaceAll("\n", "\n- ") : s,
+        fontSize: 36, x: 0, y: 0.5, w: 5, h: 2.5, raw: { align } };
+      const source = (items: object[]) => ({ apiVersion: "slides/v1", kind: "page", title: "t", body: [{ type: "frame", h: 4, items }] });
+      const before = await loadDeck(source([text]), opts);
+      const placed = before.deck.resolved[0]!.els.find((e: any) => e.call === "text" && e.loc.endsWith("items[0]"))!;
+      const frames: TextFrame[] = [];
+      toSvg(presentationOf(before), 0, { frames });
+      const frame = frames.find((f) => Math.abs(f.y / 72 - placed.y) < 0.001)!;
+      expect(frame.lines.length).toBeGreaterThan(0);
+      for (const line of frame.lines) {
+        const x = (line.x0 + (line.x1 - line.x0) * 0.95) / 72 - placed.x;
+        const after = await loadDeck(source([text, { type: "arrow", from: [x, 0], to: [x, 3.8] }]), opts);
+        expect(after.deck.warnings.some((w: string) => w.includes("矢印の線") && w.includes("items[0]"))).toBe(true);
+      }
+    }
 });
 
 test("色の変換で表の fills の要素数を変えず、不正な指定を拒否する", async () => {

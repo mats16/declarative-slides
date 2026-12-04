@@ -11,7 +11,7 @@ import {
   deckShape, ON_FILL, OUTLINE, PILL_MAX, RED, RED_TEXT, RULE, SHAPES, SITE, STAT_PAD, STRETCH, SUB, TERM_BAR, TERM_GAP, U_GAP, VALIGN, VALIGN_LAST,
 } from "../consts.ts";
 import { state as theme } from "../theme.ts";
-import { boxTextPad, cardGrow, cardH, firstPt, numW, specTextH, specTextW, tableGrid, tableH } from "../measure.ts";
+import { boxTextPad, cardGrow, cardH, firstPt, numW, specTextH, specTextW, tableGrid, tableH, textEnvelope } from "../measure.ts";
 import { barTicks, commaNum, decFixed, places } from "./decimal.ts";
 import { partly, pointIn, rectCross, rectDist, rectIn, segCross, segDist, segHits, type Pt, type Rect } from "./geometry.ts";
 import { MD, specBullets, specColor, specMd, specPlain } from "./md.ts";
@@ -1498,9 +1498,7 @@ export class SpecPage {
     const ink = (kind: string, loc: string, r: R): Rect => {
       if (kind !== "text") return r;
       const t = texts.get(loc)!; // raw を重ね、記法を run にしたあとの値で測る
-      if (truth(t.fill) || truth(t.line)) return [t.x, t.y, t.w, t.h];
-      const tw = Math.min(t.w, specTextW(t.parts, t.size, t.mono, t.bold));
-      return [t.x + ({ START: 0, CENTER: (t.w - tw) / 2, END: t.w - tw } as Record<string, number>)[t.align ?? "START"]!, t.y, tw, t.h];
+      return textEnvelope(t as Parameters<typeof textEnvelope>[0]);
     };
     return this.placed.filter(([, , r]) => r[2] > 0 && r[3] > 0).map(([kind, loc, r]) => [loc, kind, ink(kind, loc, r)]);
   }
