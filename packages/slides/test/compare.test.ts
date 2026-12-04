@@ -416,6 +416,30 @@ describe.skipIf(!fonts.length)("行の比較（--text）", () => {
     expect(r.lines).toEqual([]);
   });
 
+  test("短い記号だけの別々の行は結合せず、行間の差を測る", async () => {
+    const at = (spacing: number) => frame("t", 100, 100, 300, 100, [["...", 14], ["...", 14]], { family: "Noto Sans JP", spacing });
+    const same = await measure([at(90)]);
+    expect([same.unmeasured, same.findings]).toEqual([[], []]);
+    expect(same.lines).toHaveLength(2);
+    const moved = await measure([at(90)], [at(100)]);
+    expect(moved.unmeasured).toEqual([]);
+    expect(moved.kinds).toEqual(["moved"]);
+    expect(moved.lines).toHaveLength(2);
+    expect(Math.abs(moved.lines[1]!.dy - 1.68)).toBeLessThan(0.15);
+  });
+
+  test("幅の差がある 1 行も対応が確かなら端・重心・差を残す", async () => {
+    const metrics = fontMetrics(fonts), frames: TextFrame[] = [];
+    const svg = toSvg(page([frame("t", 100, 100, 300, 30, [["minimum minimum minimum", 14]], { family: "Noto Sans JP" })]), 0, { metrics, frames });
+    const stretched = svg.replace(/<text\b/g, '<text transform="translate(-8 0) scale(1.08 1)"');
+    const [g, l, b] = await Promise.all([draw(stretched), draw(svg), draw(bareSvg(svg))]);
+    const { report } = textLines(g, l, b, frames, [1600 / 960, 900 / 540], mismatch(g, l, 4, 4));
+    expect(report.findings.map((f) => f.kind)).toEqual(["width"]);
+    expect(report.lines).toHaveLength(1);
+    expect(report.lines[0]!.dw).toBeGreaterThan(14);
+    expect(report.lines[0]!.google.x1).toBeGreaterThan(report.lines[0]!.local.x1);
+  });
+
   test("片側だけの下線と取り消し線は文字の印に含め、独立した罫線は残す", async () => {
     const at = (o = {}) => frame("t", 100, 100, 300, 30, [["minimum minimum minimum", 14]], { family: "Noto Sans JP", ...o });
     for (const o of [{ underline: true }, { strikethrough: true }]) {

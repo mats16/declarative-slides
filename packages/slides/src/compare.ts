@@ -383,7 +383,7 @@ function candidates(P: Pixels, bare: Pixels, keep: (i: number) => boolean, regio
 
 /** 字の候補を縦に投影して行の帯に分ける。つないでもその高さの手元の行の字の大きさ（font）の 1.25 倍までの帯（j の点と descender、「二」の 2 画）はつなぐ。
  * 隙間の幅ではつながない（大きさの違う行の間は、Google では 1〜2 画素しか空かない） */
-function bands(px: number[][], ink: Float32Array, w: number, [, y0, , y1]: Rect, font: (y: number) => number): Band[] {
+function bands(px: number[][], ink: Float32Array, w: number, [, y0, , y1]: Rect, font: (y: number) => number, owner: (y: number) => unknown): Band[] {
   const rows = new Uint32Array(Math.max(0, y1 - y0));
   for (const p of px) for (const i of p) rows[Math.floor(i / w) - y0]!++;
   const runs: [number, number][] = [];
@@ -420,7 +420,7 @@ function bands(px: number[][], ink: Float32Array, w: number, [, y0, , y1]: Rect,
   for (const [a, b] of split) {
     const last = joined.at(-1);
     // 次の帯の先頭だけで決めると、次の行の本体までつながってしまう
-    if (last && b - last[0] <= 1.25 * font(y0 + (last[0] + b) / 2)) last[1] = b;
+    if (last && owner(y0 + (a + b) / 2) === owner(y0 + (last[0] + last[1]) / 2) && b - last[0] <= 1.25 * font(y0 + (last[0] + b) / 2)) last[1] = b;
     else joined.push([a, b]);
   }
   const out = joined.map(([a, b]) => ({ y0: a + y0, y1: b + y0, x0: Infinity, x1: -Infinity, mass: 0, cx: 0, cy: 0, sd: 0 }));
@@ -511,7 +511,7 @@ export function textLines(g: Pixels, local: Pixels, bare: Pixels, frames: TextFr
       return false;
     };
     const both = (c: number[][]) => c.map((px) => px.filter((j) => !lost(j))).filter((px) => px.length);
-    const gb = bands(both(gc), gInk, W, region, (y) => line(y).size * ky), lb = bands(both(lc), lInk, W, region, (y) => line(y).size * ky);
+    const gb = bands(both(gc), gInk, W, region, (y) => line(y).size * ky, line), lb = bands(both(lc), lInk, W, region, (y) => line(y).size * ky, line);
     // 字の幅に収まる、字の色の細い横線だけは印に戻す。長い罫線・離れた罫線・縦の枠線は戻さない
     const decorations = (P: Pixels, cut: (j: number) => boolean, bs: Band[]) => {
       for (const px of blobs(cut, W, region)) {
@@ -546,6 +546,13 @@ export function textLines(g: Pixels, local: Pixels, bare: Pixels, frames: TextFr
     const k = one ? 1 : s;
     const dw = gb.map((b, j) => (b.x1 - b.x0 - k * (lb[j]!.x1 - lb[j]!.x0)) / kx), lim = lb.map((b) => 0.5 * line(b.cy).size * k);
     const off = dw.flatMap((v, j) => (Math.abs(v) > lim[j]! ? [j] : []));
+    const bounds = (b: Band): TextBounds => ({ x0: b.x0 / kx, y0: b.y0 / ky, x1: b.x1 / kx, y1: b.y1 / ky, cx: b.cx / kx, cy: b.cy / ky });
+    // 1 行ずつなら幅の差が大きくても対応は一意。複数行の幅の差は同じ行数での折り返しの疑いが残る
+    if (!off.length || gb.length === 1) gb.forEach((b, j) => {
+      const a = lb[j]!, local = bounds(a), google = bounds(b);
+      report.lines.push({ frame: i + 1, line: j + 1, text: f.text, align: line(a.cy).align, local, google,
+        dx: google.cx - local.cx, dy: google.cy - local.cy, dw: google.x1 - google.x0 - local.x1 + local.x0 });
+    });
     if (off.length) {
       // 幅が逆向きに変わり、行の幅の和が変わらない（字が別の行に移った）なら改行の差の疑い
       const moved = off.some((j) => dw[j]! > 0) && off.some((j) => dw[j]! < 0) && Math.abs(dw.reduce((a, v) => a + v, 0)) <= Math.max(...lim);
@@ -553,12 +560,6 @@ export function textLines(g: Pixels, local: Pixels, bare: Pixels, frames: TextFr
         ? find("wrap?", "engine", off.map((j) => `${j + 1} 行目 ${f1(dw[j]!)} pt`).join("、"))
         : find("width", "engine", `${off[0]! + 1} 行目の幅 ${f1(dw[off[0]!]!)} pt${sNote}`);
     }
-    const bounds = (b: Band): TextBounds => ({ x0: b.x0 / kx, y0: b.y0 / ky, x1: b.x1 / kx, y1: b.y1 / ky, cx: b.cx / kx, cy: b.cy / ky });
-    gb.forEach((b, j) => {
-      const a = lb[j]!, local = bounds(a), google = bounds(b);
-      report.lines.push({ frame: i + 1, line: j + 1, text: f.text, align: line(a.cy).align, local, google,
-        dx: google.cx - local.cx, dy: google.cy - local.cy, dw: google.x1 - google.x0 - local.x1 + local.x0 });
-    });
     // 1 行の高さだけでは字の形の差と見分けにくいので、1 行の枠は幅の比も合うときだけ（幅の 1.5 画素の分解能まで）
     if (!one && (gb.length > 1 || Math.abs(wr - s) <= Math.max(0.03, 1.5 / (lb[0]!.x1 - lb[0]!.x0)))) {
       const pitch = gb.length > 1 ? median(gb.slice(1).map((b, j) => (b.cy - gb[j]!.cy) / (lb[j + 1]!.cy - lb[j]!.cy))) : NaN;
