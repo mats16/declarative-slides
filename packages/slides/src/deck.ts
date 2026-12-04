@@ -11,7 +11,7 @@ import {
   RED_TEXT, RULE, SHAPES, SITE, SUB, SUB_ON_NAVY, TERM_BAR, TERM_GAP, TERM_LIGHTS, TONES, VALIGN, W, X,
 } from "./consts.ts";
 import { BUILTIN, COVER_TITLE_GAP, footerFrames, LEAD_AT, PAGE_W, pageLayoutOf, SECTION_SUB_GAP, SECTION_TITLE_GAP, snap, TITLE_GAP, type Block, type LayoutDefs, type PageLayout } from "./layouts.ts";
-import { allBold, bandH, cardGrow, cardH, cardItems, cardPx, cardTop, cellParts, numW, specPlain, tableGrid, tableH, type Cell } from "./measure.ts";
+import { allBold, bandH, boxTextPad, cardGrow, cardH, cardItems, cardPx, cardTop, cellParts, numW, specPlain, tableGrid, tableH, type Cell } from "./measure.ts";
 import { emu, hexOf, monoReqs, numberStyle, numInk, paint, place, pt, runStyle, state, type Dict } from "./theme.ts";
 import type { SpecSources } from "./spec/files.ts";
 import { imageRatio } from "./spec/page.ts";
@@ -351,9 +351,7 @@ export class Deck {
     const weight = o.weight || (line === RED ? EMPH_PT : 0.75);
     if (edge) [x, y, w, h] = [x - INSET, y - INSET, w + 2 * INSET, h + 2 * INSET];
     if (!full) return fill || line ? this.box(sid, { x, y, w, h, fill, line, kind, radius, dash, weight }) : (this.anchor = null); // 空の文字は API が受け付けない
-    const vis = parts.filter((p) => strip(runText(p)));
-    const smallest = vis.length ? Math.min(...vis.map((p) => (typeof p === "string" ? size : (runSt(p).size ?? size)))) : size;
-    const inner = (fill || line) && align !== "CENTER" && kind !== "ELLIPSE" ? Math.max((pad === null ? smallest / 72 : pad) - INSET, 0) : 0;
+    const inner = (fill || line) && align !== "CENTER" && kind !== "ELLIPSE" ? boxTextPad(parts, size, pad) - INSET : 0;
     // 正円（と角丸の番号）の文字の枠は、横を円か数字の幅の広いほうに 0.1 in 足した幅まで広げる
     const ring: Tuple4 | null = kind === "ELLIPSE" || wide ? [x, y, w, h] : null;
     if (ring) {
@@ -455,9 +453,9 @@ export class Deck {
   }
 
   /** 塗りの箱と、その中の短い言葉（札・日付・工程の名前）。 */
-  label(sid: string, o: { v: Parts; x: Num; y: Num; w: Num; h: Num; fill?: Color | null; color?: Color; size?: Num; bold?: boolean; align?: string; radius?: Num | null; pad?: Num | null; mono?: boolean }): string | null {
-    const { v, x, y, w, h, fill = PANEL, color = HEAD, size = 11, bold = true, align = "CENTER", radius = CORNER_RADIUS, pad = null, mono = false } = o;
-    return this.text(sid, { x, y, w, h, parts: v, size, color, bold, align, valign: "MIDDLE", fill, radius, pad, mono });
+  label(sid: string, o: { v: Parts; x: Num; y: Num; w: Num; h: Num; fill?: Color | null; color?: Color; size?: Num; bold?: boolean; align?: string; kind?: string | null; radius?: Num | null; pad?: Num | null; mono?: boolean }): string | null {
+    const { v, x, y, w, h, fill = PANEL, color = HEAD, size = 11, bold = true, align = "CENTER", kind = null, radius = CORNER_RADIUS, pad = null, mono = false } = o;
+    return this.text(sid, { x, y, w, h, parts: v, size, color, bold, align, valign: "MIDDLE", fill, kind, radius, pad, mono });
   }
 
   /** 濃紺のコードの箱。hot の行（0 始まり）は濃紺の上の赤の太字。title を渡すとターミナルの窓にする。 */

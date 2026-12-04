@@ -4,7 +4,7 @@
   {"type": "text", "text": "塗りのない文字は、地が濃ければ白になる。カードの番号の円は、地によらず赤"},
   {"type": "row", "items": [
     {"type": "card", "num": 1, "head": "白いカード", "text": "番号の円は赤"},
-    {"type": "card", "num": 10, "shape": "round_rectangle", "head": "濃紺のカード", "text": "文字は白、番号の角丸は赤", "fill": "NAVY_BLOCK"},
+    {"type": "card", "num": 10, "num_shape": "round_rectangle", "head": "濃紺のカード", "text": "文字は白、番号の角丸は赤", "fill": "NAVY_BLOCK"},
     {"type": "card", "head": "印のない濃いカード", "text": "見出しも本文も白", "fill": "NAVY_BLOCK"}]},
   {"type": "row", "widths": [2, 1], "items": [
     {"type": "grid", "cols": 2, "items": [

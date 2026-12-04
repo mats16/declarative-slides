@@ -18,7 +18,7 @@
     {
      "type": "card",
      "num": "02",
-     "shape": "round_rectangle",
+     "num_shape": "round_rectangle",
      "head": "角丸の番号",
      "text": "0 で埋めた 2 桁"
     },
@@ -46,7 +46,7 @@
      "head": "大きな見出し",
      "head_size": 16,
      "text": "枠線を赤に",
-     "corner": "square",
+     "shape": "rectangle",
      "line": "RED"
     },
     {
@@ -79,7 +79,7 @@
     },
     {
      "type": "card",
-     "shape": "ellipse",
+     "num_shape": "ellipse",
      "num": 3,
      "head": "楕円の印",
      "text": "本文 13pt",

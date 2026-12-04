@@ -97,7 +97,7 @@
      "dash": true,
      "weight": 1.25,
      "shape": "round_rectangle",
-     "radius": 0.15
+     "raw": {"radius": 0.15}
     },
     {
      "type": "text",

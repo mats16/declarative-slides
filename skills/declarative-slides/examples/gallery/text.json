@@ -4,7 +4,7 @@
   {"type": "text", "spacing": 125, "para_gap": 4,
    "text": "**太字**、***赤の太字***、{20:大きな文字}、[外のリンク](https://example.com/)、[構成図のページ](#diagram)へのリンク。`uv run` は地の文の書体のまま<br>段落の中の改行\n2 つ目の段落"},
   {"type": "row", "gap": 0.3, "items": [
-    {"type": "text", "text": "- 箇条書きの 1 つ目\n- 箇条書きの 2 つ目", "fill": "PANEL", "pad": 0.2, "radius": 0.15},
+    {"type": "text", "text": "- 箇条書きの 1 つ目\n- 箇条書きの 2 つ目", "fill": "PANEL", "pad": 0.2},
     {"type": "text", "text": "枠線だけの箱（点線）", "line": "RULE", "dash": true, "weight": 1, "align": "center", "valign": "middle"},
     {"type": "stack", "items": [
       {"type": "text", "text": "全体を太字にした補足", "bold": true, "size": 12, "color": "MUTED", "align": "right"},
@@ -13,7 +13,7 @@
     {"type": "label", "text": "GA", "w": "fit", "fill": "STAGE_GA", "color": "ON_STAGE"},
     {"type": "label", "text": "Public Preview", "w": "fit", "fill": "STAGE_PUBLIC_PREVIEW", "color": "ON_STAGE"},
     {"type": "label", "text": "uv run", "w": "fit", "mono": true},
-    {"type": "label", "text": "左寄せの札", "align": "left", "pad": 0.2, "radius": 0.2, "bold": false, "size": 12}]},
+    {"type": "label", "text": "左寄せの札", "align": "left", "pad": 0.2, "bold": false, "size": 12}]},
   {"type": "row", "gap": 0.12, "items": [
     {"type": "text", "text": "**準備**", "shape": "home_plate", "fill": "PANEL", "align": "center"},
     {"type": "text", "text": "**試し**", "shape": "chevron", "fill": "PANEL", "align": "center"},

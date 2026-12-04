@@ -110,7 +110,7 @@ Paragraphs, bullets and boxed text. [text.json](../examples/gallery/text.json)
 {"type": "text", "text": "**定着**", "shape": "chevron", "fill": "INVERSE", "align": "center"}
 ```
 
-Keys: `text` (required, markup), `size` (pt), `color`, `bold`, `align` (`left`/`center`/`right`), `valign` (`top`/`middle`/`bottom`), `mono`, `spacing` (line spacing %), `para_gap` (pt between paragraphs), `fill`, `line`, `dash`, `weight` (line width), `pad` (in), `shape` (`rectangle`, `round_rectangle`, `ellipse`, `chevron`, `home_plate`, `folded_corner`, `can`), `radius` (in).
+Keys: `text` (required, markup), `size` (pt), `color`, `bold`, `align` (`left`/`center`/`right`), `valign` (`top`/`middle`/`bottom`), `mono`, `spacing` (line spacing %), `para_gap` (pt between paragraphs), `fill`, `line`, `dash`, `weight` (line width), `pad` (in), `shape` (`rectangle`, `round_rectangle`, `pill`, `ellipse`, `chevron`, `home_plate`, `folded_corner`, `can`; a box with a fill is `round_rectangle` when left out, `pill` rounds the ends by half the short side).
 
 Markup works in `text`, table cells, `source` and list items: `**bold**`, `***accent bold***`, `{32:text}` (32pt), `[name](https://…)`, `[name](#cards)` (link to the page in `cards.json`), `<br>` (break inside a paragraph), `\n` (new paragraph; paragraphs all starting with `- ` become bullets).
 
@@ -122,7 +122,7 @@ A small tag or pill: release stage, a command name, a node in a diagram. Same pa
 {"type": "label", "text": "GA", "w": "fit", "fill": "STAGE_GA", "color": "ON_STAGE"}
 ```
 
-Keys: `text` (required), `size`, `color`, `bold`, `align`, `mono`, `pad`, `fill`, `radius`.
+Keys: `text` (required), `size`, `color`, `bold`, `align`, `mono`, `pad`, `fill`, `shape` (`round_rectangle` default, `rectangle`, `pill`).
 
 ## Cards and numbers
 
@@ -140,11 +140,13 @@ A heading with text, optionally led by an icon, number or logo. The default buil
 {"type": "card", "head": "今", "items": [["取り込み", "手で回す"], ["確かめ", "目で見る"]]}
 ```
 
-Keys: `head`, `text` (markup), `items` (`[["heading", "text"], …]` instead of `text`), `icon` (Iconify name), `num`, `image` (logo; same as `image` `src`), `fill`, `line`, `size` (body pt, default 11), `head_size`, `step` (in between `items`), `shape` (`ellipse`/`round_rectangle`, for the number), `align` (`left`/`center`), `valign` (`top`/`middle`), `corner` (`round` default, `square`, `pill`), `edge` (`left`/`top`, a color bar on that side; the card becomes square and cannot take `corner` `round`/`pill`), `edge_color` (bar color, default `ACCENT`). Cards side by side keep the same size; set `size`/`head_size` on all of them.
+Keys: `head`, `text` (markup), `items` (`[["heading", "text"], …]` instead of `text`), `icon` (Iconify name), `num`, `image` (logo; same as `image` `src`), `fill`, `line`, `size` (body pt, default 11), `head_size`, `step` (in between `items`), `num_shape` (`ellipse`/`round_rectangle`, for the number), `align` (`left`/`center`), `valign` (`top`/`middle`), `shape` (`round_rectangle` default, `rectangle`, `pill`), `border_left_color` or `border_top_color` (a color bar on that side, such as `ACCENT`; the card becomes `rectangle`, and a `round_rectangle` or `pill` card skips the bar with a warning). Cards side by side keep the same size; set `size`/`head_size` on all of them.
 
 `align` and `valign` work on cards with an `icon`, `num` or `image`, or with a dark fill such as `INVERSE`. Do not combine `align: "center"` and `valign: "middle"`. `step` requires `items` with plain text and a light fill such as `CARD` or `PANEL`.
 
 `upgrade` leaves `raw.edge` and `raw.edge_color` untouched. Use the declarative keys above when authoring new cards.
+
+The corner radius is fixed at 0.1 in. Keep one `shape` among parts of the same level, such as cards in one row or nodes joined by arrows; an enclosure around them may take another shape.
 
 ### `stat`
 
@@ -300,7 +302,7 @@ Keys: `items` (required), `h` (required). Every child except `arrow` requires `x
 
 A plain shape: a group outline, a zone behind other parts. On [diagram.json](../examples/gallery/diagram.json).
 
-Keys: `fill`, `line`, `dash`, `weight`, `shape` (same values as `text`), `radius`.
+Keys: `fill`, `line`, `dash`, `weight`, `shape` (same values as `text`).
 
 ### `arrow`
 

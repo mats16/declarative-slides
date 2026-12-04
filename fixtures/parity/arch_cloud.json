@@ -64,7 +64,7 @@
      "h": 2.85,
      "fill": "PANEL",
      "shape": "round_rectangle",
-     "radius": 0.1
+     "raw": {"radius": 0.1}
     },
     {
      "type": "text",
@@ -174,7 +174,7 @@
      "h": 4.75,
      "fill": "NAVY",
      "shape": "round_rectangle",
-     "radius": 0.12
+     "raw": {"radius": 0.12}
     },
     {
      "type": "text",

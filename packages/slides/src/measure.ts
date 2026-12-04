@@ -7,6 +7,13 @@ import { BAND_PAD_X, BAND_PAD_Y, CARD_DOWN, CARD_END, GAP, HEAD_PT, INSET, NUM, 
 const list = (parts: Parts): Part[] => (typeof parts === "string" ? [parts] : parts);
 const text = (p: Part): string => (typeof p === "string" ? p : p[0]);
 
+/** 塗り・枠線のある文字の左右の余白。記法で小さくした文字も描画と同じ基準にする。 */
+export function boxTextPad(parts: Parts, size: number, pad: number | null = null): number {
+  const vis = list(parts).filter((p) => strip(text(p)));
+  const smallest = vis.length ? Math.min(...vis.map((p) => typeof p === "string" ? size : (p[1].size ?? size))) : size;
+  return Math.max(pad ?? smallest / 72, INSET);
+}
+
 /** parts の見える文字がすべて太字か。 */
 export function allBold(parts: Parts, bold = false): boolean {
   const vis = list(parts).filter((p) => strip(text(p))).map((p) => (typeof p === "string" ? bold : (p[1].bold ?? bold)));
