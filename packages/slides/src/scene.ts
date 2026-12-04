@@ -135,7 +135,7 @@ function wrap(faces: Faces, runs: Run[], avail: number): Piece[][] {
     const t = toks[i];
     if (!t) { lines.push([]); cur = curK = 0; soft = false; continue; }
     const ln = lines[lines.length - 1]!;
-    if (!t.space && cur > 0 && ((t.brk && ln.some((q) => !NO_END.has(q.tail))) || over(cur + t.w - t.kr, curK + t.k - t.kr))) {
+    if (!t.space && cur > 0 && ((t.brk && ln.some((q) => !q.space && !NO_END.has(q.tail))) || over(cur + t.w - t.kr, curK + t.k - t.kr))) {
       // 行頭に置かない字の前・行末に置かない字の後では切らず、切れる所まで戻って次の行に送る。戻れなければその場で切る
       const head = (k: number) => (k === ln.length ? t : ln[k]!).head;
       let k = ln.length;

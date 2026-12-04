@@ -345,7 +345,9 @@ for (const set of ["corpus", "fit"]) {
     for (const deck of decks) {
       test(`${deck}: 行の差と測れない枠が一覧と同じ`, async () => {
         const l = await loadDeck(join(ROOT, "fixtures", set, deck, "deck.json"), { copyright: "© Example", company: "Example", assetsDirs: [] });
-        const got = await compare(presentationOf(l) as Presentation, readReference(join(ROOT, "fixtures/compare", set, deck, "large")), { fonts, text: true });
+        const presentation = presentationOf(l) as Presentation;
+        const pages = presentation.slides!.map((_, i) => i + 1);
+        const got = await compare(presentation, readReference(join(ROOT, "fixtures/compare", set, deck, "large"), pages), { fonts, text: true });
         // moved は字の位置の 0.5 pt を超える差で数が多く、行の切れ目とは別に詰めるので一覧に入れない。同じ文字の枠が並ぶので枠の番号も書く
         const lines = got.flatMap((r) => [
           ...r.text!.findings.filter((f) => f.kind !== "moved").map((f) => `p${r.page} #${f.frame} ${f.kind}「${f.text}」`),

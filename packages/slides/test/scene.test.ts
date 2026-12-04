@@ -76,6 +76,12 @@ describe("行を決める（書体なし）", () => {
       expect(got.every((line) => line.length > 0)).toBe(true);
     }
   });
+  test("行頭の空白だけでは長い語の前に空行を作らない", () => {
+    expect(lines("  Lakehouse", 30)).toEqual(["  Lake", "house"]);
+    expect(lines("\v  Lakehouse", 30)).toEqual(["", "  Lake", "house"]);
+    expect(lines("ab\v  Lakehouse", 30)).toEqual(["ab", "  Lake", "house"]);
+    expect(lines("  ¥123456789012", 30).every((line) => line.trim().length > 0)).toBe(true);
+  });
 });
 
 let fonts: FontFile[] = [];

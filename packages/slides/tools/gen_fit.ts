@@ -2,9 +2,10 @@
 // 1 行の文字を、engine の幅（kern あり）より o pt 狭い枠に置く。Google で組んで、どの o から次の行へ送るかを、書体・太さ・大きさ・文字ごとに見る。
 // 差分テストの見本（gen_corpus.ts）と違い、値を決めるのに使う。
 // usage: bun packages/slides/tools/gen_fit.ts [--out fixtures/fit]
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { OdError } from "@od/core/errors";
 import { loadDeck, presentationOf } from "../src/engine.ts";
 import { fetchFonts, fontMetrics } from "../src/raster.ts";
 import { Faces, TEXT_X, layoutText } from "../src/scene.ts";
@@ -13,6 +14,8 @@ type Obj = Record<string, any>;
 const ROOT = join(import.meta.dir, "../../..");
 const { values } = parseArgs({ options: { out: { type: "string", default: "fixtures/fit" } } });
 const OUT = join(ROOT, values.out!);
+mkdirSync(OUT, { recursive: true });
+if (readdirSync(OUT).length) throw new OdError(`出力先は空のフォルダを指定する: ${OUT}`);
 
 const TEXTS = { "en-short": "Delta Lake", "en-long": "Tableau, AWS, and Azure keep data", "kata-short": "マテリアライズドビュー", "kata-long": "オーケストレーションプラットフォーム" };
 const OFFSETS = [-1.25, -1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1, 1.25];
@@ -45,7 +48,6 @@ for (const c of conds) for (const o of OFFSETS) {
   rowH = Math.max(rowH, h);
 }
 
-rmSync(OUT, { recursive: true, force: true });
 const pages = page + 1, decks = Math.ceil(pages / PAGES_PER_DECK);
 for (let d = 0; d < decks; d++) {
   const dir = join(OUT, String(d + 1)), ps = Array.from({ length: Math.min(PAGES_PER_DECK, pages - d * PAGES_PER_DECK) }, (_, i) => d * PAGES_PER_DECK + i);

@@ -98,6 +98,8 @@ dslides compare fixtures/parity/deck.json --google fixtures/compare/parity/large
 
 合わせ込みに使っていない文字の枠で、engine の行の切れ目が Google と同じかを確かめる控え。上の見本は値を決めるのに使ったので、そこで行の差が 0 でも、ほかの文章で同じとは限らない。tune-svg-google で値を決めるときには見ず、決めたあとに確かめる。差を見つけて直したら、その種は控えでなくなるので、次に確かめるときは新しい種で組む。
 
+`gen_corpus.ts` と `gen_fit.ts` の `--out` は空のフォルダか、まだ存在しないフォルダを指定する。既存の原稿や画像を消さないため、中身があれば書き込み前に止まる。作り直すときは別の空のフォルダに生成してから、必要なファイルを入れ替える。保存画像との比較は、組んだ全ページの画像が揃っていることも確かめる。
+
 - 作り方: `bun packages/slides/tools/gen_corpus.ts --seed <N> --out fixtures/corpus/<N>`（1 つ 21 ページ・336 枠）。1 ページは 4 × 4 の枠。字の大きさ 9〜24 pt、太字・そろえ方・行間・塗り・等幅、英字・カタカナ・和文・和英混植・数字を乱数で選ぶ。英字・カタカナ・和英混植の枠の 6 割は、engine の行の切れ目から ±1.5 pt の幅に置く。枠ごとの条件と、行の切れ目が変わるまでの幅（`margin`、pt。負は狭めると、正は広げると変わる。現在の engine で測り直した値（2026-12-04。同文の枠も出現順で対応づける））は `frames.json`。
 - 21 ページずつに分けた: 63 ページを 1 つのデッキで `new` すると、ページを書く batchUpdate（5.4 MB）が 8 秒ほどで TimeoutError になった（2026-12-04、2 回とも）。21 ページ（1.8 MB）は組めた。
 - Google の画像: 2026-12-04 に `template navy --from-base` で組み、large と形を `fixtures/compare/corpus/<N>/large` に置いた。seed 1〜3 は下の 4 つの差を見つけるのに使った。seed 4〜6 は直したあとの engine で作った控え。

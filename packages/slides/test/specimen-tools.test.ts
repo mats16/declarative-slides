@@ -1,0 +1,29 @@
+import { expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+
+const ROOT = join(import.meta.dir, "../../..");
+
+for (const tool of ["gen_corpus.ts", "gen_fit.ts"]) {
+  test(`${tool} は既存のファイルとフォルダとリンクを消さずに止まる`, () => {
+    const dir = mkdtempSync(join(tmpdir(), "od-specimen-")), out = join(dir, "out");
+    try {
+      mkdirSync(join(out, "unrelated"), { recursive: true });
+      writeFileSync(join(out, "keep.txt"), "keep");
+      writeFileSync(join(out, "unrelated/note.txt"), "nested");
+      writeFileSync(join(dir, "target.txt"), "target");
+      symlinkSync(join(dir, "target.txt"), join(out, "link"));
+      const result = spawnSync(process.execPath, [join(ROOT, "packages/slides/tools", tool), "--out", relative(ROOT, out), ...(tool === "gen_corpus.ts" ? ["--pages", "1"] : [])], { cwd: ROOT, encoding: "utf8" });
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain("出力先は空のフォルダを指定する");
+      expect(readFileSync(join(out, "keep.txt"), "utf8")).toBe("keep");
+      expect(readFileSync(join(out, "unrelated/note.txt"), "utf8")).toBe("nested");
+      expect(readFileSync(join(out, "link"), "utf8")).toBe("target");
+      expect(readFileSync(join(dir, "target.txt"), "utf8")).toBe("target");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
