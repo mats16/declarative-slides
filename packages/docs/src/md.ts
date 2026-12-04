@@ -50,6 +50,13 @@ export function metaOf(head: string): Meta {
   return m;
 }
 
+/** 振り分けと本文の読み取りで、改行・HTML コメント・頭の解釈をそろえる。 */
+export function readMd(path: string): { meta: Meta; body: string } {
+  const text = readFileSync(path, "utf8").replace(/\r\n?/g, "\n").replace(/<!--.*?-->/gs, "");
+  const m = /^---\n(.*?)\n---\n/s.exec(text);
+  return { meta: m ? metaOf(m[1]!) : {}, body: text.slice(m ? m[0].length : 0) };
+}
+
 /** 段落の行をつなぐ。英数字どうしの間だけ空白を入れる（和文は詰める）。<br> は段落の中の改行。 */
 export function join(lines: string[]): string {
   let out = "";
@@ -77,9 +84,7 @@ export interface MdOpts extends Omit<DocOpts, "theme" | "base"> {
 
 /** doc.md を読んで Doc にする。 */
 export function fromMd(path: string, o: MdOpts = {}): Doc {
-  const text = readFileSync(path, "utf8").replace(/\r\n?/g, "\n").replace(/<!--.*?-->/gs, "");
-  const m = /^---\n(.*?)\n---\n/s.exec(text);
-  const meta = m ? metaOf(m[1]!) : {};
+  const { meta, body } = readMd(path);
   if (!meta.name) throw new OdError(`${path} の先頭に name: がない`);
   const apply = o.applyTheme ?? true;
   const name = (meta.theme as string) || o.defaultTheme;
@@ -90,7 +95,7 @@ export function fromMd(path: string, o: MdOpts = {}): Doc {
   const list = (v: string | string[]) => (Array.isArray(v) ? v : [v]);
   if (meta.cover) d.cover(list(meta.cover), (meta.cover_left as string) || null, o.logo ?? null);
   if (meta.title) d.title(meta.title as string, (meta.subtitle as string) || null);
-  const L = text.slice(m ? m[0].length : 0).split("\n");
+  const L = body.split("\n");
   const para: string[] = [];
   let i = 0, cap: [string | null, number[] | null] | null = null, fig: [string | null, number | null] | null = null;
   const flush = () => {

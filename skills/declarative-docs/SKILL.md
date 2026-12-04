@@ -81,6 +81,8 @@ Replace the `[ ]` tags and the `> <担当: …>` notes with content; `check --te
 
 This creates files in Drive and rewrites documents. Ask the following and wait for answers before running anything: the Drive folder (URL or ID), the document name (`YYYYMMDD_name`; it stops if the name does not start with a date), and the copyright notice. When rebuilding an existing document, confirm which document will be rewritten.
 
+Before `new`, set the front-matter `name:` to the approved Drive title, preserving any confidentiality suffix after `｜` (for example, `name: 20261204_データ基盤の見直し｜Internal Only` for the Drive title `20261204_データ基盤の見直し`). `check` compares the source only when the Drive title contains the part of `name:` before `｜`.
+
 ```sh
 dslides new <Drive folder> 20261204_データ基盤の見直し doc.md --copyright "…"   # first build. Prints {"documentId", "url", …}
 dslides build <document URL or ID> doc.md --copyright "…"                        # rebuild after edits (the URL does not change)
@@ -104,6 +106,8 @@ It writes `doc.json`, `text.md`, `doc.pdf` and page images (`p-N.png`) to `--out
 - **要修正** (errors, exit code 1): always fix them. **要確認** (warnings): look at each one, and either fix it or be able to say why it stays (for example, a customer's quote may keep a different style).
 - The difference between doc.md and the built document (`-` is doc.md, `+` the document). Anything there means the build lost or changed content.
 - With `template:` in the front matter and `--template`, the match against the template (every H1 section present and in order, example tables with the same columns, cover and theme).
+
+If the output says `照合をしなかった`, validation is incomplete even when the exit code is 0. Correct the source `name:` or document selection, or supply the missing source/template file, then rerun `check` and confirm the requested comparisons ran before delivery.
 
 **Open every page image and look at it.** Look at table column widths and wrapping, figure sizes, a figure or table split from its title, headings left at the end of a page, and spacing. Then read `text.md` for missing content or wrong order. After a fix, rebuild with `build` and run `check` again.
 

@@ -12,7 +12,7 @@ import { compareSkeleton, conform, fidelity, skeleton, textOf } from "./check.ts
 import type { Doc } from "./doc.ts";
 import { build, builtFonts, exportDoc, newDoc } from "./google.ts";
 import { lintDoc, RULES, type Diagnostic } from "./lint.ts";
-import { fromMd, metaOf, type MdOpts } from "./md.ts";
+import { fromMd, readMd, type MdOpts } from "./md.ts";
 import { API_VERSION, DEFAULT_NOTE, readTheme, STANDARD, themeIndex } from "./theme.ts";
 
 const USAGE = `usage: d2docs <コマンド> [引数]
@@ -128,8 +128,7 @@ function lint(a: Args, doc: any, md: Doc | null, font = FONT, mono = MONO_DEFAUL
 }
 
 /** dslides が文書として組むファイルか（doc.md の頭の apiVersion が docs/v1）。 */
-export const isDoc = (path: string) =>
-  metaOf(/^---\n(.*?)\n---\n/s.exec(readFileSync(path, "utf8").replace(/\r\n?/g, "\n"))?.[1] ?? "").apiVersion === API_VERSION;
+export const isDoc = (path: string) => readMd(path).meta.apiVersion === API_VERSION;
 
 const has = (cmd: string) => spawnSync(cmd, ["-v"], { stdio: "ignore" }).error === undefined;
 

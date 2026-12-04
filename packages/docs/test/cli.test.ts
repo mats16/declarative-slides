@@ -7,11 +7,13 @@ import { join } from "node:path";
 import { OdError } from "@od/core/errors";
 import { net } from "dslides/google";
 import { main as dslides } from "../../slides/src/cli.ts";
-import { main } from "../src/cli.ts";
+import { isDoc, main } from "../src/cli.ts";
+import { fromMd } from "../src/md.ts";
 import { fakeApi } from "./fake.ts";
 
 const realNet = { ...net };
 const realPath = process.env.PATH;
+const realExitCode = process.exitCode;
 const work = () => mkdtempSync(join(tmpdir(), "d2docs-cli-"));
 const quiet = async (f: () => Promise<number>): Promise<[number, string]> => {
   const out: string[] = [], w = process.stdout.write;
@@ -25,6 +27,7 @@ const quiet = async (f: () => Promise<number>): Promise<[number, string]> => {
 afterEach(() => {
   Object.assign(net, realNet);
   process.env.PATH = realPath;
+  process.exitCode = realExitCode;
 });
 
 const minimal = (title: string, content: object[]) => ({
@@ -108,6 +111,45 @@ describe("CLI", () => {
     await expect(dslides(["new", "folder", "x", join(d, "doc.md"), "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_"); // d2docs の new（引数 3 つ）として止まる
     await expect(dslides(["build", "doc1", join(d, "plain.md")])).rejects.toThrow("apiVersion: docs/v1 がない");
     rmSync(d, { recursive: true });
+  });
+
+  test("dslides は同名のファイルがあっても文書名や対象 ID を入力にしない", async () => {
+    const d = work(), cwd = process.cwd();
+    try {
+      process.chdir(d);
+      writeFileSync("20261204_notes.md", "名前と同じ別のファイル\n");
+      writeFileSync("input.md", "---\napiVersion: docs/v1\nname: 20261204_notes.md\n---\n本文\n");
+      writeFileSync("plain.md", "---\nname: 別の入力\n---\n本文\n");
+      const api = fakeApi({ get: (u) => u.includes("/files?") ? { id: "made" } : undefined });
+      const [, out] = await quiet(async () => {
+        await dslides(["new", "folder", "20261204_notes.md", "input.md", "--copyright", "© X"]);
+        return 0;
+      });
+      expect(JSON.parse(out).documentId).toBe("made");
+      expect(api.calls.some((c) => c.method === "POST" && c.body?.name === "20261204_notes.md")).toBe(true);
+      for (const cmd of ["build", "check"]) {
+        await expect(dslides([cmd, "input.md", "plain.md"])).rejects.toThrow("plain.md の頭に apiVersion: docs/v1 がない");
+      }
+    } finally {
+      process.chdir(cwd);
+      rmSync(d, { recursive: true });
+    }
+  });
+
+  test("振り分けと本文の読み取りは HTML コメントと CRLF を同じように扱う", async () => {
+    const d = work(), path = join(d, "template.md");
+    try {
+      writeFileSync(path, "---\r\napiVersion: docs/v1 <!-- 文書の形式 -->\r\nname: x\r\n---\r\n本文<!-- 注記 -->です。\r\n");
+      expect(isDoc(path)).toBe(true);
+      expect(fromMd(path).meta.apiVersion).toBe("docs/v1");
+      await expect(dslides(["new", "folder", "x", path, "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_");
+      const r = spawnSync(process.execPath, [join(import.meta.dir, "../../slides/src/cli.ts"), "init", path], { cwd: d, encoding: "utf8" });
+      expect(r.status).toBe(0);
+      expect(isDoc(join(d, "doc.md"))).toBe(true);
+      expect(fromMd(join(d, "doc.md")).meta.apiVersion).toBe("docs/v1");
+    } finally {
+      rmSync(d, { recursive: true });
+    }
   });
 
   test("new は作る前に止める（名前・著作権表示・テーマを選んでいない）", async () => {

@@ -171,14 +171,17 @@ const out = (o: unknown) => console.log(typeof o === "string" ? o : JSON.stringi
 export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (argv[0] === "--version") return out(version);
   const a = parse(argv);
-  const md = a.pos.find((f) => f.endsWith(".md") && existsSync(f));
-  if (md) {
+  const cmd = a.pos[0];
+  let md: string | undefined;
+  if (cmd === "new" && a.pos.length === 4) md = a.pos[3];
+  if ((cmd === "build" || cmd === "check") && a.pos.length === 3) md = a.pos[2];
+  if (cmd === "init" && a.pos.length === 2) md = a.pos[1];
+  if (md?.endsWith(".md") && existsSync(md)) {
     const docs = await import("../../docs/src/cli.ts"); // d2docs は dslides に依存するので、パッケージの依存にすると循環する
     if (!docs.isDoc(md)) throw new OdError(`${md} の頭に apiVersion: docs/v1 がない（文書として組むなら --- で挟んだ頭に書く）`);
     process.exitCode = await docs.main(argv);
     return;
   }
-  const cmd = a.pos[0];
   switch (cmd) {
     case "schema":
       if (a.bools.has("--v2")) return out(a.bools.has("--brief") ? briefV2(specBrief()) : schemaV2(specSchema()));

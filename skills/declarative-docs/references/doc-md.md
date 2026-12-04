@@ -62,13 +62,13 @@ A trailing `  # note` on a front matter line is a comment, not part of the value
 
 Write diagrams that boxes and arrows are enough for (flows, sequences, states) as ```` ```mermaid ```` ([syntax](https://mermaid.js.org/intro/)). The content stays in doc.md, so editing and rebuilding changes the diagram too. Architecture diagrams that need icons or logos are better drawn elsewhere (for example as a slide) and placed as an image.
 
-```markdown
+````markdown
 図: 写しの流れ
 ```mermaid
 flowchart LR
   A[(基幹の DB)] -->|数秒| B[Lakebase] --> C[分析]
 ```
-```
+````
 
 - The CLI draws a PNG locally with a pinned mermaid-cli through `npx` (needs Node.js; the first run takes a few minutes). Do not send diagram content to outside rendering services.
 - Colors come from the theme (box `PANEL`, border `HEAD`, lines `SUB`, text `TEXT`), the font is the theme's body font, and the text is drawn at the body size. The font must be installed locally; otherwise another Gothic font is used, so check the page images.
@@ -80,5 +80,5 @@ flowchart LR
 A template is a doc.md that fixes the order of sections (H1), example sentences and bullets, example tables (the header row defines the columns), notes to the writer (`> <担当: SA>`) and tags (`[会社名]`, `[氏名]`: `[ ]` that are not links), plus the theme and cover. It needs `apiVersion: docs/v1` like any doc.md.
 
 - `dslides init <template folder>/doc.md` copies it to `./doc.md` with a placeholder `name:` and `template: <folder name>` (it removes the template-only keys `source` and `skeleton_ok`). It stops if `./doc.md` already exists.
-- `dslides check <URL> doc.md --template <template folder>/doc.md` reports as 要修正 a missing or reordered H1 section (write intended omissions under `omit:`), an example table without the same columns (tags in column names match anything), a different cover or theme, and leftover tags and notes. Added H1 sections are 要確認. H2 inside sections and other tables are free.
+- `dslides check <URL> doc.md --template <template folder>/doc.md` reports as 要修正 a missing H1 section (write intended omissions under `omit:`), an example table without the same columns (tags in column names match anything), a different cover or theme, and leftover tags and notes. Added or reordered H1 sections are 要確認. H2 inside sections and other tables are free.
 - To make a template from a company document, copy its sections, order and content (nested bullets, example tables, notes) into the template's doc.md, translating if needed, rather than copying the Google Doc and replacing the text. Record the original's URL as `source:` in its front matter. To compare an initialized document with that original, also add `source: <original URL>` to the initialized doc.md: `init` removes it, and `--template` does not enable this comparison. `check` then compares the skeleton per section with the original (bullets per level, table sizes, number of figures). Fix the differences, or list accepted ones under `skeleton_ok:` in the doc.md being checked as `  - <section name>: <reason>`.
