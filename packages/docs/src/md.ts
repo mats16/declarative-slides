@@ -50,11 +50,23 @@ export function metaOf(head: string): Meta {
   return m;
 }
 
-/** 振り分けと本文の読み取りで、改行・HTML コメント・頭の解釈をそろえる。 */
+/** 頭はコメントを除いて解釈し、テンプレートを写すために頭と本文の原文も返す。 */
 export function readMd(path: string): { head: string | null; meta: Meta; body: string } {
-  const text = readFileSync(path, "utf8").replace(/\r\n?/g, "\n").replace(/<!--.*?-->/gs, "");
-  const m = /^---\n(.*?)\n---\n/s.exec(text);
-  return { head: m?.[1] ?? null, meta: m ? metaOf(m[1]!) : {}, body: text.slice(m ? m[0].length : 0) };
+  const text = readFileSync(path, "utf8").replace(/\r\n?/g, "\n");
+  const comments = [...text.matchAll(/<!--.*?-->/gs)];
+  const m = /^---\n(.*?)\n---\n/s.exec(text.replace(/<!--.*?-->/gs, ""));
+  const originalAt = (offset: number) => {
+    for (const c of comments) {
+      if (c.index! >= offset) break;
+      offset += c[0].length;
+    }
+    return offset;
+  };
+  return {
+    head: m ? text.slice(originalAt(4), originalAt(m[0].length - 4)).replace(/\n$/, "") : null,
+    meta: m ? metaOf(m[1]!) : {},
+    body: text.slice(m ? originalAt(m[0].length) : 0),
+  };
 }
 
 /** 段落の行をつなぐ。英数字どうしの間だけ空白を入れる（和文は詰める）。<br> は段落の中の改行。 */
@@ -95,7 +107,7 @@ export function fromMd(path: string, o: MdOpts = {}): Doc {
   const list = (v: string | string[]) => (Array.isArray(v) ? v : [v]);
   if (meta.cover) d.cover(list(meta.cover), (meta.cover_left as string) || null, o.logo ?? null);
   if (meta.title) d.title(meta.title as string, (meta.subtitle as string) || null);
-  const L = body.split("\n");
+  const L = body.replace(/<!--.*?-->/gs, "").split("\n");
   const para: string[] = [];
   let i = 0, cap: [string | null, number[] | null] | null = null, fig: [string | null, number | null] | null = null;
   const flush = () => {

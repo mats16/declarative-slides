@@ -81,9 +81,7 @@ function needTheme(a: Args, d: Doc): void {
 /** テンプレートの doc.md を写して ./doc.md にする。頭の name は仮にし、template を足し、テンプレートだけの項目（source・skeleton_ok）を外す。 */
 function init(path: string): void {
   if (existsSync("doc.md")) throw new OdError("doc.md がもうある。消してから");
-  const m = /^---\n(.*?)\n---\n(.*)$/s.exec(readFileSync(path, "utf8").replace(/\r\n?/g, "\n"));
-  // 従来読めたテンプレートの注記は残し、区切りにコメントがある場合も振り分けと同じ形で読む。
-  const { head: front, body } = m ? { head: m[1]!, body: m[2]! } : readMd(path);
+  const { head: front, body } = readMd(path);
   if (front === null) throw new OdError(`${path} の先頭に --- で挟んだ頭がない`);
   const name = basename(dirname(resolve(path)));
   let keep = true;

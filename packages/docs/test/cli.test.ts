@@ -152,13 +152,14 @@ describe("CLI", () => {
     }
   });
 
-  test("init は振り分けが読める区切りを受け入れ、従来のテンプレートの注記を残す", () => {
+  test("init は振り分けが読める区切りを受け入れ、頭と本文の注記を残す", () => {
     const metadata = "apiVersion: docs/v1\nname: x\nsource: original\nskeleton_ok:\n  - 要旨: 確認済み\n";
+    const body = "<!-- 書き手への注記\n---\nここも残す -->\n本文\n";
     const templates = [
-      `---<!-- 頭 -->\n${metadata}---\n本文\n`,
-      `---\n${metadata}---<!-- 頭の終わり -->\n本文\n`,
-      `---\n${metadata}---<!-- 頭の終わり\n複数行の注記 -->\n本文\n`,
-      `---\n${metadata}# 頭の注記\n---\n本文\n<!-- 書き手への注記 -->\n`,
+      `---<!-- 頭 -->\n${metadata}---\n${body}`,
+      `---\n${metadata}---<!-- 頭の終わり -->\n${body}`,
+      `---\n${metadata}---<!-- 頭の終わり\n複数行の注記 -->\n${body}`,
+      `---\n${metadata}# 頭の注記\n<!-- 頭の注記\n---\nここも残す -->\n---\n${body}`,
     ];
     for (const template of templates) {
       const d = work(), path = join(d, "template.md");
@@ -171,9 +172,10 @@ describe("CLI", () => {
         expect(isDoc(output)).toBe(true);
         expect(doc.meta.source).toBeUndefined();
         expect(doc.meta.skeleton_ok).toBeUndefined();
-        if (template.includes("書き手への注記")) {
+        expect(readFileSync(output, "utf8")).toContain(body);
+        if (template.includes("# 頭の注記")) {
           expect(readFileSync(output, "utf8")).toContain("# 頭の注記");
-          expect(readFileSync(output, "utf8")).toContain("<!-- 書き手への注記 -->");
+          expect(readFileSync(output, "utf8")).toContain("<!-- 頭の注記\n---\nここも残す -->");
         }
       } finally {
         rmSync(d, { recursive: true });
