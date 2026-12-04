@@ -1,6 +1,6 @@
 // 行を engine（scene.ts）で決め、CLI・ブラウザー・Google で同じ行にする（#6）。書体のファイルの字幅、使う字だけの WOFF2、保存したテンプレート。
 import { describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readFont, type Metrics } from "@od/core/font";
@@ -64,6 +64,34 @@ try {
 } catch (e) {
   console.warn(`書体を使うテストを飛ばす: ${(e as Error).message}`);
 }
+test.skipIf(!fonts.length)("改名前のキャッシュだけで CLI とライブラリをオフラインで描ける", () => {
+  const root = join(import.meta.dir, "../../..");
+  const dir = mkdtempSync(join(tmpdir(), "od-font-cache-"));
+  try {
+    cpSync(join(root, "tmp/fonts"), join(dir, ".cache/d2slides/fonts"), { recursive: true });
+    // homedir の差し替えとネット禁止を、ほかのテストに持ち込まない。
+    const code = `
+import { mock } from "bun:test";
+import * as os from "node:os";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+mock.module("node:os", () => ({ ...os, homedir: () => ${JSON.stringify(dir)} }));
+globalThis.fetch = async () => { throw new Error("ネット接続は禁止"); };
+const { htmlSlides } = await import(${JSON.stringify(join(root, "packages/slides/src/html.ts"))});
+const { main } = await import(${JSON.stringify(join(root, "packages/slides/src/cli.ts"))});
+const file = ${JSON.stringify(join(root, "fixtures/parity/arch_dark.json"))};
+assert.ok((await htmlSlides(file)).includes("data:font/woff2;base64,"));
+await main(["render", file, "--out", ${JSON.stringify(join(dir, "render"))}, "--size", "small"]);
+assert.ok(existsSync(${JSON.stringify(join(dir, "render/p-01.webp"))}));
+assert.equal(existsSync(${JSON.stringify(join(dir, ".cache/dslides"))}), false);
+`;
+    const result = Bun.spawnSync([process.execPath, "--eval", code], { cwd: root });
+    expect({ exitCode: result.exitCode, stderr: result.stderr.toString() }).toEqual({ exitCode: 0, stderr: "" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 60_000);
+
 const decks: Record<string, [Presentation, string[]]> = {};
 const load = async (name: string) => {
   if (!decks[name]) {

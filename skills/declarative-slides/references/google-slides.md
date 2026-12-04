@@ -57,18 +57,18 @@ If Drive returns 403, pass a quota project (`GOOGLE_CLOUD_QUOTA_PROJECT=<project
 
 ```sh
 # From a built-in theme (navy, white, blue). Created under <folder>/Themes
-d2slides template white --from-base --folder <Drive folder> --copyright "…"
+dslides template white --from-base --folder <Drive folder> --copyright "…"
 # → {"presentationId": "…", "url": "https://docs.google.com/presentation/d/…/edit", …}
 ```
 
 Match `theme` in `deck.json` to the template's theme (otherwise it stops with `deck.json の theme は … だが、デッキのテーマは …`).
 
-To use a company template already prepared for d2slides, use its matching theme and any theme files supplied by its owner. Save it for local review:
+To use a company template already prepared for dslides, use its matching theme and any theme files supplied by its owner. Save it for local review:
 
 ```sh
-d2slides template audit <prepared company template URL>    # inspect layouts and check the 13.333 × 7.5 in page size
-d2slides template save <prepared company template URL> --out tpl  # save cover and divider decorations for local rendering
-d2slides render deck.json --template tpl --copyright "…" --out render
+dslides template audit <prepared company template URL>    # inspect layouts and check the 13.333 × 7.5 in page size
+dslides template save <prepared company template URL> --out tpl  # save cover and divider decorations for local rendering
+dslides render deck.json --template tpl --copyright "…" --out render
 ```
 
 When the owner supplies a custom theme file, pass `--theme-file <file>` to every compiling command, including local review, `new`, `plan`, `build`, and `compare`. Converting an arbitrary company deck requires a custom theme that declares the layouts to retain; use a built-in template or obtain a prepared company template for this workflow.
@@ -78,7 +78,7 @@ If the template has several cover or divider patterns, pick one with the page's 
 ## First build (new)
 
 ```sh
-d2slides new <template URL or ID> <Drive folder> 20261204_データ基盤の見直し deck.json --copyright "…" [--company "…"] [--assets <folder>]
+dslides new <template URL or ID> <Drive folder> 20261204_データ基盤の見直し deck.json --copyright "…" [--company "…"] [--assets <folder>]
 ```
 
 - Local images are uploaded through temporary files in Drive, which are deleted when the build finishes.
@@ -88,11 +88,11 @@ d2slides new <template URL or ID> <Drive folder> 20261204_データ基盤の見�
 ## Rebuilding after changes (plan, build)
 
 ```sh
-d2slides plan <deck> deck.json --copyright "…"     # writes nothing; shows what would be rebuilt
-d2slides build <deck> deck.json --copyright "…"    # apply the reviewed full-deck plan
+dslides plan <deck> deck.json --copyright "…"     # writes nothing; shows what would be rebuilt
+dslides build <deck> deck.json --copyright "…"    # apply the reviewed full-deck plan
 
-d2slides plan <deck> deck.json 03-numbers.json --copyright "…"   # preview this targeted build
-d2slides build <deck> deck.json 03-numbers.json --copyright "…"  # apply the same selection
+dslides plan <deck> deck.json 03-numbers.json --copyright "…"   # preview this targeted build
+dslides build <deck> deck.json 03-numbers.json --copyright "…"  # apply the same selection
 ```
 
 - In the `plan` output, `rebuild` lists pages to rebuild, `kept` is the number of pages left as they are, `remove` the number of pages to delete, and `notes` the pages whose notes change. If `screen` lists reasons (edited on screen, unresolved comments), `build` will stop (see "When it stops").
@@ -113,15 +113,15 @@ Before asking for consent:
 ## Fetching and checking Google's images
 
 ```sh
-d2slides thumbnails <deck> --out google                  # google/p-01.webp … (800×450)
-d2slides thumbnails <deck> --pages 3,5 --size large --out google   # 1600×900
-d2slides lint deck.json --presentation <deck> --copyright "…"     # adds Google-specific checks on the saved deck
-d2slides compare deck.json --presentation <deck> --copyright "…" --out cmp   # shows the difference from the local rendering side by side
+dslides thumbnails <deck> --out google                  # google/p-01.webp … (800×450)
+dslides thumbnails <deck> --pages 3,5 --size large --out google   # 1600×900
+dslides lint deck.json --presentation <deck> --copyright "…"     # adds Google-specific checks on the saved deck
+dslides compare deck.json --presentation <deck> --copyright "…" --out cmp   # shows the difference from the local rendering side by side
 ```
 
 - Open the fetched images one page at a time. What to look at is the same checklist as in [visual-review.md](visual-review.md). For pages that look different from the local WebP (an extra line, clipped text), check them side by side with `compare`.
 - Always fix the JSON. After a fix, check it with local lint and WebP first, then rebuild with `build`.
-- If the JSON is right and Google still differs from the local rendering, that is a d2slides problem. Work around it only as far as the user needs, and leave an issue as in [reporting-issues.md](reporting-issues.md).
+- If the JSON is right and Google still differs from the local rendering, that is a dslides problem. Work around it only as far as the user needs, and leave an issue as in [reporting-issues.md](reporting-issues.md).
 - `compare` writes `cmp/compare-p-NN.webp`, showing Google, local, and the difference (differing pixels in red) from left to right. Use it to find cases such as text that fit locally but wraps to an extra line in Google.
 - The image URLs from `thumbnails` are temporary and open to anyone who has them, so give the user the image files or the deck URL instead.
 

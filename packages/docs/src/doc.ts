@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { OdError } from "@od/core/errors";
 import { pyRound } from "@od/core/py";
-import { pyFloat } from "d2slides/google";
+import { pyFloat } from "dslides/google";
 import { SMALL_PT, type StyleName, type Theme } from "./theme.ts";
 
 export type RunStyle = { bold?: true; red?: true; code?: true; link?: { url: string } };

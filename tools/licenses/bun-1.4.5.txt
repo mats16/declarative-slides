@@ -119,25 +119,25 @@ For compatibility reasons, the following packages are embedded into Bun's binary
 - Bun's JS transpiler, CSS lexer, and Node.js module resolver source code is a port of [@evanw](https://github.com/evanw)’s [esbuild](https://github.com/evanw/esbuild) project.
 - Credit to [@kipply](https://github.com/kipply) for the name "Bun"!
 
-## d2slides で補った表示
+## dslides で補った表示
 
-上の LICENSE.md の表は原文を含まず、表にない部品もある。Bun 1.4.5 の scripts/build/deps と Cargo.lock から、d2slides の 3 つの target（darwin-arm64・linux-x64・linux-arm64）に入るものを数えて補った。
+上の LICENSE.md の表は原文を含まず、表にない部品もある。Bun 1.4.5 の scripts/build/deps と Cargo.lock から、dslides の 3 つの target（darwin-arm64・linux-x64・linux-arm64）に入るものを数えて補った。
 
-## LGPL の部品と、d2slides を組み直す手順
+## LGPL の部品と、dslides を組み直す手順
 
-単体バイナリは `bun build --compile` で、Bun 1.4.5 の実行ファイルに d2slides の JS を足したもの。Bun は JavaScriptCore・WebKit（LGPL-2.0-or-later・LGPL-2.1-or-later）と tinycc（LGPL-2.1-or-later）を静的にリンクしている。
-これらのライブラリを変えたものに差し替えて、d2slides を組み直せる。
+単体バイナリは `bun build --compile` で、Bun 1.4.5 の実行ファイルに dslides の JS を足したもの。Bun は JavaScriptCore・WebKit（LGPL-2.0-or-later・LGPL-2.1-or-later）と tinycc（LGPL-2.1-or-later）を静的にリンクしている。
+これらのライブラリを変えたものに差し替えて、dslides を組み直せる。
 
 1. Bun の CONTRIBUTING.md の前提環境を整え、変えた WebKit で Bun を組む（上の「JavaScriptCore」の節）。WebKit は oven-sh/WebKit の d6375c72affe0f70222cdcb45012b10f0bf3a9d5（scripts/build/deps/webkit.ts の WEBKIT_VERSION）を使い、sync-webkit-source の後で変更する。
    tinycc も変えるときは、写しを別の絶対パスに展開し、Bun のルートで `git -C <tinycc の絶対パス> apply <Bun の絶対パス>/patches/tinycc/tcc.h.patch` を適用してから変更する。
    `bun scripts/build.ts --profile=debug-local --build-dir=build/debug-local --local-deps=tinycc=<tinycc の絶対パス>` で組む。local-deps は手元の変更を取得し直さずに使い、自動パッチを省くので上の適用が要る。
-2. 同じ版の d2slides のソース（https://github.com/mats16/open-declarative-office の v<版> のタグ）で `bun install --frozen-lockfile` し、
-   `bun build --compile --compile-executable-path <組んだ bun> packages/slides/src/cli.ts --outfile d2slides` を走らせる。
-   `--compile-executable-path` に渡した実行ファイルが、そのまま d2slides に入る（渡さずに、組んだ bun で同じ OS・CPU 向けに `--compile` しても、その bun が入る）。
-3. `sh tools/smoke_bin.sh ./d2slides` で動くことを確かめる。
+2. 同じ版の dslides のソース（https://github.com/mats16/declarative-slides の v<版> のタグ）で `bun install --frozen-lockfile` し、
+   `bun build --compile --compile-executable-path <組んだ bun> packages/slides/src/cli.ts --outfile dslides` を走らせる。
+   `--compile-executable-path` に渡した実行ファイルが、そのまま dslides に入る（渡さずに、組んだ bun で同じ OS・CPU 向けに `--compile` しても、その bun が入る）。
+3. `sh tools/smoke_bin.sh ./dslides` で動くことを確かめる。
 
 配っているバイナリに入れた Bun の版と SHA-256 は、リリースの `bun-runtime-<target>.txt` にある。
-対応するソース（Bun 1.4.5・oven-sh/WebKit・tinycc・MPL-2.0 のクレート・resvg-js）の写しは https://github.com/mats16/open-declarative-office/releases/tag/sources-bun-v1.4.5-resvg-v2.6.2 にある。
+対応するソース（Bun 1.4.5・oven-sh/WebKit・tinycc・MPL-2.0 のクレート・resvg-js）の写しは https://github.com/mats16/declarative-slides/releases/tag/sources-bun-v1.4.5-resvg-v2.6.2 にある。
 
 ### oven-sh/WebKit d6375c72affe0f70222cdcb45012b10f0bf3a9d5（LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (Apache-2.0 WITH LLVM-exception) AND (Apache-2.0 WITH LLVM-exception OR BSL-1.0) AND MIT AND (Apache-2.0 OR MIT)）
 
@@ -1173,7 +1173,7 @@ src/node-fallbacks/bun.lock を frozen-lockfile・ignore-scripts で入れた no
 
 Linux GNU は -static-libstdc++・-static-libgcc で libstdc++・libgcc を静的リンクする。Bun の scripts/build/ci-images/spec.ts が固定する GCC sysroot は 13.1.0-8ubuntu1~20.04.2。
 そのパッケージの copyright と、GCC 13.1.0（https://github.com/gcc-mirror/gcc/tree/cc035c5d8672f87dc8c2756d9f8367903aa72d93）のランタイムの各ファイル・GPL・GCC Runtime Library Exception の原文を載せる。
-GCC Runtime Library Exception 3.1 は、対象コードを Independent Modules と組み合わせた実行形式の配布を許す追加許諾である。d2slides 本体の MIT は変えない。
+GCC Runtime Library Exception 3.1 は、対象コードを Independent Modules と組み合わせた実行形式の配布を許す追加許諾である。dslides 本体の MIT は変えない。
 
 #### GCC 13.1.0 libstdc++・libgcc（Ubuntu 13.1.0-8ubuntu1~20.04.2、GPL-3.0-or-later WITH GCC-exception-3.1）
 

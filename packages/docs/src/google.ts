@@ -1,9 +1,9 @@
 // Google Docs に組む（docs.py の put_table・batch_doc・fingerprint・footer・build・new・body_hash・built_fonts）。
-// 認証・取り直し・Drive は d2slides の google のものを使う。
+// 認証・取り直し・Drive は dslides の google のものを使う。
 import { createHash } from "node:crypto";
 import { COPYRIGHT_PT, needBrand } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
-import { carry, del, DOCS, DRIVE, folderId, GDOCS, guard, pyFloat, request, stamp } from "d2slides/google";
+import { carry, del, DOCS, DRIVE, folderId, GDOCS, guard, pyFloat, request, stamp } from "dslides/google";
 import type { Block, Doc } from "./doc.ts";
 import type { Theme } from "./theme.ts";
 import { cellReqs, color, font, pt, styleReqs, T_FIELDS, P_FIELDS, tableReqs, Writer, footerText, type Req } from "./write.ts";

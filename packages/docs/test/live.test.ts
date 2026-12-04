@@ -4,7 +4,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { trash } from "d2slides/google";
+import { trash } from "dslides/google";
 import { main } from "../src/cli.ts";
 
 const FOLDER = process.env.OD_LIVE_FOLDER;

@@ -24,4 +24,4 @@ end=$(date +%s)
 [ -s "$d/render/p-01.webp" ]
 bare "$bin" html "$cover" --copyright "Binary smoke" --fonts "$fonts" --out "$d/html" > /dev/null
 [ -s "$d/html/index.html" ]
-echo "d2slides $v: $(wc -c < "$bin" | tr -d ' ') bytes、render 1 ページ $((end - start)) 秒（書体の取得を含む）"
+echo "dslides $v: $(wc -c < "$bin" | tr -d ' ') bytes、render 1 ページ $((end - start)) 秒（書体の取得を含む）"

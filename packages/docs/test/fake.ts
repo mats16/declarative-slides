@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { net, setToken } from "d2slides/google";
+import { net, setToken } from "dslides/google";
 import { MERMAID_SCALE } from "../src/doc.ts";
 import { MERMAID_DIR } from "../src/mermaid.ts";
 

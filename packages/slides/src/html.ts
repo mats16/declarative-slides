@@ -89,6 +89,7 @@ export async function imageResolver(p: Presentation, images: string[], files: Lo
   return (u) => map.get(u) ?? null;
 }
 
+// 改名前に取得した書体をオフラインでも使えるよう、保存先は変えない。
 export const FONTS_DIR = join(homedir(), ".cache", "d2slides", "fonts");
 
 /** 本文の代替書体と、テンプレートの装飾も含めて使う書体をそろえる（dir に置き、なければ Google Fonts から取る） */

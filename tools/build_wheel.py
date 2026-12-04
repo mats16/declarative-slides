@@ -2,7 +2,7 @@
 """単体バイナリを、OS・CPU ごとの wheel に詰める（docs/pypi.md）。
 
 usage: python3 tools/build_wheel.py <バイナリ> <target> <package.json の版> <出力先>
-  バイナリは <名前>.data/scripts/d2slides に置く（pip・uv が venv の bin/ に入れる）。Python の起動用スクリプトは書かない。
+  バイナリは <名前>.data/scripts/dslides に置く（pip・uv が venv の bin/ に入れる）。Python の起動用スクリプトは書かない。
   許諾は、リポジトリ直下の LICENSE と、バイナリと同じフォルダの THIRD_PARTY_LICENSES.md（licenses.ts の --binary 版）を入れ、
   後者にある target の SPDX の式を License-Expression にする。
   組んだ wheel のパスを出す。
@@ -18,16 +18,16 @@ TAGS = {
 }
 PRE = {"alpha": "a", "beta": "b", "rc": "rc"}
 # PyPI のページに出す説明。twine check --strict は、これがないと落ちる
-DESCRIPTION = """# d2slides
+DESCRIPTION = """# dslides
 
 宣言的に書いたスライドの JSON を、手元の SVG・WebP・HTML と Google Slides に組む CLI。中身は Node も Bun も要らない単体バイナリ（macOS arm64、Linux x64・arm64）。
 
 ```sh
-uvx d2slides --version        # uv がある環境
-pip install d2slides          # pip しかない環境
+uvx dslides --version        # uv がある環境
+pip install dslides          # pip しかない環境
 ```
 
-使い方は https://github.com/mats16/open-declarative-office
+使い方は https://github.com/mats16/declarative-slides
 """
 root = Path(__file__).resolve().parent.parent
 
@@ -44,25 +44,25 @@ def build(binary: Path, target: str, version: str, out: Path) -> Path:
     for p in [binary, *licenses.values()]:
         if not p.is_file(): sys.exit(f"{p} がない")
     v, tag = pep440(version), TAGS[target]
-    info = f"d2slides-{v}.dist-info"
+    info = f"dslides-{v}.dist-info"
     pkg = json.loads((root / "packages/slides/package.json").read_text())
     # 本体の MIT ではなく、wheel に入っているもの全部（Bun を含む）の式。licenses.ts が target ごとに書く（docs/licenses.md）
     expr = re.search(rf"^SPDX-License-Expression {re.escape(target)}: (.+)$", licenses["THIRD_PARTY_LICENSES.md"].read_text(), re.M)
     if not expr: sys.exit(f"{licenses['THIRD_PARTY_LICENSES.md']} に {target} の SPDX-License-Expression がない（licenses.ts の --binary 版か）")
     metadata = "\n".join([
-        "Metadata-Version: 2.4", "Name: d2slides", f"Version: {v}", f"Summary: {pkg['description']}",
-        "Project-URL: Source, https://github.com/mats16/open-declarative-office",
+        "Metadata-Version: 2.4", "Name: dslides", f"Version: {v}", f"Summary: {pkg['description']}",
+        "Project-URL: Source, https://github.com/mats16/declarative-slides",
         f"License-Expression: {expr[1]}", *(f"License-File: {n}" for n in licenses), "Description-Content-Type: text/markdown", "", DESCRIPTION,
     ])
-    wheel = f"Wheel-Version: 1.0\nGenerator: d2slides tools/build_wheel.py\nRoot-Is-Purelib: false\nTag: py3-none-{tag}\n"
+    wheel = f"Wheel-Version: 1.0\nGenerator: dslides tools/build_wheel.py\nRoot-Is-Purelib: false\nTag: py3-none-{tag}\n"
     files = [
-        (f"d2slides-{v}.data/scripts/d2slides", binary.read_bytes(), 0o755),
+        (f"dslides-{v}.data/scripts/dslides", binary.read_bytes(), 0o755),
         *((f"{info}/licenses/{n}", p.read_bytes(), 0o644) for n, p in licenses.items()),
         (f"{info}/METADATA", metadata.encode(), 0o644),
         (f"{info}/WHEEL", wheel.encode(), 0o644),
     ]
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"d2slides-{v}-py3-none-{tag}.whl"
+    path = out / f"dslides-{v}-py3-none-{tag}.whl"
     record = []
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         def add(name: str, data: bytes, mode: int) -> None:

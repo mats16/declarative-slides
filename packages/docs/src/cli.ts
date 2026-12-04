@@ -6,7 +6,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { FONT, MONO_DEFAULT, needBrand } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
 import { pyRound } from "@od/core/py";
-import { ApiError, DOCS, fileId, request, tempDir, trash } from "d2slides/google";
+import { ApiError, DOCS, fileId, request, tempDir, trash } from "dslides/google";
 import { version } from "../package.json";
 import { compareSkeleton, conform, fidelity, skeleton, textOf } from "./check.ts";
 import type { Doc } from "./doc.ts";

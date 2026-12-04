@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { OdError } from "@od/core/errors";
-import { net } from "d2slides/google";
+import { net } from "dslides/google";
 import { main } from "../src/cli.ts";
 import { fakeApi } from "./fake.ts";
 

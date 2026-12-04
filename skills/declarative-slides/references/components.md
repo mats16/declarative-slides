@@ -2,7 +2,7 @@
 
 Every page type and component, with the keys it takes, a short example, and a rendered sample page. Each sample is a page of [examples/gallery/](../examples/gallery/) (a 24-page deck that passes lint without errors). Open the image to see how the component looks, and the JSON file to see a full page that uses it.
 
-The meaning and allowed values of each key are in `d2slides schema --brief --v2` (it matches the installed version). How to choose between components is in [authoring.md](authoring.md).
+The meaning and allowed values of each key are in `dslides schema --brief --v2` (it matches the installed version). How to choose between components is in [authoring.md](authoring.md).
 
 ## Contents
 
@@ -216,8 +216,8 @@ Keys: `rows` (required; cells are markup strings or `{"text", "colspan", "rowspa
 Code or a terminal session. Same page as `table` above.
 
 ```json
-{"type": "code", "text": "cd slides\nd2slides lint deck.json", "hot": [2]}
-{"type": "code", "title": "ターミナル", "text": "$ d2slides --version\n0.1.0"}
+{"type": "code", "text": "cd slides\ndslides lint deck.json", "hot": [2]}
+{"type": "code", "title": "ターミナル", "text": "$ dslides --version\n0.1.0"}
 ```
 
 Keys: `text` (required), `hot` (1-based lines in accent bold), `size`, `title` (draws a terminal window; lines starting with `$ ` are commands, others output).

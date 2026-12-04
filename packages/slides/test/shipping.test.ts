@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as slides from "d2slides";
+import * as slides from "dslides";
 import * as core from "@od/core";
 import { guard, pptxOf } from "../src/google/drive.ts";
 import { setToken } from "../src/google/auth.ts";

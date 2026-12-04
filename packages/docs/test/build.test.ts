@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { OdError } from "@od/core/errors";
-import { net } from "d2slides/google";
+import { net } from "dslides/google";
 import { Doc, runs } from "../src/doc.ts";
 import { bodyHash, build, STAMP } from "../src/google.ts";
 import { fromMd } from "../src/md.ts";

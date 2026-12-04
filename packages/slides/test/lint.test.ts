@@ -1,5 +1,5 @@
 // lint（#7）。Python の lint.py の指摘（fixtures/lint/python。tools/export_lint.py が書く）と、移した規則ごとに同じページで出るかを見る。
-// 指摘の文は d2slides の JSON での直し方を書くので、Python とは比べない。
+// 指摘の文は dslides の JSON での直し方を書くので、Python とは比べない。
 // 見本は正常（fixtures/python/<テーマ>/local.json）と異常（fixtures/lint/cases.json・chapters.json）。TS は字幅の見積もり（metrics なし）で比べる。
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

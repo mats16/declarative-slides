@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// d2slides の CLI。JSON のページを解いて、手元に描く（SVG・WebP・index.html）か、Google Slides に組む。
+// dslides の CLI。JSON のページを解いて、手元に描く（SVG・WebP・index.html）か、Google Slides に組む。
 import { existsSync, readFileSync, watch, writeFileSync, mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join, resolve } from "node:path";
@@ -28,8 +28,8 @@ import { upgradeDeckV2, upgradeThemeV2, upgradeRaw } from "./upgrade.ts";
 import type { Presentation } from "./svg.ts";
 import { deckTheme, loadTheme, useBrand, wsTheme, type Dict } from "./theme.ts";
 
-const USAGE = `usage: d2slides <コマンド> [引数]
-  d2slides --version                         版（リリースのタグと npm の版と同じ）
+const USAGE = `usage: dslides <コマンド> [引数]
+  dslides --version                         版（リリースのタグと npm の版と同じ）
   手元（Google を呼ばない）:
     schema [--brief] [--v2]                   JSON のページの書く形（JSON Schema か早見表。--v2 は色を使い方の名前で書く slides/v2）
     lint <deck.json> [--presentation <デッキ>]   JSON・配置の点検と組むときの警告（docs/lint.md）。--presentation は保存したデッキに

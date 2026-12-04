@@ -1,6 +1,6 @@
 # d2docs
 
-markdown で書いた文書（`doc.md`）を Google Docs に組み、組んだ文書を点検して doc.md と照らすパッケージ。ai-desktools の `build-docs` の `docs.py`・`doc_lint.py` を移した。npm にはまだ公開しない。スライドは [d2slides](https://www.npmjs.com/package/d2slides)。
+markdown で書いた文書（`doc.md`）を Google Docs に組み、組んだ文書を点検して doc.md と照らすパッケージ。ai-desktools の `build-docs` の `docs.py`・`doc_lint.py` を移した。npm にはまだ公開しない。スライドは [dslides](https://www.npmjs.com/package/dslides)。
 
 この checkout で `bun install` してから、Bun 1.4.5 で実行する（`bun run d2docs <コマンド>`。以下は `node_modules/.bin` を PATH に入れた例）。Node 向けの配布物はまだ作らない。
 

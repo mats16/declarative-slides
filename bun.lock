@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "open-declarative-office",
+      "name": "declarative-slides",
       "devDependencies": {
         "@types/bun": "latest",
         "typescript": "^5.8.0",
@@ -22,14 +22,14 @@
       },
       "dependencies": {
         "@od/core": "workspace:*",
-        "d2slides": "workspace:*",
+        "dslides": "workspace:*",
       },
     },
     "packages/slides": {
-      "name": "d2slides",
+      "name": "dslides",
       "version": "0.0.0",
       "bin": {
-        "d2slides": "./src/cli.ts",
+        "dslides": "./src/cli.ts",
       },
       "dependencies": {
         "@jsquash/webp": "^1.5.0",
@@ -68,7 +68,7 @@
 
     "d2docs": ["d2docs@workspace:packages/docs"],
 
-    "d2slides": ["d2slides@workspace:packages/slides"],
+    "dslides": ["dslides@workspace:packages/slides"],
 
     "dom-serializer": ["dom-serializer@3.1.1", "https://registry.npmjs.org/dom-serializer/-/dom-serializer-3.1.1.tgz", { "dependencies": { "domelementtype": "^3.0.0", "domhandler": "^6.0.0", "entities": "^8.0.0" } }, "sha512-4MEa38/QexBob6gFNwu+EGdWvhJ1OKuNwdYY3Y3NyeWDQfnGeDYQUDfIRzWu5B5gsv03so2Uxd28YC6zrsx3Lw=="],
 

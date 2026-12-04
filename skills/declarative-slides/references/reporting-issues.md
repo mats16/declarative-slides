@@ -1,6 +1,6 @@
-# When d2slides itself is wrong
+# When dslides itself is wrong
 
-You can see a problem in your own deck, but some problems are in d2slides, not in the JSON. Those must be fixed in the library. Work around them in the deck only as far as the user needs now, and leave an issue so the library gets fixed.
+You can see a problem in your own deck, but some problems are in dslides, not in the JSON. Those must be fixed in the library. Work around them in the deck only as far as the user needs now, and leave an issue so the library gets fixed.
 
 ## Contents
 
@@ -21,27 +21,27 @@ It is probably a library problem when:
 - The CLI stops with a stack trace or an English runtime error instead of a Japanese message.
 - An error message or this skill points at a file, key or command that does not exist, or this skill describes behavior that differs from the CLI.
 
-When unsure, check the key in `d2slides schema --brief --v2` and the sample pages in [components.md](components.md) first. If the JSON matches them and the result is still wrong, treat it as a library problem.
+When unsure, check the key in `dslides schema --brief --v2` and the sample pages in [components.md](components.md) first. If the JSON matches them and the result is still wrong, treat it as a library problem.
 
 ## What to do in the deck now
 
 - Do not edit the generated output (SVG, WebP, or the Google deck by hand) to hide it. The next build would undo it.
 - If the user needs the page now, use the smallest JSON workaround (an explicit `color`, a shorter text, a `w`), and add an `authorNotes` line to that page saying what the workaround is for. Add the issue URL to the note once the issue exists, so the workaround can be removed after the fix.
-- Tell the user what you found, what you worked around, and that the real fix belongs in d2slides.
+- Tell the user what you found, what you worked around, and that the real fix belongs in dslides.
 
 ## Making a small reproduction
 
 1. Make a new, empty folder with a `deck.json` and one page file.
 2. Copy only what still shows the problem, and remove the rest. Replace customer names, numbers and wording with neutral text (「見出しの文」「本文」). Use the images in [examples/gallery/img/](../examples/gallery/img/) instead of the user's images when the image itself is not the cause.
 3. Run the same commands again in that folder and confirm the problem is still there: `lint`, `render` (and `compare` for a Google difference).
-4. Record `d2slides --version`, how it was run (`npx`, `bunx`, `uvx`, or the binary), the OS, and the theme.
+4. Record `dslides --version`, how it was run (`npx`, `bunx`, `uvx`, or the binary), the OS, and the theme.
 
 ## Writing and filing the issue
 
-Issues go to [mats16/open-declarative-office](https://github.com/mats16/open-declarative-office/issues). Search first, including closed issues, to avoid a duplicate:
+Issues go to [mats16/declarative-slides](https://github.com/mats16/declarative-slides/issues). Search first, including closed issues, to avoid a duplicate:
 
 ```sh
-gh issue list -R mats16/open-declarative-office --state all --search "<words from the symptom>"
+gh issue list -R mats16/declarative-slides --state all --search "<words from the symptom>"
 ```
 
 Write the draft in a file (`issue.md`), in this shape:
@@ -53,12 +53,12 @@ Reproduction:
 ```json
 {"apiVersion": "slides/v2", "kind": "page", …}
 ```
-Command: `d2slides render deck.json --copyright "© Example" --out render`
+Command: `dslides render deck.json --copyright "© Example" --out render`
 
 Expected: <what should happen>
 Actual: <what happens; quote the lint diagnostic or error message as printed>
 
-Version: d2slides <version> (<runner>, <OS>), theme <name>
+Version: dslides <version> (<runner>, <OS>), theme <name>
 ````
 
 - Use a short English title that names the symptom (`Body text stays dark on a dark background image`).
@@ -66,9 +66,9 @@ Version: d2slides <version> (<runner>, <OS>), theme <name>
 - **The repository is public. Show the draft to the user and file it only after they agree.** Then:
 
 ```sh
-gh issue create -R mats16/open-declarative-office --title "<title>" --body-file issue.md
+gh issue create -R mats16/declarative-slides --title "<title>" --body-file issue.md
 ```
 
 - `gh` cannot attach images. If an image helps (the local WebP, Google's thumbnail, or `compare`'s `compare-p-NN.webp`), tell the user which files to drag into the issue in the browser.
-- If `gh` is not available or not signed in, give the user the draft and the reproduction folder, and the link https://github.com/mats16/open-declarative-office/issues/new.
+- If `gh` is not available or not signed in, give the user the draft and the reproduction folder, and the link https://github.com/mats16/declarative-slides/issues/new.
 - After filing, put the issue URL in the page's `authorNotes` next to the workaround, and give it to the user.

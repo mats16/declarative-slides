@@ -6,6 +6,6 @@
      "widths": [1, 2, 1.2], "align": ["left", "left", "center"], "mono_cols": [3], "header": true, "first_col": true, "zebra": true, "size": 11,
      "row_h": [0.42, 0.4, 0.4, 0.4], "fills": [[3, "all", "ACCENT_SOFT"]]},
     {"type": "stack", "items": [
-      {"type": "code", "text": "cd slides\nd2slides lint deck.json\nd2slides render deck.json --out render", "hot": [2], "size": 11},
-      {"type": "code", "title": "ターミナル", "text": "$ d2slides --version\n0.1.0\n$ ls render\np-01.webp  p-02.webp  p-03.webp"}]}]}],
+      {"type": "code", "text": "cd slides\ndslides lint deck.json\ndslides render deck.json --out render", "hot": [2], "size": 11},
+      {"type": "code", "title": "ターミナル", "text": "$ dslides --version\n0.1.0\n$ ls render\np-01.webp  p-02.webp  p-03.webp"}]}]}],
  "authorNotes": ["fills の [3, \"all\"] は、見出しの行から数えて 3 行目（Silver）の全部。"]}

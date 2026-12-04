@@ -556,7 +556,7 @@ function googleLayer(g: Dict, local: NonNullable<LintOpts["local"]>, out: Diagno
   const sourceIds = new Map<string, string>();
   const hit = (rule: RuleId, page: number, message: string, objectId?: string) =>
     out.push({ rule, layer: "google", severity: RULES[rule].severity, page, message, ...(objectId ? { objectId } : {}) });
-  if (!deckMark(g)) hit("google/theme-mark", 0, "マスターにテーマの目印がない（書体・等幅・著作権表示を既定の値で見た）。d2slides template <テーマ> --presentation <デッキ> でテーマに合わせ直す");
+  if (!deckMark(g)) hit("google/theme-mark", 0, "マスターにテーマの目印がない（書体・等幅・著作権表示を既定の値で見た）。dslides template <テーマ> --presentation <デッキ> でテーマに合わせ直す");
   const matched = localPages(g, local);
   const layouts = new Map<string, Dict>((g.layouts ?? []).map((l: Dict) => [l.objectId, l]));
   (g.slides ?? []).forEach((s: Dict, k: number) => {

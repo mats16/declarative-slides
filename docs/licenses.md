@@ -51,7 +51,7 @@ Bun の `scripts/build/flags.ts` は、Linux GNU で `-static-libstdc++`・`-sta
 - 保存した原文：`gcc-13-base` の `/usr/share/doc/gcc-13-base/copyright`（SHA-256 `8ba50f4dfe8dadecf284eded29df23e05824a417e814b86b113b4c924a795bd5`）。amd64・arm64 で同一だった。GCC 全体の説明も含むが、コンパイラ全体が実行形式に入るという意味ではない。
 - `gen_notices.ts` はこの原文に加え、GCC 13.1.0 の固定 commit `cc035c5d8672f87dc8c2756d9f8367903aa72d93` の GPL・GCC Runtime Library Exception、libgcc・libstdc++ の実装・ヘッダーと demangler の個別表示を集める。
 
-Linux のバイナリと wheel にだけ GCC の式を足す。macOS の C++ ランタイムは OS の共有ライブラリなので、この項は足さない。GCC Runtime Library Exception 3.1 は、対象ランタイムと Independent Modules を組み合わせた実行形式の配布を認める追加許諾であり、d2slides 本体の MIT は変えない。GNU の GPL と例外の原文は表示に同梱する。
+Linux のバイナリと wheel にだけ GCC の式を足す。macOS の C++ ランタイムは OS の共有ライブラリなので、この項は足さない。GCC Runtime Library Exception 3.1 は、対象ランタイムと Independent Modules を組み合わせた実行形式の配布を認める追加許諾であり、dslides 本体の MIT は変えない。GNU の GPL と例外の原文は表示に同梱する。
 
 ## 配る物ごとの SPDX の式
 
@@ -59,7 +59,7 @@ Linux のバイナリと wheel にだけ GCC の式を足す。macOS の C++ ラ
 
 | 配る物 | 式の出どころ | 使うところ |
 |---|---|---|
-| npm の tarball | `SPDX-License-Expression: …`（d2slides の MIT、npm の依存、resvg-wasm と webp の補い） | `dist/npm/package.json` の `license`（`build_npm.ts`） |
+| npm の tarball | `SPDX-License-Expression: …`（dslides の MIT、npm の依存、resvg-wasm と webp の補い） | `dist/npm/package.json` の `license`（`build_npm.ts`） |
 | 単体バイナリ | `SPDX-License-Expression <target>: …`（上に Bun を足したもの。Linux は ICU と SQLite の `blessing` も） | `THIRD_PARTY_LICENSES.md` の先頭 |
 | wheel | 単体バイナリと同じ target の式 | METADATA の `License-Expression`（`build_wheel.py`）。release.yml が `packaging` の `canonicalize_license_expression` で確かめる |
 
@@ -67,13 +67,13 @@ Linux のバイナリと wheel にだけ GCC の式を足す。macOS の C++ ラ
 
 ## LGPL：組み直せるようにする
 
-単体バイナリは、Bun の実行ファイルに d2slides の JS を足したものである。Bun は JavaScriptCore・WebKit（LGPL-2.0-or-later・LGPL-2.1-or-later）と tinycc（LGPL-2.1-or-later）を静的にリンクしている。だから、利用者がこれらを変えて組み直せるようにする。
+単体バイナリは、Bun の実行ファイルに dslides の JS を足したものである。Bun は JavaScriptCore・WebKit（LGPL-2.0-or-later・LGPL-2.1-or-later）と tinycc（LGPL-2.1-or-later）を静的にリンクしている。だから、利用者がこれらを変えて組み直せるようにする。
 
 `bun build --compile` が埋め込む実行環境は、次のとおりだった（2026-12-04、darwin-arm64、Bun 1.4.5）。確かめ方は次のとおり。Bun の実行ファイルの中の JavaScriptCore のエラー文（`Array length must be a positive integer of safe magnitude.`）を書き換え、ad-hoc で署名し直した。
 
 - 書き換えた `bun` で、同じ OS・CPU 向けに `--compile` する（`--target` なし、または `--target=bun-darwin-arm64`）と、書き換えた `bun` が入る（取りに行かない）。
 - 配布の `bun` に `--compile-executable-path <書き換えた bun>` を渡すと、渡した方が入る。
-- 書き換えた `bun` で `packages/slides/src/cli.ts` を組んだ d2slides は、`smoke_bin.sh` を通った。`BUN_BE_BUN=1 ./d2slides t.js` では、書き換えた文が出た。
+- 書き換えた `bun` で `packages/slides/src/cli.ts` を組んだ dslides は、`smoke_bin.sh` を通った。`BUN_BE_BUN=1 ./dslides t.js` では、書き換えた文が出た。
 - 書き換えないとき（配布の `bun`）は、元の文のまま。
 
 release.yml は `--compile-executable-path "$(command -v bun)"` を付け、埋め込む Bun を、その runner で走っている bun に決める。その `bun --revision` と SHA-256 は `bun-runtime-<target>.txt` にして、リリースに付ける。
@@ -81,7 +81,7 @@ release.yml は `--compile-executable-path "$(command -v bun)"` を付け、埋�
 組み直す手順は `THIRD_PARTY_LICENSES.md` の Bun の節（`gen_notices.ts` が書く）にある。
 
 1. Bun の CONTRIBUTING.md の前提環境を整え、変えた WebKit で Bun を組む（Bun の LICENSE.md の手順。`sync-webkit-source` の後で変更する）。tinycc も変えるなら、写しを別の絶対パスに展開し、Bun の `patches/tinycc/tcc.h.patch` を `git apply` してから変更する。Bun のルートで `bun scripts/build.ts --profile=debug-local --build-dir=build/debug-local --local-deps=tinycc=<tinycc の絶対パス>` を走らせる。`--local-deps` では再取得と自動パッチが省略される。
-2. 同じタグの d2slides で、`bun build --compile --compile-executable-path <組んだ bun> packages/slides/src/cli.ts` を走らせる。
+2. 同じタグの dslides で、`bun build --compile --compile-executable-path <組んだ bun> packages/slides/src/cli.ts` を走らせる。
 3. `smoke_bin.sh` で確かめる。
 
 2026-12-04 に手順 1 から 3 まで darwin-arm64 で通した。Bun のタグ `bun-v1.4.5`、保存した WebKit `d6375c72` と tinycc `05f0fafa` の写し、LLVM 23.1.7、Bun が指定する Rust nightly-2026-09-15 を使った。WebKit の `ArrayConstructor.h`・`ArrayPrototype.cpp` のエラー文と、tinycc の `tcc_new()` に識別メッセージを加えた。tinycc には先に Bun の `patches/tinycc/tcc.h.patch` を適用した。
@@ -92,7 +92,7 @@ release.yml は `--compile-executable-path "$(command -v bun)"` を付け、埋�
 BUN_WEBKIT_PATH=<WebKit の絶対パス> bun scripts/build.ts --profile=debug-local --build-dir=build/debug-local --local-deps=tinycc=<tinycc の絶対パス>
 ```
 
-できた `build/debug-local/bun-debug` で `new Array(-1)` と `bun:ffi` の `cc()` を実行し、JSC と tinycc の両方の識別メッセージを確認した。その Bun を `--compile-executable-path` で埋め込んだ d2slides でも、`BUN_BE_BUN=1` で同じ結果を確認し、`smoke_bin.sh` を通した。これは変更版での再ビルド・埋め込みの検証で、配布用バイナリをこの debug ビルドに置き換えるものではない。
+できた `build/debug-local/bun-debug` で `new Array(-1)` と `bun:ffi` の `cc()` を実行し、JSC と tinycc の両方の識別メッセージを確認した。その Bun を `--compile-executable-path` で埋め込んだ dslides でも、`BUN_BE_BUN=1` で同じ結果を確認し、`smoke_bin.sh` を通した。これは変更版での再ビルド・埋め込みの検証で、配布用バイナリをこの debug ビルドに置き換えるものではない。
 
 ## ファイルごとの著作権の表示（ソースを同梱せずに満たす）
 
@@ -123,10 +123,10 @@ BSD・MIT・zlib などが、実行形式の配布物に求めるのは、著作
 LGPL-2.1 の 6(d) は、配る場所から同じように取れることを求める。他人の GitHub を示すだけでは、消えたときに満たせない。だから、同じリポジトリの GitHub Releases に写しを置く。
 
 - `tools/licenses/sources.json` の `release`（今は `sources-bun-v1.4.5-resvg-v2.6.2`）という名前のリリースに、次のものと SHA256SUMS を置く。Bun 1.4.5 のタグ、oven-sh/WebKit の `d6375c72`（LayoutTests などの試験・ベンチマーク・ウェブサイトは除く）、tinycc の `05f0fafa`、MPL-2.0 の部品（resvg-js v2.6.2、zimond/resvg、woff2-rs、組み直した Cargo.lock、Bun の cssparser・selectors・dtoa-short の .crate）。
-- Bun と resvg-wasm の版が変わらないあいだは、d2slides のどの版も同じ写しを指す。版ごとに数百 MB を複製しない。一度置いた写しは書き換えない（sources.yml は、同じ名前のリリースがあると止まる）。
+- Bun と resvg-wasm の版が変わらないあいだは、dslides のどの版も同じ写しを指す。版ごとに数百 MB を複製しない。一度置いた写しは書き換えない（sources.yml は、同じ名前のリリースがあると止まる）。
 - 置くのは `.github/workflows/sources.yml`（手で回す。中身は `tools/archive_sources.sh`）。
 - release.yml の `release` のジョブは、`sh tools/archive_sources.sh --check` で、このリリースが公開済みで、ファイルが揃っているかを確かめる。draft や欠けたファイルがあれば下書きのリリースを作らない。publish.yml の npm・PyPI のジョブはリリースから取るので、同じく止まる。
-- d2slides 自身のソース・`bun.lock`・`.bun-version` は、同じタグのこのリポジトリにある。
+- dslides 自身のソース・`bun.lock`・`.bun-version` は、同じタグのこのリポジトリにある。
 
 手元（2026-12-04）で `archive_sources.sh` を回したときの大きさは、合わせて約 510 MB だった。内訳は WebKit 389 MB、Bun 97 MB、resvg-js 18 MB、zimond/resvg 8.6 MB、tinycc 1.1 MB で、ほかは 1 MB 未満。GitHub Releases のファイル 1 つの上限（2 GiB）には収まる。
 
