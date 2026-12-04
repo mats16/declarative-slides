@@ -77,7 +77,7 @@ PyPI・TestPyPI は同じファイル名を上書きできない。単にジョ�
 3. 公開済みのファイルと SHA が一致していれば、未公開の wheel **だけ**を別の空フォルダへコピーする。対象プロジェクトのアップロード権限を持つ人が、`uvx twine upload --repository-url <URL> <未公開フォルダ>/*.whl` で残りを出す。URL は TestPyPI が `https://test.pypi.org/legacy/`、PyPI が `https://upload.pypi.org/legacy/`。これはローカルからの手動復旧なので、GitHub の Trusted Publisher では認証できず、対象索引の API トークンなどの認証が別途必要。
 4. 版別 JSON に 3 つとも同じ SHA で揃ったことを再確認する。`pypi-install` は失敗した `pypi` に依存してスキップされるので、workflow と同じ `uvx`・空の venv の `pip` の点検を 3 つの OS・CPU で行い、対象タグの版が動くことを確認して復旧を記録する。
 
-`d2docs`（`packages/docs`）は `private: true` の未実装の雛形で、npm には公開しない。機能を実装してから、公開手順と Trusted Publisher を設定する。
+`d2docs`（`packages/docs`）は `private: true` で、npm には公開しない。dslides の `google`（認証・取り直し・Drive）をそのまま読むので、公開するときはその部分を `@od/core` に移し、まとめ方（`tools/build_npm.ts`）・公開手順・Trusted Publisher を設定する。
 
 ## macOS でのダウンロード
 

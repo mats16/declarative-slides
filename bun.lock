@@ -17,6 +17,13 @@
     "packages/docs": {
       "name": "d2docs",
       "version": "0.0.0",
+      "bin": {
+        "d2docs": "./src/cli.ts",
+      },
+      "dependencies": {
+        "@od/core": "workspace:*",
+        "dslides": "workspace:*",
+      },
     },
     "packages/slides": {
       "name": "dslides",

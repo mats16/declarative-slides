@@ -79,7 +79,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           tag=$(basename dist/release/dslides-*.whl .whl)
-          docker run --rm -v "$PWD:/w:ro" -v "$HOME/.cache/dslides:/root/.cache/dslides" -w /w \
+          docker run --rm -v "$PWD:/w:ro" -v "$HOME/.cache/d2slides:/root/.cache/d2slides" -w /w \
             -e V="$(jq -r .version packages/slides/package.json)" "quay.io/pypa/${tag##*-}" \
             sh -c '/opt/python/cp312-cp312/bin/python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --no-index dist/release/dslides-*.whl && sh tools/smoke_bin.sh /tmp/venv/bin/dslides "$V"'
       - uses: astral-sh/setup-uv@v7
