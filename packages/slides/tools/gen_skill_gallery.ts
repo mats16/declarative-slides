@@ -1,0 +1,26 @@
+// スキルの見本（skills/declarative-slides/examples/gallery）を描いた画像を images/<ページのファイル名>.webp に書く。見本か描画を直したら回す:
+//   bun packages/slides/tools/gen_skill_gallery.ts
+// ファイル名にするのは、ページを足しても並べ替えても、リファレンスの画像の参照がずれないようにするため。
+import { mkdtempSync, readFileSync, renameSync, rmSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { loadDeck, presentationOf } from "../src/engine.ts";
+import { deckFonts, FONTS_DIR, imageResolver } from "../src/html.ts";
+import { renderImages } from "../src/raster.ts";
+
+const dir = join(import.meta.dir, "../../../skills/declarative-slides/examples/gallery");
+const deck = join(dir, "deck.json");
+const out = join(dir, "images");
+const tmp = mkdtempSync(join(tmpdir(), "od-gallery-"));
+try {
+  const l = await loadDeck(deck, { copyright: "© 2026 Example, Inc." });
+  const p = presentationOf(l), warnings: string[] = [];
+  await renderImages(p, { fonts: await deckFonts(FONTS_DIR, l, p), resolveImage: await imageResolver(p, l.deck.images), out: tmp, warnings });
+  if (warnings.length) throw new Error(warnings.join("\n"));
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out);
+  const pages: string[] = JSON.parse(readFileSync(deck, "utf8")).pages;
+  pages.forEach((p, i) => renameSync(join(tmp, `p-${String(i + 1).padStart(2, "0")}.webp`), join(out, `${basename(p, ".json")}.webp`)));
+} finally {
+  rmSync(tmp, { recursive: true, force: true });
+}

@@ -10465,7 +10465,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-   "[p1] spec.body[0].items: 横 1 列に並べて矢印でつないだ図は、row の \"arrows\": true に印のあるカードか label を並べて書ける（幅を本文いっぱいに使い、高さと矢印の位置がそろう。../diagrams.md の「Free-form diagrams」）",
+   "[p1] spec.body[0].items: 横 1 列に並べて矢印でつないだ図は、row の \"arrows\": true に印のあるカードか label を並べて書ける（幅を本文いっぱいに使い、高さと矢印の位置がそろう）",
    "[p1] spec.body[0].items[3]: 矢印の線が spec.body[0].items[1]（label）の上を通る。部品か矢印の端を動かす"
   ],
   "resolved": [
@@ -10754,7 +10754,7 @@
   "ok": true,
   "error": null,
   "warnings": [
-   "[p1] spec.body[0].items: 横 1 列に並べて矢印でつないだ図は、row の \"arrows\": true に印のあるカードか label を並べて書ける（幅を本文いっぱいに使い、高さと矢印の位置がそろう。../diagrams.md の「Free-form diagrams」）"
+   "[p1] spec.body[0].items: 横 1 列に並べて矢印でつないだ図は、row の \"arrows\": true に印のあるカードか label を並べて書ける（幅を本文いっぱいに使い、高さと矢印の位置がそろう）"
   ],
   "resolved": [
    {

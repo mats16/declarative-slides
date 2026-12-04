@@ -901,7 +901,7 @@ export class SpecPage {
     if (frame && arrows && spans.length >= 3 && Math.max(...spans.map((s) => s[0])) < Math.min(...spans.map((s) => s[1]))
       && !items.some((c) => c.type === "arrow" && this.uEnds(c)))
       this.warns.push(`${loc}: 横 1 列に並べて矢印でつないだ図は、row の "arrows": true に印のあるカードか label を並べて書ける（幅を本文いっぱいに使い、`
-        + "高さと矢印の位置がそろう。../diagrams.md の「Free-form diagrams」）");
+        + "高さと矢印の位置がそろう）");
     if (frame) {
       const mine = new Set(items.map((_, i) => `${loc}[${i}]`));
       this.besideMark(this.placed.slice(first).filter((p) => mine.has(p[1])));

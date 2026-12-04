@@ -407,6 +407,9 @@ describe("画像の fit とページの背景", () => {
     expect(l.requests.findIndex((r) => "updatePageElementsZOrder" in r)).toBeGreaterThan(l.requests.findIndex((r) => r.insertText?.text?.startsWith("©")));
     const color = (s: string) => kinds(l.requests, "updateTextStyle").find((v) => v.objectId === kinds(l.requests, "insertText").find((x) => x.text === s)!.objectId && v.style.foregroundColor)!.style.foregroundColor;
     expect(color("見出し")).toEqual({ opaqueColor: { rgbColor: { red: 1, green: 1, blue: 1 } } });
+    // 塗りのない本文の文字も地の明るさに従う（暗い地は白、淡い地は本文の色）
+    expect(color("本文")).toEqual(color("見出し"));
+    expect(color("淡い")).not.toEqual(color("見出し"));
     expect(l.deck.dark.has(l.deck.slides[0]!)).toBe(true);
     expect(l.deck.dark.has(l.deck.slides[1]!)).toBe(false);
     const p = presentationOf(l);

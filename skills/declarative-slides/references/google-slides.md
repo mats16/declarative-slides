@@ -121,6 +121,7 @@ d2slides compare deck.json --presentation <deck> --copyright "…" --out cmp   #
 
 - Open the fetched images one page at a time. What to look at is the same checklist as in [visual-review.md](visual-review.md). For pages that look different from the local WebP (an extra line, clipped text), check them side by side with `compare`.
 - Always fix the JSON. After a fix, check it with local lint and WebP first, then rebuild with `build`.
+- If the JSON is right and Google still differs from the local rendering, that is a d2slides problem. Work around it only as far as the user needs, and leave an issue as in [reporting-issues.md](reporting-issues.md).
 - `compare` writes `cmp/compare-p-NN.webp`, showing Google, local, and the difference (differing pixels in red) from left to right. Use it to find cases such as text that fit locally but wraps to an extra line in Google.
 - The image URLs from `thumbnails` are temporary and open to anyone who has them, so give the user the image files or the deck URL instead.
 

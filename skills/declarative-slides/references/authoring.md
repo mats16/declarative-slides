@@ -1,6 +1,6 @@
 # Writing the JSON
 
-Print every key with `d2slides schema --brief --v2` (quick reference) or `d2slides schema --v2` (JSON Schema). This file covers only how to choose and what is easy to get wrong.
+Print every key with `d2slides schema --brief --v2` (quick reference) or `d2slides schema --v2` (JSON Schema). Each page type and component, with its keys, an example and a rendered image, is in [components.md](components.md). This file covers only how to choose and what is easy to get wrong.
 
 ## Contents
 

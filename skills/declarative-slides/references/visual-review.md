@@ -68,4 +68,5 @@ Diagnostics with `estimate: true` are predictions. Confirm in the image that the
 ## After fixing
 
 - Re-render only the pages you fixed with `render --pages` and look at them. Rerun lint on the whole deck.
+- If a problem remains even though the JSON follows the docs (a lint false positive, a broken automatic layout or color), see [reporting-issues.md](reporting-issues.md).
 - When handing back to the user, briefly say which pages you checked, what you fixed, and which warns you left and why. You may also give them `view/index.html` from `d2slides html deck.json --copyright "…" --out view` so they can page through it themselves.

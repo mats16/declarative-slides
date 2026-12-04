@@ -109,4 +109,4 @@ function colorsSchema(v: unknown): unknown {
 
 /** 早見表（spec_brief）の色の行を、v2 の名前と使い方にする。 */
 export const briefV2 = (brief: string): string =>
-  brief.replaceAll("slides/v1", API_V2).replace(/^色: .*$/m, "色（使い方の名前。値はテーマが決める。文字の色は塗りと地から決まる）:\n" + V2_NAMES.map((n) => `  ${n}: ${V2[n]![1]}`).join("\n"));
+  brief.replaceAll("slides/v1", API_V2).replace("全部は d2slides schema。", "全部は d2slides schema --v2。").replace(/^色: .*$/m, "色（使い方の名前。値はテーマが決める。文字の色は塗りと地から決まる）:\n" + V2_NAMES.map((n) => `  ${n}: ${V2[n]![1]}`).join("\n"));
