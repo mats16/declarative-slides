@@ -102,9 +102,13 @@ d2slides build <deck> deck.json 03-numbers.json --copyright "…"  # apply the s
 
 ## Forced rebuilds
 
-`plan` always previews an ordinary build, even if passed `--force`; it cannot verify the scope of a forced rebuild. A full-deck `build --force` replaces every slide. With page arguments, it replaces the selected slides and can also replace linking slides, transitively, outside that selection.
+`plan` always previews an ordinary build, even if passed `--force`. It does not establish which slides a forced build will retain, replace or delete. For consent, treat `build --force` as an operation on the entire presentation, even when page files are passed.
 
-Before asking for consent to force, explain the chosen full-deck or targeted scope, that replaced slides get new IDs and speaker notes from the JSON, and that their manual edits and comment anchors are lost. Reconcile manual edits and complete comment threads into the JSON first. Run `build --force` only after the user agrees to those effects; an ordinary plan with zero rebuilds or removals does not establish that a forced build is harmless.
+Before asking for consent:
+
+1. Inspect the complete existing deck and current JSON, including full comment threads. Show the target URL, source deck and proposed command, and an inventory of existing slides by title and position or ID. Explicitly name slides that will be deleted because they have no matching source, including Google-editor additions and pages removed from `deck.json`, even outside the file selection. Preserve any needed content in the JSON or a separate deck first. If a slide's mapping is uncertain, disclose that it may be deleted; do not promise to retain it.
+2. Explain that a full-deck force replaces every slide, and a targeted force can replace or delete slides outside the selection. Replaced slides get new IDs and speaker notes from the JSON; manual edits and comment anchors on replaced or deleted slides are lost. Force bypasses the normal edit/comment guards and concurrent-revision precondition. Ordinary plan output, including zero rebuilds or removals, cannot certify the forced scope.
+3. Obtain explicit consent to replacement and deletion across the entire target presentation with the shown source and command. Consent limited to selected files is insufficient. If the user needs a narrower preservation guarantee, do not force; offer to publish a separate deck with `new` after confirming its destination and name.
 
 ## Fetching and checking Google's images
 
