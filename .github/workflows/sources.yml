@@ -21,8 +21,8 @@ jobs:
           echo "RELEASE=$release" >> "$GITHUB_ENV"
       - name: 写しを集める（WebKit が大きいので、空きの多い /mnt に置く）
         run: |
-          sudo mkdir -p /mnt/sources && sudo chown "$USER" /mnt/sources
-          TMPDIR=/mnt sh tools/archive_sources.sh /mnt/sources
+          sudo mkdir -p /mnt/sources /mnt/tmp && sudo chown "$USER" /mnt/sources /mnt/tmp
+          TMPDIR=/mnt/tmp sh tools/archive_sources.sh /mnt/sources
           cat /mnt/sources/SHA256SUMS
       - name: リリースに置く
         env:
