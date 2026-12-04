@@ -1,11 +1,12 @@
 // 組んだデッキ（presentations.get の形）の点検。ai-desktools の lint.py・textlint.py のうち、docs/lint.md の表で TS に移した規則を写した。
 // 規則は 3 層に分ける: json（JSON の文と組み方で決まる）、layout（scene の行と位置で決まる。描く形式によらない）、google（保存したデッキの状態）。
 // 手元のデッキ（localJson）には json・layout を、Google のデッキには 3 層ともかける。結果はデータ（Diagnostic）で返し、CLI と viewer が同じものを見せる。
-import { CLASSIFICATION, COPYRIGHT_PT, FONT, JA, MONO_DEFAULT, themeMono } from "@od/core/brand";
+import { CLASSIFICATION, COPYRIGHT_PT, FONT, MONO_DEFAULT, themeMono } from "@od/core/brand";
 import { contrast, lum } from "@od/core/color";
 import type { Metrics } from "@od/core/font";
 import { chars, pyRound, strip } from "@od/core/py";
 import { useFont } from "@od/core/text";
+import { FEED, NUM, POLITE_END, scan, TEXT_RULES as CORE_RULES, W_CHAR } from "@od/core/textlint";
 import { EMU, INSET, LAYOUT_MARK } from "./consts.ts";
 import { BUILTIN, COVER_TITLE_GAP, FOOTER, footerFrames, LEAD_AT, SECTION_TITLE_GAP, TITLE_GAP, layoutDefs, snap, type LayoutDefs } from "./layouts.ts";
 import { PAGE_HASH } from "./google/build.ts";
@@ -120,24 +121,10 @@ export type LintOpts = {
   layoutDefs?: LayoutDefs;
 };
 
-// ---- textlint.py の表記の決まり ----
-const URL = /https?:\/\/\S+/gu;
-const TEXT_RULES: [RuleId, RegExp][] = [
-  ["json/emoji", /[\u{1F300}-\u{1FAFF}☀-⛿✅✨❌⭐\u{FE0F}]/u],
-  ["json/long-dash", /[—―](?!$)|(?<!^)[—―]/u],
-  ["json/leftover", /TODO|FIXME|XXX|lorem|ipsum|〇〇|○○|ここに.{0,6}(入|書)|\[insert/iu],
-  ["json/stub-page", /差し替え：/u],
-];
-const WARN_RULES: [RuleId, RegExp][] = [
-  ["json/empty-phrase", /(を|の)(実現|加速|最適化|効率化|高度化|強化|推進|促進|変革|最大化)(する|します|。|$)|革新的|次世代の|シームレス|ゲームチェンジ|新たな価値|可能性を広げ|解き放|圧倒的|劇的に|飛躍的/u],
-  ["json/hype", /乗り遅れ|取り残さ|このままでは|待ったなし|手遅れ/u],
-  ["json/caps-label", /^(?![0-9A-F]{6}$)[A-Z][A-Z0-9 &/\-]{3,}$/u],
-  ["json/ja-latin-space", new RegExp(`[${JA}][A-Za-z0-9]|[A-Za-z0-9][${JA}]`, "u")],
-  ["json/punct-space", / [、。，．）」』]|[（「『] /u],
-  ["json/tbd", /要確認|TBD/u],
-  ["json/confidential", /Internal Only|Internal Use|Confidential|社外秘|社内限り/iu],
-  ["json/desu-masu", /(です|ます|でした|ました|ません|ください)(。|$|」)/u],
-];
+// ---- textlint.py の表記の決まり（@od/core/textlint。Docs と同じもの） ----
+const TEXT_RULES = CORE_RULES.filter((r) => r.hard).map((r): [RuleId, RegExp] => [`json/${r.id}` as RuleId, r.rx]);
+const WARN_RULES: [RuleId, RegExp][] = [...CORE_RULES.filter((r) => !r.hard).map((r): [RuleId, RegExp] => [`json/${r.id}` as RuleId, r.rx]),
+  ["json/desu-masu", /(です|ます|でした|ました|ません|ください)(。|$|」)/u]];
 /** 表記の決まりの指摘の文: [何が問題か, 直し方]。引用（「…」）の前に「」を書かない（specWhere が最初の「」で場所を引く） */
 const SAY: Partial<Record<RuleId, [string, string]>> = {
   "json/emoji": ["絵文字がある", "言葉にするか、icon の部品を使う"],
@@ -155,15 +142,10 @@ const SAY: Partial<Record<RuleId, [string, string]>> = {
 };
 const say = (k: RuleId, quote: string): string => `${SAY[k]![0]}${quote}。${SAY[k]![1]}`;
 const CONFIDENTIAL = WARN_RULES.find(([k]) => k === "json/confidential")![1];
-// Python の \b・\d は Unicode の語と数字で見る（和文の前後に境目はない）
-const W = "[\\p{L}\\p{N}_]";
-const NUM = new RegExp(`\\p{Nd}[\\p{Nd},.]*\\s?(%|％|倍|億|万|兆|円|ドル|USD|ms|TB|GB|PB|K(?!${W})|M(?!${W}))|[$＄]\\s?\\p{Nd}`, "u");
-const FEED = /\.(rss|atom)(?=[?#]|$)|\/(rss|atom|feeds?)(\.xml)?(?=[/?#]|$)|[?&](feed|format)=(rss|atom)/iu;
-const POLITE_END = /(ください|します|しましょう)$/u;
 const CLAIM_END = /[るうくすつむぶぐただい]$/u;
 const COPYRIGHT_FOOTER = /^©\s*\p{Nd}{4}\s+.+?\s+All rights reserved\.(?:\s*｜\s*(?:Internal Only|Confidential))?\s*$/iu;
 const SOURCE_HEAD = /^(出典|Sources?)[：:]/iu;
-const SOURCE_IN = new RegExp(`(?<!${W})Sources?\\s*[：:]`, "iu");
+const SOURCE_IN = new RegExp(`(?<!${W_CHAR})Sources?\\s*[：:]`, "iu");
 
 const MIN_PT = 11, FIG_MIN_PT = MIN_PT - 2, BIG_NUM_PT = 28, DIVIDER_MIN = 12, CLAIM_MAX = 3;
 const THIN = 0.05 * EMU, AXIS_GAP = 0.2 * EMU;
@@ -293,19 +275,6 @@ function tightPad(sh: Dict, b: Box, box: Box | null): string | null {
   const gap = al === "START" ? b[0]! + INSET * EMU - box[0]! : box[0]! + box[2]! - (b[0]! + b[2]! - INSET * EMU);
   const need = (sz / 72) * EMU;
   return sz && 0 <= gap && gap < need - 0.01 * EMU ? `${f2(gap / EMU)} in（${sz}pt の 1 字は ${f2(need / EMU)} in）「${cut(ptext(ps[0]!), 20)}」` : null;
-}
-
-/** lint.py の scan: 当たった所の前後 12 字（URL を除いた文で、コードポイントで数える） */
-function scan(text: string, rules: [RuleId, RegExp][]): [RuleId, string][] {
-  const t = strip(text.replace(URL, ""));
-  const out: [RuleId, string][] = [];
-  for (const [k, rx] of rules) {
-    const m = rx.exec(t);
-    if (!m) continue;
-    const a = chars(t.slice(0, m.index)).length, z = a + chars(m[0]).length;
-    out.push([k, `「${strip(chars(t).slice(Math.max(0, a - 12), z + 12).join(""))}」`]);
-  }
-  return out;
 }
 
 /** p（presentations.get の形）を点検する。字幅の見積もりはデッキの書体の共有の設定を使うので、組むのと同じく 1 つずつ（compile） */

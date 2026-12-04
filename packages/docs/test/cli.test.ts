@@ -1,0 +1,147 @@
+// d2docs の CLI。Google は呼ばない（fetch を差し替える）。
+import { afterEach, describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { OdError } from "@od/core/errors";
+import { net } from "d2slides/google";
+import { main } from "../src/cli.ts";
+import { fakeApi } from "./fake.ts";
+
+const realNet = { ...net };
+const realPath = process.env.PATH;
+const work = () => mkdtempSync(join(tmpdir(), "d2docs-cli-"));
+const quiet = async (f: () => Promise<number>): Promise<[number, string]> => {
+  const out: string[] = [], w = process.stdout.write;
+  process.stdout.write = ((s: string) => (out.push(s), true)) as typeof w;
+  try {
+    return [await f(), out.join("")];
+  } finally {
+    process.stdout.write = w;
+  }
+};
+afterEach(() => {
+  Object.assign(net, realNet);
+  process.env.PATH = realPath;
+});
+
+const minimal = (title: string, content: object[]) => ({
+  title, documentStyle: { pageSize: { width: { magnitude: 595.28 }, height: { magnitude: 841.89 } }, marginLeft: { magnitude: 85.04 }, marginRight: { magnitude: 85.04 }, marginTop: { magnitude: 70.87 } },
+  namedStyles: { styles: [{ namedStyleType: "NORMAL_TEXT", textStyle: { weightedFontFamily: { fontFamily: "Noto Sans JP" }, fontSize: { magnitude: 10.5 } } }] },
+  body: { content },
+});
+const p = (t: string, style = "NORMAL_TEXT") => ({ paragraph: { elements: [{ textRun: { content: t + "\n", textStyle: {} } }], paragraphStyle: { namedStyleType: style } } });
+
+describe("CLI", () => {
+  test("登録したコマンドを直接起動できる", () => {
+    const r = spawnSync(join(import.meta.dir, "../../../node_modules/.bin/d2docs"), ["--version"], { encoding: "utf8" });
+    expect(r.status).toBe(0);
+    expect(r.stdout.trim()).toBe("0.0.0");
+  });
+
+  test("無効な表幅なら既存文書に書き込む前に止まる", async () => {
+    const d = work();
+    writeFileSync(join(d, "doc.md"), "---\nname: x\n---\n表: 比較 {widths: 0 0}\n|a|b|\n|---|---|\n");
+    const api = fakeApi();
+    await expect(main(["build", "doc1", join(d, "doc.md"), "--force", "--copyright", "© X"])).rejects.toThrow(OdError);
+    expect(api.calls).toEqual([]);
+    rmSync(d, { recursive: true });
+  });
+
+  test("区切り行だけの表は本文を書き換える前に止まる", async () => {
+    const d = work();
+    writeFileSync(join(d, "doc.md"), "---\nname: x\n---\n本文\n\n|---|---|\n");
+    const api = fakeApi();
+    await expect(main(["build", "doc1", join(d, "doc.md"), "--force", "--copyright", "© X"])).rejects.toThrow("1 行以上・1 列以上");
+    expect(api.calls).toEqual([]);
+    rmSync(d, { recursive: true });
+  });
+
+  test("不正な画像幅は本文を書き換える前に止まる", async () => {
+    const d = work();
+    for (const width of ["1..5", "0", "0.001"]) {
+      writeFileSync(join(d, "doc.md"), `---\nname: x\n---\n![図](https://example.com/x.png){width=${width}}\n`);
+      const api = fakeApi();
+      await expect(main(["build", "doc1", join(d, "doc.md"), "--force", "--copyright", "© X"])).rejects.toThrow(OdError);
+      expect(api.calls).toEqual([]);
+    }
+    rmSync(d, { recursive: true });
+  });
+
+  test("幅の不正な属性を本文や題として組まず、Google を呼ぶ前に拒否する", async () => {
+    const d = work();
+    const attrs = ["-10", "abc", "", "NaN", "Infinity", "100oops", "0x10"];
+    const contents = attrs.flatMap((v) => [
+      `![図](https://example.com/x.png){width=${v}}`,
+      `表: 比較 {widths: ${v}}\n|a|b|\n|---|---|`,
+      `図: 流れ {width: ${v}}\n\x60\x60\x60mermaid\nflowchart LR; A --> B\n\x60\x60\x60`,
+    ]);
+    contents.push("![図](https://example.com/x.png){width-10}", "表: 比較 {widths-1 2}\n|a|b|\n|---|---|", "![図](https://example.com/x.png){width=100", "![図](https://example.com/x.png){width=100}{width=200}",
+      "表: 比較 {widths: 1,,2}\n|a|b|\n|---|---|", "表: 比較 {widths: -1 2}\n|a|b|\n|---|---|");
+    for (const content of contents) {
+      writeFileSync(join(d, "doc.md"), `---\nname: x\n---\n${content}\n`);
+      const api = fakeApi();
+      await expect(main(["build", "doc1", join(d, "doc.md"), "--force", "--copyright", "© X"])).rejects.toThrow(OdError);
+      expect(api.calls).toEqual([]);
+    }
+    rmSync(d, { recursive: true });
+  });
+
+  test("lint は要修正があれば 1", async () => {
+    const d = work();
+    writeFileSync(join(d, "a.json"), JSON.stringify(minimal("a", [p("要旨", "HEADING_1"), p("TODO を書く。")])));
+    writeFileSync(join(d, "b.json"), JSON.stringify(minimal("b", [p("要旨", "HEADING_1"), p("本文です。")])));
+    const [bad, out] = await quiet(() => main(["lint", join(d, "a.json")]));
+    expect(bad).toBe(1);
+    expect(out).toContain("[置き換え忘れ] 段落 2: 「TODO を書く。」");
+    expect((await quiet(() => main(["lint", join(d, "b.json")])))[0]).toBe(0);
+    rmSync(d, { recursive: true });
+  });
+
+  test("new は作る前に止める（名前・著作権表示・テーマを選んでいない）", async () => {
+    const d = work();
+    writeFileSync(join(d, "doc.md"), "---\nname: x\n---\n本文\n");
+    const api = fakeApi();
+    expect(main(["new", "folder", "x", join(d, "doc.md"), "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_");
+    expect(main(["new", "folder", "20261204_x", join(d, "doc.md")])).rejects.toBeInstanceOf(OdError);
+    writeFileSync(join(d, "t.json"), JSON.stringify({ apiVersion: "docs/v1", kind: "theme" }));
+    const [, out] = await quiet(async () => {
+      await expect(main(["new", "folder", "20261204_x", join(d, "doc.md"), "--copyright", "© X", "--theme-file", join(d, "t.json")])).rejects.toThrow("テーマを選んでから");
+      return 0;
+    });
+    expect(out).toContain("standard（既定）");
+    expect(api.calls.filter((c) => c.method === "POST")).toEqual([]); // 何も作っていない
+    rmSync(d, { recursive: true });
+  });
+
+  test("new が組めなければ、作った文書をゴミ箱に移す", async () => {
+    const d = work();
+    writeFileSync(join(d, "doc.md"), "---\nname: x\n---\n本文\n");
+    const api = fakeApi({ get: (u) => (u.includes("/files?") ? { id: "made" } : u.includes("body(content(endIndex))") ? { body: { content: [] } } : undefined) });
+    const err = process.stderr.write;
+    process.stderr.write = (() => true) as typeof err;
+    try {
+      await expect(main(["new", "folder", "20261204_x", join(d, "doc.md"), "--copyright", "© X"])).rejects.toThrow();
+    } finally {
+      process.stderr.write = err;
+    }
+    expect(api.calls.some((c) => c.method === "PATCH" && c.url.includes("/files/made") && c.body?.trashed === true)).toBe(true);
+    rmSync(d, { recursive: true });
+  });
+
+  test("check は JSON・テキストを書き、doc.md との差を要修正にする", async () => {
+    const d = work(), out = join(d, "out");
+    cpSync(join(import.meta.dir, "..", "..", "..", "fixtures", "docs", "samples", "themed.md"), join(d, "doc.md"));
+    writeFileSync(join(d, "letter.json"), readFileSync(join(import.meta.dir, "..", "..", "..", "fixtures", "docs", "samples", "themes", "letter.json")));
+    const doc = minimal("20261204_試し_米国向け", [p("Lakebase の導入の検討", "TITLE")]);
+    fakeApi({ get: (u) => (u.endsWith("/documents/doc1") ? doc : u.includes("appProperties") ? { appProperties: {} } : u.includes("/export?") ? "%PDF" : undefined) });
+    process.env.PATH = ""; // pdftoppm を使わない
+    const [code, text] = await quiet(() => main(["check", "doc1", join(d, "doc.md"), "--out", out, "--theme-file", join(d, "letter.json")]));
+    expect(code).toBe(1);
+    expect(text).toContain("== 要修正（doc.md と組んだ文書の差。- が doc.md、+ が組んだ文書）:");
+    expect(text).toContain("-PAGE 216x279 余白 13/13");
+    expect(existsSync(join(out, "doc.json")) && existsSync(join(out, "text.md")) && existsSync(join(out, "doc.pdf"))).toBe(true);
+    rmSync(d, { recursive: true });
+  });
+});
