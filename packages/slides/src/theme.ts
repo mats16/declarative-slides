@@ -1,4 +1,4 @@
-// テーマと配色の状態、テーマのファイル（build_slides.py の use_theme・use_palette・paint・theme_pages・read_theme・resolved などと、notes.py の deck_mark・deck_font を写した）。
+// テーマと配色の状態、テーマのファイル。
 import { basename, isDeepStrictEqual } from "#host";
 import blue from "../themes/blue.json" with { type: "json" };
 import navy from "../themes/navy.json" with { type: "json" };
@@ -21,20 +21,20 @@ export type Theme = Dict;
 /** presentations.get の形の masters・layouts（と title）。 */
 export type Pages = { title?: string; masters: Dict[]; layouts: Dict[] };
 
-/** テーマの目印。マスターのページ番号の枠の代替テキストに、名前と theme_extras の JSON を書く（notes.py）。 */
+/** テーマの目印。マスターのページ番号の枠の代替テキストに、名前と theme_extras の JSON を書く。 */
 export const THEME_MARK = /ai-deck-factory theme=([A-Za-z0-9_-]+)(?: (\{.*\}))?/s;
 /** 組み込みのテーマのファイルの中身（ファイルを読まずに、ブラウザーでも使えるように） */
 const BUILTIN: Record<string, Dict> = { blue, navy, white };
 
-// shortcut: module state like Python globals; move to a context object before building decks in parallel.
+// shortcut: 組んでいるデッキのテーマをモジュールの値に持つ（compile() で 1 つずつ組む）。並べて組むなら、文脈のオブジェクトに移す
 export const state = {
-  /** [brand] の著作権表示と社名（desk.toml の代わりに呼ぶ側が渡す。useBrand） */
+  /** 著作権表示と社名（呼ぶ側が useBrand で渡す） */
   brandCopyright: "",
   brandCompany: "",
   copyright: "",
   company: "",
   mono: MONO_DEFAULT,
-  /** 出典の行頭（gapi.source_head。ja でなければ "Source: "） */
+  /** 出典の行頭（ja でなければ "Source: "） */
   sourceHead: "出典: ",
   /** FIXED の既定の値 → テーマの値 */
   swap: {} as Record<string, string>,
@@ -52,7 +52,7 @@ export const state = {
   radius: CORNER_RADIUS,
 };
 
-/** desk.toml の [brand] の copyright・company の代わり。use_theme の前に呼ぶ。 */
+/** 全ページの著作権表示と表紙の社名。useTheme の前に呼ぶ。 */
 export function useBrand(copyright: string, company = ""): void {
   state.brandCopyright = state.copyright = copyright;
   state.brandCompany = state.company = company;
@@ -141,7 +141,7 @@ export function monoReqs(oid: string, s: string, cell: Dict | null = null): Dict
   }));
 }
 
-// ---- 目印（notes.py） ----
+// ---- 目印 ----
 export function deckMark(p: Dict): RegExpMatchArray | null {
   for (const pg of [...(p.masters ?? []), ...(p.layouts ?? [])])
     for (const e of pg.pageElements ?? []) {
@@ -198,7 +198,7 @@ export function layoutMarks(p: Dict): [Dict, RegExpMatchArray][] {
 }
 
 export function layoutMark(kind: string, n: number, l: Layout): string {
-  // Python が書いた w=9.0 は 9 と書き直す。読めば同じ値なので、themeDiff もページのハッシュも変わらない（test: 目印の数の表記）
+  // w=9.0 と書いた目印も 9 と書き直す。読めば同じ値なので、themeDiff もページのハッシュも変わらない（test: 目印の数の表記）
   return `ai-deck-factory layout=${kind}:${n}` + (l.w ? ` w=${l.w}` : "") + (l.tone ? ` tone=${l.tone}` : "") + (l.pageLayout ? ` pageLayout=${l.pageLayout}` : "");
 }
 
@@ -249,7 +249,7 @@ function themeOf(o: any, path: string): Theme {
   return t;
 }
 
-/** ワークスペースのテーマのファイル（wsFiles。desk.toml の themes/slides の代わり）のうち、テーマ name のもの。組み込みに勝つ。 */
+/** 呼ぶ側が渡したテーマのファイル（wsFiles）のうち、テーマ name のもの。組み込みに勝つ。 */
 export const wsTheme = (name: string, wsFiles: string[] = []): string | undefined => wsFiles.find((f) => basename(f) === `${name}.json` && isFile(f));
 
 export function themeNames(wsFiles: string[] = []): string[] {
@@ -388,7 +388,7 @@ export type ContextOpts = { themeFiles?: string[]; title?: string; pages?: Pick<
 export function deckContext(name = "navy", o: ContextOpts = {}): [string, Theme, Pages] {
   const t = o.deck ? themeFrom(o.deck) : loadTheme(name, o.themeFiles);
   if (t === null)
-    throw new OdError(`テーマ ${name} のファイルがない（${themeNames(o.themeFiles).join(", ")}。ワークスペースの themes/slides/${name}.json に書くか、build_slides.py theme <テンプレートの URL> で写す）`);
+    throw new OdError(`テーマ ${name} のファイルがない（${themeNames(o.themeFiles).join(", ")}。テーマのファイル ${name}.json を書いて --theme-file で渡す）`);
   // pages は保存したテンプレートの masters・layouts（手元で装飾まで描く）。なければテーマから作る
   const p: Pages = { title: o.title ?? "", ...(o.deck ?? o.pages ?? themePages(name, t)) };
   usePages(p);
@@ -403,7 +403,7 @@ export function refont(o: any, font: string): any {
   return o;
 }
 
-/** deck の要求に、デッキ p の書体と、Blank・表紙・扉のレイアウトの ID を入れたもの（Python は JSON の文字列を返す。ここでは読んだ形）。 */
+/** deck の要求に、デッキ p の書体と、Blank・表紙・扉のレイアウトの ID を入れたもの）。 */
 export function resolved(deck: { reqs: Dict[] }, p: Dict): Dict[] {
   const kinds = new Map<string, string>();
   for (const [k, l] of deckLayouts(p)) {
@@ -412,18 +412,18 @@ export function resolved(deck: { reqs: Dict[] }, p: Dict): Dict[] {
   }
   const ls = p.layouts.filter((l: Dict) => isBlank(l) && !kinds.has(l.objectId));
   const layout = ls.find((l: Dict) => l.layoutProperties.displayName === BLANK)?.objectId ?? (p.layouts.length === kinds.size + 1 && ls.length ? ls[0].objectId : null);
-  if (!layout) throw new OdError(`レイアウト「${BLANK}」がない。AI Desk Tools のテンプレートから作ったプレゼンではない（build_slides.py new で作る）`);
+  if (!layout) throw new OdError(`レイアウト「${BLANK}」がない。dslides template で作ったテンプレートから複製したプレゼンではない（dslides new で作る）`);
   const lay: Record<string, string> = { "@LAYOUT": layout };
   for (const [i, k] of kinds) lay[k] = i;
   const raw = JSON.stringify(deck.reqs);
   const miss = [...new Set([...raw.matchAll(/"(@(?:COVER|SECTION)\d+)"/g)].map((m) => m[1]!))].filter((k) => !(k in lay)).sort();
-  if (miss.length) throw new OdError(`デッキに表紙・扉のパターン ${miss.join(", ")} のレイアウトがない（テンプレートを作り直す前に複製したデッキ）。番号を変えるか、build_slides.py new で作り直す`);
+  if (miss.length) throw new OdError(`デッキに表紙・扉のパターン ${miss.join(", ")} のレイアウトがない（テンプレートを作り直す前に複製したデッキ）。番号を変えるか、dslides new で作り直す`);
   return JSON.parse(JSON.stringify(refont(deck.reqs, deckFont(p))).replace(/"(@LAYOUT|@COVER\d+|@SECTION\d+)"/g, (_, k: string) => JSON.stringify(lay[k])));
 }
 
-// ---- テーマを当てる（build_slides.py の theme_file・deck_parts・theme_reqs・theme_diff） ----
+// ---- テーマを当てる ----
 
-/** Python の `x in xs`（dict は値で比べる）。 */
+/** xs に x があるか（dict は値で比べる）。 */
 export const pyIn = (x: unknown, xs: readonly unknown[]): boolean => xs.some((y) => y === x || isDeepStrictEqual(y, x));
 
 /** テーマの表 t を、テーマのファイルの形（apiVersion・kind と colors の入れ子）にする（read_theme の逆）。 */
@@ -479,8 +479,6 @@ export function themeReqs(name: string, t: Theme, master: Dict, blank: Dict | nu
   return reqs;
 }
 
-const pyRepr = (o: Record<string, string[]>): string => "{" + Object.entries(o).map(([k, v]) => `'${k}': [${v.map((s) => `'${s}'`).join(", ")}]`).join(", ") + "}";
-
 /** [slides-component-020] デッキ p のマスターとテーマのファイルの値 t の違い（値の違うキーの並び。同じなら []）。build がマスターをそろえる（themeReqs）。
  * 表紙・扉のパターンが違えば止める（図形やロゴはテンプレートのレイアウトにしかない）。 */
 export function themeDiff(name: string, t: Theme, p: Dict): string[] {
@@ -488,9 +486,9 @@ export function themeDiff(name: string, t: Theme, p: Dict): string[] {
   if (isDeepStrictEqual(want, have)) return [];
   const pats = (x: Theme) => Object.fromEntries(["cover", "section"].map((k) => [k, (x[k] ?? []).map((l: Layout) => l.layout)]));
   if (!isDeepStrictEqual(pats(want), pats(have)))
-    throw new OdError(`テーマ ${name} の表紙・扉のパターン ${pyRepr(pats(want))} が、デッキのもの ${pyRepr(pats(have))} と違う。マスターの色と書体だけでは合わせられないので、`
-      + `template.py ${name} でテンプレートを合わせ直し、build_slides.py new で作り直す`);
+    throw new OdError(`テーマ ${name} の表紙・扉のパターン ${JSON.stringify(pats(want))} が、デッキのもの ${JSON.stringify(pats(have))} と違う。マスターの色と書体だけでは合わせられないので、`
+      + `dslides template ${name} --presentation <テンプレート> でテンプレートを合わせ直し、dslides new で作り直す`);
   const bare = ["cover", "section"].flatMap((k) => (t[k] ?? []).filter((l: Layout) => !("tone" in l)).map((l: Layout) => l.layout));
-  if (bare.length) throw new OdError(`テーマ ${name} のファイルの表紙・扉「${bare.join("」「")}」に地の明るさ（tone）がない。template.py ${name} で測って書き込んでから組む`);
+  if (bare.length) throw new OdError(`テーマ ${name} のファイルの表紙・扉「${bare.join("」「")}」に地の明るさ（tone）がない。dslides template ${name} --presentation <テンプレート> --write-theme <フォルダ> で測って書き込んでから組む`);
   return [...new Set([...Object.keys(want), ...Object.keys(have)])].filter((k) => !isDeepStrictEqual(want[k], have[k]));
 }

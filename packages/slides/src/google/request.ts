@@ -1,4 +1,4 @@
-// Google の API を呼ぶ（gapi.py の request・batch・window_end・Clock・pace・thumbnail・user）。
+// Google の API を呼ぶ。
 // Databricks の Unity Catalog の connection の proxy（route・uc・databricks_token・cli_token・rejected）は持たない（ユーザーが範囲の外と決めた）。
 import { closeSync, constants, ftruncateSync, openSync, readFileSync, renameSync, writeFileSync, writeSync } from "node:fs";
 import { userInfo } from "node:os";
@@ -6,7 +6,6 @@ import { join, resolve } from "node:path";
 import { pyRound } from "@od/core/py";
 import { ApiError, quotaProject, token } from "./auth.ts";
 import { net, SLOW, TIMEOUT } from "./net.ts";
-import { pyFloat, pyJsonDumps } from "./pyjson.ts";
 
 export const SLIDES = "https://slides.googleapis.com/v1/presentations";
 export const DOCS = "https://docs.googleapis.com/v1/documents";
@@ -33,11 +32,11 @@ export function unsent(e: unknown, depth = 0): boolean {
   return unsent(x.cause, depth + 1) || (Array.isArray(x.errors) && x.errors.some((c) => unsent(c, depth + 1)));
 }
 
-// shortcut: module state like Python globals; move to a context object before building decks in parallel.
+// shortcut: 回線の待ちと記録をモジュールの値に持つ（1 つずつ組む前提）。並べて組むなら、文脈のオブジェクトに移す
 export const WAITED: number[] = []; // 429・5xx・回線のエラーで取り直す前に待った秒（request が足す。Clock が回数と秒を出す）
 export const HOLD = [0]; // 429 の分の枠が明ける時刻。並べて取るほかの取り手も、それまで送らない
 export const PACED: number[] = []; // 上限を見越して待った秒（pace が足す）
-/** desk.toml の [google] quota_project（ライブラリは desk.toml を読まないので、呼ぶ側が入れる）。gcloud の既定の OAuth クライアントで取ったトークンは、これがないと 403。 */
+/** Google の quota project（呼ぶ側が入れる）。gcloud の既定の OAuth クライアントで取ったトークンは、これがないと 403。 */
 export const config: { quotaProject?: string } = {};
 
 /** 429 の本文の ErrorInfo の window_start_time（epoch の秒の文字列。ISO 8601・ミリ秒も読む）から、枠が明ける時刻（epoch 秒）。なければ null。
@@ -60,7 +59,7 @@ export function windowEnd(body: string, now?: number): number | null {
   return n - 60 < end && end <= n + 65 ? end : null; // 古すぎる値と、1 分より先の値は読み違えとみなす
 }
 
-const fmt = (x: number, n: number) => pyRound(x, n).toFixed(n); // Python の f"{x:.1f}"（偶数への丸め）
+const fmt = (x: number, n: number) => pyRound(x, n).toFixed(n); // 偶数への丸め
 
 /** 工程ごとの秒を数え、標準エラーに 1 行で出す（記録から長い回の原因を分けるため）。429 と上限を見越した待ちも出す。 */
 export class Clock {
@@ -96,8 +95,7 @@ export interface RequestOpts {
  * 待った秒は WAITED・PACED に足す。 */
 export async function request(method: string, url: string, body?: unknown, opts: RequestOpts = {}): Promise<any> {
   const { raw, ctype = "application/json", binary = false, paced = false } = opts;
-  const data = raw !== undefined ? raw : body !== undefined && body !== null ? pyJsonDumps(body) : undefined;
-  // Unity Catalog の connection の proxy（gapi.py の route）はここで URL を差し替えていた。範囲の外
+  const data = raw !== undefined ? raw : body !== undefined && body !== null ? JSON.stringify(body) : undefined;
   const headers: Record<string, string> = { Authorization: `Bearer ${await token()}`, "Content-Type": ctype };
   const project = config.quotaProject ?? quotaProject();
   if (project) headers["x-goog-user-project"] = project;
@@ -126,7 +124,7 @@ export async function request(method: string, url: string, body?: unknown, opts:
       if (binary || !b.length) return binary ? b : {};
       return JSON.parse(new TextDecoder().decode(b));
     }
-    const text = new TextDecoder().decode(b); // 読めないバイトは U+FFFD（Python の errors="replace"）
+    const text = new TextDecoder().decode(b); // 読めないバイトは U+FFFD
     // 401 の Databricks のトークンの取り直し（proxy の場合だけ）は、proxy とともに範囲の外
     if (r.status === 429 && wait) {
       // 枠が分かれば、明けるまで待つ（取り手がそろって 5・15・30 秒待つより短い）。分からないか、もう明けている（時計のずれ）なら、5・15・30・60 秒
@@ -192,12 +190,12 @@ export async function pace(path = thumbs.log, limit = THUMB_PER_MIN, window = 61
         const all = (readFileSync(fd, "utf8").match(/\d+(?:\.\d+)?/g) ?? []).map(Number); // 数でないものは読み飛ばす
         const ts = all.filter((t) => now - t < window).sort((a, b) => a - b);
         if (ts.length < limit) {
-          const line = [...ts, now].map(pyFloat).join(" ");
+          const line = [...ts, now].join(" ");
           if (thumbs.lock) {
             ftruncateSync(fd, 0);
             writeSync(fd, line);
           } else {
-            writeSync(fd, " " + pyFloat(now));
+            writeSync(fd, " " + now);
             if (all.length - ts.length > PRUNE) {
               writeFileSync(`${path}.${process.pid}`, line);
               renameSync(`${path}.${process.pid}`, path);

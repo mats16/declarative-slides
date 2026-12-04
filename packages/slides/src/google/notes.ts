@@ -1,4 +1,4 @@
-// スピーカーノートを読み書きする部品と、リビジョン・ページの印（notes.py のうち build が使うもの）。
+// スピーカーノートを読み書きする部品と、リビジョン・ページの印。
 // テーマの目印・書体（THEME_MARK・deck_mark・deck_theme・deck_font）は deck の作業（../theme.ts）が持つ。
 import { createHash } from "node:crypto";
 import { DRIVE, request } from "./request.ts";
@@ -6,9 +6,9 @@ import { DRIVE, request } from "./request.ts";
 export const DECK_FIELDS = "masters(objectId,pageProperties,pageElements(objectId,description,shape,transform,size)),"
   + "layouts(objectId,layoutProperties,pageElements(objectId,description,shape(placeholder),transform,size))"; // テーマを読む・当てるのに要るもの（theme_from・theme_reqs）と、ページ番号の枠の位置（numberReqs）
 
-export const STAMP = "slides_py_revision"; // 組んだときのリビジョン（revision）を、Drive のファイルの appProperties に残す。Python の build と同じキー
+export const STAMP = "dslides_slide_revision"; // 組んだときのリビジョン（revision）を、Drive のファイルの appProperties に残す（guard が比べる）
 
-/** Python の urllib.parse.quote（safe は "/"）。 */
+/** URL のクエリの値にする（"/" は残す）。 */
 export const pyQuote = (s: string): string =>
   encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()).replaceAll("%2F", "/");
 
@@ -77,7 +77,7 @@ export function noteReqs(slides: any[], script: Record<string, string | null>, f
   const reqs: any[] = [], before = notesOf(slides);
   slides.forEach((s, k) => {
     const i = String(k + 1), t = script[i];
-    if (t === undefined) throw new Error(`KeyError: ${i}`); // Python の script[str(i)]
+    if (t === undefined) throw new Error(`ノートの台本に ${i} 枚目がない`);
     if (t === null || t === before[i]) return;
     const nid = s.slideProperties.notesPage.notesProperties.speakerNotesObjectId; // 枠がまだなくても、insertText が作る
     if (before[i]) reqs.push({ deleteText: { objectId: nid, textRange: { type: "ALL" } } });

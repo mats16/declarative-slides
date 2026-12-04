@@ -32,7 +32,9 @@ OD_LIVE_FOLDER=<テスト専用の Drive のフォルダの ID> bun test package
 8. `new` が組めなければ（読めない画像の URL）、作った複製をゴミ箱に移し、仮のファイルを残さない
 9. `thumbnails --size large --lossless` が 1600×900 の PNG を書く
 
-### Python との比べ方（手で）
+### Python との比べ方（手で。2026-12-03 の記録）
+
+2026-12-04 から dslides は Python 版に合わせないので、この比べ方は繰り返さない。0.1.1 より後の版でページのハッシュと appProperties のキーを変えたので、下の「Python で組んだデッキを TS で更新する」の結果（作り直すページなし）も、今は通常の build が移行のために止まり、原稿を確認したうえで `--force` で全ページを作り直す。
 
 Python の作業場所に `desk.toml` を置き、`DESK_CONFIG=` で `~/.desk.toml` を読ませない。
 

@@ -1,4 +1,4 @@
-// template の作業のテスト。template.py --selftest の確かめを写し、tools/export_template.py が書いた Python の答え（fixtures/template/）と比べる。Google は呼ばない（fetch を差し替える）。
+// template のテスト。期待値は fixtures/template/ と fixtures/slides/specimen（OD_WRITE_FIXTURES=1 で書き直す）。Google は呼ばない（fetch を差し替える）。
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -12,8 +12,7 @@ import { BG, BLANK, DECOR, NAVY_BLOCK, PANEL, RED, RED_SOFT, RED_TEXT, STAGE_TEX
 import { type FetchInit, net } from "../src/google/net.ts";
 import { DRIVE, GSLIDES, SLIDES, UPLOAD } from "../src/google/request.ts";
 import { setToken } from "../src/google/auth.ts";
-import { pyJsonDumps } from "../src/google/pyjson.ts";
-import { matchFx } from "./fixtures.ts";
+import { matchFx, WRITE, writeFx } from "./fixtures.ts";
 import {
   BLANK_PPTX, DIVIDER, PAIRS, alias, alignDecor, audit, bgTone, check, decor, fix, measured, pageOk, palette, pick, shift, specimen, styles, template, textW, theme,
   themePairs, tone,
@@ -40,7 +39,7 @@ beforeEach(() => {
   Object.assign(net, realNet, { err: () => {} });
 });
 
-// ---- template.py --selftest ----
+// ---- 部品ごとの確かめ ----
 describe("selftest", () => {
   test("見本: 7 枚、手元の画像なし、全ページにノート", async () => {
     for (const name of themeNames()) {
@@ -203,13 +202,13 @@ describe("selftest", () => {
   });
 });
 
-// ---- Python の答えと比べる（見本のページは期待値 fixtures/slides/specimen と） ----
-describe("Python と同じ", () => {
+// ---- 期待値と比べる（fixtures/template と fixtures/slides/specimen） ----
+describe("期待値と同じ", () => {
   const spec = fx("specimen.json");
   for (const name of ["blue", "navy", "white", "navy+variants"])
     test(`specimen ${name}`, async () => {
       const c = spec[name];
-      text.phrases.clear(); // 文節は @od/core/budoux で分ける（Python は BudouX 0.9.3）
+      text.phrases.clear(); // 文節は @od/core/budoux で分ける
       let d;
       if (c.theme) {
         useLayouts(themePages("navy", c.theme));
@@ -232,8 +231,10 @@ describe("Python と同じ", () => {
           expect(e).toBeInstanceOf(OdError);
           got = { error: (e as Error).message };
         }
+        if (WRITE) c.diff = got;
         expect([k, got]).toEqual([k, c.diff]);
       }
+      if (WRITE) writeFx("template/masters.json", masters);
     });
 
   test("styles・measured", () => {
@@ -260,7 +261,9 @@ describe("Python と同じ", () => {
     setToken("t");
     const urls: string[] = [];
     net.fetch = async (url: string) => { urls.push(url); return new Response(JSON.stringify(a.p)); };
-    expect(await audit("https://docs.google.com/presentation/d/AUDIT/edit")).toBe(a.out.replace(/\n$/, ""));
+    const out = await audit("https://docs.google.com/presentation/d/AUDIT/edit");
+    if (WRITE) writeFx("template/audit.json", { ...a, out: out + "\n" });
+    else expect(out).toBe(a.out.replace(/\n$/, ""));
     expect(urls).toEqual([`${SLIDES}/AUDIT`]);
   });
 });
@@ -361,9 +364,9 @@ describe("template", () => {
     expect(r.id).toBe("newpid");
     expect(rec).toEqual([null, "newpid"]);
     const up = g.calls.find(([m, u]) => m === "POST" && u.startsWith(UPLOAD))!;
-    expect(up[2]).toContain(`"mimeType": "${GSLIDES}"`);
-    expect(up[2]).toContain('"parents": ["themes"]');
-    expect(up[2]).toContain(`"name": ${pyJsonDumps("テンプレート（acme）")}`);
+    expect(up[2]).toContain(`"mimeType":"${GSLIDES}"`);
+    expect(up[2]).toContain('"parents":["themes"]');
+    expect(up[2]).toContain(`"name":"テンプレート（acme）"`);
     expect(g.calls.some(([m, u]) => m === "POST" && u.includes("/copy?"))).toBe(false);
     // strip: 残すマスターのページの直後に 1 枚足し、元のページ・ほかのマスターとレイアウト・置き物でないもの・2 つ目のページ番号の枠を消す
     expect(g.sent[0]![0]).toEqual({ createSlide: { objectId: "keep_slide", slideLayoutReference: { layoutId: "lb" }, insertionIndex: 1 } });
@@ -415,11 +418,11 @@ describe("template", () => {
     g = new FakeGoogle();
     g.pageSize = { width: { magnitude: 9144000 }, height: { magnitude: 5143500 } };
     const e = await thrown(() => run(g, { fromBase: true, base: "https://docs.google.com/presentation/d/BASE1/edit" }));
-    expect(e.message).toBe("元のテンプレートのページが 13.33 × 7.5 in でない。template.py audit https://docs.google.com/presentation/d/BASE1/edit の指示どおりに直す");
+    expect(e.message).toBe("元のテンプレートのページが 13.33 × 7.5 in でない。dslides template audit https://docs.google.com/presentation/d/BASE1/edit の指示どおりに直す");
     expect(g.calls.some(([m, u]) => u.includes("/copy?") || (m === "PATCH" && u.startsWith(DRIVE)))).toBe(false);
   });
 
-  test("止まったら複製をゴミ箱に移す（スライド番号がオフ、desk.toml に書けない）", async () => {
+  test("止まったら複製をゴミ箱に移す（スライド番号がオフ、record が残せない）", async () => {
     let g = new FakeGoogle();
     g.slideNumbers = false;
     let e = await thrown(() => run(g, { fromBase: true }));
@@ -444,7 +447,7 @@ describe("template", () => {
     expect(g.reqs("deleteObject").map((x) => x.deleteObject.objectId).filter((o) => !o.startsWith("r0_"))).toEqual(["s1", "s2"]); // build が前のページを消すだけ
     expect(g.reqs("createSlide").some((x) => x.createSlide.objectId === "keep_slide")).toBe(false);
     expect(g.calls.some(([m, u]) => u.startsWith(UPLOAD) || u.includes("/copy?"))).toBe(false);
-    expect((await thrown(() => run(g, {}))).message).toBe("desk.toml の [slides.templates] に acme がない。template.py acme --from-base で作る");
+    expect((await thrown(() => run(g, {}))).message).toBe("合わせ直すテンプレートがない（--presentation <テンプレート> で渡す。なければ dslides template acme --from-base --folder <フォルダ> で作る）");
     const h = new FakeGoogle();
     h.pres.layouts = h.pres.layouts.filter((l: Dict) => l.objectId !== "lc"); // テーマの cover のレイアウトがない
     expect((await thrown(() => run(h, { pid: "tmplpid" }))).message).toContain("テーマの cover・section のレイアウト「Title Slide」がない");

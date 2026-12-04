@@ -1,5 +1,4 @@
-// 棒グラフの目盛りと数字の書き方で Python の decimal と同じ文字にする部品。値は c × 10^e（c は bigint）で、正確に持つ。
-import { numStr } from "./py.ts";
+// 棒グラフの目盛りと数字の書き方（浮動小数の誤差を字に出さない）。値は c × 10^e（c は bigint）で、正確に持つ。
 
 export type Dec = { c: bigint; e: number };
 
@@ -98,9 +97,9 @@ export function barTicks(top: number, over = false): [number, string][] {
   return out;
 }
 
-/** f"{v:,}"（int なら区切った整数、float なら repr を区切ったもの）。整数の値は int とみなす。 */
+/** 3 桁ごとに , で区切った数。 */
 export function commaNum(v: number): string {
-  const s = numStr(v);
+  const s = String(v);
   if (/e/.test(s)) return s;
   const [i, f] = s.split(".") as [string, string | undefined];
   const neg = i.startsWith("-");

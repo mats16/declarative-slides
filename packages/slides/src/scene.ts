@@ -9,7 +9,7 @@ type Obj = Record<string, any>;
 
 const EMU_PT = 12700;
 export const pt = (d: Obj | undefined): number => (d?.magnitude ? (d.unit === "PT" ? d.magnitude : d.magnitude / EMU_PT) : 0);
-/** Google は楕円の文字を、内接する四角のさらに 0.1 in 内側に置く（build_slides.py の text の注） */
+/** Google は楕円の文字を、内接する四角のさらに 0.1 in 内側に置く */
 export function shapeTextFrame(type: string | undefined, b: { x: number; y: number; w: number; h: number }): { x: number; y: number; w: number; h: number } {
   const k = type === "ELLIPSE" ? Math.SQRT1_2 : 1, inset = 7.2;
   return { x: b.x + (b.w * (1 - k)) / 2 + TEXT_X, y: b.y + (b.h * (1 - k)) / 2 + inset, w: b.w * k - 2 * TEXT_X, h: b.h * k - 2 * inset };

@@ -1,4 +1,4 @@
-// doc.md の読み取りと組む要求を、Python（docs.py）の見本と比べる。docs.py の selftest・md_selftest・mermaid_selftest のうち、読み取りと要求の部分も写した。
+// doc.md の読み取りと組む要求を、期待値（fixtures/docs/expected。OD_WRITE_FIXTURES=1 bun test で書き直す）と比べる。
 import { afterEach, describe, expect, test } from "bun:test";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,7 +6,7 @@ import { join, relative, resolve } from "node:path";
 import { OdError } from "@od/core/errors";
 import { net } from "dslides/google";
 import { Doc, runs } from "../src/doc.ts";
-import { bodyHash, build, STAMP } from "../src/google.ts";
+import { bodyHash, build, builtFonts, FONTS, STAMP } from "../src/google.ts";
 import { fromMd } from "../src/md.ts";
 import { mermaidConfig } from "../src/mermaid.ts";
 import { defaultTheme, loadTheme, readTheme, themeNamed } from "../src/theme.ts";
@@ -30,22 +30,25 @@ const plain = (o: unknown) => JSON.parse(JSON.stringify(o));
 const read = (path: string, extra: Parameters<typeof fromMd>[1] = {}) =>
   fromMd(path, { themeFiles: [join(SAMPLES, "themes", "letter.json")], logo: "https://example.com/logo.png", mermaid: fakeMermaid(join(path, "..")), ...extra });
 
-describe("Python の見本", () => {
+describe("見本", () => {
   for (const name of ["basic", "themed"]) {
-    test(`${name}.md の塊・警告と組む要求が docs.py と同じ`, async () => {
-      const py = JSON.parse(readFileSync(join(ROOT, "fixtures", "docs", "python", `${name}.json`), "utf8"));
+    test(`${name}.md の塊・警告と組む要求が期待値と同じ`, async () => {
+      const file = join(ROOT, "fixtures", "docs", "expected", `${name}.json`);
       const dir = tmp();
       cpSync(SAMPLES, dir, { recursive: true });
       const d = read(join(dir, `${name}.md`));
-      expect(plain(d.meta)).toEqual(py.meta);
-      expect(plain(d.blocks)).toEqual(py.blocks);
-      expect(d.warnings).toEqual(py.warnings);
       const images = new Set(d.blocks.filter((b) => b[0] === "image" && !/^https?:/.test(b[1])).map((b) => b[1])).size;
       const api = fakeApi({ images });
       const r = await build("doc1", d, { copyright: "© Example", force: true });
-      expect(plain(api.batches)).toEqual(py.batches);
+      const got = plain({ meta: d.meta, blocks: d.blocks, warnings: d.warnings, batches: api.batches });
+      if (process.env.OD_WRITE_FIXTURES) writeFileSync(file, JSON.stringify(got, null, 1) + "\n");
+      const want = JSON.parse(readFileSync(file, "utf8"));
+      expect(got.meta).toEqual(want.meta);
+      expect(got.blocks).toEqual(want.blocks);
+      expect(got.warnings).toEqual(want.warnings);
+      expect(got.batches).toEqual(want.batches);
       const table = (b: any[]) => b.some((x) => x.insertTable || x.pinTableHeaderRows);
-      expect(r.requests).toBe(py.batches.slice(1, -2).filter((b: any[]) => !table(b)).flat().length); // 数えるのは表と頭と足のほかの要求（Python と同じ）
+      expect(r.requests).toBe(want.batches.slice(1, -2).filter((b: any[]) => !table(b)).flat().length); // 数えるのは表と頭と足のほかの要求
       expect(api.calls.some((c) => c.method === "DELETE" && c.url.includes("carrier"))).toBe(images > 0); // 仮のファイルは消す
     });
   }
@@ -329,6 +332,43 @@ describe("テーマ", () => {
   });
 });
 
+
+describe("旧形式の記録の移行", () => {
+  test("旧指紋だけなら本文を消さず、force で移行した後は通常の照合に戻る", async () => {
+    const d = new Doc("t", { theme: defaultTheme() });
+    d.p("原稿");
+    const props: Record<string, string> = { docs_py_body: "旧形式の本文の指紋" };
+    const api = fakeApi({
+      get: (u) => u.includes("appProperties") ? { appProperties: props } : u.includes("/comments?") ? { comments: [] } : undefined,
+      before: (c) => { if (c.method === "PATCH" && c.body?.appProperties) Object.assign(props, c.body.appProperties); },
+    });
+    await expect(build("doc1", d, { copyright: "© X" })).rejects.toThrow("旧形式の記録");
+    expect(api.batches).toEqual([]);
+    expect(api.calls.every((c) => c.method === "GET")).toBe(true);
+    await build("doc1", d, { copyright: "© X", force: true });
+    expect(api.batches.some((rs) => rs.some((r) => r.deleteContentRange))).toBe(true);
+    expect(props[STAMP]).toBe(bodyHash({ content: [] }));
+    await build("doc1", d, { copyright: "© X" });
+    props[STAMP] = "画面で変えた";
+    api.batches.length = 0;
+    await expect(build("doc1", d, { copyright: "© X" })).rejects.toThrow("画面で直されている");
+    expect(api.batches).toEqual([]);
+  });
+
+  test("書体は新しい記録、旧記録、既定の順で読む", async () => {
+    const fallback: [string, string] = ["Noto Sans JP", "Cascadia Mono"];
+    const props: Record<string, string> = { docs_py_fonts: "BIZ UDPGothic\tIBM Plex Mono" };
+    fakeApi({ get: () => ({ appProperties: props }) });
+    expect(await builtFonts("doc1", fallback)).toEqual(["BIZ UDPGothic", "IBM Plex Mono"]);
+    props[FONTS] = "Noto Sans JP\tCascadia Mono";
+    expect(await builtFonts("doc1", fallback)).toEqual(fallback);
+    delete props[FONTS];
+    props.docs_py_fonts = "不正な書体の記録";
+    expect(await builtFonts("doc1", fallback)).toEqual(fallback);
+    delete props.docs_py_fonts;
+    expect(await builtFonts("doc1", fallback)).toEqual(fallback);
+  });
+});
 
 describe("組む途中の共同編集", () => {
   test("すべての書き込みは直前の応答のリビジョンを条件にする", async () => {

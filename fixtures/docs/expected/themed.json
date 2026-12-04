@@ -120,26 +120,6 @@
   ]
  ],
  "warnings": [],
- "canon": [
-  "PAGE 216x279 余白 13/13",
-  "STYLE TITLE BIZ UDPGothic 20pt 太字 4A86E8",
-  "STYLE SUBTITLE BIZ UDPGothic 11pt 5A6F77",
-  "STYLE HEADING_1 BIZ UDPGothic 12pt 太字 4A86E8",
-  "STYLE HEADING_2 BIZ UDPGothic 11pt 太字 4A86E8",
-  "STYLE HEADING_3 BIZ UDPGothic 10.5pt 太字 303F47",
-  "STYLE NORMAL_TEXT BIZ UDPGothic 10pt 303F47",
-  "TITLE Lakebase の導入の検討",
-  "SUBTITLE 2026 年 12 月 4 日",
-  "H1 1. Summary",
-  "P 本文の段落です。**太字**と***赤***。",
-  "CAPTION 表 1　比べる",
-  "TABLE 2x2 均等",
-  "ROW a | b",
-  "ROW 1 | 2",
-  "IMG 432pt",
-  "CAPTION 図 1　図",
-  "CODE code"
- ],
  "batches": [
   [
    {
@@ -185,28 +165,28 @@
      "documentStyle": {
       "pageSize": {
        "width": {
-        "magnitude": 612.0,
+        "magnitude": 612,
         "unit": "PT"
        },
        "height": {
-        "magnitude": 792.0,
+        "magnitude": 792,
         "unit": "PT"
        }
       },
       "marginTop": {
-       "magnitude": 36.0,
+       "magnitude": 36,
        "unit": "PT"
       },
       "marginBottom": {
-       "magnitude": 36.0,
+       "magnitude": 36,
        "unit": "PT"
       },
       "marginLeft": {
-       "magnitude": 36.0,
+       "magnitude": 36,
        "unit": "PT"
       },
       "marginRight": {
-       "magnitude": 36.0,
+       "magnitude": 36,
        "unit": "PT"
       },
       "documentFormat": {
@@ -603,8 +583,8 @@
        "color": {
         "rgbColor": {
          "red": 0.6666666666666666,
-         "green": 0.0,
-         "blue": 0.0
+         "green": 0,
+         "blue": 0
         }
        }
       }
@@ -1007,7 +987,7 @@
      "uri": "https://example.com/c.png",
      "objectSize": {
       "width": {
-       "magnitude": 432.0,
+       "magnitude": 432,
        "unit": "PT"
       }
      }

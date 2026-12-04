@@ -1,4 +1,4 @@
-// doc.md（中身の正本）を読んで Doc にする（docs.py の meta_of・join・cells・from_md）。
+// doc.md（中身の正本）を読んで Doc にする。
 // 頭（--- で挟む）: name、theme、template、omit、cover と cover_left、title と subtitle、source・skeleton_ok（テンプレートだけ）。
 // 本文: # ## ### は見出し、段落は空行で区切る（行は組むときにつなぐ）、「出典: 」で始まる段落は出典の行、> は引用、- と 1. は箇条書き（2 字以上下げると 2 段目）、
 // 表の直前の「表: 題 {widths: 30 80 40}」、| の表、![題](画像){width=150}、``` はコード、```mermaid は図（直前の「図: 題 {width: 120}」）、\newpage、<br>、<!-- -->
@@ -106,11 +106,11 @@ export function cells(row: string): string[] {
 }
 
 export interface MdOpts extends Omit<DocOpts, "theme" | "base"> {
-  /** テーマのファイル（名前はファイルの名前。Python のワークスペースの themes/docs/<名前>.json） */
+  /** テーマのファイル（名前はファイルの名前） */
   themeFiles?: string[];
-  /** doc.md に theme: がないときのテーマ（Python の desk.toml の [docs] default_theme） */
+  /** doc.md に theme: がないときのテーマ */
   defaultTheme?: string;
-  /** 表紙のロゴ（URL か assets の中のパス。Python の desk.toml の [brand] logo） */
+  /** 表紙のロゴ（URL か assets の中のパス） */
   logo?: string;
   /** false はテンプレートを照合のために読むとき（テーマを入れず、mermaid の図を描かない） */
   applyTheme?: boolean;

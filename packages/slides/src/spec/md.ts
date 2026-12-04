@@ -1,16 +1,16 @@
-// 記法つきの文字（spec_md）、いちばん広い行の幅（widest_em）、箇条書き（spec_bullets）、色の名前（spec_color）。build_slides.py から写した。
+// 記法つきの文字（spec_md）、いちばん広い行の幅（widest_em）、箇条書き（spec_bullets）、色の名前（spec_color）。
 import { OdError } from "@od/core/errors";
 import { strip } from "@od/core/py";
 import { emWidth, type Part, type Parts, type Style } from "@od/core/text";
 import { COLOR_VALUE, RED_TEXT } from "../consts.ts";
 import { asciiDigits, PY_SPACE } from "./py.ts";
 
-/** 色の名前なら値（build_slides.py の同じ名前の値）、ほかはそのまま。 */
+/** 色の名前なら値、ほかはそのまま。 */
 export function specColor<T>(c: T): T | string {
   return typeof c === "string" && Object.hasOwn(COLOR_VALUE, c) ? COLOR_VALUE[c]! : c;
 }
 
-// Python の re と同じ: . は \n 以外、\d は Unicode の 10 進の数字、\s は Python の空白
+// 正規表現の決まり: . は \n 以外、\d は Unicode の 10 進の数字、\s は PY_SPACE の空白
 export const MD = new RegExp(
   "\\\\([\\\\*`\\[\\]<{}])|\\*\\*\\*([^\\n]+?)\\*\\*\\*|\\*\\*([^\\n]+?)\\*\\*|\\{(\\p{Nd}+(?:\\.\\p{Nd}+)?):([^\\n]+?)\\}|`([^`]+)`"
     + `|\\[([^\\]]+)\\]\\(((?:[^()${PY_SPACE}]|\\([^()${PY_SPACE}]*\\))+)\\)|<br>`,

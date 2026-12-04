@@ -1,4 +1,4 @@
-// 文節の切れ目（BudouX）。ai-desktools の lint.segment（Python の budoux==0.9.3）と同じ版の JS を使う。
+// 文節の切れ目（BudouX 0.9.3 の JS。版を変えると改行の位置が変わる）。
 import { loadDefaultJapaneseParser } from "budoux";
 
 let parser: ReturnType<typeof loadDefaultJapaneseParser> | null = null;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// d2docs の CLI。doc.md（markdown）を Google Docs に組み、組んだ文書を確かめる（ai-desktools の docs.py の build・new・check・export・themes・init）。
+// d2docs の CLI。doc.md（markdown）を Google Docs に組み、組んだ文書を確かめる。
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
@@ -89,7 +89,7 @@ function init(path: string): void {
   say("doc.md を作った。name: を直し、本文の [ ] の札と > <担当: …> の注記を中身に置き換える");
 }
 
-/** 指摘を、Python の docs.py check と同じ形で出す（決まりごとに 6 件まで）。戻り: 要修正の数。 */
+/** 指摘を、決まりごとに 6 件まで出す。戻り: 要修正の数。 */
 function show(ds: Diagnostic[]): number {
   let hard = 0;
   for (const [sev, title] of [["error", "要修正"], ["warn", "要確認"]] as const) {
@@ -98,8 +98,8 @@ function show(ds: Diagnostic[]): number {
     say(`\n== ${title}: ${xs.length} ==`);
     for (const rule of Object.keys(RULES)) {
       const hits = xs.filter((d) => d.rule === rule);
-      for (const d of hits.slice(0, 6)) say(`[${d.python}] ${d.message}`);
-      if (hits.length > 6) say(`[${RULES[rule]!.python}] ほか ${hits.length - 6} 件`);
+      for (const d of hits.slice(0, 6)) say(`[${d.label}] ${d.message}`);
+      if (hits.length > 6) say(`[${RULES[rule]!.label}] ほか ${hits.length - 6} 件`);
     }
   }
   return hard;

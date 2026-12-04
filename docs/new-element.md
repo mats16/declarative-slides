@@ -29,4 +29,4 @@ JSON に新しい部品や設定を足すときの流れ。Google Slides を正�
 7. Google との比較: テスト用の Drive のフォルダに組み、`dslides compare … --presentation <デッキ>` で比べ、定数を直す（[compare.md](compare.md)、[live-check.md](live-check.md)）。
 8. 参照の保存: `googleReference(pid, { size, out: "fixtures/compare/parity/<size>" })` で、同じデッキの `small`・`medium` 両方の全ページの画像と、`medium/presentation.json` を更新する（[compare.md](compare.md)）。画像だけを足すと、古い構造参照とページ数が合わず比較が止まる。`small/presentation.json` は medium と同じなので保存しない。その後 `OD_UPDATE_COMPARE=1 bun test packages/slides/test/compare.test.ts` で `expected.json` を書き直す。書体を取得できず描画テストがスキップされていないことも確認する。残った差は、直す場所（`svg`・`google`・`engine`）ごとに `notes` に書く。以後の回帰テストは Google を呼ばない。
 
-新しいキーを書かないページの出力は変えない（`fixtures/python/` との比較を保つ）。既定値やレイアウトを変えて fixture が変わるなら、理由を PR に書く。
+新しいキーを足すだけなら、そのキーを書かないページの出力は変えない。既定値やレイアウトを変えて `fixtures/` の期待値が変わるなら、`OD_WRITE_FIXTURES=1 bun test` で書き直し、理由を PR に書く。

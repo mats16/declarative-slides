@@ -1,33 +1,23 @@
-// Google Docs に組む（docs.py の put_table・batch_doc・fingerprint・footer・build・new・body_hash・built_fonts）。
+// Google Docs に組む。
 // 認証・取り直し・Drive は dslides の google のものを使う。
 import { createHash } from "node:crypto";
 import { COPYRIGHT_PT, needBrand } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
-import { carry, del, DOCS, DRIVE, folderId, GDOCS, guard, pyFloat, request, stamp } from "dslides/google";
+import { canonJson } from "@od/core/json";
+import { carry, del, DOCS, DRIVE, folderId, GDOCS, guard, request, stamp } from "dslides/google";
 import type { Block, Doc } from "./doc.ts";
 import type { Theme } from "./theme.ts";
 import { cellReqs, color, font, pt, styleReqs, T_FIELDS, P_FIELDS, tableReqs, Writer, footerText, type Req } from "./write.ts";
 
-export const STAMP = "docs_py_body"; // 組んだ直後の本文の指紋（guard が比べる）。revisionId は 24 時間しか有効でなく、直していないのに変わるので使わない
-export const FONTS = "docs_py_fonts"; // 組んだときの本文と等幅の書体（タブで区切る）。check はこれと比べる
+export const STAMP = "dslides_doc_body"; // 組んだ直後の本文の指紋（guard が比べる）。revisionId は 24 時間しか有効でなく、直していないのに変わるので使わない
+export const FONTS = "dslides_doc_fonts"; // 組んだときの本文と等幅の書体（タブで区切る）。check はこれと比べる
 const URLISH = /^https?:\/\//;
 
 /** documents.batchUpdate。まとめて送った要求は、どれか 1 つが失敗すると全部が入らない。 */
 export const batchDoc = async (did: string, reqs: Req[], requiredRevisionId?: string): Promise<any> => (reqs.length ? request("POST", `${DOCS}/${did}:batchUpdate`, { requests: reqs, ...(requiredRevisionId ? { writeControl: { requiredRevisionId } } : {}) }) : {});
 
-/** Python の json.dumps(o, sort_keys=True, ensure_ascii=False)。本文の指紋を Python と同じにする（Python で組んだ文書を TS で組み直しても止まらない）。 */
-function pyDumps(o: unknown): string {
-  if (o === null || o === undefined) return "null";
-  if (typeof o === "boolean") return o ? "true" : "false";
-  if (typeof o === "number") return Number.isInteger(o) ? String(o) : pyFloat(o); // documents.get の数は、整数なら小数点を付けずに返る
-  if (typeof o === "string") return JSON.stringify(o); // ensure_ascii=False と同じ逃がし方（" \\ と制御文字だけ）
-  if (Array.isArray(o)) return "[" + o.map(pyDumps).join(", ") + "]";
-  const r = o as Record<string, unknown>;
-  return "{" + Object.keys(r).sort().map((k) => JSON.stringify(k) + ": " + pyDumps(r[k])).join(", ") + "}";
-}
-
-/** 本文の指紋（読んだ文書の body から）。 */
-export const bodyHash = (body: unknown): string => createHash("sha1").update(pyDumps(body), "utf8").digest("hex");
+/** 本文の指紋（読んだ文書の body の、キーを並べた JSON から）。 */
+export const bodyHash = (body: unknown): string => createHash("sha1").update(canonJson(body), "utf8").digest("hex");
 export const fingerprint = async (did: string): Promise<string> => bodyHash((await request("GET", `${DOCS}/${did}?fields=body`)).body);
 
 /** 表を cur に入れる。セルの位置は入れたあとの JSON で取る。戻り: 表のあとの段落の先頭。 */
@@ -51,7 +41,7 @@ async function footer(did: string, send: Send, name: string, copyright: string, 
 }
 
 export interface BuildOpts {
-  /** フッターの著作権表示（Python の desk.toml の [brand] copyright） */
+  /** フッターの著作権表示 */
   copyright: string;
   /** 前に組んだあとの画面での修正と未解決のコメントを確かめない */
   force?: boolean;
@@ -122,7 +112,8 @@ export async function newDoc(folder: string, name: string): Promise<string> {
 
 /** build が文書に残した (本文, 等幅) の書体。残していない文書は、テーマで書体を変えられる前の版で組んだものなので、既定の書体。 */
 export async function builtFonts(did: string, fallback: [string, string]): Promise<[string, string]> {
-  const v: string = (await request("GET", `${DRIVE}/files/${did}?supportsAllDrives=true&fields=appProperties`)).appProperties?.[FONTS] ?? "";
+  const props = (await request("GET", `${DRIVE}/files/${did}?supportsAllDrives=true&fields=appProperties`)).appProperties;
+  const v: string = props?.[FONTS] ?? props?.docs_py_fonts ?? "";
   return v.split("\t").length === 2 ? (v.split("\t") as [string, string]) : fallback;
 }
 

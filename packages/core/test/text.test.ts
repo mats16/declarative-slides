@@ -2,14 +2,14 @@ import { expect, test } from "bun:test";
 import { emWidth, estLines, lineBreaks, phraseParts, state, useFont, useMono, wrapLines } from "../src/text.ts";
 import { FONT, MONO_DEFAULT, themeFont, themeMono } from "../src/brand.ts";
 import { chars, fsum, pyRound } from "../src/py.ts";
-import fx from "../../../fixtures/python/text.json";
+import fx from "../../../fixtures/text.json";
 
-test("pyRound は Python の round と同じ", () => {
+test("pyRound は偶数へ丸める（2 進の値で）", () => {
   expect([pyRound(0.5), pyRound(1.5), pyRound(2.5), pyRound(-0.5), pyRound(2.675, 2), pyRound(1.0005, 3), pyRound(0.125, 2), pyRound(1234.5678, -2)]).toEqual([0, 2, 2, -0, 2.67, 1, 0.12, 1200]);
   expect(fsum([0.1, 0.2, 0.3])).toBe(0.6);
 });
 
-test("字幅と改行は Python と同じ", () => {
+test("字幅と改行は期待値（fixtures/text.json）と同じ", () => {
   state.phrases = new Map(Object.entries(fx.phrases).map(([k, v]) => [k, v === null ? null : new Set(v as number[])]));
   let bad = 0;
   for (const c of fx.cases as any[]) {

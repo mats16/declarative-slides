@@ -1,7 +1,7 @@
 import { compile } from "./compile.ts";
-// AI Desk Tools のテンプレートを作る・合わせ直す（template.py を写した）。テーマはテーマのファイル（kind theme）。色は役割の名前で書く。
+// dslides のテンプレートを作る・合わせ直す（dslides template）。テーマはテーマのファイル（kind theme）。色は役割の名前で書く。
 // 作ったテンプレートのマスターには、テーマの値をすべて書く（THEME_MARK）。Drive の説明に description を、プロパティにテーマの名前を書く。
-// desk.toml は読まない: テンプレートの ID・[drive] desk・ワークスペースのテーマのフォルダは呼ぶ側が渡し、URL を desk.toml に書くのも呼ぶ側（record）。
+// 設定のファイルは読まない: テンプレートの ID・作る先のフォルダ・テーマのファイルは呼ぶ側が渡し、作ったテンプレートの URL を残すのも呼ぶ側（record）。
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,7 +29,7 @@ import {
   isBlank, loadTheme, needBrand, numberStyle, numberTransform, placeholders, pyIn, state, themeFile, themeFixed, themeNames, themeReqs, themeSlots, useLayouts, useTheme, type Dict, type Theme,
 } from "./theme.ts";
 
-/** 元の URL を渡さないときの元（build-slides の assets/blank.pptx を写したもの）。 */
+/** 元の URL を渡さないときの元（白紙の pptx）。 */
 export { BLANK_PPTX } from "./assets.ts";
 import { BLANK_PPTX } from "./assets.ts";
 export type Pair = [string, string, number, string];
@@ -92,7 +92,7 @@ const get = (T: Palette, c: string): string => (has(T, c) ? T[c]! : c);
 /** 役割・固定の色 c の 6 桁。 */
 export const tone = (T: Palette, c: string): string => get(T, alias(T, c));
 
-// ---- colorsys（Python 3.11 と同じ式） ----
+// ---- colorsys（HLS と RGB の変換） ----
 const pyMod = (a: number, b: number): number => {
   let m = a % b;
   if (m !== 0 && (b < 0) !== (m < 0)) m += b;
@@ -161,11 +161,10 @@ export function fix(T0: Palette, pairs: Pair[] = [...PAIRS, DIVIDER.dark!]): [Pa
   return [T, out];
 }
 
-const f2 = (x: number) => pyRound(x, 2).toFixed(2); // Python の :.2f（2 進の値を偶数への丸め。toFixed だけだと 5.625 が 5.63 になる）
-const pyG = (x: number) => String(x); // shortcut: Python の :g（有効数字 6 桁）。1e6 以上や 6 桁を超える値は書き方が違う。ここでは比の基準と pt の大きさだけ
+const f2 = (x: number) => pyRound(x, 2).toFixed(2); // 2 進の値を偶数へ丸める（toFixed だけだと 5.625 が 5.63 になる）
 const uniq = <T>(xs: T[]): T[] => [...new Set(xs)];
 
-/** テーマ theme（表 t）の役割の組のコントラストと、届かない色の直す案。ok はすべて届くか、out は Python が標準出力に書く文。 */
+/** テーマ theme（表 t）の役割の組のコントラストと、届かない色の直す案。ok はすべて届くか、out は人に見せる文。 */
 export function check(theme: string, t: Theme): { ok: boolean; out: string } {
   const T = palette(t), ps = themePairs(t);
   const [F, out] = fix(T, ps);
@@ -176,7 +175,7 @@ export function check(theme: string, t: Theme): { ok: boolean; out: string } {
   const lines = [`テーマ ${theme} の役割の組（文字 / 地、比 / 基準）`];
   for (const [fg, gr, need, use] of ps) {
     const r = contrast(tone(T, fg), tone(T, gr));
-    lines.push(`  ${r >= need ? "OK" : "NG"}  ${use}: ${nm(fg)} ${tone(T, fg)} / ${nm(gr)} ${tone(T, gr)}  ${f2(r)}:1 / ${pyG(need)}:1`);
+    lines.push(`  ${r >= need ? "OK" : "NG"}  ${use}: ${nm(fg)} ${tone(T, fg)} / ${nm(gr)} ${tone(T, gr)}  ${f2(r)}:1 / ${need}:1`);
   }
   if (out.length) {
     lines.push(`\n直す案（色相と彩度を保ち、明るさだけを変えた。ユーザーに見せてから themes/slides/${theme}.json の colors に写す）:`);
@@ -187,13 +186,13 @@ export function check(theme: string, t: Theme): { ok: boolean; out: string } {
   }
   for (const [fg, gr, need, use] of ps) { // 明るさだけでは届かない組。当てる色を替える
     const r = contrast(tone(F, fg), tone(F, gr));
-    if (r < need) lines.push(`  直す案でも届かない: ${use}（${f2(r)}:1 / ${pyG(need)}:1）。役割に当てる色を替える`);
+    if (r < need) lines.push(`  直す案でも届かない: ${use}（${f2(r)}:1 / ${need}:1）。役割に当てる色を替える`);
   }
   return { ok: ps.every(([fg, gr, need]) => contrast(tone(T, fg), tone(T, gr)) >= need), out: lines.join("\n") + "\n" };
 }
 
-// ---- presentations.get の JSON を読む（lint.py の hexof・solid・cells） ----
-const truthy = (o: unknown) => !!o && (typeof o !== "object" || Object.keys(o).length > 0); // Python の真偽（空の dict は偽）
+// ---- presentations.get の JSON を読む ----
+const truthy = (o: unknown) => !!o && (typeof o !== "object" || Object.keys(o).length > 0); // 空の dict は偽
 
 /** OpaqueColor（テーマの色か RGB）を 6 桁にする。テーマの色はマスターの配色で引く。 */
 export function hexof(c: Dict | null | undefined, scheme: Record<string, string>): string | null {
@@ -236,12 +235,12 @@ const usedMasters = (p: Dict) => {
 };
 const JA_RE = new RegExp(`[${JA}]`, "u");
 
-/** 元にするテンプレートを読み、テーマを決める材料を Markdown で返す（変えない。Python は標準出力に書く）。 */
+/** 元にするテンプレートを読み、テーマを決める材料を Markdown で返す（変えない）。 */
 export async function audit(url: string): Promise<string> {
   const p = await request("GET", `${SLIDES}/${fileId(url)}`);
   const [w, h] = (["width", "height"] as const).map((k) => p.pageSize[k].magnitude / EMU) as [number, number];
   const out = [`# ${p.title ?? ""}`, "", `- ページの大きさ: ${f2(w)} × ${f2(h)} in` + (pageOk(p.pageSize) ? ""
-    : `。build_slides.py は ${f2(PAGE[0])} × ${PAGE[1]} in でしか組めない。複製を画面の「ファイル → ページ設定 → カスタム」で ${f2(PAGE[0])} × ${PAGE[1]} インチにし、その URL で audit し直す`)];
+    : `。dslides は ${f2(PAGE[0])} × ${PAGE[1]} in でしか組めない。複製を画面の「ファイル → ページ設定 → カスタム」で ${f2(PAGE[0])} × ${PAGE[1]} インチにし、その URL で audit し直す`)];
   const used = usedMasters(p);
   out.push(`- ページ: ${(p.slides ?? []).length} 枚。マスター ${p.masters.length} 個、レイアウト ${p.layouts.length} 個`);
   for (const m of p.masters) {
@@ -252,10 +251,10 @@ export async function audit(url: string): Promise<string> {
       const c = sch[k];
       if (c) out.push(`| ${k} | \`${c}\` | ` + ["FFFFFF", sch.LIGHT1 ?? "FFFFFF", sch.DARK1 ?? "000000"].map((g) => f2(contrast(c, g))).join(" | ") + " |");
     }
-    out.push("", "| レイアウト | プレースホルダー |", "|---|---|"); // build_slides.py が使えるのは、ページ番号の枠だけのもの（isBlank）
+    out.push("", "| レイアウト | プレースホルダー |", "|---|---|"); // dslides が使えるのは、ページ番号の枠だけのもの（isBlank）
     for (const l of p.layouts.filter((l: Dict) => l.layoutProperties.masterObjectId === m.objectId)) {
       const ph = placeholders(l);
-      out.push(`| ${l.layoutProperties.displayName} | ${ph.join(", ") || "なし"}` + (isBlank(l) ? "（build_slides.py が使える Blank）" : "") + " |");
+      out.push(`| ${l.layoutProperties.displayName} | ${ph.join(", ") || "なし"}` + (isBlank(l) ? "（dslides が使える Blank）" : "") + " |");
     }
   }
   const fonts = counter(), sizes = new Map<string, Set<number>>();
@@ -278,13 +277,13 @@ export async function audit(url: string): Promise<string> {
   out.push("", "## 書体", "", "| 書体 | 使っている文字の連なり | 和文 |", "|---|---|---|");
   out.push(...fonts.mostCommon().map(([f, n]) => `| ${f} | ${n} | ${f !== "（継承）" ? kind(f as string) : ""} |`));
   out.push("", "## プレースホルダーの文字の大きさ（マスターとレイアウト）", "",
-    ...[...sizes.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([k, vs]) => `- ${k}: ${[...vs].sort((a, b) => a - b).map((v) => `${pyG(v)}pt`).join(", ")}`));
-  out.push("", "## 和文の有無", "", `- ページの文字の連なり: 和文を含む ${ja}、含まない ${latin}` + (latin && !ja ? "。英語だけのテンプレート（build-slides の template_create.md の B）" : ""));
+    ...[...sizes.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([k, vs]) => `- ${k}: ${[...vs].sort((a, b) => a - b).map((v) => `${v}pt`).join(", ")}`));
+  out.push("", "## 和文の有無", "", `- ページの文字の連なり: 和文を含む ${ja}、含まない ${latin}` + (latin && !ja ? "。英語だけのテンプレート（テーマの font・mono を欧文の書体にする）" : ""));
   return out.join("\n");
 }
 
 export type SpecimenOpts = {
-  /** 表紙の日付（Python の time.strftime('%Y-%m-%d')）。既定は今日 */
+  /** 表紙の日付（YYYY-MM-DD）。既定は今日 */
   today?: string;
   /** Deck の ID の先頭（テストが r0 に固める） */
   run?: string;
@@ -299,7 +298,7 @@ const localDate = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
 
-/** テンプレートの見本のページ。テーマの色と部品を一通り、決まり（deck-design → slides）どおりの使い方で置く。
+/** テンプレートの見本のページ。テーマの色と部品を一通り、決まりどおりの使い方で置く。
  * origin は、色の早見表の出典の行に足す元のテンプレートの部品（template が作る）。表紙・扉のパターンは state.variants（useLayouts）から。 */
 export function specimen(name: string, t: Theme, origin: Part[] = [], o: SpecimenOpts = {}): Promise<Deck> {
   return compile(() => specimenIn(name, t, origin, o));
@@ -320,7 +319,7 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
   const B = { bold: true };
 
   const make = (d: Deck) => {
-    let s = d.cover({ title: `テーマ「${name}」の見本`, kicker: `社内｜${today}`, sub: "AI Desk Tools のテンプレート" });
+    let s = d.cover({ title: `テーマ「${name}」の見本`, kicker: `社内｜${today}`, sub: "dslides のテンプレート" });
     d.note(s, "表紙です。小見出しは相手と日付、タイトルは白、副題と小見出しは濃紺の上の赤、社名は濃紺の上の補足の色（SUB_ON_NAVY）です。表紙にはページ番号を置きません。");
 
     s = d.divider({ num: "01", title: "色と部品", sub: "テーマの色の役割と、本文ページの部品" });
@@ -337,7 +336,7 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
     });
     d.text(s, { x: X + 3 * (cw + gap) + PAD, y: Y_BODY + 2 * (ch + 0.15) + PAD, w: cw - 2 * PAD, h: ch - 2 * PAD,
       parts: [["テーマに入れない色（次のページ）\n", B], "ページに名前で書く\n値はテーマのファイルで変えられる"], spacing: 115 });
-    d.source(s, ["出典: deck-design → slides §1（色の決まり）。", ...origin]);
+    d.source(s, [`出典: テーマ「${name}」のファイル。`, ...origin]);
     d.note(s, `テーマ「${name}」の 11 の枠です。キッカーは、このページのように役割を示すときだけ置きます。`
       + "BG は地と同じ色なので、見本だけ罫線を付けています。値はテーマのファイルの colors に書く形（# を付けない 6 桁）です。");
 
@@ -348,9 +347,9 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
       d.box(s, { x, y, w: cw, h: ch, fill: c, line });
       d.text(s, { x: x + PAD, y: y + PAD, w: cw - 2 * PAD, h: ch - 2 * PAD, parts: [[`${nm}\n`, B], `${tone(T, c)}\n`, use], color: on(c, fg), spacing: 115 });
     });
-    d.source(s, ["出典: deck-design → slides §1（色の決まり）、build-slides の template_dark.md（暗い本文のテーマ）。", ...origin]);
+    d.source(s, [`出典: テーマ「${name}」のファイル。`, ...origin]);
     d.note(s, `テーマ「${name}」の、テーマに入れない ${FIXED.length} の色です。HEAD・CARD・SUB_ON_NAVY・ON_RED は、書かなければ NAVY・白・RULE・白と同じ色です。`
-      + "DECOR は build_slides.py の章の扉が使い、ページには書きません。");
+      + "DECOR は章の扉が使い、ページには書きません。");
 
     s = d.page({ title: "部品は役割の色で塗り、大きさと間隔は既定に従う", lead: "カード、パネル、数字、札、正円の番号、表、矢印、結論バンド、出典の行の見本。" });
     const hw = (W - 0.3) / 2; // d.card の h は、中身を下げる CARD_DOWN の分を足す
@@ -414,8 +413,8 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
     }
   };
 
-  const title = `AI Desk Tools｜テーマ「${name}」の見本`;
-  await phrasePrefetch(() => makeAll(new Deck(title, { run: o.run, radius: state.radius })), o.segment ?? budoux); // Python の make_deck が先に回す
+  const title = `dslides｜テーマ「${name}」の見本`;
+  await phrasePrefetch(() => makeAll(new Deck(title, { run: o.run, radius: state.radius })), o.segment ?? budoux); // 文節の切れ目を先にまとめて取る
   return makeDeck(makeAll, title, { run: o.run, radius: state.radius });
 }
 
@@ -430,13 +429,13 @@ export function pick(p: Dict, names0: Record<string, unknown> | null = null): [D
   const names: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(names0 ?? {})) names[k] = typeof v === "string" ? [v] : v;
   let bad: string[] = Object.keys(names).filter((k) => !Array.isArray(names[k]) || !(names[k] as unknown[]).every((n) => typeof n === "string"));
-  if (bad.length) throw new OdError(`テーマの ${bad.join("・")} は、レイアウトの名前の文字列か、その並びで書く（例: cover = ["Title Slide 1", "Title Slide 2"]）`);
+  if (bad.length) throw new OdError(`テーマの ${bad.join("・")} は、レイアウトの名前の文字列か、その並びで書く（例: "cover": ["Title Slide 1", "Title Slide 2"]）`);
   const nm = names as Record<string, string[]>;
   const both = [...new Set(nm.cover ?? [])].filter((n) => (nm.section ?? []).includes(n)).sort(); // 目印はレイアウトに 1 つなので、両方に書くと後のものだけが残る
   if (both.length) throw new OdError(`レイアウト「${both.join("」「")}」が、テーマの cover と section の両方にある。どちらか一方に書く`);
   bad = Object.values(nm).flatMap((v) => v.filter((n) => !ls.some((l) => ln(l) === n)));
   if (bad.length) throw new OdError(`マスター「${master.masterProperties.displayName}」に、テーマの cover・section のレイアウト「${bad.join("」「")}」がない`
-    + "（名前は template.py audit の表のとおりに書く。合わせ直しなら --from-base で作り直す）");
+    + "（名前は dslides template audit の表のとおりに書く。合わせ直しなら --from-base で作り直す）");
   const extras: Record<string, Dict[]> = {};
   for (const [k, v] of Object.entries(nm)) extras[k] = uniq(v).flatMap((n) => ls.filter((l) => ln(l) === n));
   const kept = Object.values(extras).flat();
@@ -550,7 +549,7 @@ export function styles(name: string, t: Theme, master: Dict, blank: Dict, extras
   return reqs;
 }
 
-/** root（フォルダの URL か ID）の下の name のフォルダの ID。なければ null（create なら作る）。2 つあれば古いほう（gapi.subfolder）。 */
+/** root（フォルダの URL か ID）の下の name のフォルダの ID。なければ null（create なら作る）。2 つあれば古いほう（subfolder）。 */
 export async function subfolder(root: string, name: string, create = false): Promise<string | null> {
   const q = pyQuote(`name = '${name}' and '${folderId(root)}' in parents and mimeType = '${FOLDER}' and trashed = false`);
   const found = (await request("GET", `${DRIVE}/files?q=${q}&orderBy=createdTime&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true`)).files;
@@ -559,9 +558,9 @@ export async function subfolder(root: string, name: string, create = false): Pro
   return (await request("POST", `${DRIVE}/files?supportsAllDrives=true&fields=id`, { name, mimeType: FOLDER, parents: [folderId(root)] })).id;
 }
 
-/** [drive] desk（root。呼ぶ側が desk.toml から渡す）の下の Themes フォルダの ID。なければ作る。 */
+/** root（Drive のフォルダ）の下の Themes フォルダの ID。なければ作る。 */
 export async function themesFolder(root: string | null | undefined): Promise<string> {
-  if (!root) throw new OdError(`desk.toml の [drive] desk（個人の資料の根元）がない。テンプレートはその下の ${THEMES_DIR} に作る`);
+  if (!root) throw new OdError(`テンプレートを作る Drive のフォルダがない（--folder で渡す。その下の ${THEMES_DIR} に作る）`);
   return (await subfolder(root, THEMES_DIR, true))!;
 }
 
@@ -578,15 +577,15 @@ export type TemplateOpts = SpecimenOpts & {
   /** 作る（元は base の URL、空なら BLANK_PPTX）。false なら pid のテンプレートを合わせ直す */
   fromBase?: boolean;
   base?: string;
-  /** 合わせ直すテンプレートの ID（desk.toml の [slides.templates] の name） */
+  /** 合わせ直すテンプレートの ID */
   pid?: string | null;
-  /** [drive] desk（作るときに、その下の Themes に置く） */
+  /** 作るときに、その下の Themes に置く Drive のフォルダ */
   desk?: string | null;
   /** ワークスペースのテーマのファイル（組み込みに勝つ） */
   themeFiles?: string[];
-  /** 測った値が変わったときに、テーマのファイルを書くフォルダ（ワークスペースの themes/slides）。なければ書かない（戻りの theme を呼ぶ側が書く） */
+  /** 測った値が変わったときに、テーマのファイルを書くフォルダ。なければ書かない（戻りの theme を呼ぶ側が書く） */
   wsThemes?: string | null;
-  /** 作るとき、URL を desk.toml の [slides.templates] に書く（Python の record_template）。先頭で null（書けるかだけ確かめる）、組んだあとで ID を渡して呼ぶ。
+  /** 作るとき、作ったテンプレートを呼ぶ側の設定に残す。先頭で null（書けるかだけ確かめる）、組んだあとで ID を渡して呼ぶ。
    * 投げると複製をゴミ箱に移す。
    * 外側のコンパイルが完了する前に、このコールバックから loadDeck()・template()・specimen() を呼ぶと OdError で拒否する。
    * 必要なデッキは先に組むか、外側の Promise が完了してから組む。 */
@@ -603,22 +602,22 @@ export async function template(name: string, o: TemplateOpts = {}): Promise<Temp
     const t = theme(name, o.themeFiles); // 知らないテーマ・書けない値なら止まる
     useTheme(t);
     needBrand(); // 見本のページに著作権表示を書く
-    if (fromBase) await o.record?.(null); // desk.toml に URL を書けるか（書けないのに複製を残さない）
+    if (fromBase) await o.record?.(null); // 残せるか（残せないのに複製を残さない）
     const src = fileId(base);
     let origin: Part[] = [], pid: string;
     if (fromBase) {
       const title = `テンプレート（${name}）`;
-      origin = src ? ["ページの大きさとマスターは", ["元のテンプレート", { link: base }]] : ["ページの大きさとマスターは白紙の pptx（build-slides/assets/blank.pptx）"];
+      origin = src ? ["ページの大きさとマスターは", ["元のテンプレート", { link: base }]] : ["ページの大きさとマスターは白紙の pptx（dslides の assets/blank.pptx）"];
       if (!src) { // Google Slides に変換して上げる（変換しないと Office のファイルのままで、Slides API が使えない）
         const data = new Uint8Array(readFileSync(BLANK_PPTX));
         pid = (await upload(data, PPTX, { name: title, parent: await themesFolder(o.desk), convert: GSLIDES })).id;
       } else if (!pageOk((await request("GET", `${SLIDES}/${src}?fields=pageSize`)).pageSize)) {
-        throw new OdError(`元のテンプレートのページが ${f2(PAGE[0])} × ${PAGE[1]} in でない。template.py audit ${base} の指示どおりに直す`);
+        throw new OdError(`元のテンプレートのページが ${f2(PAGE[0])} × ${PAGE[1]} in でない。dslides template audit ${base} の指示どおりに直す`);
       } else {
         pid = (await request("POST", `${DRIVE}/files/${src}/copy?supportsAllDrives=true&fields=id`, { name: title, parents: [await themesFolder(o.desk)] })).id;
       }
     } else if (!o.pid) {
-      throw new OdError(`desk.toml の [slides.templates] に ${name} がない。template.py ${name} --from-base で作る`);
+      throw new OdError(`合わせ直すテンプレートがない（--presentation <テンプレート> で渡す。なければ dslides template ${name} --from-base --folder <フォルダ> で作る）`);
     } else pid = o.pid;
     try {
       const p = await request("GET", `${SLIDES}/${pid}`);
@@ -634,13 +633,12 @@ export async function template(name: string, o: TemplateOpts = {}): Promise<Temp
       const changed = !isDeepStrictEqual(m, t);
       if (changed && o.wsThemes) { // 測った文字の幅と地の明るさ。組み込みのファイルは書き換えず、いつもワークスペースのファイルに書く
         mkdirSync(o.wsThemes, { recursive: true });
-        // shortcut: Python の json.dumps は整数の float（w の 9.0）を 9.0 と書く。JS は 9。読む値は同じ
         writeFileSync(join(o.wsThemes, `${name}.json`), JSON.stringify(themeFile(m), null, 1) + "\n");
       }
       if (fromBase) await o.record?.(pid); // 書けずに止まったときも、下で複製を片付ける
       return { id: pid, theme: m, changed };
     } catch (e) {
-      if (fromBase) { // 作りかけの複製を残さない（desk.toml にも書いていない）
+      if (fromBase) { // 作りかけの複製を残さない（record にも残していない）
         await trash(pid);
         net.err(`作れなかったので、複製 ${pid} をゴミ箱に移した`);
       }

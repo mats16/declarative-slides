@@ -428,7 +428,7 @@ Google のデッキに目印は書かない。手元のデッキの版面を、�
 | `google/notes.ts`（第 2 段） | `DECK_FIELDS` のマスターとレイアウトの `pageElements` に `transform,size` を足す（ページ番号の枠の実際の位置を読むため。`PLAN_FIELDS` と CLI の `remote()` も、これで読むようになる） |
 | `google/build.ts`（第 2 段） | `resolveBuild()` で、`footer.pageNumber` があれば、デッキのページ番号の枠の実際の位置と比べ、違う枠を置き直す要求を作る。テーマの差（`themed`）と別に送り、`plan` に出す（「全体のフッター」） |
 | `test/spec.test.ts` | `specSchema()` の比較先を、Python 版の `fixtures/python/schema.json` から `fixtures/slides/schema.json` に移す。移す PR では、中身を Python 版と同じにしておく |
-| AGENTS.md・[PORTING.md](../PORTING.md) | 「resolved form・errors・schema を Python 版と同じに保つ」を、「新しいキーを書かない JSON では今と同じに保つ」に書き換える |
+| AGENTS.md・PORTING.md（2026-12-04 に消した） | 「resolved form・errors・schema を Python 版と同じに保つ」を、「新しいキーを書かない JSON では今と同じに保つ」に書き換える |
 | `docs/new-element.md`・README | テーマの `footer`・`pageLayouts`、ページの `pageLayout`・`areas`・`background`、画像の `fit` の書き方 |
 
 装飾の画像（第 5・6 段）で、さらに直すところ:

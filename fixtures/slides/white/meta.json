@@ -24,9 +24,9 @@
   "r0_1365"
  ],
  "images": [
-  "<ai-desktools>/skills/build-slides/assets/gcp/bigquery.png",
-  "<ai-desktools>/skills/build-slides/assets/gcp/bigquery.png",
-  "<ai-desktools>/skills/build-slides/assets/gcp/bigquery.png"
+  "<assets>/gcp/bigquery.png",
+  "<assets>/gcp/bigquery.png",
+  "<assets>/gcp/bigquery.png"
  ],
  "notes": {
   "r0_0001": "見本の表紙。title の改行は文節の切れ目に入れる。",
