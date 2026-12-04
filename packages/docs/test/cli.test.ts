@@ -3,14 +3,17 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { OdError } from "@od/core/errors";
 import { net } from "dslides/google";
-import { main } from "../src/cli.ts";
+import { main as dslides } from "../../slides/src/cli.ts";
+import { isDoc, main } from "../src/cli.ts";
+import { fromMd, readMd } from "../src/md.ts";
 import { fakeApi } from "./fake.ts";
 
 const realNet = { ...net };
 const realPath = process.env.PATH;
+const realExitCode = process.exitCode;
 const work = () => mkdtempSync(join(tmpdir(), "d2docs-cli-"));
 const quiet = async (f: () => Promise<number>): Promise<[number, string]> => {
   const out: string[] = [], w = process.stdout.write;
@@ -24,6 +27,7 @@ const quiet = async (f: () => Promise<number>): Promise<[number, string]> => {
 afterEach(() => {
   Object.assign(net, realNet);
   process.env.PATH = realPath;
+  process.exitCode = realExitCode;
 });
 
 const minimal = (title: string, content: object[]) => ({
@@ -97,6 +101,93 @@ describe("CLI", () => {
     expect(out).toContain("[置き換え忘れ] 段落 2: 「TODO を書く。」");
     expect((await quiet(() => main(["lint", join(d, "b.json")])))[0]).toBe(0);
     rmSync(d, { recursive: true });
+  });
+
+  test("dslides は頭が apiVersion: docs/v1 の doc.md を文書として扱う", async () => {
+    const d = work();
+    writeFileSync(join(d, "doc.md"), "---\napiVersion: docs/v1\nname: x\n---\n本文\n");
+    writeFileSync(join(d, "plain.md"), "---\nname: x\n---\n本文\n");
+    fakeApi();
+    await expect(dslides(["new", "folder", "x", join(d, "doc.md"), "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_"); // d2docs の new（引数 3 つ）として止まる
+    await expect(dslides(["build", "doc1", join(d, "plain.md")])).rejects.toThrow("apiVersion: docs/v1 がない");
+    rmSync(d, { recursive: true });
+  });
+
+  test("dslides は同名のファイルがあっても文書名や対象 ID を入力にしない", async () => {
+    const d = work(), cwd = process.cwd();
+    try {
+      process.chdir(d);
+      writeFileSync("20261204_notes.md", "名前と同じ別のファイル\n");
+      writeFileSync("input.md", "---\napiVersion: docs/v1\nname: 20261204_notes.md\n---\n本文\n");
+      writeFileSync("plain.md", "---\nname: 別の入力\n---\n本文\n");
+      const api = fakeApi({ get: (u) => u.includes("/files?") ? { id: "made" } : undefined });
+      const [, out] = await quiet(async () => {
+        await dslides(["new", "folder", "20261204_notes.md", "input.md", "--copyright", "© X"]);
+        return 0;
+      });
+      expect(JSON.parse(out).documentId).toBe("made");
+      expect(api.calls.some((c) => c.method === "POST" && c.body?.name === "20261204_notes.md")).toBe(true);
+      for (const cmd of ["build", "check"]) {
+        await expect(dslides([cmd, "input.md", "plain.md"])).rejects.toThrow("plain.md の頭に apiVersion: docs/v1 がない");
+      }
+    } finally {
+      process.chdir(cwd);
+      rmSync(d, { recursive: true });
+    }
+  });
+
+  test("振り分けと本文の読み取りは HTML コメントと CRLF を同じように扱う", async () => {
+    const d = work(), path = join(d, "template.md");
+    try {
+      writeFileSync(path, "---\r\napiVersion: docs/v1 <!-- 文書の形式 -->\r\nname: x\r\n---\r\n本文<!-- 注記 -->です。\r\n");
+      expect(isDoc(path)).toBe(true);
+      expect(fromMd(path).meta.apiVersion).toBe("docs/v1");
+      await expect(dslides(["new", "folder", "x", path, "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_");
+      const r = spawnSync(process.execPath, [join(import.meta.dir, "../../slides/src/cli.ts"), "init", path], { cwd: d, encoding: "utf8" });
+      expect(r.status).toBe(0);
+      expect(isDoc(join(d, "doc.md"))).toBe(true);
+      expect(fromMd(join(d, "doc.md")).meta.apiVersion).toBe("docs/v1");
+    } finally {
+      rmSync(d, { recursive: true });
+    }
+  });
+
+  test("init は振り分けが読める区切りを受け入れ、頭と本文の注記を残す", () => {
+    const metadata = [
+      "apiVersion: docs/v1\nname: x\nsource: original\nskeleton_ok:\n  - 要旨: 確認済み\n",
+      "apiVersion: docs/v1\n<!-- 題 -->name: x\n<!-- 出典 -->source: original\n<!-- 型 -->template: old\n<!-- 差 -->skeleton_ok:\n<!-- 項目 -->  - 要旨: 確認済み\n",
+      "apiVersion: docs/v1\nna<!-- 題の途中 -->me: x\nsou<!-- 複数行\n---\nの注記 -->rce: original\ntemplate: old <!-- 行末 -->\nskeleton_ok:\n\n# 差の注記\n<!-- リストの注記 -->\n- 要旨: 確認済み\n",
+      "apiVersion: docs/v1\n  name: x\n\tsource: original\n template: old\n skeleton_ok:\n\t- 要旨: 確認済み\nname: 最後の題\n",
+    ].map((head) => head + "custom: 値<!-- 保持する値の注記 -->\ncustom_list:\n<!-- 保持するリストの注記 -->  - 項目\n");
+    const body = "<!-- 書き手への注記\n---\nここも残す -->\n本文\n";
+    const templates = metadata.flatMap((metadata) => [
+      `---<!-- 頭 -->\n${metadata}---\n${body}`,
+      `---\n${metadata}---<!-- 頭の終わり -->\n${body}`,
+      `---\n${metadata}---<!-- 頭の終わり\n複数行の注記 -->\n${body}`,
+      `---\n${metadata}# 頭の注記\n<!-- 頭の注記\n---\nここも残す -->\n---\n${body}`,
+    ]);
+    for (const template of templates) {
+      const d = work(), path = join(d, "template.md");
+      try {
+        writeFileSync(path, template);
+        expect(isDoc(path)).toBe(true);
+        const r = spawnSync(process.execPath, [join(import.meta.dir, "../../slides/src/cli.ts"), "init", path], { cwd: d, encoding: "utf8" });
+        expect(r.status).toBe(0);
+        const output = join(d, "doc.md"), doc = fromMd(output);
+        expect(isDoc(output)).toBe(true);
+        const { name, source, skeleton_ok, template: oldTemplate, ...retained } = readMd(path).meta;
+        expect(doc.meta).toEqual({ ...retained, name: "<資料名>", template: basename(d) });
+        const generated = readFileSync(output, "utf8");
+        expect(generated).toContain(body);
+        for (const comment of readMd(path).head!.matchAll(/<!--.*?-->/gs)) expect(generated).toContain(comment[0]);
+        if (template.includes("# 頭の注記")) {
+          expect(readFileSync(output, "utf8")).toContain("# 頭の注記");
+          expect(readFileSync(output, "utf8")).toContain("<!-- 頭の注記\n---\nここも残す -->");
+        }
+      } finally {
+        rmSync(d, { recursive: true });
+      }
+    }
   });
 
   test("new は作る前に止める（名前・著作権表示・テーマを選んでいない）", async () => {

@@ -33,21 +33,62 @@ function dimensions(text: string, multiple = false): [string, number[] | null] {
 
 export type Meta = Record<string, string | string[]>;
 
+function* metaLines(head: string) {
+  let key: string | null = null;
+  for (const line of head.split("\n")) {
+    if (!line.trim() || line.trimStart().startsWith("#")) {
+      yield { line, key: null, item: false };
+      continue;
+    }
+    const item = line.trimStart().startsWith("- ") && !!key;
+    if (!item) key = line.split(":", 1)[0]!.trim();
+    yield { line, key, item };
+  }
+}
+
 /** front matter の「名前: 値」と、その下の「  - 値」の並び（YAML の一部だけ）。 */
 export function metaOf(head: string): Meta {
   const m: Meta = {};
-  let key: string | null = null;
-  for (const ln of head.split("\n")) {
-    if (!ln.trim() || ln.trimStart().startsWith("#")) continue;
-    if (ln.trimStart().startsWith("- ") && key) {
+  for (const { line: ln, key, item } of metaLines(head)) {
+    if (key === null) continue;
+    if (item) {
       m[key] = [...((m[key] || []) as string[]), ln.trimStart().slice(2).trim()];
     } else {
       const i = ln.indexOf(":");
-      key = (i < 0 ? ln : ln.slice(0, i)).trim();
       m[key] = (i < 0 ? "" : ln.slice(i + 1)).replace(/\s+#\s.*$/u, "").trim().replace(/^"+|"+$/g, ""); // 行末の「  # 覚え書き」は値に入れない
     }
   }
   return m;
+}
+
+/** 解釈したキーと項目を外す。コメントはキーの途中や複数行にも置けるので、原文の行では判定しない。 */
+export function omitMeta(head: string, keys: string[]): string {
+  const parts = head.split(/(<!--.*?-->)/gs);
+  const drop = [...metaLines(parts.filter((_, i) => i % 2 === 0).join(""))].map(({ key }) => key !== null && keys.includes(key));
+  let line = 0;
+  return parts.map((part, i) => i % 2 ? part : part.split("\n").map((text, j) => {
+    if (j) line++;
+    return drop[line] ? "" : text;
+  }).join("\n")).join("");
+}
+
+/** 頭はコメントを除いて解釈し、テンプレートを写すために頭と本文の原文も返す。 */
+export function readMd(path: string): { head: string | null; meta: Meta; body: string } {
+  const text = readFileSync(path, "utf8").replace(/\r\n?/g, "\n");
+  const comments = [...text.matchAll(/<!--.*?-->/gs)];
+  const m = /^---\n(.*?)\n---\n/s.exec(text.replace(/<!--.*?-->/gs, ""));
+  const originalAt = (offset: number) => {
+    for (const c of comments) {
+      if (c.index! >= offset) break;
+      offset += c[0].length;
+    }
+    return offset;
+  };
+  return {
+    head: m ? text.slice(originalAt(4), originalAt(m[0].length - 4)).replace(/\n$/, "") : null,
+    meta: m ? metaOf(m[1]!) : {},
+    body: text.slice(m ? originalAt(m[0].length) : 0),
+  };
 }
 
 /** 段落の行をつなぐ。英数字どうしの間だけ空白を入れる（和文は詰める）。<br> は段落の中の改行。 */
@@ -77,9 +118,7 @@ export interface MdOpts extends Omit<DocOpts, "theme" | "base"> {
 
 /** doc.md を読んで Doc にする。 */
 export function fromMd(path: string, o: MdOpts = {}): Doc {
-  const text = readFileSync(path, "utf8").replace(/\r\n?/g, "\n").replace(/<!--.*?-->/gs, "");
-  const m = /^---\n(.*?)\n---\n/s.exec(text);
-  const meta = m ? metaOf(m[1]!) : {};
+  const { meta, body } = readMd(path);
   if (!meta.name) throw new OdError(`${path} の先頭に name: がない`);
   const apply = o.applyTheme ?? true;
   const name = (meta.theme as string) || o.defaultTheme;
@@ -90,7 +129,7 @@ export function fromMd(path: string, o: MdOpts = {}): Doc {
   const list = (v: string | string[]) => (Array.isArray(v) ? v : [v]);
   if (meta.cover) d.cover(list(meta.cover), (meta.cover_left as string) || null, o.logo ?? null);
   if (meta.title) d.title(meta.title as string, (meta.subtitle as string) || null);
-  const L = text.slice(m ? m[0].length : 0).split("\n");
+  const L = body.replace(/<!--.*?-->/gs, "").split("\n");
   const para: string[] = [];
   let i = 0, cap: [string | null, number[] | null] | null = null, fig: [string | null, number | null] | null = null;
   const flush = () => {

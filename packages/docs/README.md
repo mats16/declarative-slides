@@ -2,7 +2,7 @@
 
 markdown で書いた文書（`doc.md`）を Google Docs に組み、組んだ文書を点検して doc.md と照らすパッケージ。ai-desktools の `build-docs` の `docs.py`・`doc_lint.py` を移した。npm にはまだ公開しない。スライドは [dslides](https://www.npmjs.com/package/dslides)。
 
-この checkout で `bun install` してから、Bun 1.4.5 で実行する（`bun run d2docs <コマンド>`。以下は `node_modules/.bin` を PATH に入れた例）。Node 向けの配布物はまだ作らない。
+この checkout で `bun install` してから、Bun 1.4.5 で実行する（`bun run d2docs <コマンド>`。以下は `node_modules/.bin` を PATH に入れた例）。Node 向けの配布物はまだ作らない。doc.md の頭に `apiVersion: docs/v1` と書けば、`dslides new`・`build`・`check`・`init` に doc.md を渡しても d2docs として動く（`themes`・`lint`・`export` と、doc.md を省いたときは d2docs で）。
 
 ```sh
 d2docs new <Drive のフォルダ> 20261204_<名前> doc.md --copyright "© 2026 Example, Inc. All rights reserved."   # 空の Google Doc を作って組む
