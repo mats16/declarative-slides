@@ -16,8 +16,8 @@ import { boxTextPad, cardGrow, cardH, firstPt, numW, specTextH, tableGrid, table
 import { barTicks, commaNum, decFixed, places } from "./decimal.ts";
 import { partly, pointIn, rectCross, rectDist, rectIn, segCross, segDist, segHits, type Pt, type Rect } from "./geometry.ts";
 import { MD, specBullets, specColor, specMd, specPlain, widestEm } from "./md.ts";
-import { dist, fixed, floatRepr, isFloat, numAt, pyRepr, pyStr, splitlines } from "./py.ts";
-import { _ESC, _GEO, BARS_LINE, BARS_THRESHOLD, GANTT_BAR, GANTT_MARK, GANTT_ROW, has, isDict, LIST_ITEM, SPEC_EL, specCheck, TABLE_CELL, type Obj, type Types } from "./schema.ts";
+import { dist, fixed, floatRepr, isFloat, markFloat, numAt, pyRepr, pyStr, splitlines } from "./py.ts";
+import { _ESC, _GEO, BARS_ITEM, BARS_LINE, BARS_THRESHOLD, CARD_ITEM, GANTT_BAR, GANTT_MARK, GANTT_ROW, has, isDict, LIST_ITEM, SPEC_EL, specCheck, TABLE_CELL, type Obj, type Types } from "./schema.ts";
 
 /** 組む環境から借りるもの（Python の大域の関数）。 */
 // shortcut: module state like Python globals; move to a context object before building decks in parallel.
@@ -79,11 +79,12 @@ const OLD_KEYS: [string, string[], string][] = [
     ["size", ["text", "tag", "card", "stat", "code", "table"], "fontSize"], ["line", ["text", "box", "card", "stat"], "borderColor"], ["weight", ["text", "box"], "borderWidth"],
     ["weight", ["arrow"], "lineWidth"], ["head", ["arrow"], "arrowhead"], ["label_side", ["arrow"], "labelSide"], ["pad", ["text", "tag"], "padding"], ["spacing", ["text"], "lineSpacing"],
     ["para_gap", ["text"], "paragraphGap"], ["border_left_color", ["card"], "borderLeftColor"], ["border_top_color", ["card"], "borderTopColor"], ["head_size", ["card"], "headFontSize"],
-    ["num_shape", ["card"], "numShape"], ["step", ["card"], "itemGap"], ["label", ["stat", "bars"], "caption"], ["sub", ["stat"], "subtitle"], ["hot", ["code", "bars"], "highlight"],
+    ["num_shape", ["card"], "numShape"], ["step", ["card"], "itemGap"], ["label", ["stat", "bars"], "caption"], ["sub", ["stat"], "subtitle"], ["hot", ["code"], "highlight"],
     ["header", ["table"], "headerRows"], ["first_col", ["table"], "headerColumn"], ["mono_cols", ["table"], "monoColumns"], ["row_h", ["table"], "rowHeight"], ["name", ["icon"], "icon"],
     ["n", ["num"], "num"], ["fill", ["list"], "markFill"], ["color", ["list"], "markColor"], ["cols", ["gantt"], "periods"], ["cols", ["grid"], "columns"], ["line", ["bars"], "lineChart"],
     ["stack", ["bars"], "stacked"],
   ] as const).map(([k, kinds, to]): [string, string[], string] => [k, [...kinds], `${to} に変わった`]),
+  ...(["hot", "highlight", "tentative"] as const).map((k): [string, string[], string] => [k, ["bars"], `強調と見込みは items の項目に書く（{"name": …, "value": …, "${k === "tentative" ? "tentative" : "highlight"}": true}）`]),
 ];
 /** text・tag・box の shape の、Deck の引数。pill は短い辺の半分の丸みの角丸。 */
 const outline = (e: Obj, w: number, h: number): Obj =>
@@ -172,7 +173,10 @@ export class SpecPage {
     if (old) throw new OdError(`${loc}（${kind}）.${old[0]}: ${old[2]}`);
     if (kind === "card" && isDict(e) && has(e, "num") && e.shape === "ellipse")
       throw new OdError(`${loc}（card）.shape: 番号の形は numShape: ellipse に書く（shape はカードの輪郭）`);
-    specCheck(e, SPEC_EL[kind]!, `${loc}（${kind}）`, { ...geo, ...((NO_ESC as readonly string[]).includes(kind) ? {} : _ESC) });
+    // 中の形に直した items は、書く形の確かめにもう通さない（stack・frame の子は 2 度確かめる）
+    if (!isDict(e)) throw new OdError(`${loc}: {…} で書く`);
+    if (!this.inside.has(e)) specCheck(e, SPEC_EL[kind]!, `${loc}（${kind}）`, { ...geo, ...((NO_ESC as readonly string[]).includes(kind) ? {} : _ESC) });
+    if (kind === "card" || kind === "bars") this.inItems(e, kind, loc);
     if (kind === "table") this.tableCheck(e, loc);
     if (kind === "gantt") this.ganttCheck(e, loc);
     if (kind === "bars") this.barsCheck(e, loc);
@@ -209,6 +213,41 @@ export class SpecPage {
         if ((kind === "row" || kind === "grid") && c.type === "row" && c.valign === "middle") throw new OdError(`${loc}.items[${i}]（row）: ${VALIGN_LAST}`);
       });
     return kind;
+  }
+
+  private inside = new WeakSet<object>();
+  /** card・bars の items（書く形はオブジェクトの並び）を確かめ、中の形（Python から写した [見出し, 説明]・[名前, 数]）に直す。
+   * bars の項目の highlight・tentative は、中の形の棒の番号の並び（highlight・tentative）にする。同じ部品を 2 度確かめても 1 度だけ直す。 */
+  inItems(e: Obj, kind: string, loc: string): void {
+    if (this.inside.has(e) || !has(e, "items")) return;
+    this.inside.add(e);
+    if (kind === "card") {
+      e.items = (e.items as Obj[]).map((it, i) => (specCheck(it, CARD_ITEM, `${loc}（card）.items[${i}]`), [it.head, it.text]));
+      return;
+    }
+    const k = (e.series ?? []).length, hot: number[] = [], tent: (number | number[])[] = [];
+    e.items = (e.items as Obj[]).map((it, i) => {
+      const l = `${loc}（bars）.items[${i}]`, key = k ? "values" : "value";
+      specCheck(it, BARS_ITEM, l);
+      if (!has(it, key) || has(it, k ? "value" : "values") || (k && it.values.length !== k))
+        throw new OdError(`${l}: ` + (k ? `series が ${k} 個なので、values に数を系列の順に ${k} つ並べる` : "value に数を 1 つ書く（values は series を書いたときだけ）"));
+      if (it.highlight && it.tentative) throw new OdError(`${l}: highlight と tentative は一緒に書けない（確定していない数を強調しない。強調は確定した数だけ）`);
+      if (it.highlight) {
+        if (k) throw new OdError(`${l}.highlight: series と一緒には書けない（色が系列を表す）`);
+        hot.push(i + 1);
+      }
+      if (it.tentative === true) tent.push(i + 1);
+      else if (Array.isArray(it.tentative)) {
+        const bad = (it.tentative as number[]).filter((j) => j > k);
+        if (!k || bad.length) throw new OdError(`${l}.tentative: ` + (k ? `系列の番号は 1〜${k}` : "系列の番号は series を書いたときだけ（1 系列なら true）"));
+        tent.push(...(it.tentative as number[]).map((j) => [i + 1, j]));
+      }
+      const t = [it.name, it[key]];
+      if (isFloat(it, key)) markFloat(t, 1);
+      return t;
+    });
+    if (hot.length) e.highlight = hot;
+    if (tent.length) e.tentative = tent;
   }
 
   /** 表の列の数（1 行目のセルの colspan の合計）。 */
@@ -274,7 +313,7 @@ export class SpecPage {
     const items = e.items as [string, any][];
     const n = items.length, k = (e.series ?? []).length;
     if (has(e, "series")) {
-      const bad = [...["highlight", "horizontal"].filter((x) => truth(e[x])), ...(has(e, "lineChart") ? ["lineChart"] : [])];
+      const bad = [...(truth(e.horizontal) ? ["horizontal"] : []), ...(has(e, "lineChart") ? ["lineChart"] : [])];
       if (bad.length) throw new OdError(`${loc}（bars）.${bad[0]}: series と一緒には書けない（色が系列を表す。横の棒と折れ線は 1 系列だけ）`);
       const series = e.series as string[];
       if (!series.every((x) => strip(x)) || new Set(series.map(strip)).size < k) throw new OdError(`${loc}（bars）.series: 系列の名前は空にせず、重ねない（凡例で色を見分ける）: ${pyRepr(series)}`);
@@ -283,20 +322,6 @@ export class SpecPage {
       const big = items.flatMap(([, vs]) => (Array.isArray(vs) ? vs.map((v, j) => [v, isFloat(vs, j)] as [number, boolean]) : [])).find(([v]) => v > B_VMAX);
       if (big) throw new OdError(`${loc}（bars）.items: series の数は 1e+15 まで（${pyRepr(...big)}）。unit を大きくして桁を減らす`);
     } else if (truth(e.stacked)) throw new OdError(`${loc}（bars）.stacked: 積み上げるのは 2 系列以上。series に系列の名前を書く`);
-    items.forEach(([, v], i) => {
-      if (k && !(Array.isArray(v) && v.length === k)) throw new OdError(`${loc}（bars）.items[${i}]: series が ${k} 個なので、数を系列の順に ${k} つ並べる（["名前", [数, …]]）`);
-      if (!k && Array.isArray(v)) throw new OdError(`${loc}（bars）.items[${i}]: 数を並べるのは series を書いたときだけ（1 系列なら ["名前", 数]）`);
-    });
-    const tent = (e.tentative ?? []) as (number | number[])[];
-    for (const [key, nums] of [["highlight", e.highlight ?? []], ["tentative", tent.map((x) => (Array.isArray(x) ? x[0] : x))]] as [string, number[]][]) {
-      const bad = nums.filter((i) => i > n);
-      if (bad.length) throw new OdError(`${loc}（bars）.${key}: 棒の数（${n}）より大きい番号 ${pyRepr(bad)}`);
-    }
-    const badT = tent.filter((x) => Array.isArray(x) && (!k || x[1]! > k));
-    if (badT.length) throw new OdError(`${loc}（bars）.tentative: [棒, 系列] は series を書いたときだけで、系列の番号は ${k} まで ${pyRepr(badT)}（1 系列なら棒の番号だけ）`);
-    const plainT = new Set(tent.filter((x) => !Array.isArray(x)));
-    const both = [...new Set((e.highlight ?? []) as number[])].filter((x) => plainT.has(x)).sort((a, b) => a - b);
-    if (both.length) throw new OdError(`${loc}（bars）.tentative: 番号 ${pyRepr(both)} が highlight にもある（確定していない数を強調しない。強調は確定した数だけ）`);
     if (has(e, "lineChart")) {
       specCheck(e.lineChart, BARS_LINE, `${loc}（bars）.lineChart`);
       if (truth(e.horizontal)) throw new OdError(`${loc}（bars）.lineChart: 折れ線は縦の棒（時の流れ）だけに重ねる。横の棒には書けない`);
@@ -880,7 +905,7 @@ export class SpecPage {
     const dark = has(ON_FILL, fill);
     const num = specColor(e.color ?? (dark ? ON_FILL[fill]![1] : "RED_TEXT"));
     const vs = e.fontSize ?? 32;
-    const parts: Part[] = [[e.value, { size: vs, bold: true, color: num }], ...(e.unit ? [[" " + e.unit, { size: pyRound(vs / 2), bold: true, color: num }] as Part] : [])];
+    const parts: Part[] = [[String(e.value), { size: vs, bold: true, color: num }], ...(e.unit ? [[" " + e.unit, { size: pyRound(vs / 2), bold: true, color: num }] as Part] : [])];
     if (e.caption) parts.push(["\n" + e.caption, { size: 12, bold: true, color: specColor(dark ? "WHITE" : "HEAD") }]);
     if (e.subtitle) parts.push(["\n" + e.subtitle, { color: specColor(dark ? "SUB_ON_NAVY" : "SUB") }]);
     return [parts, { fill: specColor(fill), line: specColor(e.borderColor ?? (fill === "CARD" ? "RULE" : null)), color: specColor(dark ? ON_FILL[fill]![0] : "TEXT") }];

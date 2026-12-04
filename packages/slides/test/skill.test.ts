@@ -12,7 +12,7 @@ const SKILL = join(import.meta.dir, "../../../skills/declarative-slides");
 const GALLERY = join(SKILL, "examples/gallery");
 const REF = readFileSync(join(SKILL, "references/components.md"), "utf8");
 const OPTS = { copyright: "© Example", company: "Example" };
-const COMMON = new Set(["apiVersion", "kind", "type", "id", "w", "h", "x", "y", "raw"]);
+const COMMON = new Set(["$schema", "apiVersion", "kind", "type", "id", "w", "h", "x", "y", "raw"]);
 
 const errors = async (deck: string) => {
   const l = await loadDeck(deck, OPTS);

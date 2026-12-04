@@ -24,6 +24,8 @@ Print every key with `dslides schema --brief` (quick reference) or `dslides sche
 | `component` | A file with a single component. Use it to try rendering one component |
 
 - Start every file with `"apiVersion": "slides/v2"`. `slides/v1` files (colors written as `NAVY`, `RED`) no longer load.
+- For completion in an editor, save `dslides schema > slides-v2.schema.json` and add `"$schema": "./slides-v2.schema.json"` at the top of a file. dslides ignores `$schema` when it builds.
+- Keys are camelCase (`fontSize`, `borderColor`) and choice values are kebab-case (`round-rectangle`). Colors are role names (`ACCENT`).
 
 `dslides upgrade <file>…` promotes supported `raw` arguments only after compiling the original and proposed files and confirming identical requests and image references. If compilation fails or the output changes (for example, promoting a card fill would remove its default border), the command stops without saving any input file. Supply the same `--theme-file`, `--assets`, and `--template` options used to build the material. If a symlink followed by `..` makes path normalization select a different file, the command refuses the path and reports the actual file to use.
 
@@ -57,7 +59,7 @@ Keys of a body page:
 | Items side by side, steps, options | `card` in a `row` or `grid`. Steps: `arrows: true` on the `row`; numbers: `num`; marks: `icon` |
 | Numbered list (vertical) | `list` |
 | Big numbers, one each | `stat` (`value`, `unit`, `caption`) in a `row` |
-| Comparing numbers, trends | `bars` (vertical for time; `horizontal: true` for rankings and long names; highlight bars with `highlight`) |
+| Comparing numbers, trends | `bars` (vertical for time; `horizontal: true` for rankings and long names; highlight a bar with `"highlight": true` on its item) |
 | Comparing items in a table | `table` (`widths` for column ratios, `headerColumn` makes column 1 a header; on by default) |
 | Schedule, phases | `gantt` |
 | Code, commands | `code` (with `title` it becomes a terminal window) |
@@ -130,7 +132,8 @@ The messages in the first column are what the CLI prints (in Japanese).
 | Symptom | Fix |
 |---|---|
 | Stops with `apiVersion がない` | Start every file with `"apiVersion": "slides/v2"` and `kind` |
-| Stops with `知らないキー foo（書けるもの: …）` | Use a key from the parentheses. Each component allows different keys (`row` does not take `h`, etc.) |
+| Stops with `知らないキー foo（近いもの: …。書けるもの: …）` | Use the suggested key or one from the list. Each component allows different keys (`row` does not take `h`, etc.) |
+| Stops with `size: fontSize に変わった` | A key from an older version. Write the new name it gives |
 | `色 "NAVY" は書けない（古い名前。INVERSE と書く）` | An old color name or a 6-digit value was written. Use the name it suggests |
 | `画像がない: <path>` | `src` is relative to the page JSON's folder. For `asset:`, pass `--assets` |
 | `画像の縦横の比が分からないので h を書く` | Write `w` and `h` for URL images |

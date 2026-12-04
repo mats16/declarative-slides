@@ -22,7 +22,7 @@
         {"type": "text", "text": "**保管**", "fontSize": 11, "color": "MUTED", "valign": "middle", "w": 0.9},
         {"type": "text", "text": "**Delta Lake**・Iceberg（開いた形式）", "fill": "INVERSE", "align": "center", "valign": "middle", "h": 0.55},
         {"type": "text", "text": "クラウドの保管（S3・ADLS・GCS）", "shape": "can", "fill": "PANEL", "borderColor": "MUTED", "align": "center", "valign": "middle", "h": 0.75}]}]},
-    {"type": "card", "head": "全部の段にかかる決まり", "items": [["権限", "表・列・行"], ["系譜", "どこから来たか"], ["監査", "誰が見たか"], ["費用", "どこで使ったか"]], "itemGap": 0.5, "fill": "PANEL"}]},
+    {"type": "card", "head": "全部の段にかかる決まり", "items": [{"head": "権限", "text": "表・列・行"}, {"head": "系譜", "text": "どこから来たか"}, {"head": "監査", "text": "誰が見たか"}, {"head": "費用", "text": "どこで使ったか"}], "itemGap": 0.5, "fill": "PANEL"}]},
   {"type": "row", "arrows": true, "items": [
     {"type": "card", "num": 1, "head": "ためる", "text": "開いた形式で 1 か所に"},
     {"type": "card", "num": 2, "head": "整える", "text": "段ごとに品質を上げる"},

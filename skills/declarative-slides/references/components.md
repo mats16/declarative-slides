@@ -139,10 +139,10 @@ A heading with text, optionally led by an icon, number or logo. The default buil
 ```json
 {"type": "card", "icon": "tabler:database", "head": "取り込む", "text": "届いたままの形で残す"}
 {"type": "card", "num": 2, "head": "整える", "text": "- 型をそろえる\n- 重複を外す"}
-{"type": "card", "head": "今", "items": [["取り込み", "手で回す"], ["確かめ", "目で見る"]]}
+{"type": "card", "head": "今", "items": [{"head": "取り込み", "text": "手で回す"}, {"head": "確かめ", "text": "目で見る"}]}
 ```
 
-Keys: `head`, `text` (markup), `items` (`[["heading", "text"], …]` instead of `text`), `icon` (Iconify name), `num`, `image` (logo; same as `image` `src`), `fill`, `borderColor`, `fontSize` (body pt, default 11), `headFontSize` (pt), `itemGap` (in from the top of one of the `items` to the top of the next), `numShape` (`ellipse`/`round-rectangle`, for the number), `align` (`left`/`center`), `valign` (`top`/`middle`), `shape` (`round-rectangle` default, `rectangle`, `pill`), `borderLeftColor` or `borderTopColor` (the color of a bar on that side, such as `ACCENT`; the card becomes `rectangle`, and a `round-rectangle` or `pill` card skips the bar with a warning). Cards side by side keep the same size; set `fontSize`/`headFontSize` on all of them.
+Keys: `head`, `text` (markup), `items` (`[{"head", "text"}, …]` instead of `text`), `icon` (Iconify name), `num`, `image` (logo; same as `image` `src`), `fill`, `borderColor`, `fontSize` (body pt, default 11), `headFontSize` (pt), `itemGap` (in from the top of one of the `items` to the top of the next), `numShape` (`ellipse`/`round-rectangle`, for the number), `align` (`left`/`center`), `valign` (`top`/`middle`), `shape` (`round-rectangle` default, `rectangle`, `pill`), `borderLeftColor` or `borderTopColor` (the color of a bar on that side, such as `ACCENT`; the card becomes `rectangle`, and a `round-rectangle` or `pill` card skips the bar with a warning). Cards side by side keep the same size; set `fontSize`/`headFontSize` on all of them.
 
 `align` and `valign` work on cards with an `icon`, `num` or `image`, or with a dark fill such as `INVERSE`. Do not combine `align: "center"` and `valign: "middle"`. `itemGap` requires `items` with plain text and a light fill such as `CARD` or `PANEL`; it is not the `gap` between components.
 
@@ -162,7 +162,7 @@ One big number with its unit and what it counts. [stat.json](../examples/gallery
   {"type": "stat", "value": "3", "unit": "部署", "caption": "使っている部署", "fill": "PANEL"}]}
 ```
 
-Keys: `value` (required, a string), `unit` (half the size of the number), `caption` (what it counts), `subtitle`, `fontSize` (pt of the number), `color`, `fill`, `borderColor`, `align` (`left`/`center`).
+Keys: `value` (required, a string or a number), `unit` (half the size of the number), `caption` (what it counts), `subtitle`, `fontSize` (pt of the number), `color`, `fill`, `borderColor`, `align` (`left`/`center`).
 
 ## Lists and marks
 
@@ -237,12 +237,12 @@ Bar charts. Vertical for time, `horizontal` for rankings and long names. [bars.j
 ![series](../examples/gallery/images/series.webp) ![combo](../examples/gallery/images/combo.webp)
 
 ```json
-{"type": "bars", "items": [["2024", 180], ["2025", 120], ["2026", 60]], "unit": "分", "highlight": [3]}
+{"type": "bars", "items": [{"name": "2024", "value": 180}, {"name": "2025", "value": 120}, {"name": "2026", "value": 60, "highlight": true}], "unit": "分"}
 {"type": "bars", "series": ["前年", "計画", "実績"], "unit": "千ドル",
- "items": [["Q1", [237.9, 252.5, 258.1]], ["Q2", [281.7, 289.4, 297.6]]]}
+ "items": [{"name": "Q1", "values": [237.9, 252.5, 258.1]}, {"name": "Q2", "values": [281.7, 289.4, 297.6]}]}
 ```
 
-Keys: `items` (required; `[["name", number], …]`, or `[["name", [number per series]], …]` with `series`), `unit`, `caption` (what the numbers are; leave out when the title says it), `max` (top of the scale, `100` for percentages), `ticks`, `horizontal`, `highlight` (1-based bars to highlight; the rest turn gray), `tentative` (estimates drawn dashed; `[bar, series]` with `series`), `lineChart` (`{"values", "unit", "caption"}`, a line on its own scale, vertical bars only), `threshold` (`{"value", "label"}`, a target line on the bar scale), `series` (2–4 names; not with `highlight`, `lineChart`, `horizontal`), `stacked` (stack the series).
+Keys: `items` (required; each `{"name", "value"}`, or `{"name", "values": [number per series]}` with `series`; an item may add `"highlight": true` (the rest turn gray) or `"tentative": true` (an estimate, drawn dashed; with `series`, a list of 1-based series numbers marks only those)), `unit`, `caption` (what the numbers are; leave out when the title says it), `max` (top of the scale, `100` for percentages), `ticks`, `horizontal`, `lineChart` (`{"values", "unit", "caption"}`, a line on its own scale, vertical bars only), `threshold` (`{"value", "label"}`, a target line on the bar scale), `series` (2–4 names; not with an item's `highlight`, `lineChart`, `horizontal`), `stacked` (stack the series).
 
 ### `gantt`
 

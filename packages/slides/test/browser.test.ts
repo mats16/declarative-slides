@@ -200,7 +200,7 @@ test("先頭の JSON・参照したページ・テーマ・テンプレートが
 
 test("部品のラッパーとカードの合成した文字も、展開前の JSON に戻る", async () => {
   const component = { type: "text", text: "部品" };
-  const page = { title: "カード", body: [{ type: "card", num: "1", items: [["見出し", "本文"]] }] };
+  const page = { title: "カード", body: [{ type: "card", num: "1", items: [{ head: "見出し", text: "本文" }] }] };
   for (const input of [component, [component, page]]) {
     const c = await compileDeck(input, B);
     expect(c.presentation).not.toBeNull();

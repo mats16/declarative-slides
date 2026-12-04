@@ -89,7 +89,7 @@ dslides lint deck.json --copyright "…"
 
 - Read `diagnostics` in the output. If there is any `severity: "error"`, the exit code is 1. Always fix errors. A warn may stay if there is a reason, but tell the user which ones you left.
 - `where` (for example `02-flow.json.body[0].items[1]`) is the place to fix. `estimate: true` means a prediction, so confirm it in the images of step 4.
-- If the JSON itself is wrong, the command stops with a Japanese error before any diagnostics (`<file>.body[0]（row）: 知らないキー h（書けるもの: …）`). It names the place and the allowed values; fix it to match.
+- If the JSON itself is wrong, the command stops with a Japanese error before any diagnostics (`<file>.body[0]（row）: 知らないキー h（書けるもの: …）`; for a near miss it adds `近いもの: <key>`). It names the place and the allowed values; fix it to match.
 
 ### 4. Render to WebP and look
 

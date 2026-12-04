@@ -231,7 +231,7 @@ export function readTheme(path: string): Theme {
 function themeOf(o: any, path: string): Theme {
   if (!o || typeof o !== "object" || Array.isArray(o) || o.apiVersion !== API_VERSION || o.kind !== "theme")
     throw new OdError(`${path}: ファイルの先頭は {"apiVersion": "${API_VERSION}", "kind": "theme", …}`);
-  const { apiVersion: _v, kind: _k, ...rest } = o;
+  const { apiVersion: _v, kind: _k, $schema: _s, ...rest } = o;
   if (rest.colors && typeof rest.colors === "object") rest.colors = themeColorsFromV2(rest.colors, `${path}（theme）`); // 中では v1 の名前で持つ
   specCheck(rest, SPEC_THEME, `${path}（theme）`);
   const t: Theme = {};

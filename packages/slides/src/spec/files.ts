@@ -134,7 +134,7 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
     kind = src.kind ?? null;
     if (!(KINDS as readonly unknown[]).includes(kind)) throw new OdError(`${where}: kind ${pyRepr(kind)} はない（${KINDS.join("・")}）`);
   } else kind = has(src, "pages") ? "deck" : has(SPEC_EL, src.type) ? "component" : "page";
-  let body: Obj = copyFloats(src, Object.fromEntries(Object.entries(src).filter(([k]) => k !== "apiVersion" && k !== "kind")));
+  let body: Obj = copyFloats(src, Object.fromEntries(Object.entries(src).filter(([k]) => k !== "apiVersion" && k !== "kind" && k !== "$schema")));
   body = fromV2(body, where); // 中では v1 の色の名前で解く
   if (kind === "deck") {
     specCheck(body, SPEC_DECK, `${where}（deck）`);

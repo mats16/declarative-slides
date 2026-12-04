@@ -75,6 +75,10 @@
     "type": {
      "const": "text"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -83,7 +87,7 @@
     },
     "text": {
      "type": "string",
-     "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+     "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
     },
     "fontSize": {
      "type": "number",
@@ -275,6 +279,10 @@
     "type": {
      "const": "tag"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -283,7 +291,7 @@
     },
     "text": {
      "type": "string",
-     "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+     "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
     },
     "fontSize": {
      "type": "number",
@@ -418,6 +426,10 @@
     "type": {
      "const": "card"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -429,18 +441,27 @@
     },
     "text": {
      "type": "string",
-     "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+     "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
     },
     "items": {
      "type": "array",
      "items": {
-      "type": "array",
-      "items": {
-       "type": "string"
+      "type": "object",
+      "properties": {
+       "head": {
+        "type": "string",
+        "description": "見出し"
+       },
+       "text": {
+        "type": "string",
+        "description": "説明（記法つき）"
+       }
       },
-      "minItems": 2,
-      "maxItems": 2,
-      "description": "[見出し, 説明（記法つき）]"
+      "required": [
+       "head",
+       "text"
+      ],
+      "additionalProperties": false
      }
     },
     "fill": {
@@ -652,6 +673,10 @@
     "type": {
      "const": "stat"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -659,7 +684,10 @@
      "const": "component"
     },
     "value": {
-     "type": "string"
+     "type": [
+      "string",
+      "number"
+     ]
     },
     "unit": {
      "type": "string",
@@ -813,6 +841,10 @@
     "type": {
      "const": "code"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -837,7 +869,7 @@
     },
     "title": {
      "type": "string",
-     "description": "ターミナルの窓の帯の文字。書くと上に信号の丸と帯を置き、「$ 」で始まる行をコマンドとして白の太字に、ほかの行を出力として灰色にする"
+     "description": "ターミナルの窓の帯の文字。書くと上に信号の丸と帯を置き、「$ 」で始まる行をコマンドとして ON_INVERSE の太字に、ほかの行を出力として灰色にする"
     },
     "id": {
      "type": "string",
@@ -887,6 +919,10 @@
     "type": {
      "const": "table"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -902,14 +938,14 @@
         "anyOf": [
          {
           "type": "string",
-          "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+          "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
          },
          {
           "type": "object",
           "properties": {
            "text": {
             "type": "string",
-            "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+            "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
            },
            "colspan": {
             "type": "integer",
@@ -1008,14 +1044,14 @@
        "anyOf": [
         {
          "type": "string",
-         "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+         "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
         },
         {
          "type": "object",
          "properties": {
           "text": {
            "type": "string",
-           "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+           "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
           },
           "colspan": {
            "type": "integer",
@@ -1251,7 +1287,7 @@
       "minItems": 3,
       "maxItems": 3
      },
-     "description": "[行, 列, 色]。rows の何番目かで数え、見出しの行が 1 行目、いちばん左の列が 1 列目。\"all\" はその列か行の全部（[3, \"all\", \"RED_SOFT\"] は見出しの次の次の行）"
+     "description": "[行, 列, 色]。rows の何番目かで数え、見出しの行が 1 行目、いちばん左の列が 1 列目。\"all\" はその列か行の全部（[3, \"all\", \"ACCENT_SOFT\"] は見出しの次の次の行）"
     },
     "id": {
      "type": "string",
@@ -1300,6 +1336,10 @@
    "properties": {
     "type": {
      "const": "image"
+    },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
     },
     "apiVersion": {
      "const": "slides/v2"
@@ -1367,6 +1407,10 @@
    "properties": {
     "type": {
      "const": "icon"
+    },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
     },
     "apiVersion": {
      "const": "slides/v2"
@@ -1440,6 +1484,10 @@
    "properties": {
     "type": {
      "const": "num"
+    },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
     },
     "apiVersion": {
      "const": "slides/v2"
@@ -1527,6 +1575,10 @@
     "type": {
      "const": "list"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -1539,7 +1591,7 @@
       "anyOf": [
        {
         "type": "string",
-        "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+        "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
        },
        {
         "type": "object",
@@ -1713,6 +1765,10 @@
     "type": {
      "const": "box"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -1841,6 +1897,10 @@
     "type": {
      "const": "arrow"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -1927,7 +1987,7 @@
     },
     "label": {
      "type": "string",
-     "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+     "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
     },
     "labelSide": {
      "enum": [
@@ -1984,6 +2044,10 @@
     "type": {
      "const": "gantt"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -2032,7 +2096,7 @@
             "done",
             "critical"
            ],
-           "description": "plan（決まった予定。既定、濃紺）・tbd（未定。点線の枠）・done（終わった。淡い灰色）・critical（遅らせられないもの。淡い強調の地に強調の文字）"
+           "description": "plan（決まった予定。既定、INVERSE の地）・tbd（未定。点線の枠）・done（終わった。淡い灰色）・critical（遅らせられないもの。淡い強調の地に強調の文字）"
           }
          },
          "required": [
@@ -2063,7 +2127,7 @@
          ],
          "additionalProperties": false
         },
-        "description": "節目（赤の菱形と言葉）。at は today と同じ位置で、3 は 3 列目の左端、3.5 は 3 列目の中ほど。バーと重なれば下の段に回る"
+        "description": "節目（ACCENT の菱形と言葉）。at は today と同じ位置で、3 は 3 列目の左端、3.5 は 3 列目の中ほど。バーと重なれば下の段に回る"
        },
        "note": {
         "type": "string",
@@ -2125,6 +2189,10 @@
     "type": {
      "const": "bars"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -2133,36 +2201,56 @@
     },
     "items": {
      "type": "array",
+     "minItems": 1,
      "items": {
-      "type": "array",
-      "prefixItems": [
-       {
-        "type": "string"
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "棒の名前"
        },
-       {
+       "value": {
+        "type": "number",
+        "minimum": 0,
+        "description": "数（棒の端に書く。1 系列のとき）"
+       },
+       "values": {
+        "type": "array",
+        "items": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1000000000000000
+        },
+        "minItems": 2,
+        "maxItems": 4,
+        "description": "系列ごとの数（series の順に、系列の数だけ）"
+       },
+       "highlight": {
+        "type": "boolean",
+        "description": "この棒を強調する（ACCENT の色。ほかの棒は灰色になる。series とは書けない）"
+       },
+       "tentative": {
         "anyOf": [
          {
-          "type": "number",
-          "minimum": 0
+          "type": "boolean"
          },
          {
           "type": "array",
           "items": {
-           "type": "number",
-           "minimum": 0,
-           "maximum": 1000000000000000
+           "type": "integer",
+           "minimum": 1
           },
-          "minItems": 2,
-          "maxItems": 4
+          "minItems": 1
          }
-        ]
+        ],
+        "description": "確定していない数（仮・見込み・予想）。点線で描く。series を書いたら、系列の番号（1 から）の並びでその系列だけを指せる"
        }
+      },
+      "required": [
+       "name"
       ],
-      "minItems": 2,
-      "maxItems": 2
-     },
-     "minItems": 1,
-     "description": "[名前, 数]。数は棒の端に書く。series を書いたら [名前, [系列ごとの数, …]]（series の順に、系列の数だけ）"
+      "additionalProperties": false
+     }
     },
     "unit": {
      "type": "string",
@@ -2184,35 +2272,6 @@
     "horizontal": {
      "type": "boolean",
      "description": "横の棒（名前が長い・順位）。既定は縦の棒（時の流れ）"
-    },
-    "highlight": {
-     "type": "array",
-     "items": {
-      "type": "integer",
-      "minimum": 1
-     },
-     "description": "1 から始まる番号"
-    },
-    "tentative": {
-     "type": "array",
-     "items": {
-      "anyOf": [
-       {
-        "type": "integer",
-        "minimum": 1
-       },
-       {
-        "type": "array",
-        "items": {
-         "type": "integer",
-         "minimum": 1
-        },
-        "minItems": 2,
-        "maxItems": 2
-       }
-      ]
-     },
-     "description": "確定していない数（仮・見込み・予想）の棒の番号（1 から）。series を書いたら [棒の番号, 系列の番号] で 1 系列だけを指せる（[4, 3] は 4 番目の名前の 3 つ目の系列）"
     },
     "lineChart": {
      "type": "object",
@@ -2321,6 +2380,10 @@
     "type": {
      "const": "row"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -2395,6 +2458,10 @@
     "type": {
      "const": "stack"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -2451,6 +2518,10 @@
    "properties": {
     "type": {
      "const": "grid"
+    },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
     },
     "apiVersion": {
      "const": "slides/v2"
@@ -2515,6 +2586,10 @@
     "type": {
      "const": "frame"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -2573,6 +2648,10 @@
     "type": {
      "const": "page"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -2619,7 +2698,7 @@
     },
     "source": {
      "type": "string",
-     "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+     "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
     },
     "speakerNotes": {
      "type": "string"
@@ -2729,6 +2808,10 @@
    "properties": {
     "type": {
      "const": "cover"
+    },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
     },
     "apiVersion": {
      "const": "slides/v2"
@@ -2862,6 +2945,10 @@
     "type": {
      "const": "divider"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -2990,6 +3077,10 @@
     "type": {
      "const": "blank"
     },
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -3035,7 +3126,7 @@
     },
     "source": {
      "type": "string",
-     "description": "記法: **太字** ***赤の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・赤・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
+     "description": "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま"
     },
     "speakerNotes": {
      "type": "string"
@@ -3217,6 +3308,10 @@
   "deck": {
    "type": "object",
    "properties": {
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },
@@ -3255,6 +3350,10 @@
   "theme": {
    "type": "object",
    "properties": {
+    "$schema": {
+     "type": "string",
+     "description": "この JSON Schema の場所（エディターの補完用。組むときは読まない）"
+    },
     "apiVersion": {
      "const": "slides/v2"
     },

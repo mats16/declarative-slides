@@ -12,7 +12,7 @@ const opts = { copyright: "", run: "r0" };
 test("raw の塗りを昇格すると既定の枠線が消えるカードを書き換えない", async () => {
   const dir = mkdtempSync(join(tmpdir(), "od-raw-upgrade-")), file = join(dir, "page.json");
   for (const card of [
-    { text: "本文" }, { num: 1, text: "印つき" }, { items: [["項目", "説明"]], itemGap: 0.5 },
+    { text: "本文" }, { num: 1, text: "印つき" }, { items: [{ head: "項目", text: "説明" }], itemGap: 0.5 },
   ]) {
     const source = JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "カード", body: [
       { type: "card", ...card, raw: { fill: "PANEL" } },

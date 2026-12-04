@@ -114,8 +114,8 @@ test("改名する前のキーと型は、新しい名前を添えて止める",
     [{ type: "card", head: "a", border_left_color: "ACCENT" }, "（card）.border_left_color: borderLeftColor に変わった"],
     [{ type: "card", head: "a", items: [["a", "b"]], step: 0.5 }, "（card）.step: itemGap に変わった"],
     [{ type: "stat", value: "1", label: "a" }, "（stat）.label: caption に変わった"],
-    [{ type: "bars", items: [["a", 1]], hot: [1] }, "（bars）.hot: highlight に変わった"],
-    [{ type: "bars", items: [["a", 1]], line: { values: [1] } }, "（bars）.line: lineChart に変わった"],
+    [{ type: "bars", items: [{ name: "a", value: 1 }], hot: [1] }, "（bars）.hot: 強調と見込みは items の項目に書く"],
+    [{ type: "bars", items: [{ name: "a", value: 1 }], line: { values: [1] } }, "（bars）.line: lineChart に変わった"],
     [{ type: "gantt", cols: ["1 月"], rows: [{ head: "a" }] }, "（gantt）.cols: periods に変わった"],
     [{ type: "grid", cols: 2, items: [{ type: "text", text: "a" }] }, "（grid）.cols: columns に変わった"],
     [{ type: "icon", name: "tabler:cloud" }, "（icon）.name: icon に変わった"],
@@ -130,4 +130,30 @@ test("改名する前のキーと型は、新しい名前を添えて止める",
   await expect(page({ type: "blank", bg: "INVERSE" })).rejects.toThrow("（blank）.bg: backgroundColor に変わった");
   await expect(page({ body: [{ type: "text", text: "a", fill: "PANEL", shape: "round_rectangle" }] })).rejects.toThrow("round-rectangle");
   await expect(page({ body: [{ type: "gantt", periods: ["1 月"], rows: [{ head: "a", bars: [{ from: 1, to: 1, status: "hot" }] }] }] })).rejects.toThrow("critical");
+});
+
+test("$schema を書いてもよく、知らないキーには近い書けるキーを添える", async () => {
+  const page = (o: object) => loadDeck([{ $schema: "https://example.com/slides-v2.schema.json", apiVersion: "slides/v2", kind: "page", title: "t", ...o }], opts);
+  expect((await page({})).requests.length).toBeGreaterThan(0);
+  const d = mkdtempSync(join(tmpdir(), "od-schema-"));
+  writeFileSync(join(d, "t.json"), JSON.stringify({ $schema: "x", apiVersion: "slides/v2", kind: "theme", colors: { ACCENT: "112233" } }));
+  expect(readTheme(join(d, "t.json")).RED).toBe("112233");
+  for (const [el, near] of [[{ type: "card", header: "a" }, "近いもの: head"], [{ type: "card", title: "a" }, "近いもの: head"], [{ type: "bars", items: [{ name: "a", value: 1 }], title: "x" }, "近いもの: caption"],
+    [{ type: "image", url: "a.png" }, "近いもの: src"], [{ type: "text", text: "a", fontsize: 12 }, "近いもの: fontSize"]] as const)
+    await expect(page({ body: [el] })).rejects.toThrow(near);
+  await expect(loadDeck([{ apiVersion: "slides/v2", kind: "deck", name: "d", pages: ["p.json"], type: "deck" }], opts)).rejects.toThrow("書けるもの: name・pages・theme・authorNotes");
+});
+
+test("stat の value は数でも書け、card・bars の items はオブジェクトで書く", async () => {
+  const page = (body: object[]) => loadDeck([{ apiVersion: "slides/v2", kind: "page", title: "t", body }], opts);
+  const num = await page([{ type: "stat", value: 40, unit: "%" }]), str = await page([{ type: "stat", value: "40", unit: "%" }]);
+  expect(num.requests).toEqual(str.requests);
+  await expect(page([{ type: "card", head: "a", items: [["見出し", "説明"]] }])).rejects.toThrow("（card）.items: ");
+  await expect(page([{ type: "bars", items: [["2024", 1]] }])).rejects.toThrow("（bars）.items: ");
+  await expect(page([{ type: "bars", items: [{ name: "a", value: 1 }], highlight: [1] }])).rejects.toThrow("（bars）.highlight: 強調と見込みは items の項目に書く");
+  await expect(page([{ type: "bars", series: ["x", "y"], items: [{ name: "a", value: 1 }] }])).rejects.toThrow("（bars）.items[0]: series が 2 個なので、values に数を系列の順に 2 つ並べる");
+  await expect(page([{ type: "bars", series: ["x", "y"], items: [{ name: "a", values: [1, 2], tentative: [3] }] }])).rejects.toThrow("（bars）.items[0].tentative: 系列の番号は 1〜2");
+  const hot = await page([{ type: "bars", items: [{ name: "a", value: 1 }, { name: "b", value: 2, highlight: true }] }]);
+  const plain = await page([{ type: "bars", items: [{ name: "a", value: 1 }, { name: "b", value: 2 }] }]);
+  expect(hot.requests).not.toEqual(plain.requests);
 });

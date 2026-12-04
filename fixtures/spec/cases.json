@@ -6,7 +6,7 @@
    "foo": 1
   },
   "ok": false,
-  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・takeaway・source・speakerNotes・authorNotes・pageLayout・areas・background。新しい形のキーなら、プラグインを update する）",
+  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・takeaway・source・speakerNotes・authorNotes・pageLayout・areas・background。新しい版のキーなら dslides を更新する）",
   "warnings": []
  },
  {
@@ -86,7 +86,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphGap・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphGap・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい版のキーなら dslides を更新する）",
   "warnings": []
  },
  {
@@ -214,7 +214,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphGap・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphGap・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい版のキーなら dslides を更新する）",
   "warnings": []
  },
  {
@@ -235,7 +235,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（row）: 知らないキー h（書けるもの: type・items・gap・widths・arrows・valign・id・w。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（row）: 知らないキー h（書けるもの: type・items・gap・widths・arrows・valign・id・w。新しい版のキーなら dslides を更新する）",
   "warnings": []
  },
  {
@@ -251,7 +251,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（icon）: 知らないキー w（書けるもの: type・icon・size・color・id・raw。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（icon）: 知らないキー w（書けるもの: type・icon・size・color・id・raw。新しい版のキーなら dslides を更新する）",
   "warnings": []
  },
  {
@@ -274,7 +274,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（row）: 知らないキー raw（書けるもの: type・items・gap・widths・arrows・valign・id・w。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（row）: 知らないキー raw（書けるもの: type・items・gap・widths・arrows・valign・id・w。新しい版のキーなら dslides を更新する）",
   "warnings": []
  },
  {
@@ -875,10 +875,10 @@
      "head": "見出し",
      "text": "本文",
      "items": [
-      [
-       "a",
-       "b"
-      ]
+      {
+       "head": "a",
+       "text": "b"
+      }
      ]
     }
    ]
@@ -895,10 +895,10 @@
     {
      "type": "card",
      "items": [
-      [
-       "a",
-       " "
-      ]
+      {
+       "head": "a",
+       "text": " "
+      }
      ]
     }
    ]
@@ -916,10 +916,10 @@
      "type": "card",
      "itemGap": 0.5,
      "items": [
-      [
-       "a",
-       "**b**"
-      ]
+      {
+       "head": "a",
+       "text": "**b**"
+      }
      ]
     }
    ]
@@ -938,10 +938,10 @@
      "fill": "INVERSE",
      "itemGap": 0.5,
      "items": [
-      [
-       "a",
-       "b"
-      ]
+      {
+       "head": "a",
+       "text": "b"
+      }
      ]
     }
    ]
@@ -1585,7 +1585,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（table）.rows[0][0]: 知らないキー bold（書けるもの: type・text・colspan・rowspan・fill・color・align・valign。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（table）.rows[0][0]: 知らないキー bold（書けるもの: type・text・colspan・rowspan・fill・color・align・valign。新しい版のキーなら dslides を更新する）",
   "warnings": []
  },
  {
@@ -2328,26 +2328,24 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       [
+      {
+       "name": "a",
+       "values": [
         1,
         2
-       ]
-      ]
+       ],
+       "highlight": true
+      }
      ],
      "series": [
       "x",
       "y"
-     ],
-     "highlight": [
-      1
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.highlight: series と一緒には書けない（色が系列を表す。横の棒と折れ線は 1 系列だけ）",
+  "error": "spec.body[0]（bars）.items[0].highlight: series と一緒には書けない（色が系列を表す）",
   "warnings": []
  },
  {
@@ -2358,13 +2356,13 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       [
+      {
+       "name": "a",
+       "values": [
         1,
         2
        ]
-      ]
+      }
      ],
      "series": [
       "x",
@@ -2385,13 +2383,13 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       [
+      {
+       "name": "a",
+       "values": [
         1,
         2
        ]
-      ]
+      }
      ],
      "series": [
       "x",
@@ -2413,13 +2411,13 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       [
+      {
+       "name": "a",
+       "values": [
         1,
         2000000000000000.0
        ]
-      ]
+      }
      ],
      "series": [
       "x",
@@ -2440,10 +2438,10 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ]
+      {
+       "name": "a",
+       "value": 1
+      }
      ],
      "stacked": true
     }
@@ -2461,12 +2459,12 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       [
+      {
+       "name": "a",
+       "values": [
         1
        ]
-      ]
+      }
      ],
      "series": [
       "x",
@@ -2476,7 +2474,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.items[0]: series が 2 個なので、数を系列の順に 2 つ並べる（[\"名前\", [数, …]]）",
+  "error": "spec.body[0]（bars）.items[0]: series が 2 個なので、values に数を系列の順に 2 つ並べる",
   "warnings": []
  },
  {
@@ -2487,43 +2485,19 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       [
+      {
+       "name": "a",
+       "value": [
         1,
         2
        ]
-      ]
+      }
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.items[0]: 数を並べるのは series を書いたときだけ（1 系列なら [\"名前\", 数]）",
-  "warnings": []
- },
- {
-  "name": "bars hot range",
-  "src": {
-   "title": "見出し",
-   "body": [
-    {
-     "type": "bars",
-     "items": [
-      [
-       "a",
-       1
-      ]
-     ],
-     "highlight": [
-      2,
-      3
-     ]
-    }
-   ]
-  },
-  "ok": false,
-  "error": "spec.body[0]（bars）.highlight: 棒の数（1）より大きい番号 [2, 3]",
+  "error": "spec.body[0]（bars）.items[0].value: [1, 2] は書けない（0 以上の数）",
   "warnings": []
  },
  {
@@ -2534,22 +2508,19 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ]
-     ],
-     "tentative": [
-      [
-       1,
-       1
-      ]
+      {
+       "name": "a",
+       "value": 1,
+       "tentative": [
+        1
+       ]
+      }
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.tentative: [棒, 系列] は series を書いたときだけで、系列の番号は 0 まで [[1, 1]]（1 系列なら棒の番号だけ）",
+  "error": "spec.body[0]（bars）.items[0].tentative: 系列の番号は series を書いたときだけ（1 系列なら true）",
   "warnings": []
  },
  {
@@ -2560,28 +2531,24 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ],
-      [
-       "b",
-       2
-      ]
-     ],
-     "highlight": [
-      2,
-      1
-     ],
-     "tentative": [
-      1,
-      2
+      {
+       "name": "a",
+       "value": 1,
+       "highlight": true,
+       "tentative": true
+      },
+      {
+       "name": "b",
+       "value": 2,
+       "highlight": true,
+       "tentative": true
+      }
      ]
     }
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.tentative: 番号 [1, 2] が highlight にもある（確定していない数を強調しない。強調は確定した数だけ）",
+  "error": "spec.body[0]（bars）.items[0]: highlight と tentative は一緒に書けない（確定していない数を強調しない。強調は確定した数だけ）",
   "warnings": []
  },
  {
@@ -2592,10 +2559,10 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ]
+      {
+       "name": "a",
+       "value": 1
+      }
      ],
      "horizontal": true,
      "lineChart": {
@@ -2618,10 +2585,10 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ]
+      {
+       "name": "a",
+       "value": 1
+      }
      ],
      "lineChart": {
       "values": [
@@ -2644,10 +2611,10 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ]
+      {
+       "name": "a",
+       "value": 1
+      }
      ],
      "lineChart": {
       "values": [
@@ -2659,7 +2626,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.lineChart: 知らないキー color（書けるもの: type・values・unit・caption。新しい形のキーなら、プラグインを update する）",
+  "error": "spec.body[0]（bars）.lineChart: 知らないキー color（書けるもの: type・values・unit・caption。新しい版のキーなら dslides を更新する）",
   "warnings": []
  },
  {
@@ -2670,10 +2637,10 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       120
-      ]
+      {
+       "name": "a",
+       "value": 120
+      }
      ],
      "max": 100
     }
@@ -2691,13 +2658,13 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       [
+      {
+       "name": "a",
+       "values": [
         60,
         50.5
        ]
-      ]
+      }
      ],
      "series": [
       "x",
@@ -2720,10 +2687,10 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       50
-      ]
+      {
+       "name": "a",
+       "value": 50
+      }
      ],
      "threshold": {
       "value": 150
@@ -2744,10 +2711,10 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ]
+      {
+       "name": "a",
+       "value": 1
+      }
      ],
      "caption": "a\nb"
     }
@@ -2765,14 +2732,14 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ],
-      [
-       "b",
-       2
-      ]
+      {
+       "name": "a",
+       "value": 1
+      },
+      {
+       "name": "b",
+       "value": 2
+      }
      ],
      "horizontal": true,
      "h": 0.6
@@ -2794,10 +2761,10 @@
       {
        "type": "bars",
        "items": [
-        [
-         "とても長い名前の項目",
-         1
-        ]
+        {
+         "name": "とても長い名前の項目",
+         "value": 1
+        }
        ],
        "horizontal": true
       },
@@ -2822,10 +2789,10 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ]
+      {
+       "name": "a",
+       "value": 1
+      }
      ],
      "h": 1,
      "lineChart": {
@@ -2852,114 +2819,114 @@
       {
        "type": "bars",
        "items": [
-        [
-         "0",
-         [
+        {
+         "name": "0",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "1",
-         [
+        },
+        {
+         "name": "1",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "2",
-         [
+        },
+        {
+         "name": "2",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "3",
-         [
+        },
+        {
+         "name": "3",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "4",
-         [
+        },
+        {
+         "name": "4",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "5",
-         [
+        },
+        {
+         "name": "5",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "6",
-         [
+        },
+        {
+         "name": "6",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "7",
-         [
+        },
+        {
+         "name": "7",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "8",
-         [
+        },
+        {
+         "name": "8",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "9",
-         [
+        },
+        {
+         "name": "9",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "10",
-         [
+        },
+        {
+         "name": "10",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ],
-        [
-         "11",
-         [
+        },
+        {
+         "name": "11",
+         "values": [
           1,
           2,
           3,
           4
          ]
-        ]
+        }
        ],
        "series": [
         "a",
@@ -2992,10 +2959,10 @@
       {
        "type": "bars",
        "items": [
-        [
-         "a",
-         1
-        ]
+        {
+         "name": "a",
+         "value": 1
+        }
        ],
        "horizontal": true,
        "threshold": {
@@ -3024,18 +2991,18 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       4
-      ],
-      [
-       "b",
-       4.3
-      ],
-      [
-       "c",
-       100.25
-      ]
+      {
+       "name": "a",
+       "value": 4
+      },
+      {
+       "name": "b",
+       "value": 4.3
+      },
+      {
+       "name": "c",
+       "value": 100.25
+      }
      ],
      "unit": " 分 ",
      "threshold": {
@@ -3271,14 +3238,14 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1e-07
-      ],
-      [
-       "b",
-       2
-      ]
+      {
+       "name": "a",
+       "value": 1e-07
+      },
+      {
+       "name": "b",
+       "value": 2
+      }
      ],
      "ticks": true
     }
@@ -3537,14 +3504,14 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       956217975835.8
-      ],
-      [
-       "b",
-       1234567
-      ]
+      {
+       "name": "a",
+       "value": 956217975835.8
+      },
+      {
+       "name": "b",
+       "value": 1234567
+      }
      ],
      "horizontal": true,
      "ticks": true,
@@ -3827,14 +3794,14 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       12000000
-      ],
-      [
-       "b",
-       3500
-      ]
+      {
+       "name": "a",
+       "value": 12000000
+      },
+      {
+       "name": "b",
+       "value": 3500
+      }
      ],
      "ticks": true,
      "max": 15000000
@@ -4084,27 +4051,31 @@
     {
      "type": "bars",
      "items": [
-      [
-       "2024",
-       [
+      {
+       "name": "2024",
+       "values": [
         0.1,
         0.2
        ]
-      ],
-      [
-       "2025",
-       [
+      },
+      {
+       "name": "2025",
+       "values": [
         0.25,
         0.5
+       ],
+       "tentative": [
+        1
        ]
-      ],
-      [
-       "2026",
-       [
+      },
+      {
+       "name": "2026",
+       "values": [
         0,
         0.0001
-       ]
-      ]
+       ],
+       "tentative": true
+      }
      ],
      "series": [
       "国内",
@@ -4115,14 +4086,7 @@
      "threshold": {
       "value": 0.3,
       "label": "目標"
-     },
-     "tentative": [
-      3,
-      [
-       2,
-       1
-      ]
-     ]
+     }
     }
    ]
   },
@@ -4523,22 +4487,22 @@
     {
      "type": "bars",
      "items": [
-      [
-       "2024",
-       [
+      {
+       "name": "2024",
+       "values": [
         10,
         20,
         30
        ]
-      ],
-      [
-       "2025",
-       [
+      },
+      {
+       "name": "2025",
+       "values": [
         15,
         25,
         5
        ]
-      ]
+      }
      ],
      "series": [
       "A",
@@ -5086,25 +5050,24 @@
     {
      "type": "bars",
      "items": [
-      [
-       "Q1",
-       100
-      ],
-      [
-       "Q2",
-       140
-      ],
-      [
-       "Q3",
-       90
-      ],
-      [
-       "Q4",
-       160
-      ]
-     ],
-     "highlight": [
-      4
+      {
+       "name": "Q1",
+       "value": 100
+      },
+      {
+       "name": "Q2",
+       "value": 140
+      },
+      {
+       "name": "Q3",
+       "value": 90,
+       "tentative": true
+      },
+      {
+       "name": "Q4",
+       "value": 160,
+       "highlight": true
+      }
      ],
      "lineChart": {
       "values": [
@@ -5116,9 +5079,6 @@
       "unit": "%",
       "caption": "率"
      },
-     "tentative": [
-      3
-     ],
      "threshold": {
       "value": 120,
       "label": "計画"
@@ -5598,14 +5558,14 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       1
-      ],
-      [
-       "b",
-       2
-      ]
+      {
+       "name": "a",
+       "value": 1
+      },
+      {
+       "name": "b",
+       "value": 2
+      }
      ],
      "lineChart": {
       "values": [
@@ -5842,30 +5802,26 @@
     {
      "type": "bars",
      "items": [
-      [
-       "営業",
-       420
-      ],
-      [
-       "経理",
-       88
-      ],
-      [
-       "人事",
-       3
-      ]
+      {
+       "name": "営業",
+       "value": 420,
+       "highlight": true
+      },
+      {
+       "name": "経理",
+       "value": 88
+      },
+      {
+       "name": "人事",
+       "value": 3,
+       "tentative": true
+      }
      ],
      "horizontal": true,
      "threshold": {
       "value": 90,
       "label": "上限"
-     },
-     "highlight": [
-      1
-     ],
-     "tentative": [
-      3
-     ]
+     }
     }
    ]
   },
@@ -6102,40 +6058,40 @@
       {
        "type": "bars",
        "items": [
-        [
-         "a",
-         99.5
-        ]
+        {
+         "name": "a",
+         "value": 99.5
+        }
        ],
        "ticks": true
       },
       {
        "type": "bars",
        "items": [
-        [
-         "a",
-         7
-        ]
+        {
+         "name": "a",
+         "value": 7
+        }
        ],
        "ticks": true
       },
       {
        "type": "bars",
        "items": [
-        [
-         "a",
-         90
-        ]
+        {
+         "name": "a",
+         "value": 90
+        }
        ],
        "ticks": true
       },
       {
        "type": "bars",
        "items": [
-        [
-         "a",
-         420
-        ]
+        {
+         "name": "a",
+         "value": 420
+        }
        ],
        "ticks": true,
        "max": 420
@@ -6962,14 +6918,14 @@
       {
        "type": "bars",
        "items": [
-        [
-         "a",
-         1234567
-        ],
-        [
-         "b",
-         2
-        ]
+        {
+         "name": "a",
+         "value": 1234567
+        },
+        {
+         "name": "b",
+         "value": 2
+        }
        ],
        "ticks": true,
        "horizontal": true
@@ -7243,14 +7199,14 @@
       {
        "type": "bars",
        "items": [
-        [
-         "名前がとても長い棒",
-         1
-        ],
-        [
-         "b",
-         2
-        ]
+        {
+         "name": "名前がとても長い棒",
+         "value": 1
+        },
+        {
+         "name": "b",
+         "value": 2
+        }
        ],
        "caption": "何の数かをとても長く書いて折り返す"
       },
@@ -7459,13 +7415,13 @@
       {
        "type": "bars",
        "items": [
-        [
-         "a",
-         [
+        {
+         "name": "a",
+         "values": [
           1,
           2
          ]
-        ]
+        }
        ],
        "series": [
         "とても長い系列の名前",
@@ -13031,28 +12987,28 @@
        "type": "card",
        "head": "見出し",
        "items": [
-        [
-         "項目",
-         "**説明**"
-        ],
-        [
-         "次",
-         "説明 2"
-        ]
+        {
+         "head": "項目",
+         "text": "**説明**"
+        },
+        {
+         "head": "次",
+         "text": "説明 2"
+        }
        ]
       },
       {
        "type": "card",
        "itemGap": 0.6,
        "items": [
-        [
-         "a",
-         "b"
-        ],
-        [
-         "c",
-         "d"
-        ]
+        {
+         "head": "a",
+         "text": "b"
+        },
+        {
+         "head": "c",
+         "text": "d"
+        }
        ],
        "headFontSize": 14,
        "shape": "rectangle"
@@ -14572,10 +14528,10 @@
     {
      "type": "bars",
      "items": [
-      [
-       "a",
-       120.0
-      ]
+      {
+       "name": "a",
+       "value": 120.0
+      }
      ],
      "max": 100.0
     }
