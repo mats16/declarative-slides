@@ -146,7 +146,7 @@ Keys: `head`, `text` (markup), `items` (`[["heading", "text"], …]` instead of 
 
 `upgrade` leaves `raw.edge` and `raw.edge_color` untouched. Use the declarative keys above when authoring new cards.
 
-The corner radius is fixed at 0.1 in. Keep one `shape` among parts of the same level, such as cards in one row or nodes joined by arrows; an enclosure around them may take another shape.
+One deck uses one corner radius: the theme's `cornerRadius` (in, default 0.1; `0` draws every rounded box square). It applies to `round_rectangle` and to filled boxes left without a `shape`, not to `pill`. Keep one `shape` among parts of the same level, such as cards in one row or nodes joined by arrows; an enclosure around them may take another shape.
 
 ### `stat`
 
