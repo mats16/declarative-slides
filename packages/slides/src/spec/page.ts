@@ -159,6 +159,8 @@ export class SpecPage {
     const geo: Types = Object.fromEntries(Object.entries(_GEO).filter(([k]) => !((NO_SIZE as readonly string[]).includes(kind) && (k === "w" || k === "h")) && !((NO_H as readonly string[]).includes(kind) && k === "h") && (inFrame || (k !== "x" && k !== "y"))));
     const old = OLD_KEYS.find(([k, kinds]) => kinds.includes(kind) && has(e as Obj, k));
     if (old) throw new OdError(`${loc}（${kind}）.${old[0]}: ${old[2]}`);
+    if (kind === "card" && isDict(e) && has(e, "num") && e.shape === "ellipse")
+      throw new OdError(`${loc}（card）.shape: 番号の形は num_shape: ellipse に書く（shape はカードの輪郭）`);
     specCheck(e, SPEC_EL[kind]!, `${loc}（${kind}）`, { ...geo, ...((NO_ESC as readonly string[]).includes(kind) ? {} : _ESC) });
     if (kind === "table") this.tableCheck(e, loc);
     if (kind === "gantt") this.ganttCheck(e, loc);
@@ -1005,6 +1007,14 @@ export class SpecPage {
     if (kind === "text" || kind === "label") {
       const [s, bul] = kind === "text" ? specBullets(e.text, `${loc}（text）`) : [e.text as string, false];
       const parts = specMd(s, emph, loc);
+      if (e.shape === "pill" && specPlain(parts).trim() && (kind === "label" || truth(fill) || truth(e.line))) {
+        const radius = Math.min(w, h) / 2;
+        const center = (e.align ?? (kind === "label" ? "center" : "left")) === "center";
+        const inset = center ? INSET : Math.max(e.pad ?? INSET, INSET);
+        // 文字の長さによらず、通常の余白の内側の四隅が丸みに入る配置を知らせる。
+        if (Math.hypot(Math.max(radius - inset, 0), Math.max(radius - INSET, 0)) > radius)
+          this.warns.push(`${loc}（${kind}）: ピルの丸みが文字領域にかかる見込み。h を減らすか shape を round_rectangle にして、文字が輪郭の内側に収まるか確認する`);
+      }
       this.index.push([loc, specPlain(parts)]);
       const kw: Obj = { size: e.size ?? 11, color: specColor(e.color ?? (kind === "label" && !fill ? "HEAD" : on)), align: ALIGN[e.align ?? (kind === "label" ? "center" : "left")],
         mono: e.mono ?? false, fill: specColor(fill || (kind === "label" ? "PANEL" : null)),

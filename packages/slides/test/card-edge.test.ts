@@ -86,4 +86,29 @@ test("番号の形は num_shape。num のあるカードの shape: round_rectang
   expect(await dot({ num: 1, num_shape: "round_rectangle" })).toBe(0);
   expect((await load({ num: 1, shape: "round_rectangle" })).deck.warnings.join()).toContain("番号の形なら num_shape に書く");
   await expect(load({ num_shape: "ellipse" })).rejects.toThrow("num_shape: 番号（num）の形なので、num を書いたカードで使う");
+  await expect(load({ num: 1, shape: "ellipse" })).rejects.toThrow("番号の形は num_shape: ellipse に書く");
+});
+
+test("背の高い text・label のピルは丸みと文字領域の重なりを警告する", async () => {
+  for (const el of [
+    { type: "text", fill: "PANEL", valign: "top" },
+    { type: "text", line: "RULE", valign: "bottom" },
+    { type: "label" },
+    { type: "label", align: "left" },
+  ]) {
+    const d = await page({ ...el, text: "Status", w: 3, h: 2, shape: "pill" });
+    expect(d.deck.warnings.join()).toContain("ピルの丸みが文字領域にかかる見込み");
+  }
+  for (const el of [
+    { type: "label", text: "札", w: 2, h: 0.4 },
+    { type: "text", text: "文", fill: "PANEL", w: 3, h: 2, pad: 1 },
+    { type: "text", text: "", fill: "PANEL", w: 3, h: 2 },
+  ]) {
+    expect((await page({ ...el, shape: "pill" })).deck.warnings.join()).not.toContain("ピルの丸みが文字領域にかかる見込み");
+  }
+  const row = await page({ type: "row", items: [
+    { type: "label", text: "札", shape: "pill" },
+    { type: "text", text: "文", h: 2 },
+  ] });
+  expect(row.deck.warnings.join()).toContain("ピルの丸みが文字領域にかかる見込み");
 });
