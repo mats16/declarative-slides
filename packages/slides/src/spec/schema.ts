@@ -223,7 +223,7 @@ export function specSchema(): Obj {
       highlight: { type: "boolean", description: "この棒を強調する（ACCENT の色。ほかの棒は灰色になる。series とは書けない）" },
       tentative: { anyOf: [{ type: "boolean" }, { type: "array", items: { type: "integer", minimum: 1 }, minItems: 1 }],
         description: "確定していない数（仮・見込み・予想）。点線で描く。series を書いたら、系列の番号（1 から）の並びでその系列だけを指せる" } },
-      required: ["name"], additionalProperties: false } },
+      required: ["name"], oneOf: [{ required: ["value"], not: { required: ["values"] } }, { required: ["values"], not: { required: ["value"] } }], additionalProperties: false } },
     bline: { type: "object", properties: { values: { type: "array", items: { type: "number", minimum: 0 }, minItems: 1, description: "棒ごとの数（items の順。数は棒と同じだけ）" },
       unit: { type: "string" }, caption: { type: "string", description: "何の数か（段の左上に書く）" } },
     required: ["values"], additionalProperties: false },
@@ -285,6 +285,13 @@ export function specSchema(): Obj {
   const defs: Obj = Object.fromEntries(Object.entries(SPEC_EL).map(([k, v]) => [`el_${k}`, obj(k, v, {
     ...Object.fromEntries(Object.entries(_GEO).filter(([g]) => !(NO_SIZE_.includes(k) && (g === "w" || g === "h")) && !(NO_H_.includes(k) && g === "h"))),
     ...(NO_ESC_.includes(k) ? {} : _ESC) })]));
+  defs.el_bars.if = { required: ["series"] };
+  defs.el_bars.then = { properties: { items: { items: { required: ["values"] } } },
+    allOf: Array.from({ length: B_SERIES.length - 1 }, (_, i) => i + 2).map((n) => ({
+      if: { properties: { series: { minItems: n, maxItems: n } } },
+      then: { properties: { items: { items: { properties: { values: { minItems: n, maxItems: n } } } } } },
+    })) };
+  defs.el_bars.else = { properties: { items: { items: { required: ["value"] } } } };
   Object.assign(defs, Object.fromEntries(Object.entries(SPEC_PAGE).map(([k, v]) => [`page_${k}`, obj(k, v, null, k !== "page", "page")])));
   Object.assign(defs, { element: { oneOf: Object.keys(SPEC_EL).map((k) => ({ $ref: `#/$defs/el_${k}` })) }, page: { anyOf: Object.keys(SPEC_PAGE).map((k) => ({ $ref: `#/$defs/page_${k}` })) },
     deck: obj("deck", SPEC_DECK, null, false, "deck"), theme: obj("theme", SPEC_THEME, null, false, "theme") });

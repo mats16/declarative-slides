@@ -19,7 +19,7 @@ function walk(o: unknown, f: (c: string, key: string, loc: string) => string, lo
     const at = `${loc}.${k}`;
     if (k === "raw") return [k, v];
     if (COLOR_KEYS.has(k) && typeof v === "string") return [k, f(v, k, at)];
-    if (k === "fills" && Array.isArray(v)) return [k, v.map((x, i) => (Array.isArray(x) && typeof x[2] === "string" ? [x[0], x[1], f(x[2], "fills", `${at}[${i}][2]`)] : x))];
+    if (k === "fills" && Array.isArray(v)) return [k, v.map((x, i) => (Array.isArray(x) && typeof x[2] === "string" ? x.map((c, j) => j === 2 ? f(c, "fills", `${at}[${i}][2]`) : c) : x))];
     return [k, walk(v, f, at)];
   }));
   return out;

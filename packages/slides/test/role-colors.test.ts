@@ -189,3 +189,26 @@ test("大きい文字のインク幅を使って、文字を横切る矢印を�
   ] }, opts);
   expect(l.deck.warnings.some((w: string) => w.includes("items[0]") && w.includes("items[1]"))).toBe(true);
 });
+
+test("色の変換で表の fills の要素数を変えず、不正な指定を拒否する", async () => {
+  const page = (fills: unknown[]) => loadDeck({ apiVersion: "slides/v1", kind: "page", title: "t",
+    body: [{ type: "table", rows: [["見出し"], ["本文"]], fills }] }, opts);
+  await page([[2, 1, "ACCENT_SOFT"]]);
+  for (const fill of [[2, 1, "ACCENT_SOFT", 0.5], [2, 1], [2, 1, "ACCENT_SOFT", "all", 3]])
+    await expect(page([fill])).rejects.toThrow("（table）.fills:");
+});
+
+test("棒の数は value か values の一方に書き、series の数と揃える", async () => {
+  const page = (bars: object) => loadDeck({ apiVersion: "slides/v1", kind: "page", title: "t",
+    body: [{ type: "bars", ...bars }] }, opts);
+  for (const bars of [
+    { items: [{ name: "A" }] },
+    { items: [{ name: "A", value: 1, values: [1, 2] }] },
+    { items: [{ name: "A", values: [1, 2] }] },
+    { series: ["x", "y"], items: [{ name: "A", value: 1 }] },
+    { series: ["x", "y"], items: [{ name: "A", values: [1, 2, 3] }] },
+  ]) await expect(page(bars)).rejects.toThrow("（bars）.items[0]:");
+  await page({ items: [{ name: "A", value: 1 }] });
+  for (const n of [2, 3, 4]) await page({ series: Array.from({ length: n }, (_, i) => `系列${i + 1}`),
+    items: [{ name: "A", values: Array.from({ length: n }, (_, i) => i + 1) }] });
+});
