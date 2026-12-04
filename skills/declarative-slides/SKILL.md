@@ -75,8 +75,9 @@ Put one page in each file and list them in order in `pages` of `deck.json`. For 
 ```
 
 - Choosing components, markup, images and icons, and common mistakes: [references/authoring.md](references/authoring.md).
-- For the full list of keys, print `d2slides schema --brief --v2` when you need it (it matches the installed version; do not write keys from memory).
-- A 4-page sample that passes as is: [examples/minimal/](examples/minimal/).
+- Every page type and component with its keys, an example, and an image of a rendered page: [references/components.md](references/components.md). Before using a component for the first time in a deck, open its image to see how it looks.
+- For what each key means and its allowed values, print `d2slides schema --brief --v2` when you need it (it matches the installed version; do not write keys from memory).
+- A 4-page sample that passes as is: [examples/minimal/](examples/minimal/). A page that uses each component: [examples/gallery/](examples/gallery/) (copy the closest page and change its content).
 
 ### 3. Fix what lint reports
 
@@ -107,3 +108,4 @@ If the user wants to page through the deck themselves, give them `d2slides html 
 - `raw` (writing outside the defined shapes) is the last resort. lint flags it for review.
 - Write only words, numbers and names found in the material the user gave you. Put a source line (`source`) on pages with numbers.
 - Always fix the JSON, never the output.
+- When the JSON is right and the result is still wrong (Google and local differ, a lint false positive, an automatic color that does not fit its ground), the fix belongs in d2slides. Work around it in the JSON only as far as the user needs, and leave an issue: [references/reporting-issues.md](references/reporting-issues.md).

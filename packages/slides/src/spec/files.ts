@@ -6,6 +6,7 @@ import type { Part, Parts } from "@od/core/text";
 import { API_VERSION, GAP_BODY, KINDS, SUB } from "../consts.ts";
 import { BUILTIN, LEAD_GAP, pageLayoutOf, snap, type Area, type LayoutDefs, type PageLayout } from "../layouts.ts";
 import { bandH } from "../measure.ts";
+import { backgroundTone } from "../deck.ts";
 import { specColor, specMd, specPlain } from "./md.ts";
 import { SpecPage } from "./page.ts";
 import { JsonError, parseJson } from "./json.ts";
@@ -180,6 +181,8 @@ export function specPage(d: SpecDeck, p: unknown, base: string, loc: string, nam
   if (p.background) { // 画像は部品の image の src と同じ書き方
     const { overlay } = p.background;
     kw.background = { ...p.background, image: sp.src({ src: p.background.image }, `${loc}.background`), ...(overlay ? { overlay: { ...overlay, color: specColor(overlay.color) } } : {}) };
+    const tone = backgroundTone(kw.background);
+    if (tone) sp.bg = tone === "dark" ? "NAVY" : null; // 背景の画像の明るさが地に勝つ（タイトルとフッターと同じ）。塗りのない本文の文字の色もそれで決める
   }
   d.at = loc;
   const sid = (d[kind as "page"] as (kw: Obj) => string).call(d, kw);

@@ -29,6 +29,8 @@ const OPTS = { copyright: "© Example", company: "Example", assetsDirs: [join(RO
 /** Python の指摘の頭（「p3 の見出し: 」「p1 が」）を TS の page と message の形にそろえる */
 const fromPy = (h: string) => h.replace(/^(p\d+) の/u, "$1: ").replace(/^(p\d+) が/u, "$1: 1 枚目が");
 const toPy = (d: Diagnostic) => (d.page ? `p${d.page}: ${d.message}` : d.message);
+/** Python の誤りで、TS では出さない指摘。Python は <br> を消して前後の行をつないで見るので、行をまたいで和欧の間の空きがないと出す */
+const PY_ONLY = new Set(["p11: 「取り込み1 日 1 回」"]);
 
 describe("Python の lint.py と同じ指摘", () => {
   for (const [name, file] of FIXTURES)
@@ -37,7 +39,7 @@ describe("Python の lint.py と同じ指摘", () => {
       const ds = await lint(read(file), { copyright: "© Example" });
       for (const [id, r] of Object.entries(RULES) as [string, Rule][]) {
         if (!r.python) continue;
-        expect([id, ds.filter((d) => d.rule === id).map(toPy)]).toEqual([id, (py.hits[r.python] ?? []).map(fromPy)]);
+        expect([id, ds.filter((d) => d.rule === id).map(toPy)]).toEqual([id, (py.hits[r.python] ?? []).map(fromPy).filter((h: string) => !PY_ONLY.has(h))]);
       }
       // コントラスト: Python はデッキ全体で色の組ごとに数える
       const pairs = new Map<string, number>();
@@ -71,10 +73,20 @@ describe("元の JSON の場所と、CLI と viewer の同じデータ", () => {
   test("図形の ID か引用した文から、ページのファイルと部品の場所を引く", async () => {
     const l = await loadDeck(join(ROOT, "fixtures/samples/deck.json"), OPTS);
     const ds = locate(await lint(presentationOf(l), { copyright: "© Example", warnings: l.deck.warnings }), l.deck);
-    expect(ds.filter((d) => d.page === 11 || d.page === 17).map((d) => [d.rule, d.where])).toEqual([
-      ["json/ja-latin-space", "diagram.json.body[1].items[0]"], // 図形の ID から
-      ["json/no-source", "bars_max.json.body[0]"], // 文から（ページの指摘には図形がない）
-    ]);
+    expect(ds.filter((d) => d.page === 17).map((d) => [d.rule, d.where])).toEqual([["json/no-source", "bars_max.json.body[0]"]]); // 文から（ページの指摘には図形がない）
+    const dir = mkdtempSync(join(tmpdir(), "odo_locate_"));
+    try {
+      writeFileSync(join(dir, "p.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "見出しの文",
+        body: ["**取り込み**<br>1 日 1 回", "取り込み1 日 1 回", "（<br>補足）", "補足<br>、続き", "（ 補足）", "補足 、続き"].map((text) => ({ type: "text", text })) }));
+      writeFileSync(join(dir, "deck.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "deck", name: "例", pages: ["p.json"] }));
+      const m = await loadDeck(join(dir, "deck.json"), OPTS);
+      const es = locate(await lint(presentationOf(m), { copyright: "© Example" }), m.deck);
+      // 図形の ID から引く。<br> の前後は別の行なので、和欧の間の空きを見ない
+      expect(es.filter((d) => d.rule === "json/ja-latin-space").map((d) => d.where)).toEqual(["p.json.body[1]"]);
+      expect(es.filter((d) => d.rule === "json/punct-space").map((d) => d.where)).toEqual(["p.json.body[4]", "p.json.body[5]"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
     const html = toHtml(presentationOf(l), { fonts: [], diagnostics: ds });
     const data = JSON.parse(/<script type="application\/json" id="od-data">([^]*?)<\/script>/u.exec(html)![1]!);
     expect(data.diagnostics).toEqual(JSON.parse(JSON.stringify(ds)));
