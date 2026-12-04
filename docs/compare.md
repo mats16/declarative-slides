@@ -12,6 +12,8 @@ d2slides compare fixtures/parity/deck.json --presentation <デッキ> --size med
 d2slides compare fixtures/parity/deck.json --google fixtures/compare/parity/medium --out cmp "${B[@]}"
 # headless の Chrome でも同じ SVG を描いて並べる
 d2slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+# 文字を行の単位（改行・位置・字の比）で比べ、文字の外の画素の割合も出す（large だけ。下の「行の比較」）
+d2slides compare fixtures/parity/deck.json --google fixtures/compare/parity/large --text --out cmp "${B[@]}"
 ```
 
 標準出力はページごとの `pixels`（違う画素の割合。`local` は resvg、`browser` は Chrome）と `structure`（形の差）。`--browser` を付けると、Chrome が描いた行の幅と engine が決めた行の幅の差がいちばん大きい行も `drift`（pt）に出す。`--out` には、Google・手元・（ブラウザー）・差（Google を薄くして、違う画素を赤）を横に並べた `compare-p-NN.webp` を書く。参照画像の `p-NN.webp` と名前を分けるので、同じフォルダを渡しても参照を上書きしない。
@@ -29,6 +31,36 @@ d2slides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/G
 - 画素: 手元の画素が Google の画像の許容値の距離の中に同じ色（各色の差が 24 以下）を持たない、またはその逆の画素を数える。縁の 1 画素のずれは数えない。`small` は大きな配置の差、改行は `medium` 以上で見る。
 - 形: 生成された要素はページの ID からの採番差で対応づけ、要素が消えても採番の穴を残す。別のページの変更でデッキ全体の連番がずれても対応は変わらない。後から採番されるフッターなどは、対応がまだなく、同じ種類・位置・大きさの相手が許容値内で双方一意に見つかる場合だけ対応づける。曖昧なものは片側だけの要素として出す。独自の ID はそのまま照合し、ページ番号の placeholder は別に扱う。表は列の幅と行の高さの和で比べる。`cause` は直す場所で、`google` は Google の挙動への合わせ込み（受け継いだ placeholder・ページ番号、Google だけにある要素）、`engine` は共通の engine（表の行の高さ）。
 - はみ出し: 両方の出力が同じように崩れても差には出ないので、ページからはみ出す要素は出力ごとに出す（`off-page`）。重なり・切れは lint の layout の層で見る（[lint.md](lint.md)）。
+
+## 行の比較（`--text`）
+
+`--text`（ライブラリは `compare(…, { text: true })`）を付けると、文字を字の形ではなく行の単位で比べる（#41。測り方の計画と理由は [compare-text-lines.md](compare-text-lines.md)）。改行・行の位置・字の縮小の差を、字の縁の 1 画素の差に埋もれさせずに見るためのもの。既定の `pixels`・期待値は変えない。字が読めるか・崩れていないかは、これまでどおり画素と画像で見る。
+
+- 測り方: 文字を抜いた SVG（`bareSvg`）をもう 1 枚描いて下地にし、Google と手元の画像に同じ規則を当てて墨（字の画素）を取る。字の色と下地の混ざりで説明できる塊を字の候補にし、図形の縁・罫線・カードの縦線は外す。候補を縦に投影して行に分け、行の数・幅・重心・墨の縦の広がりを、枠（`drawText` が描いた文字の枠。図形の文字も表のセルも入る）ごとに比べる。engine の行と Google の画像を直接は比べない。
+- `PageReport.text`: `frames`（枠の数）、`unmeasured`（測れなかった枠と理由。黙って落とさない）、`findings`、`dx`・`dy`（測れた行の重心の差の中央値、Google − 手元、pt。そろえ方 START・CENTER・END ごと。余白のずれは左と右で向きが逆になる）。
+- `pixels.outsideText`・`outsideArea`: 字の候補を許容値の距離だけ広げた印を除いた、違う画素の割合と、比べた面積の割合。図形（カードの枠線など）の差を字の差から分ける。許容値は `pixels` と同じなので、許容値の中の図形のずれは見えない。図形の縁の画素の値は文字の外でも一致しない（縁のぼかしの量が違う）ので、0 を目指すものではない。
+- `--out` の差の画像では、行の差のある枠を青い枠線で囲む。
+
+| 種類 | 条件 | 直す場所の目安（`cause`） |
+|---|---|---|
+| `wrap` | 行の数が違う。字の比が 1 でなければ「字は 0.9 倍の疑い」、大きさの混ざる枠は「字の比は不明」を書き添える | engine の折り返し（`FIT`・`NO_START`・kern）。字の比が付けば自動縮小 |
+| `wrap?` | 行の数は同じで、幅が字の大きさの 0.5 倍を超えて逆向きに変わり、幅の和は変わらない（字が別の行に移った） | engine |
+| `width` | 行の数は同じで、`wrap?` でない幅の差が字の大きさの 0.5 倍を超える | engine（字幅・kern）。見本と保存画像の文字が違うときも出る |
+| `range` | 探す領域の端に行がかかる、または隣の枠で止めた端まで Google の行が伸びた | engine（はみ出し）か見本の配置 |
+| `moved` | 字の比が 1 の枠で、行の重心の差（`dx`・`dy`）のどれかが 0.5 pt を超える | svg（余白・ベースライン・字幅） |
+| `shrink?` | 字の大きさが同じ枠で、墨の縦の広がりの比 `s` が 1 から分解能（`max(0.05, 1 ÷ 行の高さの画素)`）より離れ、幅の比も合う。行の間隔の比と墨の量の比も書く | google（自動縮小の疑い。Google で縮めた見本で確かめるまで、これだけで直す場所を決めない） |
+
+測れない枠: 文字の行が重なる枠（「枠が重なる」）、下地と字を同じ規則で分けられない枠（細かい縞の上の字など）、墨の量が 0.6 倍未満か 1.6 倍超の枠（字の色が違う、字でないものを拾った）。字の比が 1 でない枠は位置を見ない（縮めた字は行の間隔も変わる）。
+
+全見本の large で測った値（2026-12-04）:
+
+- 1,390 枠のうち測れないのは 9 枠（parity p6、white・blue p5 の矢羽根の 3 枠。行が重なる）。`wrap`・`wrap?`・`shrink?` は 0 件。`width` は parity-layouts p1 の 1 件で、保存した Google の画像の題が「（2 回目）」付きで、今の見本と文字が違う（画像を取り直すと消える）。
+- `moved` は 149 枠（1 pt 超は 53、2 pt 超は 13）。大きいのは表のセルの上下（parity p10・samples p10、−2〜−3 pt）、32 pt 以上の数字の上下（各見本の「01」、+1.2 pt）、Google だけが引くリンクの下線で重心が動いた「出典」の行（samples p8 で dx +16.8 pt）。下限の 0.5 pt は、ページ全体のずれ（左ぞろえの `dy` がおよそ −0.22 pt、中央ぞろえ・右ぞろえの `dx` が +0.1〜+0.3 pt）より上に置いた。
+- `outsideText` は文字の印を除いた領域の 0.00〜0.72%（中央値 0.16%）。
+- 確かめたこと: `TEXT_X` を一時的に 7.2 に戻すと、parity の左ぞろえの `dx` の中央値は −0.23〜−0.51 pt（6.79 では −0.14〜+0.31 pt）、右ぞろえは +0.40〜+0.70 pt（同 +0.01〜+0.28 pt）になった。0.41 pt の余白の差を測れる。`FIT` を ±3 pt にすると、parity p20 の英字と和文の枠に `wrap?` が出た（`FIT` の今の値は約 −0.07 pt なので、計画にあった 0 では行は変わらない）。
+- 時間: parity 20 ページの large で 1.7 秒 → 5.8 秒（文字を抜いた描画と墨の取り出しで、1 ページ約 0.2 秒）。
+
+限り: 期待値（`expected.json`）には入れていない（CLI と skill のオプションだけ）。small・medium で `--text` を付けると止める（small は字が数画素で行に分けられず、medium は Google の縮小のシャープ化で墨が太る）。0.97 倍より小さい縮小は `shrink?` に出ない。自動縮小を設定した見本はまだ Google で組んでいないので、`shrink?` の字の比が Slides API の `fontScale`・`lineSpacingReduction` と合うかは確かめていない（[compare-text-lines.md](compare-text-lines.md) の「確かめ方」4）。
 
 ## 全見本の期待値
 

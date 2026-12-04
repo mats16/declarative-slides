@@ -20,10 +20,13 @@ description: Tune the local rendering (scene.ts, svg.ts) so the SVG matches the 
 jq -r 'to_entries[] | select(.value|type=="object") | "\(.key) \([.value[].large]|add*100|.*100|round/100)%"' fixtures/compare/expected.json
 # ページごとの差と、Google・手元・差を並べた画像（tmp/cmp/compare-p-NN.webp）
 bun .agents/skills/tune-svg-google/compare_pages.ts parity --pages 4 --out tmp/cmp
+# 文字を行の単位で比べる（改行・行の位置・字の比と、文字の外の画素の割合。large だけ）
+bun .agents/skills/tune-svg-google/compare_pages.ts parity --text --out tmp/cmp
 ```
 
 - `compare_pages.ts` は `compare.test.ts` と同じ読み方（見本ごとのテーマ・テンプレート・assets）で比べる。見本は 5 つの名前、`--size` は既定で large。CLI の `d2slides compare --google` でも測れるが、テーマを渡す引数がなく white・blue を測れない。
 - 差の画像は左から Google・手元・差（Google を薄くして、違う画素を赤）。Read で開いて見る。横に 3 枚並ぶので、細部は `--pages` で 1 ページに絞って見る。
+- `--text` は、ページの行に `文字の外 0.21%・行 12 枠（測れない 1）・行の差 1・dx … pt・dy … pt` を足し、続けて枠ごとの差（`wrap`・`wrap?`・`width`・`range`・`moved`・`shrink?`）と測れなかった枠を出す（compare.md の「行の比較」）。差の画像では、差のある枠を青く囲む。
 - 差の大きいページから見る。`expected.json` の `notes` に、もう分かっている差（ページ番号を描かない、字の形の 1 画素のずれなど）がある。それは追わない。
 
 ## 2. どの層の差かを決める
@@ -37,6 +40,7 @@ bun .agents/skills/tune-svg-google/compare_pages.ts parity --pages 4 --out tmp/c
 | design | 要素の位置・大きさ自体が違う（両方に同じずれがあれば、差には出ない） | `spec/`・`deck.ts`・`theme.ts` | 取り直す（下の 5） |
 | google | Google だけが足すもの（ページ番号の枠など） | 直さない。`notes` に書く | — |
 
+- 字の差は先に `--text` で見る。`wrap`・`wrap?` は engine の折り返し、`moved` の `dy` は行の高さ・ベースライン、`dx` は余白・字幅・kern。ページ全体のずれは `dx`・`dy` の中央値に出る（余白なら、左ぞろえと右ぞろえで向きが逆）。図形の差は `outsideText`（文字の外の画素）で見る。`shrink?` は疑いで、それだけで直す場所を決めない。
 - 字の位置は「行の切れ目」「ベースライン」「字幅」のどれかに分けて考える。行が違えば engine の折り返し（`FIT`・`NO_START`・kern）、行は同じで上下にずれれば行の高さ・ベースライン、行の中で左右にずれれば字幅か kern。
 - Google の振る舞いは推測しない。保存した画像で測れないこと（新しい図形の描き方など）は、Google で組んで確かめる（5）。
 
@@ -47,7 +51,7 @@ bun .agents/skills/tune-svg-google/compare_pages.ts parity --pages 4 --out tmp/c
    tuning_baseline=$(mktemp "${TMPDIR:-/tmp}/od-compare-baseline.XXXXXX")
    cp fixtures/compare/expected.json "$tuning_baseline"
    ```
-2. 直す値を 1 つだけ変える。候補が数値なら 3〜5 個の値を試す（rendering.md の行の高さとベースラインの表のように）。試すたびに全見本の large を測る。試行中は `expected.json` を書き換えない。
+2. 直す値を 1 つだけ変える。候補が数値なら 3〜5 個の値を試す（rendering.md の行の高さとベースラインの表のように）。試すたびに全見本の large を測る（字の位置・行を直すときは `--text` も付け、`dx`・`dy` の中央値と行の差の数を記録する）。試行中は `expected.json` を書き換えない。
    ```sh
    for sample in parity samples parity-white parity-blue parity-template; do
      bun .agents/skills/tune-svg-google/compare_pages.ts "$sample"
