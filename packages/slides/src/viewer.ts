@@ -233,9 +233,32 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     const dx = e.clientX - touch.x, dy = e.clientY - touch.y, b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width;
     touch = null;
     if (mode || interactive(e.target) || (e.pointerType === "mouse" && document.getSelection()?.isCollapsed === false)) return;
-    if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(page + (dx < 0 ? 1 : -1));
-    else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) show(page + (r > 0.7 ? 1 : -1));
+    if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+    else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) turn(r > 0.7 ? 1 : -1);
   });
+  stage.style.overflow = "hidden"; // 滑らせるページで横にスクロールが出ない
+  // 払い・叩きで送るときは、前のページを押し出して次のページを横から入れる（瞬時に替わると、どちらへ送ったか分からない）。キーとボタンは Google の発表と同じく瞬時に替える
+  let outgoing: SVGSVGElement | null = null, motions: Animation[] = [];
+  function stopTurn(): void {
+    for (const motion of motions) motion.cancel();
+    motions = [];
+    outgoing?.remove();
+    outgoing = null;
+  }
+  function turn(d: 1 | -1): void {
+    const old = slide, from = page;
+    show(page + d);
+    if (page === from || !old || !slide || slide === old || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    Object.assign(old.style, { position: "absolute", inset: "0", pointerEvents: "none" });
+    slide.after(old); // ink とパネルの下に置く
+    outgoing = old;
+    const timing = { duration: 250, easing: "ease-out" };
+    motions = [
+      slide.animate([{ transform: `translateX(${d * 100}%)` }, { transform: "none" }], timing),
+      old.animate([{ transform: "none" }, { transform: `translateX(${-d * 100}%)` }], timing),
+    ];
+    motions[1]!.finished.then(() => old.remove(), () => old.remove());
+  }
 
   frame.append(ink, ui);
   stage.append(frame, mark);
@@ -279,6 +302,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     checks.textContent = ds.map((d) => `${d.severity === "error" ? "要修正" : "要確認"} [${d.rule}] ${d.page ? "" : "デッキ: "}${d.message}${d.where ? `（${d.where}）` : ""}`).join("\n") || "（指摘なし）";
   }
   function show(i: number, reset = false): void {
+    stopTurn();
     const n = renderer.pageCount(cur);
     const next = Math.max(0, Math.min(n - 1, i));
     if (reset || next !== page) clearStrokes();
@@ -343,6 +367,6 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     show, next: () => show(page + 1), prev: () => show(page - 1),
     update(d, ds) { generation++; settled = false; cur = d; if (ds) diagnostics = ds; fonts = renderer.ready(d).catch(() => ({})); show(page, true); }, // ライブの更新で変わったデッキを描き直す（増えた字の書体も取る）
     get page() { return page; },
-    destroy() { generation++; document.fonts.removeEventListener("loadingdone", onFonts); root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); document.removeEventListener("pointerdown", press, true); document.removeEventListener("pointerup", release); document.removeEventListener("pointercancel", release); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
+    destroy() { stopTurn(); generation++; document.fonts.removeEventListener("loadingdone", onFonts); root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); document.removeEventListener("pointerdown", press, true); document.removeEventListener("pointerup", release); document.removeEventListener("pointercancel", release); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
   };
 }

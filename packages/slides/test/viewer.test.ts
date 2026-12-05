@@ -232,3 +232,57 @@ test.skipIf(!existsSync(CHROME))("タッチの払いと左右 30% の叩き・�
     viewer.destroy();
   });
 }, 60_000);
+
+test.skipIf(!existsSync(CHROME))("払うと前のページを押し出して次のページを滑り込ませ、終われば前のページを外す。キーでは滑らせない", async () => {
+  await inBrowser(async (mount) => {
+    const root = document.getElementById("root")!;
+    document.body.style.height = "540px";
+    const viewer = mount(root, { slides: [{}, {}, {}] }, { renderer: {
+      ready: async () => ({}), pageCount: (d) => d.slides!.length,
+      renderPage: (_, i) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" id="p${i}" viewBox="0 0 960 540"/>`, notes: "", fonts: [], warnings: [] }),
+    } });
+    const check = (ok: boolean, message: string) => { if (!ok) throw new Error(message); };
+    const frame = root.querySelector("#p0")!.parentElement!, b = frame.getBoundingClientRect(), y = b.top + b.height / 2;
+    frame.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType: "touch", clientX: b.left + b.width * 0.6, clientY: y, bubbles: true }));
+    frame.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType: "touch", clientX: b.left + b.width * 0.3, clientY: y, bubbles: true }));
+    const old = root.querySelector("#p0"), next = root.querySelector("#p1");
+    check(viewer.page === 1 && !!old && !!next && old.getAnimations().length === 1 && next.getAnimations().length === 1, "払うと前と次のページを滑らせる");
+    const [slid] = old!.getAnimations();
+    slid!.finish(); // 頭なしの Chrome では描くたびに時間が進まないので、終わりまで飛ばす
+    await slid!.finished;
+    check(!root.querySelector("#p0") && !!root.querySelector("#p1"), "滑り終えたら前のページを外す");
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    check(viewer.page === 2 && !root.querySelector("#p1") && root.querySelector("#p2")!.getAnimations().length === 0, "キーでは瞬時に替える");
+    viewer.destroy();
+  });
+}, 60_000);
+
+
+test.skipIf(!existsSync(CHROME))("連続するページ送り・更新・破棄は前のアニメーションを残さない", async () => {
+  await inBrowser(async (mount) => {
+    const root = document.getElementById("root")!;
+    const deck = { slides: [{}, {}, {}] };
+    const viewer = mount(root, deck, { renderer: {
+      ready: async () => ({}), pageCount: (d) => d.slides!.length,
+      renderPage: (_, i) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" id="p${i}" viewBox="0 0 960 540"/>`, notes: "", fonts: [], warnings: [] }),
+    } });
+    const check = (ok: boolean, message: string) => { if (!ok) throw new Error(message); };
+    const swipe = (forward = true) => {
+      const stage = root.firstElementChild!, b = stage.getBoundingClientRect(), y = b.top + b.height / 2;
+      stage.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType: "touch", clientX: b.left + b.width * (forward ? 0.7 : 0.3), clientY: y, bubbles: true }));
+      stage.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType: "touch", clientX: b.left + b.width * (forward ? 0.3 : 0.7), clientY: y, bubbles: true }));
+    };
+    swipe();
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    check(!root.querySelector("#p0") && !root.querySelector("#p1") && !!root.querySelector("#p2"), "キーで古いページを直ちに外す");
+    swipe(false);
+    swipe(false);
+    check(!root.querySelector("#p2") && !!root.querySelector("#p0"), "連続した払いで二つ前のページを残さない");
+    viewer.update(deck);
+    check(!root.querySelector("#p1") && root.getAnimations({ subtree: true }).length === 0, "更新で退出中のページと入場の動きを片付ける");
+    swipe();
+    const old = root.querySelector("#p0")!, next = root.querySelector("#p1")!;
+    viewer.destroy();
+    check(!root.firstChild && !old.getAnimations().length && !next.getAnimations().length, "破棄で両方の動きを取り消す");
+  });
+}, 60_000);
