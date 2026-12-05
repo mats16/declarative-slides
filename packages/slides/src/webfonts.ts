@@ -162,17 +162,16 @@ export class DomGlyphs implements Glyphs {
   }
 }
 
-// ライブラリが足した <link> の data- の属性で、取った書体・字と読み込みの状態を document の中で分け合う（別の viewer も、別の URL から読んだライブラリの別のコピーも読む）。
-// data-od-font は "書体:取った太さ"、data-od-text は text= で取った字（字の範囲の全部を取ったときは付けない）、data-od-state は loading・loaded・error
+// ライブラリが足した <link> の data- の属性で、取った書体と読み込みの状態を document の中で分け合う（別の viewer も、別の URL から読んだライブラリの別のコピーも読む）。
+// data-od-font は "書体:取った太さ"、data-od-state は loading・loaded・error
 const allLinks = (): HTMLLinkElement[] => Array.from(document.querySelectorAll<HTMLLinkElement>("link[data-od-font]"));
 const linksOf = (key: string): HTMLLinkElement[] => allLinks().filter((l) => l.dataset.odFont === key);
 
-function addLink(base: string, key: string, text: string | undefined): HTMLLinkElement {
+function addLink(base: string, key: string): HTMLLinkElement {
   const [fam, w] = split(key), l = document.createElement("link");
   l.rel = "stylesheet";
-  l.href = `${base}?family=${encodeURIComponent(fam).replace(/%20/g, "+")}:wght@${w}${text === undefined ? "" : `&text=${encodeURIComponent(text)}`}`;
+  l.href = `${base}?family=${encodeURIComponent(fam).replace(/%20/g, "+")}:wght@${w}`;
   l.dataset.odFont = key;
-  if (text !== undefined) l.dataset.odText = text;
   l.dataset.odState = "loading";
   l.addEventListener("load", () => { l.dataset.odState = "loaded"; });
   l.addEventListener("error", () => { l.dataset.odState = "error"; });
@@ -208,13 +207,12 @@ export async function loadWebFonts(need: Map<string, Set<string>>, webFonts: boo
       // 誰の書体かは書体の名前ごとに決める（ライブラリが別の太さを足していれば、ライブラリの書体）
       const library = webFonts !== false && (allLinks().some((l) => split(l.dataset.odFont!)[0] === fam) || !faces().some((f) => norm(f.family) === norm(fam)));
       if (library) {
-        const ls = linksOf(got), covered = (c: string): boolean => ls.some((l) => l.dataset.odText === undefined || l.dataset.odText.includes(c));
-        // まだ取っていなければ要る字だけを text= で取る。取ってあって字が足りなければ、字の範囲の CSS を 1 度だけ足す（あとから足した書体が優先される）
-        if (![...cs].every(covered)) addLink(base, got, ls.length ? undefined : text);
+        // デッキの字を URL に送らず、書体の Unicode 範囲からブラウザーが必要なファイルを選ぶ
+        if (!linksOf(got).length) addLink(base, got);
         let ok = (await before(Promise.all(linksOf(got).map(settle)), deadline)).every(Boolean);
         if (!ok) {
           // 取れなかった <link> は外して 1 度だけ足し直す（CSP を直したあとや、ネットが戻ったあとの ready で描けるように）。ほかが足し直したものは待つだけ
-          for (const l of linksOf(got)) if (l.dataset.odState === "error" && l.isConnected) { l.remove(); addLink(base, got, l.dataset.odText); }
+          for (const l of linksOf(got)) if (l.dataset.odState === "error" && l.isConnected) { l.remove(); addLink(base, got); }
           ok = (await before(Promise.all(linksOf(got).map(settle)), deadline)).every(Boolean);
         }
         if (!ok) reasons[key] = base === CSS2

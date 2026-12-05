@@ -116,8 +116,8 @@ if (next.presentation) viewer.update(next.presentation, next.diagnostics);
 
 1. デッキで使う「書体・太さ」と、それぞれで描く字を集める。
 2. 書体の名前ごとに、誰の書体かを決める。ライブラリが足していない `@font-face` が `document.fonts` にあれば、ページの書体（`index.html` が埋め込む WOFF2、自前の配信）として使い、取りに行かない。なければ Google Fonts から取る。
-3. Google Fonts は、まだ取っていない「書体・太さ」なら要る字だけを `text=` で取る（parity では 45 ファイル・1,060 KB が 4 ファイル・367 KB になる）。取ってあって字が足りなければ、字の範囲の CSS を 1 度だけ足す。太字のない書体（`SINGLE_WEIGHT`）は 400 を取り、ブラウザーが太字を合成する。
-4. 足した `<link>` の `data-od-font`（書体:太さ）・`data-od-text`（取った字）・`data-od-state`（`loading`・`loaded`・`error`）で、取ったものと状態を document の中で分け合う。同じ document の別の viewer も、別の URL から読んだライブラリの別のコピーも、同じ `<link>` を待つ（`webfonts.test.ts`）。
+3. Google Fonts へは「書体・太さ」だけを送り、デッキの字を `text=` などの URL の引数に含めない。ブラウザーが CSS の `unicode-range` から必要な書体のファイルを選ぶ。編集で字が増えても、同じ CSS を使う。太字のない書体（`SINGLE_WEIGHT`）は 400 を取り、ブラウザーが太字を合成する。
+4. 足した `<link>` の `data-od-font`（書体:太さ）・`data-od-state`（`loading`・`loaded`・`error`）で、取ったものと状態を document の中で分け合う。同じ document の別の viewer も、別の URL から読んだライブラリの別のコピーも、同じ `<link>` を待つ（`webfonts.test.ts`）。
 5. CSS の `load` を待ってから（読み込む前は `@font-face` がなく、書体を待てない）、その書体の `@font-face` が `document.fonts` に載るのを待ち（Chrome・Safari は `load` のあと少し遅れて載せる）、`document.fonts.load()` で書体を待つ。そろったかは `load()` が返した書体と読み込み済みの書体で決める（Safari は読み込んだ直後の `check()` がまだ false を返す）。`error` の `<link>` は外して 1 度だけ足し直し、次の `ready` でもまた 1 度だけ足し直す。10 秒待っても届かなければ描く（あとから届けば描き直す）。
 6. そろわない書体は `layout/font-missing` に理由を書く（CSP なら許可する URL か、`@font-face` を書いて `webFonts: false` にする方法）。ページの書体に太さがなければ取りに行かずに知らせる（ブラウザーは太字を合成し、その幅で測る）。
 7. 読み込んだ書体が増えたら（`document.fonts` の `loadingdone` も含む）、覚えた字幅とページの SVG を捨てて描き直す。
@@ -157,6 +157,7 @@ CLI は、Google に送る要求を組むとき、書体のファイルで行を
   - 正の kern を多く含む 1 行（「バンパン」「(j[j」「fVfY」、10・24・48 pt、普通と太字）を、判定の幅ちょうどの枠と送り幅だけの幅の枠に置いた 32 枠（`packages/slides/tools/gen_kern_fit.ts`）を、Google はすべて 1 行に収めた（2026-12-05）。送り幅だけの枠は正の kern で 4〜38 pt はみ出すので、Google は行に収めるかを決めるとき正の kern を数えていない見込み。G の判定は Google より早めに送る。
 - 確かめたこと（2026-12-05。`\v` 入りで Google に組み直し、large の画像を `compare --text` で比べた）: parity（21 ページ）・corpus seed 1〜6（126 ページ）・fit（27 ページ）で、行の差（`wrap`・`wrap?`）が 0。前の予測の形では、corpus で 30 件ほど、fit で 10 件あった。`fixtures/compare` の parity・corpus・fit の画像は、このとき取り直した。
 - 入れ方: `\v` は行の終わりの空白のあとに入れる（Google の中で検索したとき、語がつながったまま見つかる）。同じ要素の文字範囲（書式・リンク・箇条書き）は、`\v` の数だけ番号をずらし、`\v` を前の字の範囲に入れる（`\v` の書式が前の字と同じになり、行の高さを変えない）。`breaks.test.ts` が、`\v` を除くと元の文字・元の範囲と同じこと、`\v` 入りの文字を scene が折り返し直さないことを見る。
+- 結合した絵文字や分解したアクセントは、元の文字列の書記素境界（`Intl.Segmenter`）にある切れ目だけを採用する。採用した同じ位置で、文字と範囲の番号の両方を書き換える。書記素の中にある切れ目は文字に保存しない。
 - 書体を取れなければ、Google に送る要求を組まずに止める（`fetchFonts` が止める）。
 - 一致を主張できる行の外（Noto Sans JP・Cascadia Mono 以外の書体、書式の書体にない字をほかの書体で描く行、切れる所のない字だけで枠より広い行）にも `\v` を入れ、lint が `layout/wrap-unverified` を出す。
 - ページのハッシュ: `\v` を入れた要素のあるページだけ要求が変わる（parity では 21 ページのうち 2 ページ）。組んであるデッキは、次の build でそのページを作り直す（コメントの位置が失われる）。

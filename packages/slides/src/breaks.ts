@@ -24,9 +24,16 @@ export function breakLines(l: Loaded, metrics: Metrics[]): number {
     }));
   };
   for (const s of p.slides ?? []) for (const e of s.pageElements ?? []) walk(e);
-  const inserts = new Map<string, number>();
-  for (const r of l.deck.reqs) if (r.insertText) { const k = keyOf(r.insertText.objectId, r.insertText.cellLocation); inserts.set(k, (inserts.get(k) ?? 0) + 1); }
-  for (const [k, n] of inserts) if (n > 1) at.delete(k);
+  const inserts = new Map<string, Obj[]>(), graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  for (const r of l.deck.reqs) if (r.insertText) { const k = keyOf(r.insertText.objectId, r.insertText.cellLocation); inserts.set(k, [...(inserts.get(k) ?? []), r.insertText]); }
+  for (const [k, bs] of at) {
+    const rs = inserts.get(k);
+    if (rs?.length !== 1) { at.delete(k); continue; }
+    const { text, insertionIndex: from = 0 } = rs[0]!;
+    const boundaries = new Set([...graphemes.segment(text)].map((g) => from + g.index));
+    // 絵文字の結合や分解した濁点の中には入れない。範囲の補正も、この採用した位置だけを使う
+    at.set(k, bs.filter((b) => b > from && b < from + text.length && boundaries.has(b)));
+  }
   shift(l.deck.reqs, at);
   shift(l.requests, at);
   return [...at.values()].reduce((a, b) => a + b.length, 0);

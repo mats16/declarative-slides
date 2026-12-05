@@ -68,6 +68,36 @@ describe.skipIf(!fonts.length)("行の切れ目の \\v", () => {
     }
   });
 
+  test("結合した絵文字・国旗・分解したアクセントの中には改行せず、採用した位置だけで書式の範囲をずらす", async () => {
+    for (const cluster of ["👩‍💻", "👍🏽", "🇯🇵", "e\u0301"]) {
+      const l = await loadDeck({ apiVersion: "slides/v1", kind: "page", title: "字", body: [{ type: "text", text: `前**${cluster.repeat(12)}**後`, w: 0.35 }] }, B);
+      const before = structuredClone([l.deck.reqs, l.requests]);
+      breakLines(l, fontMetrics(fonts));
+      for (const [j, reqs] of [l.deck.reqs, l.requests].entries()) {
+        const text = new Map<string, [string, string]>();
+        reqs.forEach((r: Obj, i: number) => {
+          const old = before[j]![i]!;
+          if (r.insertText) {
+            const a: string = old.insertText.text, b: string = r.insertText.text;
+            const boundaries = new Set([...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(a)].map((g) => g.index));
+            let pos = 0;
+            for (const c of b) {
+              if (c === "\v" && a[pos] !== "\v") expect(boundaries.has(pos)).toBe(true);
+              else { expect(a.slice(pos, pos + c.length)).toBe(c); pos += c.length; }
+            }
+            expect(pos).toBe(a.length);
+            text.set(key(r.insertText), [a, b]);
+          }
+          for (const [kind, v] of Object.entries(r) as [string, Obj][]) {
+            const range = v?.textRange, source = old[kind]?.textRange, pair = text.get(key(v));
+            if (range?.type !== "FIXED_RANGE" || !pair) continue;
+            expect(pair[1].slice(range.startIndex, range.endIndex).replace(/\v/g, "")).toBe(pair[0].slice(source.startIndex, source.endIndex).replace(/\v/g, ""));
+          }
+        });
+      }
+    }
+  });
+
   test("Google で確かめていない書体の折り返した行は、layout/wrap-unverified を出す。書体のファイルで測らなければ出さない", async () => {
     const l = await loadDeck({ apiVersion: "slides/v1", kind: "page", title: "書体", body: [{ type: "text", text: "Tableau, AWS, and Azure keep data in the lakehouse while governance stays with the team", w: 3 }] }, B);
     // 同じ書体のファイルを別の名前で渡し、行は同じまま書体の名前だけを替える

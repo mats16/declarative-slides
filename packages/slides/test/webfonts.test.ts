@@ -34,20 +34,26 @@ async function run(A: Lib, B: Lib, base: string): Promise<string> {
   // 同時に起動した 2 つの viewer（別のコピー）。CSS を 2 秒遅らせても、<link> は 1 つだけ足し、どちらも書体が届いてから測る
   await control("delay=2000");
   const deck = box("Tableau バンバン (j 見本", { fontFamily: "Noto Sans JP" });
+  const unopened = box("Private-Deck-Token-90731 未表示の情報", { fontFamily: "Noto Sans JP" });
+  unopened.slides[0]!.objectId = "p2";
+  unopened.slides[0]!.pageElements[0]!.objectId = "t2";
+  deck.slides.push(...unopened.slides);
   const a = mount(A, roots[0]!, deck), b = mount(B, roots[1]!, deck);
   const [da, db] = await Promise.all([a.first(), b.first()]);
   check(links("Noto Sans JP:400").length === 1, `<link> は 1 つ: ${links("Noto Sans JP:400").length}`);
   check((await log()).filter((l) => l.startsWith("Noto Sans JP:400")).length === 1, `CSS は 1 度だけ取る: ${await log()}`);
+  const queries = (await (await fetch("/queries")).json()) as string[];
+  check(queries.length === 1 && queries[0] === "family=Noto+Sans+JP%3Awght%40400", `未表示のページを含め、デッキの字を CSS の URL に送らない: ${JSON.stringify(queries)}`);
   check([...da, ...db].length === 0, `指摘なし: ${JSON.stringify([...da, ...db])}`);
   for (const r of roots) check(drift(r) < 0.05, `書体が届いてから測る（幅の差 ${drift(r)} pt）`);
 
-  // 編集で字が増えたら、字の範囲の CSS を 1 度だけ足して描き直す
+  // 編集で字が増えても、同じ字の範囲の CSS を使って描き直す
   await control("delay=0");
   const more = a.next();
   a.viewer.update(box("Tableau バンバン (j 見本。新しい字", { fontFamily: "Noto Sans JP" }));
   check((await more).length === 0, "増えた字の指摘なし");
   const ls = links("Noto Sans JP:400");
-  check(ls.length === 2 && ls[1]!.dataset.odText === undefined, "字の範囲の CSS を足す");
+  check(ls.length === 1 && ls[0]!.dataset.odText === undefined, "字が増えても CSS を足さない");
   check((await log()).filter((l) => l === "Noto Sans JP:400 range").length === 1, "字の範囲の CSS は 1 度だけ取る");
   check(drift(roots[0]!) < 0.05, `足した字も書体で測る（幅の差 ${drift(roots[0]!)} pt）`);
 
@@ -188,7 +194,7 @@ test.skipIf(!existsSync(CHROME))("書体をそろえる: 同時に起動した v
   if (!r.success) throw new Error(r.logs.map(String).join("\n"));
   const lib = await r.outputs[0]!.text();
   let delay = 0, fail = "";
-  const log: string[] = [];
+  const log: string[] = [], queries: string[] = [];
   const page = `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:'Test Face';font-weight:400;src:url(/font/NotoSansJP-400.ttf)}</style><script type="module">
 import * as A from "/a/lib.js";
 import * as B from "/b/lib.js";
@@ -201,10 +207,12 @@ const out = document.createElement("pre"); out.id = "result";
     if (u.pathname === "/a/lib.js" || u.pathname === "/b/lib.js") return new Response(lib, { headers: { "content-type": "text/javascript" } });
     if (u.pathname === "/control") { if (q.has("delay")) delay = Number(q.get("delay")); if (q.has("fail")) fail = q.get("fail")!; return new Response("ok"); }
     if (u.pathname === "/log") return Response.json(log);
+    if (u.pathname === "/queries") return Response.json(queries);
     if (u.pathname.startsWith("/font/") && file[u.pathname.slice(6)]) return new Response(Buffer.from(file[u.pathname.slice(6)]!));
     if (u.pathname === "/css2") {
       const [fam, w] = q.get("family")!.split(":wght@") as [string, string];
       log.push(`${fam}:${w} ${q.has("text") ? "text" : "range"}`);
+      queries.push(q.toString());
       if (delay) await Bun.sleep(delay);
       if (fail === `${fam}:${w}`) return new Response("", { status: 500 });
       return new Response(`@font-face{font-family:'${fam}';font-weight:${w};src:url(/font/${fam.replace(/ /g, "")}-${w}.ttf)}`, { headers: { "content-type": "text/css" } });
