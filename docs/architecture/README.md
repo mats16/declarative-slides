@@ -20,6 +20,6 @@ bun packages/slides/src/cli.ts html docs/architecture/deck.json --copyright "© 
 2. この変更を `main` にマージする。[Pages ワークフロー](../../.github/workflows/pages.yml) がデッキを検査して HTML を組み、公開する。以後はデッキ・`packages/`・ワークフロー・ルートの `package.json`・`bun.lock`・`.bun-version` の変更で更新される。Actions の **Pages → Run workflow** でも実行できる。
 3. Actions の `deploy` ジョブが成功したら、`github-pages` 環境に表示された URL を開いてページ送りを確認する。
 
-現在の公開先は <https://mats16.github.io/declarative-slides/>。リポジトリを `kumu` に改名すると、公開先も `https://mats16.github.io/kumu/` に変わる。改名時は両方の README の Pages リンクを更新し、**Pages → Run workflow** で再公開する。GitHub のソースリンクは改名後にリダイレクトされるが、Pages の旧 URL はリダイレクトされない。
+公開先は <https://mats16.github.io/kumu/>。リポジトリを `declarative-slides` から改名したので、旧 URL（`https://mats16.github.io/declarative-slides/`）はリダイレクトされない。改名後は **Pages → Run workflow** で再公開する。
 
 lint は `error` があると公開を止める。`warn` は公開を止めない。8 ページの `layout/arrow-mid` は、高さの異なる箱を比較する図への警告として残している。

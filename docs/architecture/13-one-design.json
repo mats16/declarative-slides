@@ -113,5 +113,5 @@
   "text": "そろえるのは字の描き方だけに絞れる",
   "subtitle": "新しいデザインは design の層が presentations.get の形を作れば、描画を書かなくてよい"
  },
- "source": "[docs/rendering.md の「構成」](https://github.com/mats16/declarative-slides/blob/main/docs/rendering.md)"
+ "source": "[docs/rendering.md の「構成」](https://github.com/mats16/kumu/blob/main/docs/rendering.md)"
 }

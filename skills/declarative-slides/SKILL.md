@@ -28,9 +28,9 @@ For a `kumu` release, if it is not on PATH, run it with whatever runner the envi
 | uv | `uvx --from <matching release wheel URL or local .whl> kumu` |
 | Node 24 or later | `npx -y kumu` |
 | Bun | `bunx --bun kumu` |
-| None | Download the standalone binary (`kumu-darwin-arm64`, `-linux-x64`, `-linux-arm64`) from [GitHub Releases](https://github.com/mats16/declarative-slides/releases) with `curl -LO`, then `chmod +x` it |
+| None | Download the standalone binary (`kumu-darwin-arm64`, `-linux-x64`, `-linux-arm64`) from [GitHub Releases](https://github.com/mats16/kumu/releases) with `curl -LO`, then `chmod +x` it |
 
-Get release assets from [GitHub Releases](https://github.com/mats16/declarative-slides/releases). For uv, choose the wheel matching the host: `macosx_13_0_arm64` for Apple Silicon macOS, `manylinux_2_28_x86_64` for glibc Linux x64, or `manylinux_2_28_aarch64` for glibc Linux ARM64. For example, the Apple Silicon macOS wheel of a `kumu` release is `kumu-<PEP 440 version>-py3-none-macosx_13_0_arm64.whl`. Use `uvx kumu` only when the configured PyPI index actually provides the package.
+Get release assets from [GitHub Releases](https://github.com/mats16/kumu/releases). For uv, choose the wheel matching the host: `macosx_13_0_arm64` for Apple Silicon macOS, `manylinux_2_28_x86_64` for glibc Linux x64, or `manylinux_2_28_aarch64` for glibc Linux ARM64. For example, the Apple Silicon macOS wheel of a `kumu` release is `kumu-<PEP 440 version>-py3-none-macosx_13_0_arm64.whl`. Use `uvx kumu` only when the configured PyPI index actually provides the package.
 
 If npm cannot resolve the package, use the release's `.tgz` URL with `npx -y <tgz URL>` or `bunx --bun 'kumu@<tgz URL>'`. Bun requires the package name before the URL. If no asset supports the host, report that rather than choosing another platform's asset.
 

@@ -11,11 +11,11 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 | `kumu` | Resolves and lays out JSON pages (`slides/v1`), then draws them as SVG, WebP and `index.html`, or builds them in Google Slides. The CLI is `kumu` |
 | `@od/core` | Shared internals, not published (glyph width tables, Japanese line breaking, BudouX, color contrast, shared text lint rules, round-half-even rounding) |
 
-`kumu-docs` compiles Markdown documents (`doc.md`) into Google Docs, checks the built document, and compares it with the source. Its CLI is `kumu-docs`; it is not yet published to npm. `kumu` runs the same commands (`new`, `build`, `check`, `init`) when the `doc.md` passed to it has `apiVersion: docs/v1` in its front matter ([packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)).
+`kumu-docs` compiles Markdown documents (`doc.md`) into Google Docs, checks the built document, and compares it with the source. Its CLI is `kumu-docs`; it is not yet published to npm. `kumu` runs the same commands (`new`, `build`, `check`, `init`) when the `doc.md` passed to it has `apiVersion: docs/v1` in its front matter ([packages/docs/README.md](https://github.com/mats16/kumu/blob/main/packages/docs/README.md)).
 
 Local rendering decides the lines before drawing. The CLI reads the glyph widths from the font files; the browser (`kumu/browser`, `kumu/viewer`, `index.html`) measures the web fonts it has loaded, so an app only needs the library and the JSON. When the page has no `@font-face` for a font, the browser library loads it from Google Fonts (turn this off with `createRenderer({ webFonts: false })`). When building in Google Slides (`new`, `build`, `plan`), the CLI puts a line break (`\v`) at each place where it wrapped a line with the font files, so Google shows the same lines; it stops if it cannot get the fonts. How it works and the measured values are in [docs/rendering.md](docs/rendering.md).
 
-A slide deck that explains the architecture (layout, line breaking, and how SVG and Google Slides stay the same) is at <https://mats16.github.io/declarative-slides/>. It is built with this repository from [docs/architecture](docs/architecture/deck.json); see the [build and Pages setup instructions](docs/architecture/README.md).
+A slide deck that explains the architecture (layout, line breaking, and how SVG and Google Slides stay the same) is at <https://mats16.github.io/kumu/>. It is built with this repository from [docs/architecture](docs/architecture/deck.json); see the [build and Pages setup instructions](docs/architecture/README.md).
 
 ## Status
 
@@ -25,7 +25,7 @@ A slide deck that explains the architecture (layout, line breaking, and how SVG 
 
 `kumu` is the new package and CLI name (formerly `dslides`). Release assets through `v0.2.0` still use `dslides` (through `v0.1.0-rc.2`, `d2slides`); renaming the repository does not change those files. Until the first `kumu` release, use Bun 1.4.5 in a checkout containing this change: run `bun install --frozen-lockfile` and `bun run build:bin`, then use `./dist/kumu` wherever the examples below say `kumu`.
 
-After the first `kumu` release, standalone binaries are available from [GitHub Releases](https://github.com/mats16/declarative-slides/releases). They are built for macOS arm64, Linux x64 and arm64, and need neither Node nor Bun ([downloading on macOS](docs/release.md#macos-でのダウンロード)).
+After the first `kumu` release, standalone binaries are available from [GitHub Releases](https://github.com/mats16/kumu/releases). They are built for macOS arm64, Linux x64 and arm64, and need neither Node nor Bun ([downloading on macOS](docs/release.md#macos-でのダウンロード)).
 
 Publishing to PyPI starts after the license work for bundled components (#38) and the first-time setup are done. **The commands below work after the first PyPI release:**
 
