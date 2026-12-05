@@ -241,14 +241,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     drag = end ? dx / 3 : dx; // 先のないほうへは重く動かし、送れないことを見せる
     slide.style.transform = ink.style.transform = `translateX(${drag}px)`;
     if (!dx || end || peek?.i !== i) dropPeek();
-    if (dx && !end && !peek) {
-      const r = renderer.renderPage(cur, i);
-      peek = { i, side: dx < 0 ? 100 : -100, r, svg: toSvg(r.svg), layer: el("div", { position: "absolute", inset: "0", pointerEvents: "none" }) };
-      Object.assign(peek.svg.style, { pointerEvents: "none", visibility: slide.style.visibility });
-      peek.layer.inert = true; // SVG 自体の inert は効かないので、HTML の親でフォーカスも止める
-      peek.layer.append(peek.svg);
-      slide.after(peek.layer);
-    }
+    if (dx && !end && !peek) paintPeek(i);
     if (peek) peek.svg.style.transform = `translateX(calc(${peek.side}% + ${drag}px))`;
   });
   // 外でマウスを離した場合も終える。複数指の後は、全員が離れるまで次の操作を始めない
@@ -319,6 +312,22 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     svg.style.setProperty("text-spacing-trim", "space-all"); // Chrome の既定は続く約物（「）、」）を詰め、測った行の幅（webfonts.ts）からずれる
     return svg;
   }
+  function paintPeek(i: number): void {
+    if (!slide) return;
+    const r = renderer.renderPage(cur, i);
+    if (!peek) {
+      peek = { i, side: i > page ? 100 : -100, r, svg: toSvg(r.svg), layer: el("div", { position: "absolute", inset: "0", pointerEvents: "none" }) };
+      peek.layer.inert = true; // SVG 自体の inert は効かないので、HTML の親でフォーカスも止める
+      peek.layer.append(peek.svg);
+      slide.after(peek.layer);
+    } else if (peek.r.svg !== r.svg) {
+      const svg = toSvg(r.svg);
+      peek.svg.replaceWith(svg);
+      peek.svg = svg;
+    }
+    peek.r = r;
+    Object.assign(peek.svg.style, { pointerEvents: "none", visibility: slide.style.visibility, transform: `translateX(calc(${peek.side}% + ${drag}px))` });
+  }
   /** 見ているページを描き（中身が同じなら SVG を差し替えない）、点検の欄を替える。描いて分かった指摘を返す */
   function paint(): { fonts: string[]; rendered: Diagnostic[] } {
     const n = renderer.pageCount(cur), ready = peek?.i === page ? peek : null, r = ready?.r ?? renderer.renderPage(cur, page);
@@ -327,6 +336,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
       if (ready) { peek = null; ready.layer.remove(); svg.style.transform = svg.style.pointerEvents = ""; }
       const vb = svg.viewBox.baseVal, ratio = vb && vb.width && vb.height ? vb.width / vb.height : 16 / 9;
       Object.assign(frame.style, { aspectRatio: String(ratio), width: `min(100cqw, calc(100cqh * ${ratio}))` });
+      if (touch) svg.style.transform = `translateX(${drag}px)`;
       slide?.remove();
       pages.prepend(svg);
       slide = svg;
@@ -338,6 +348,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
       dot.setAttribute("r", String(W * 0.006));
     }
     if (slide) slide.style.visibility = settled ? "" : "hidden"; // 同じ SVG の更新でも、新しい書体がそろうまで見せない
+    if (settled && peek) paintPeek(peek.i);
     num.value = String(page + 1);
     num.title = `${page + 1} / ${n}`;
     num.setAttribute("aria-label", `ページ番号（全 ${n} ページ）`);

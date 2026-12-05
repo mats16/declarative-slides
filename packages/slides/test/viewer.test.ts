@@ -64,6 +64,39 @@ test.skipIf(!existsSync(CHROME))("デッキ更新は同じ SVG でも書体を�
   });
 }, 60_000);
 
+test.skipIf(!existsSync(CHROME))("ドラッグ中に書体がそろったら両ページを同じ位置で描き直す", async () => {
+  await inBrowser(async (mount) => {
+    const root = document.getElementById("root")!;
+    const check = (ok: boolean, why: string) => { if (!ok) throw new Error(why); };
+    for (const changes of [false, true]) {
+      let ready = false, finish!: () => void;
+      const viewer = mount(root, { slides: [{}, {}] }, { start: 0, renderer: {
+        ready: () => new Promise((resolve) => { finish = () => { ready = true; resolve({}); }; }),
+        pageCount: (d) => d.slides!.length,
+        renderPage: (_, i) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" id="p${i}" viewBox="0 0 960 540" data-font="${changes && ready ? "ready" : "draft"}"><a href="#target"><text x="0" y="20">リンク</text></a></svg>`, notes: ready ? "準備済み" : "準備前", fonts: [], warnings: [] }),
+      } });
+      const stage = root.firstElementChild!, b = stage.getBoundingClientRect();
+      const ev = (type: string, x: number) => stage.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType: "touch", clientX: b.left + b.width * x, clientY: b.top + b.height / 2, bubbles: true }));
+      ev("pointerdown", 0.7); ev("pointermove", 0.5);
+      const old = root.querySelector<SVGSVGElement>("#p0")!, preview = root.querySelector<SVGSVGElement>("#p1")!;
+      const currentTransform = old.style.transform, previewTransform = preview.style.transform;
+      check(preview.style.visibility === "hidden", "準備前は隣も隠す");
+      finish(); await new Promise((resolve) => setTimeout(resolve, 0));
+      const current = root.querySelector<SVGSVGElement>("#p0")!, beside = root.querySelector<SVGSVGElement>("#p1")!;
+      check(current.style.visibility === "" && beside.style.visibility === "", "準備が済んだら両方を見せる");
+      check(current.style.transform === currentTransform && beside.style.transform === previewTransform, "描き直しても両方のドラッグ位置を保つ");
+      check(beside.dataset.font === (changes ? "ready" : "draft"), "隣も今の書体で描く");
+      check(changes ? beside !== preview : beside === preview, "SVG が同じなら隣の要素を保つ");
+      const link = beside.querySelector<SVGAElement>("a")!;
+      link.focus();
+      check(document.activeElement !== link, "描き直しても隣へフォーカスを入れない");
+      ev("pointermove", 0.3); ev("pointerup", 0.3);
+      check(viewer.page === 1 && root.querySelector("#p1") === beside && root.textContent!.includes("準備済み"), "準備後の隣とノートをそのまま引き継ぐ");
+      viewer.destroy();
+    }
+  });
+}, 60_000);
+
 test.skipIf(!existsSync(CHROME))("操作ボタンの Space を奪わず、メニューと色の窓に入り、閉じると戻る", async () => {
   await inBrowser((mount) => {
     const root = document.getElementById("root")!;
