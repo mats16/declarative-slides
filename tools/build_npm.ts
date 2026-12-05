@@ -48,10 +48,11 @@ const entry = (n: string) => ({ types: `./types/slides/src/${n}.d.ts`, default: 
 const { private: _, dependencies: __, bin: ___, exports: ____, imports: _____, ...meta } = pkg; // imports（#host）はまとめるときに解いてある
 writeFileSync(join(out, "package.json"), JSON.stringify({
   ...meta,
+  name: "@mats16/kumu", // npm が kumu を既存のパッケージと似すぎるとして拒んだ（v0.2.0）。CLI のコマンド名は kumu のまま
   license,
   engines: { node: ">=24" },
   bin: { "kumu": "./cli.js" },
   types: "./types/slides/src/index.d.ts",
   exports: { ".": entry("index"), "./browser": entry("browser"), "./viewer": entry("viewer"), "./package.json": "./package.json" },
 }, null, 2) + "\n");
-console.log(`${out} に kumu@${pkg.version} を組んだ`);
+console.log(`${out} に @mats16/kumu@${pkg.version} を組んだ`);

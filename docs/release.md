@@ -2,13 +2,11 @@
 
 ## 次回のリリースノート
 
-- 名前を `dslides` から `kumu` に変える。npm・PyPI のパッケージ、CLI、単体バイナリ、wheel がすべて `kumu` になる。GitHub のリポジトリは `mats16/kumu`。
-- Google Slides に送る要求へ、書体の字幅で決めた行の切れ目の `\v` を入れる。要求が変わるページだけ、既存のデッキの次の `build` で作り直す（parity では21ページ中2ページ）。作り直したページのコメントの位置は失われる。
-- ブラウザーの `createRenderer` の `fonts`・`metrics` と、`mountViewer` の `fonts` を廃止する。ページの `@font-face` か Google Fonts を使い、`createRenderer` を直接呼ぶアプリは描く前に `await renderer.ready(presentation)` を呼ぶ。`mountViewer` は準備を待つ。オフラインのアプリは `@font-face` を用意して `webFonts: false` を渡す。
+- npm のパッケージ名を `@mats16/kumu` にする（`kumu` は既存のパッケージと似すぎるとして npm に拒まれ、0.2.0 は npm に出ていない）。CLI のコマンド名は `kumu` のまま。PyPI・単体バイナリは `kumu` のまま。
 
-同じタグから、単体バイナリ（GitHub Releases）と npm の `kumu`、PyPI の `kumu`（wheel）を出す。バイナリはスキルにも git にも入れない。
+同じタグから、単体バイナリ（GitHub Releases）と npm の `@mats16/kumu`、PyPI の `kumu`（wheel）を出す。バイナリはスキルにも git にも入れない。
 
-以下の配布物名と公開手順は、新名称 `kumu` 向け。`v0.2.0` までの配布物は `dslides`（`v0.1.0-rc.2` までは `d2slides`）のままで、リポジトリを改名してもファイル名やコマンド名は変わらない。新名称の最初の版は `v0.2.0`。dslides 0.2.0 は npm・PyPI に出す前だったので、そのタグを消して付け直した（`v0.1.0`・`v0.1.1` は dslides のまま残る）。新名称での初回リリースまでは、この変更を含む checkout で `bun install --frozen-lockfile` と `bun run build:bin` を実行し、`./dist/kumu` を使う。
+以下の配布物名と公開手順は、新名称 `kumu` 向け。`v0.1.1` までの配布物は `dslides`（`v0.1.0-rc.2` までは `d2slides`）のままで、リポジトリを改名してもファイル名やコマンド名は変わらない。新名称の最初の版は `v0.2.0`。dslides 0.2.0 は npm・PyPI に出す前だったので、そのタグを消して付け直した。npm は `v0.2.0` で `kumu` の名前を拒んだので、`v0.2.1` から `@mats16/kumu` で出す。
 
 GitHub のリポジトリは `mats16/kumu`（`mats16/declarative-slides` から改名した）。リンク・npm の repository・Trusted Publisher のリポジトリ指定にはこの名前を使う。npm の provenance は repository と公開元のリポジトリが一致しないと止まる。
 
@@ -18,13 +16,13 @@ GitHub のリポジトリは `mats16/kumu`（`mats16/declarative-slides` から�
 |---|---|
 | `kumu-darwin-arm64`・`-linux-x64`・`-linux-arm64` | `bun build --compile` の単体バイナリ（Node も Bun も要らない。darwin-arm64 で約 94 MB） |
 | `kumu-<版>-py3-none-<タグ>.whl`（3 つ） | 単体バイナリを OS・CPU ごとの wheel に詰めたもの。版は PEP 440（`0.1.0-rc.1` → `0.1.0rc1`）。prerelease は TestPyPI、正式な版は PyPI に出す（変数 `PYPI_PUBLISH` を入れるまでは出さない。[pypi.md](pypi.md)） |
-| `kumu-<版>.tgz` | npm に出す tarball（`dist/npm` を `npm pack` したもの） |
+| `mats16-kumu-<版>.tgz` | npm に出す tarball（`dist/npm` を `npm pack` したもの） |
 | `slides-v1.schema.json` | `kumu schema` の JSON Schema |
 | `SHA256SUMS` | 上の全部の SHA-256 |
 | `THIRD_PARTY_LICENSES.md` | 単体バイナリに同梱した依存と Bun の許諾、target ごとの SPDX の式、LGPL の部品を組み直す手順（wheel にも入れる。npm の tarball には Bun を除いた版を入れる。[licenses.md](licenses.md)） |
 | `bun-runtime-<target>.txt` | バイナリに埋め込んだ Bun の `--revision` と SHA-256 |
 
-npm の tarball は依存を持たない。非公開の `@od/core` も、pptxgenjs・resvg・jSquash・BudouX も JS にまとめ、wasm・白紙の pptx は隣のファイルにする（組み込みのテーマは JS に入る）。まとめた依存の許諾は `THIRD_PARTY_LICENSES.md` に書く。入口は `kumu`（Node）、`kumu/browser`、`kumu/viewer` と CLI の `kumu`。型の宣言も入れる。組むのは `tools/build_npm.ts`、`packages/slides/package.json` の名前・版・説明・repository を写す。
+npm の tarball は依存を持たない。非公開の `@od/core` も、pptxgenjs・resvg・jSquash・BudouX も JS にまとめ、wasm・白紙の pptx は隣のファイルにする（組み込みのテーマは JS に入る）。まとめた依存の許諾は `THIRD_PARTY_LICENSES.md` に書く。入口は `@mats16/kumu`（Node）、`@mats16/kumu/browser`、`@mats16/kumu/viewer` と CLI の `kumu`。型の宣言も入れる。組むのは `tools/build_npm.ts`、`packages/slides/package.json` の版・説明・repository を写す（名前は `@mats16/kumu`。npm が `kumu` を拒んだため）。
 
 Windows は、使う人が出てから足す。
 
@@ -60,8 +58,8 @@ Trusted Publishing は、npm にパッケージがあってから登録する。
 1. npmjs.com で 2FA を有効にし、Granular Access Token を作る。権限は Read and write、対象は All packages（まだパッケージがない）、期限は最短、Bypass 2FA を付ける。
 2. GitHub の environment `npm` に、secret `NPM_TOKEN` として登録する。`publish.yml` の `npm publish` は、この secret を `NODE_AUTH_TOKEN` で渡す。
 3. 最初の版を「出す手順」どおりにリリースする。Actions がトークンで出す（`--provenance` を付けるので、初回から出どころの証明が付く）。
-4. npmjs.com の `kumu` → Settings → Trusted Publisher に、GitHub Actions・`mats16/kumu`・workflow `publish.yml`・environment `npm` を登録する。登録から 2 日以内に OIDC で 1 度も出さないと失効するので、続けて次の版を出す。npm 11.5.1 以上が要る（`node-version: 24` は最新の 24.x を使い、v24.5.0 から 11.5.1 以上が入っている）。
-5. 次の版を出す前に、npm のトークンと GitHub の secret `NPM_TOKEN` を消し、`publish.yml` の `NODE_AUTH_TOKEN` の行を外して main に入れる。その状態で次の版を出し、OIDC で公開できることを確かめる。必要なら `kumu` の Publishing access を「Require 2FA and disallow tokens」にする。
+4. npmjs.com の `@mats16/kumu` → Settings → Trusted Publisher に、GitHub Actions・`mats16/kumu`・workflow `publish.yml`・environment `npm` を登録する。登録から 2 日以内に OIDC で 1 度も出さないと失効するので、続けて次の版を出す。npm 11.5.1 以上が要る（`node-version: 24` は最新の 24.x を使い、v24.5.0 から 11.5.1 以上が入っている）。
+5. 次の版を出す前に、npm のトークンと GitHub の secret `NPM_TOKEN` を消し、`publish.yml` の `NODE_AUTH_TOKEN` の行を外して main に入れる。その状態で次の版を出し、OIDC で公開できることを確かめる。必要なら `@mats16/kumu` の Publishing access を「Require 2FA and disallow tokens」にする。
 
 その後は、リリースの公開で npm に出る（トークンを置かない）。GitHub の environment `npm` に承認者を付ければ、出す前に止められる。
 

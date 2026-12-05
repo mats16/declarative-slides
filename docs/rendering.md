@@ -71,8 +71,8 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 ```html
 <div id="deck"></div>
 <script type="module">
-  import { compileDeck } from "https://esm.sh/kumu/browser";
-  import { mountViewer } from "https://esm.sh/kumu/viewer";
+  import { compileDeck } from "https://esm.sh/@mats16/kumu/browser";
+  import { mountViewer } from "https://esm.sh/@mats16/kumu/viewer";
   const c = await compileDeck(deckJson, { copyright: "© …" });
   mountViewer(document.getElementById("deck"), c.presentation);
 </script>
@@ -81,8 +81,8 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 画像やファイルを渡すアプリの形:
 
 ```ts
-import { compileDeck, createRenderer } from "kumu/browser";
-import { mountViewer } from "kumu/viewer";
+import { compileDeck, createRenderer } from "@mats16/kumu/browser";
+import { mountViewer } from "@mats16/kumu/viewer";
 
 const files = { "img/logo.png": bytes };  // ページの JSON・手元の画像・テーマ・テンプレート・asset。ホストのファイルは読まない
 const c = await compileDeck(deckJson, { copyright: "© …", theme: "navy", files });

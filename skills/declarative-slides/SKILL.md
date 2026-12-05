@@ -26,15 +26,15 @@ For a `kumu` release, if it is not on PATH, run it with whatever runner the envi
 | Runner available | Command |
 |---|---|
 | uv | `uvx --from <matching release wheel URL or local .whl> kumu` |
-| Node 24 or later | `npx -y kumu` |
-| Bun | `bunx --bun kumu` |
+| Node 24 or later | `npx -y -p @mats16/kumu kumu` |
+| Bun | `bunx --bun -p @mats16/kumu kumu` |
 | None | Download the standalone binary (`kumu-darwin-arm64`, `-linux-x64`, `-linux-arm64`) from [GitHub Releases](https://github.com/mats16/kumu/releases) with `curl -LO`, then `chmod +x` it |
 
 Get release assets from [GitHub Releases](https://github.com/mats16/kumu/releases). For uv, choose the wheel matching the host: `macosx_13_0_arm64` for Apple Silicon macOS, `manylinux_2_28_x86_64` for glibc Linux x64, or `manylinux_2_28_aarch64` for glibc Linux ARM64. For example, the Apple Silicon macOS wheel of a `kumu` release is `kumu-<PEP 440 version>-py3-none-macosx_13_0_arm64.whl`. Use `uvx kumu` only when the configured PyPI index actually provides the package.
 
-If npm cannot resolve the package, use the release's `.tgz` URL with `npx -y <tgz URL>` or `bunx --bun 'kumu@<tgz URL>'`. Bun requires the package name before the URL. If no asset supports the host, report that rather than choosing another platform's asset.
+If npm cannot resolve the package, use the release's `.tgz` URL with `npx -y -p <tgz URL> kumu` or `bunx --bun -p '@mats16/kumu@<tgz URL>' kumu`. Bun requires the package name before the URL. If no asset supports the host, report that rather than choosing another platform's asset.
 
-To keep a deck looking the same when it is rendered again later, reuse its release-specific asset URL or pin a version that the registry actually lists (`npx -y kumu@<published-version>`, `bunx --bun kumu@<published-version>`). Record the CLI version with the deck.
+To keep a deck looking the same when it is rendered again later, reuse its release-specific asset URL or pin a version that the registry actually lists (`npx -y -p @mats16/kumu@<published-version> kumu`, `bunx --bun -p @mats16/kumu@<published-version> kumu`). Record the CLI version with the deck.
 
 The first render downloads fonts (Noto Sans JP and others) from Google Fonts into `~/.cache/d2slides/fonts`. Without network access it stops.
 

@@ -23,11 +23,11 @@
 
 ## 入れ方
 
-パッケージ名と CLI 名を `dslides` から `kumu` に変更した。`v0.2.0` までの配布物は `dslides`（`v0.1.0-rc.2` までは `d2slides`）のままで、リポジトリを改名しても中身は変わらない。`kumu` の初回リリースまでは、この変更を含む checkout で Bun 1.4.5 を使い、`bun install --frozen-lockfile` と `bun run build:bin` を実行する。以下の例の `kumu` を `./dist/kumu` と読み替えて使う。
+`v0.2.0` から、パッケージ名と CLI 名は `dslides` ではなく `kumu`。`v0.1.1` までの配布物は `dslides`（`v0.1.0-rc.2` までは `d2slides`）のまま。
 
-`kumu` の初回リリース後は [GitHub Releases](https://github.com/mats16/kumu/releases) の単体バイナリを使える。macOS arm64・Linux x64・arm64 向けで、Node も Bun も要らない（[macOS でのダウンロード](docs/release.md#macos-でのダウンロード)）。
+npm のパッケージは `v0.2.1` から `@mats16/kumu`（ライブラリと `kumu` コマンド。`npm i -g @mats16/kumu` か `npx -p @mats16/kumu kumu`）。
 
-PyPI への公開は、同梱物の許諾の作業（#38）と初回の設定が済んでから始める。**以下は最初の PyPI 公開後に使えるコマンド**：
+[GitHub Releases](https://github.com/mats16/kumu/releases) の単体バイナリを使える。macOS arm64・Linux x64・arm64 向けで、Node も Bun も要らない（[macOS でのダウンロード](docs/release.md#macos-でのダウンロード)）。
 
 ```sh
 uvx kumu --version            # uv がある環境（PyPI の wheel。中身は Node も Bun も要らない単体バイナリ）
@@ -56,7 +56,7 @@ kumu schema --brief                                           # JSON（slides/v1
 ライブラリからは、JSON のファイルのパスか JSON の値をそのまま渡すと、1 つで開ける `index.html` の中身が返る（書体・画像・lint の結果を埋め込む。値で渡したときは、中のパスと `assetsDirs` をカレントディレクトリから解く）。
 
 ```ts
-import { htmlSlides } from "kumu";
+import { htmlSlides } from "@mats16/kumu";
 const html = await htmlSlides("deck.json", { copyright: "© 2026 Example, Inc." });
 const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "見出し", body: [] });
 ```

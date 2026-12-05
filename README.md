@@ -23,11 +23,11 @@ A slide deck that explains the architecture (layout, line breaking, and how SVG 
 
 ## Install
 
-`kumu` is the new package and CLI name (formerly `dslides`). Release assets through `v0.2.0` still use `dslides` (through `v0.1.0-rc.2`, `d2slides`); renaming the repository does not change those files. Until the first `kumu` release, use Bun 1.4.5 in a checkout containing this change: run `bun install --frozen-lockfile` and `bun run build:bin`, then use `./dist/kumu` wherever the examples below say `kumu`.
+`kumu` is the package and CLI name from `v0.2.0` (formerly `dslides`). Release assets through `v0.1.1` still use `dslides` (through `v0.1.0-rc.2`, `d2slides`).
 
-After the first `kumu` release, standalone binaries are available from [GitHub Releases](https://github.com/mats16/kumu/releases). They are built for macOS arm64, Linux x64 and arm64, and need neither Node nor Bun ([downloading on macOS](docs/release.md#macos-でのダウンロード)).
+On npm the package is `@mats16/kumu` from `v0.2.1` (the library, plus the `kumu` command: `npm i -g @mats16/kumu`, or `npx -p @mats16/kumu kumu`).
 
-Publishing to PyPI starts after the license work for bundled components (#38) and the first-time setup are done. **The commands below work after the first PyPI release:**
+Standalone binaries are available from [GitHub Releases](https://github.com/mats16/kumu/releases). They are built for macOS arm64, Linux x64 and arm64, and need neither Node nor Bun ([downloading on macOS](docs/release.md#macos-でのダウンロード)).
 
 ```sh
 uvx kumu --version            # with uv (a PyPI wheel; inside is the standalone binary that needs neither Node nor Bun)
@@ -56,7 +56,7 @@ kumu schema --brief                                           # quick reference 
 From the library, pass a JSON file path or a JSON value and get back the contents of a self-contained `index.html` (fonts, images and lint results embedded). When you pass a value, paths inside it and `assetsDirs` resolve from the current directory.
 
 ```ts
-import { htmlSlides } from "kumu";
+import { htmlSlides } from "@mats16/kumu";
 const html = await htmlSlides("deck.json", { copyright: "© 2026 Example, Inc." });
 const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "見出し", body: [] });
 ```

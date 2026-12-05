@@ -16,7 +16,7 @@ Write the content in `doc.md` (Markdown with a front matter), then let `kumu` bu
 kumu --version
 ```
 
-Documents need a `kumu` release that contains them (the first release under that name). Until then, use Bun 1.4.5 in a checkout of this repository: run `bun install --frozen-lockfile` and `bun run build:bin`, then read `kumu` below as `./dist/kumu` from that checkout (or its absolute path). Once released, `npx -y kumu`, `bunx --bun kumu`, `uvx kumu` and the standalone binary all run the same CLI (see the declarative-slides skill for choosing one).
+Documents need `kumu` 0.2.0 or later. `npx -y -p @mats16/kumu kumu` (0.2.1 or later), `bunx --bun -p @mats16/kumu kumu`, `uvx kumu` and the standalone binary all run the same CLI (see the declarative-slides skill for choosing one).
 
 - mermaid diagrams need Node.js: the CLI draws them with a pinned `@mermaid-js/mermaid-cli` through `npx` (the first run takes a few minutes).
 - `check` also writes page images when `pdftoppm` (poppler) is installed. Without it, open the PDF it writes.

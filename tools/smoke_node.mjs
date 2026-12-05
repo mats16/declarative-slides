@@ -26,17 +26,17 @@ try {
   run("npm", ["publish", `./rel/${packed.filename}`, "--dry-run", "--offline", "--ignore-scripts", "--access", "public", "--provenance", "--tag", "next"]);
   writeFileSync(join(d, "package.json"), JSON.stringify({ name: "smoke", private: true, type: "module" }));
   run("npm", ["install", tgz, "--offline", "--no-audit", "--no-fund", "--ignore-scripts"]);
-  const notices = readFileSync(join(d, "node_modules/kumu/THIRD_PARTY_LICENSES.md"), "utf8");
+  const notices = readFileSync(join(d, "node_modules/@mats16/kumu/THIRD_PARTY_LICENSES.md"), "utf8");
   for (const want of ["Copyright (c) 2010, Google Inc.", "Mozilla Public License Version 2.0", "Copyright 2021 Google LLC", "Copyright (c) 2013 Julian Gruber", "tiny-skia 0.10.0", "musl as a whole is licensed"]) assert.ok(notices.includes(want), `${want} が許諾の表示にない`);
-  const { license } = JSON.parse(readFileSync(join(d, "node_modules/kumu/package.json"), "utf8"));
+  const { license } = JSON.parse(readFileSync(join(d, "node_modules/@mats16/kumu/package.json"), "utf8"));
   assert.ok(license.startsWith("MIT AND ") && notices.includes(`SPDX-License-Expression: ${license}\n`), "package.json の license が許諾の表示の式と違う");
 
   // ライブラリ（Node の入口、ブラウザの入口、型）
   writeFileSync(join(d, "lib.mjs"), `
 import assert from "node:assert/strict";
-import { lint, loadDeck, presentationOf } from "kumu";
+import { lint, loadDeck, presentationOf } from "@mats16/kumu";
 import { readFileSync } from "node:fs";
-import { compileDeck, createRenderer } from "kumu/browser";
+import { compileDeck, createRenderer } from "@mats16/kumu/browser";
 const deck = await loadDeck(${JSON.stringify(cover)}, { copyright: "Node smoke", run: "node" });
 assert.ok(JSON.stringify(deck.requests).includes("Node smoke"));
 const p = presentationOf(deck);
@@ -51,12 +51,12 @@ assert.equal(missing.presentation, null);
 assert.equal(missing.diagnostics[0].rule, "json/spec");
 `);
   run("node", ["lib.mjs"]);
-  writeFileSync(join(d, "types.ts"), `import { loadDeck, htmlSlides, type DeckInput } from "kumu";\nimport { createRenderer } from "kumu/browser";\nimport { mountViewer } from "kumu/viewer";\nexport const f: [typeof loadDeck, typeof createRenderer, typeof mountViewer] = [loadDeck, createRenderer, mountViewer];\nconst input: DeckInput = [${JSON.stringify(cover)}, { title: "値のページ", body: [] }];\nexport const mixed = () => Promise.all([loadDeck(input, { copyright: "" }), htmlSlides(input)]);\nexport const paths = () => Promise.all([loadDeck([${JSON.stringify(cover)}], { copyright: "" }), htmlSlides([${JSON.stringify(cover)}])]);\n`);
+  writeFileSync(join(d, "types.ts"), `import { loadDeck, htmlSlides, type DeckInput } from "@mats16/kumu";\nimport { createRenderer } from "@mats16/kumu/browser";\nimport { mountViewer } from "@mats16/kumu/viewer";\nexport const f: [typeof loadDeck, typeof createRenderer, typeof mountViewer] = [loadDeck, createRenderer, mountViewer];\nconst input: DeckInput = [${JSON.stringify(cover)}, { title: "値のページ", body: [] }];\nexport const mixed = () => Promise.all([loadDeck(input, { copyright: "" }), htmlSlides(input)]);\nexport const paths = () => Promise.all([loadDeck([${JSON.stringify(cover)}], { copyright: "" }), htmlSlides([${JSON.stringify(cover)}])]);\n`);
   run(join(root, "node_modules/.bin/tsc"), ["--noEmit", "--strict", "--module", "nodenext", "--moduleResolution", "nodenext", "--target", "es2022", "--lib", "es2022,dom", "--skipLibCheck", "false", "--types", "node", "--typeRoots", join(root, "node_modules/@types"), "types.ts"]);
 
   // CLI（npx と bunx。wasm を読む render と、書体を埋め込む html も通す）
   const version = run("npx", ["--no-install", "kumu", "--version"]).trim();
-  assert.equal(version, JSON.parse(run("npm", ["pkg", "get", "version"], { cwd: join(d, "node_modules/kumu") })));
+  assert.equal(version, JSON.parse(run("npm", ["pkg", "get", "version"], { cwd: join(d, "node_modules/@mats16/kumu") })));
   run("npx", ["--no-install", "kumu", "lint", cover, "--copyright", "Node smoke"]);
   run("npx", ["--no-install", "kumu", "render", cover, "--copyright", "Node smoke", "--size", "small", "--out", join(d, "render")]);
   assert.deepEqual(readdirSync(join(d, "render")), ["p-01.webp"]);
