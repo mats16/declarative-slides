@@ -245,9 +245,12 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
       touch.direction = direction;
     }
     samples.push({ x: e.clientX, t: e.timeStamp });
-    while (samples.length > 1 && samples[0]!.t < e.timeStamp - 100) samples.shift();
-    const first = samples[0]!, dt = e.timeStamp - first.t;
-    return dt > 0 && dt <= 100 ? (e.clientX - first.x) / dt : 0;
+    const cutoff = e.timeStamp - 100;
+    // 境界をまたぐ移動も数えるため、直前の点を残して窓の始点を補間する
+    while (samples.length > 2 && samples[1]!.t <= cutoff) samples.shift();
+    const first = samples[0]!, next = samples[1]!, start = Math.max(first.t, cutoff), dt = e.timeStamp - start;
+    const x = start > first.t ? first.x + (next.x - first.x) * (start - first.t) / (next.t - first.t) : first.x;
+    return dt > 0 ? (e.clientX - x) / dt : 0;
   }
   stage.addEventListener("pointermove", (e) => {
     if (touch?.id !== e.pointerId || e.pointerType === "mouse" || !slide) return;
