@@ -243,10 +243,24 @@ test.skipIf(!existsSync(CHROME))("払うと前のページを押し出して次�
     } });
     const check = (ok: boolean, message: string) => { if (!ok) throw new Error(message); };
     const frame = root.querySelector("#p0")!.parentElement!, b = frame.getBoundingClientRect(), y = b.top + b.height / 2;
-    frame.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType: "touch", clientX: b.left + b.width * 0.6, clientY: y, bubbles: true }));
-    frame.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType: "touch", clientX: b.left + b.width * 0.3, clientY: y, bubbles: true }));
+    const p0 = root.querySelector<SVGSVGElement>("#p0")!;
+    const near = (t: string | null | undefined, px: number) => !!t?.startsWith("translateX(") && Math.abs(parseFloat(t.slice(11)) - px) < 0.5;
+    const ev = (type: string, r: number, pointerType = "touch") => frame.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType, clientX: b.left + b.width * r, clientY: y, bubbles: true }));
+    ev("pointerdown", 0.3); ev("pointermove", 0.6);
+    check(near(p0.style.transform, (b.width * 0.3) / 3), "最初のページで右へ引くと重く動く");
+    ev("pointerup", 0.6);
+    check(viewer.page === 0 && p0.style.transform === "" && p0.getAnimations().length === 1, "送れないときは元の位置へ戻す");
+    p0.getAnimations()[0]!.finish();
+    ev("pointerdown", 0.6, "mouse"); ev("pointermove", 0.3, "mouse");
+    check(p0.style.transform === "", "マウスで引いてもページを動かさない");
+    ev("pointerup", 0.3, "mouse");
+    ev("pointerdown", 0.6); ev("pointermove", 0.3);
+    check(near(p0.style.transform, -b.width * 0.3), "払う間はページが指について動く");
+    ev("pointerup", 0.3);
     const old = root.querySelector("#p0"), next = root.querySelector("#p1");
     check(viewer.page === 1 && !!old && !!next && old.getAnimations().length === 1 && next.getAnimations().length === 1, "払うと前と次のページを滑らせる");
+    const from = (old!.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[0]!.transform;
+    check(near(from as string, -b.width * 0.3) && (old as SVGSVGElement).style.transform === "", "指で動かした位置から続けて滑らせる");
     const [slid] = old!.getAnimations();
     slid!.finish(); // 頭なしの Chrome では描くたびに時間が進まないので、終わりまで飛ばす
     await slid!.finished;
