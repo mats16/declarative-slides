@@ -27,6 +27,7 @@ jobs:
           test "v$(tar -xOzf kumu-*.tgz package/package.json | jq -r .version)" = "$TAG"
       - name: npm publish（版に - があれば next のタグで出す）
         env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: npm publish ./rel/kumu-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
 

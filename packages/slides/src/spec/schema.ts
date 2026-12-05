@@ -306,7 +306,7 @@ export function specSchema(): Obj {
   delete defs.deck.properties.type;
   delete defs.theme.properties.type;
   const root = (ref: string, k8s: string): Obj => ({ allOf: [{ $ref: `#/$defs/${ref}` }], properties: { kind: { const: k8s } }, required: ["apiVersion", "kind"] });
-  return schemaRoleColors({ $schema: "https://json-schema.org/draft/2020-12/schema", $id: `https://github.com/mats16/kumu/${API_VERSION}`, title: `kumu のページ（${API_VERSION}）`,
+  return schemaRoleColors({ $schema: "https://json-schema.org/draft/2020-12/schema", $id: `https://github.com/mats16/declarative-slides/${API_VERSION}`, title: `kumu のページ（${API_VERSION}）`,
     anyOf: [root("deck", "deck"), root("page", "page"), root("element", "component"), root("theme", "theme")], $defs: defs });
 }
 

@@ -382,9 +382,9 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 ## wasm に入っている Rust のクレート
 
 index_bg.wasm は resvg-js v2.6.2 を 1.76.0-nightly（d86d65bbc、2023-12-10）で wasm32-unknown-unknown に組んだもの。タグには Cargo.lock がないので、
-2024-03-26T13:32:20Z より前に出た版で依存を解いた lock（https://github.com/mats16/kumu/blob/main/tools/licenses/resvg-wasm-2.6.2.Cargo.lock）から、
+2024-03-26T13:32:20Z より前に出た版で依存を解いた lock（https://github.com/mats16/declarative-slides/blob/main/tools/licenses/resvg-wasm-2.6.2.Cargo.lock）から、
 `cargo tree -p resvg-js --target wasm32-unknown-unknown -e normal,no-proc-macro` のクレートを並べた。wasm に残るクレートのパスと版は、すべてこの lock と合う。
-MPL-2.0 の部分（resvg-js、resvg 0.34.1、usvg 0.34.1、usvg-parser 0.34.0、usvg-text-layout 0.34.0、usvg-tree 0.34.0）は手を加えずに使っている。ソースは https://github.com/zimond/resvg/tree/3495d8705b302d6d266748516973606ca9657906・https://github.com/yisibl/woff2-rs/tree/88cce4cd07da2c3f35839068c6f73672700cfc8b と https://github.com/yisibl/resvg-js/tree/v2.6.2、写しは https://github.com/mats16/kumu/releases/tag/sources-bun-v1.4.5-resvg-v2.6.2 にある。
+MPL-2.0 の部分（resvg-js、resvg 0.34.1、usvg 0.34.1、usvg-parser 0.34.0、usvg-text-layout 0.34.0、usvg-tree 0.34.0）は手を加えずに使っている。ソースは https://github.com/zimond/resvg/tree/3495d8705b302d6d266748516973606ca9657906・https://github.com/yisibl/woff2-rs/tree/88cce4cd07da2c3f35839068c6f73672700cfc8b と https://github.com/yisibl/resvg-js/tree/v2.6.2、写しは https://github.com/mats16/declarative-slides/releases/tag/sources-bun-v1.4.5-resvg-v2.6.2 にある。
 
 ### adler 1.0.2（0BSD OR MIT OR Apache-2.0）
 

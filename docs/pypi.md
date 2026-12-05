@@ -3,7 +3,7 @@
 Python と pip しかない環境でもスライドを組めるようにする計画。中身は、いまリリースに付けている `bun build --compile` の単体バイナリのまま変えない。OS・CPU ごとの wheel に入れて PyPI の `kumu` として出す。ruff と同じ形にする（ruff の wheel は、Rust のバイナリを `ruff-<版>.data/scripts/ruff` に置いているだけ）。
 
 ```sh
-uvx kumu@0.1.0 render deck.json --out out   # uv がある環境
+uvx --from "kumu==<PyPI に公開済みの版>" kumu render deck.json --out out   # uv がある環境
 pip install kumu && kumu render ...    # pip しかない環境（pipx run kumu も同じ）
 ```
 
@@ -68,10 +68,10 @@ PyPI に正式な版がまだなければ、`pip install kumu` と `uvx kumu` �
 そこで、版に `-` があれば TestPyPI に、なければ PyPI に出す。npm の `next` の dist-tag と役は同じで、試す人だけが入れる。
 
 ```sh
-uvx --index https://test.pypi.org/simple/ kumu@0.2.0rc1 --version
+uvx --default-index https://test.pypi.org/simple/ --from "kumu==<TestPyPI に公開済みの PEP 440 の版>" kumu --version
 ```
 
-PyPI の最初の版は、正式な版（今の `0.1.0-rc.1` の次なら `0.1.0`）にする。
+PyPI の最初の版は、その時点の正式なリリースの版にする。上の版の指定は、選んだ索引に実際に公開した版に置き換える。
 
 ## 手順
 

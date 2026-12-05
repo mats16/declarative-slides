@@ -9,6 +9,8 @@
 
 以下の配布物名と公開手順は、新名称 `kumu` 向け。`v0.2.0` までの配布物は `dslides`（`v0.1.0-rc.2` までは `d2slides`）のままで、リポジトリを改名してもファイル名やコマンド名は変わらない。新名称での初回リリースまでは、この変更を含む checkout で `bun install --frozen-lockfile` と `bun run build:bin` を実行し、`./dist/kumu` を使う。
 
+GitHub のリポジトリは現在 `mats16/declarative-slides`。パッケージ名とは別に、リンク・npm の repository・Trusted Publisher のリポジトリ指定にはこの名前を使う。GitHub 側を改名するときは、これらと対応ソースの URL を一緒に更新し、npm の repository と公開元リポジトリが一致することを確かめてから、改名後のタグ・リリースを出す。
+
 ## 出すもの
 
 | ファイル | 中身 |
@@ -57,7 +59,7 @@ Trusted Publishing は、npm にパッケージがあってから登録する。
 1. npmjs.com で 2FA を有効にし、Granular Access Token を作る。権限は Read and write、対象は All packages（まだパッケージがない）、期限は最短、Bypass 2FA を付ける。
 2. GitHub の environment `npm` に、secret `NPM_TOKEN` として登録する。`publish.yml` の `npm publish` は、この secret を `NODE_AUTH_TOKEN` で渡す。
 3. 最初の版を「出す手順」どおりにリリースする。Actions がトークンで出す（`--provenance` を付けるので、初回から出どころの証明が付く）。
-4. npmjs.com の `kumu` → Settings → Trusted Publisher に、GitHub Actions・`mats16/kumu`・workflow `publish.yml`・environment `npm` を登録する。登録から 2 日以内に OIDC で 1 度も出さないと失効するので、続けて次の版を出す。npm 11.5.1 以上が要る（`node-version: 24` は最新の 24.x を使い、v24.5.0 から 11.5.1 以上が入っている）。
+4. npmjs.com の `kumu` → Settings → Trusted Publisher に、GitHub Actions・`mats16/declarative-slides`・workflow `publish.yml`・environment `npm` を登録する。登録から 2 日以内に OIDC で 1 度も出さないと失効するので、続けて次の版を出す。npm 11.5.1 以上が要る（`node-version: 24` は最新の 24.x を使い、v24.5.0 から 11.5.1 以上が入っている）。
 5. 次の版を出す前に、npm のトークンと GitHub の secret `NPM_TOKEN` を消し、`publish.yml` の `NODE_AUTH_TOKEN` の行を外して main に入れる。その状態で次の版を出し、OIDC で公開できることを確かめる。必要なら `kumu` の Publishing access を「Require 2FA and disallow tokens」にする。
 
 その後は、リリースの公開で npm に出る（トークンを置かない）。GitHub の environment `npm` に承認者を付ければ、出す前に止められる。
@@ -69,7 +71,7 @@ PyPI と TestPyPI は、パッケージがまだなくても pending publisher �
 1. 前提を済ませる：同梱物の許諾（#38）を済ませ、wheel 用の `License-Expression` を `tools/build_wheel.py` に書く（[pypi.md](pypi.md)）。済むまで、次からの手順に進まない。
 2. https://pypi.org/simple/kumu/ と https://test.pypi.org/simple/kumu/ で既存の配布物を下調べする。404 でも、予約名や類似名などの制限で登録できないことがある。手順 4 の pending publisher 登録で名前の受理を確かめる（登録しても名前は予約されない）。
 3. GitHub に environment `testpypi` と `pypi` を作る（`pypi` には承認者を付けるとよい）。
-4. test.pypi.org と pypi.org の Your projects → Publishing → Add a new pending publisher で、GitHub・`mats16`・`kumu`・workflow `publish.yml`・environment（TestPyPI は `testpypi`、PyPI は `pypi`）を、権限のある人がブラウザーで登録する。プロジェクト名は `kumu`。
+4. test.pypi.org と pypi.org の Your projects → Publishing → Add a new pending publisher で、GitHub・owner `mats16`・repository `declarative-slides`・workflow `publish.yml`・environment（TestPyPI は `testpypi`、PyPI は `pypi`）を、権限のある人がブラウザーで登録する。プロジェクト名は `kumu`。
 5. リポジトリの変数（Settings → Secrets and variables → Actions → Variables）`PYPI_PUBLISH` を小文字の `true` にする。`pypi-gate` が shell で大文字小文字を区別して比べ、合うときだけ `pypi` が environment に入る。
 6. 先に rc を出し、TestPyPI に上がって `pypi-install` が 3 つとも通ることを確かめる。手元でも `uvx --default-index https://test.pypi.org/simple/ --from kumu==<版> kumu --version` で入れられる。それから正式な版を出す（PyPI の最初の版になる）。
 

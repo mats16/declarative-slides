@@ -11,7 +11,7 @@
 | `kumu` | JSON のページ（`slides/v1`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `kumu` |
 | `@od/core` | 公開しない共通の部分（字幅の表、和文の改行、BudouX、色のコントラスト、偶数への丸め） |
 
-`kumu-docs` は `doc.md`（markdown）を Google Docs に組み、組んだ文書を点検して元の文書と照らす。CLI は `kumu-docs`。npm にはまだ公開しない。頭に `apiVersion: docs/v1` と書いた `doc.md` を渡せば、`kumu` でも同じコマンド（`new`・`build`・`check`・`init`）が動く（[packages/docs/README.md](https://github.com/mats16/kumu/blob/main/packages/docs/README.md)）。
+`kumu-docs` は `doc.md`（markdown）を Google Docs に組み、組んだ文書を点検して元の文書と照らす。CLI は `kumu-docs`。npm にはまだ公開しない。頭に `apiVersion: docs/v1` と書いた `doc.md` を渡せば、`kumu` でも同じコマンド（`new`・`build`・`check`・`init`）が動く（[packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)）。
 
 手元の描画は、行を決めてから描く。CLI は書体のファイルの字幅で、ブラウザー（`kumu/browser`・`kumu/viewer`・`index.html`）は読み込んだ Web フォントを測って決める。アプリはライブラリと JSON だけで描ける。ページにその書体の `@font-face` がなければ、ブラウザーのライブラリが Google Fonts から取る（`createRenderer({ webFonts: false })` で止める）。Google に組むとき（`new`・`build`・`plan`）は、CLI が書体のファイルで決めた行の切れ目に改行（`\v`）を入れて渡すので、Google の行も手元の行になる。そのため、書体を取れなければ止まる。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
 
@@ -23,7 +23,7 @@
 
 パッケージ名と CLI 名を `dslides` から `kumu` に変更した。`v0.2.0` までの配布物は `dslides`（`v0.1.0-rc.2` までは `d2slides`）のままで、リポジトリを改名しても中身は変わらない。`kumu` の初回リリースまでは、この変更を含む checkout で Bun 1.4.5 を使い、`bun install --frozen-lockfile` と `bun run build:bin` を実行する。以下の例の `kumu` を `./dist/kumu` と読み替えて使う。
 
-`kumu` の初回リリース後は [GitHub Releases](https://github.com/mats16/kumu/releases) の単体バイナリを使える。macOS arm64・Linux x64・arm64 向けで、Node も Bun も要らない（[macOS でのダウンロード](docs/release.md#macos-でのダウンロード)）。
+`kumu` の初回リリース後は [GitHub Releases](https://github.com/mats16/declarative-slides/releases) の単体バイナリを使える。macOS arm64・Linux x64・arm64 向けで、Node も Bun も要らない（[macOS でのダウンロード](docs/release.md#macos-でのダウンロード)）。
 
 PyPI への公開は、同梱物の許諾の作業（#38）と初回の設定が済んでから始める。**以下は最初の PyPI 公開後に使えるコマンド**：
 

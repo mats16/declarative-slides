@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://github.com/mats16/kumu/slides/v1",
+ "$id": "https://github.com/mats16/declarative-slides/slides/v1",
  "title": "kumu のページ（slides/v1）",
  "anyOf": [
   {
