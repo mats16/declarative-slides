@@ -64,14 +64,34 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 
 ## アプリに組み込む（webview・CDN）
 
-アプリは `kumu/browser` と `kumu/viewer` だけを読む。CLI の `index.html` と同じ `createRenderer`・`mountViewer` で描く。ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint、書体のファイルを読む処理（`@od/core/font`）を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
+アプリが読むのは 2 つの入口。CLI の `index.html` と同じ `createRenderer`・`mountViewer` で描く。
 
-いちばん短い形。書体の `<link>` も設定も要らない（書体はライブラリが用意する。下の「ブラウザーの字幅と書体」）。
+| 入口 | 中身 | 読むとき |
+|---|---|---|
+| `kumu/viewer` | `mountViewer`・`createRenderer`・`missingFonts`、型（`Presentation`・`Renderer`・`RenderedPage`・`ResolveImage`・`Diagnostic`） | 組んだデッキを描く・見せる。組む部品（engine・spec・テーマ）を読まないので軽い（minify して約 54 KB。`kumu/compile` は約 190 KB。2026-12-05） |
+| `kumu/compile` | `compileDeck`、型（`Compiled`・`CompileOptions`・`DeckInput`） | ページの JSON をブラウザーの中で組む |
+
+組んだデッキ（`compileDeck` の `presentation`）は JSON にできるので、サーバー（Node の `@mats16/kumu` の `compileDeck`）で組んで渡せば、ブラウザーは `kumu/viewer` だけを読めばよい。0.2.1 までの `kumu/browser` は `kumu/compile` に替わり、`createRenderer` は `kumu/viewer` から出す。
+
+ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint、書体のファイルを読む処理（`@od/core/font`）を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
+
+組んだデッキを見せるだけの、いちばん軽い形。書体の `<link>` も設定も要らない（書体はライブラリが用意する。下の「ブラウザーの字幅と書体」）。
 
 ```html
 <div id="deck"></div>
 <script type="module">
-  import { compileDeck } from "https://esm.sh/@mats16/kumu/browser";
+  import { mountViewer } from "https://esm.sh/@mats16/kumu/viewer";
+  const presentation = await (await fetch("deck.presentation.json")).json(); // compileDeck の presentation を保存したもの
+  mountViewer(document.getElementById("deck"), presentation);
+</script>
+```
+
+ブラウザーの中で JSON から組む形:
+
+```html
+<div id="deck"></div>
+<script type="module">
+  import { compileDeck } from "https://esm.sh/@mats16/kumu/compile";
   import { mountViewer } from "https://esm.sh/@mats16/kumu/viewer";
   const c = await compileDeck(deckJson, { copyright: "© …" });
   mountViewer(document.getElementById("deck"), c.presentation);
@@ -81,8 +101,8 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 画像やファイルを渡すアプリの形:
 
 ```ts
-import { compileDeck, createRenderer } from "@mats16/kumu/browser";
-import { mountViewer } from "@mats16/kumu/viewer";
+import { compileDeck } from "@mats16/kumu/compile";
+import { createRenderer, mountViewer } from "@mats16/kumu/viewer";
 
 const files = { "img/logo.png": bytes };  // ページの JSON・手元の画像・テーマ・テンプレート・asset。ホストのファイルは読まない
 const c = await compileDeck(deckJson, { copyright: "© …", theme: "navy", files });

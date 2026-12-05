@@ -6,9 +6,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { compileDeck, createRenderer, localDeck, type CompileOptions, type Presentation } from "../src/browser.ts";
+import { compileDeck, localDeck, type CompileOptions, type Presentation } from "../src/compile-deck.ts";
 import { loadDeck, presentationOf } from "../src/engine.ts";
 import { lint, locate } from "../src/lint.ts";
+import { createRenderer } from "../src/renderer.ts";
 import type { mountViewer } from "../src/viewer.ts";
 
 const ROOT = join(import.meta.dir, "../../.."), SRC = join(import.meta.dir, "../src");
@@ -24,16 +25,25 @@ async function withDir<T>(run: (dir: string) => Promise<T>): Promise<T> {
   }
 }
 
+test("kumu/viewer は描く部品だけを持ち、組む部品（engine・spec・theme・deck）を読まない", async () => {
+  const r = await Bun.build({ entrypoints: [join(SRC, "viewer.ts")], target: "browser", format: "esm" });
+  expect(r.success).toBe(true);
+  const js = await r.outputs[0]!.text(), modules = js.match(/^\/\/ \S+\.ts$/gm)!.map((m) => m.slice(3));
+  expect(modules.filter((m) => m.startsWith("packages/slides/")).sort()).toEqual(["renderer", "scene", "svg", "viewer", "webfonts"].map((f) => `packages/slides/src/${f}.ts`));
+  expect(js).not.toMatch(/["']node:|\.wasm/);
+  const web = await import(join(SRC, "viewer.ts"));
+  expect([typeof web.createRenderer, typeof web.mountViewer, typeof web.missingFonts]).toEqual(["function", "function", "function"]);
+});
+
 test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を持たず、渡したファイルだけで Node と同じデッキを組む", () => withDir(async (dir) => {
-  const r = await Bun.build({ entrypoints: [join(SRC, "browser.ts")], target: "browser", format: "esm" });
+  const r = await Bun.build({ entrypoints: [join(SRC, "compile-deck.ts")], target: "browser", format: "esm" });
   expect(r.success).toBe(true);
   expect(r.outputs.length).toBe(1); // 隣に置くファイル（wasm・テーマ）がない
   const js = await r.outputs[0]!.text();
-  // Google の API と、書体のファイルを読む処理（font.ts の readFont・gposKern）は入れない。書体は Google Fonts の CSS で取る
-  for (const re of [/["']node:/, /(?<!fonts\.)googleapis/, /\.wasm/, /^\/\/ \S*\/(lint|raster|font|subset|google\/\w+)\.ts$/m]) expect(js).not.toMatch(re);
-  expect(js).toMatch(/^\/\/ \S*\/webfonts\.ts$/m);
+  // Google の API と、書体のファイルを読む処理（font.ts の readFont・gposKern）は入れない。描く部品（renderer・webfonts）は kumu/viewer に置く
+  for (const re of [/["']node:/, /(?<!fonts\.)googleapis/, /\.wasm/, /^\/\/ \S*\/(lint|raster|font|subset|google\/\w+|renderer|webfonts|viewer)\.ts$/m]) expect(js).not.toMatch(re);
   writeFileSync(join(dir, "browser.mjs"), js);
-  const web = (await import(join(dir, "browser.mjs"))) as typeof import("../src/browser.ts");
+  const web = (await import(join(dir, "browser.mjs"))) as typeof import("../src/compile-deck.ts");
 
   const samples = join(ROOT, "fixtures/samples"), assets = join(ROOT, "fixtures/assets");
   const files = Object.fromEntries([samples, assets].flatMap((d) => readdirSync(d, { recursive: true, encoding: "utf8" }).filter((f) => /\.(json|png)$/.test(f)).map((f) => [join(d, f), readFileSync(join(d, f))])));
@@ -344,8 +354,8 @@ type Od = { compileDeck: typeof compileDeck; createRenderer: typeof createRender
 
 test.skipIf(!existsSync(CHROME))("厳しい CSP のブラウザーで JSON を組んで描き、独自の scheme の画像を使い、危ないリンクと文字を実行しない。直したページだけを差し替える", () => withDir(async (dir) => {
   const entry = join(dir, "entry.ts");
-  writeFileSync(entry, `import { compileDeck, createRenderer } from ${JSON.stringify(join(SRC, "browser.ts"))};
-import { mountViewer } from ${JSON.stringify(join(SRC, "viewer.ts"))};
+  writeFileSync(entry, `import { compileDeck } from ${JSON.stringify(join(SRC, "compile-deck.ts"))};
+import { createRenderer, mountViewer } from ${JSON.stringify(join(SRC, "viewer.ts"))};
 Object.assign(globalThis, { od: { compileDeck, createRenderer, mountViewer } });`);
   const r = await Bun.build({ entrypoints: [entry], target: "browser", format: "iife", minify: true });
   if (!r.success) throw new Error(r.logs.map(String).join("\n"));

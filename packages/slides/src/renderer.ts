@@ -1,4 +1,4 @@
-// ページを SVG にする（browser.ts の入口の、組んだデッキを描く側）。組む部品を読まないので、CLI の index.html にはこれと viewer だけが入る。
+// ページを SVG にする（組んだデッキを描く側。kumu/viewer から出す）。組む部品を読まないので、CLI の index.html とアプリの viewer にはこれと viewer.ts だけが入る。
 import { pageBases, pageNotes, toSvg, type Presentation, type ResolveImage } from "./svg.ts";
 import { DomGlyphs, fontNeeds, loadWebFonts } from "./webfonts.ts";
 

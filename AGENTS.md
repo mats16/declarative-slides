@@ -5,7 +5,7 @@ Create office documents declaratively (slides and docs). It compiles declarative
 ## Layout
 
 - `packages/core` (`@od/core`, private): glyph width tables, Japanese line breaking, BudouX, color contrast, the text rules shared by slides and docs lint (`textlint.ts`), round-half-even rounding (`pyRound`), font file metrics (`font.ts`) and WOFF2 subsetting (`subset.ts`, Node only).
-- `packages/slides` (`kumu`): `spec/` (JSON validation and resolution), `deck.ts` and `theme.ts` (Slides requests), `engine.ts` (`loadDeck`), `compile.ts` (exclusive use of shared settings), `scene.ts` (lines, baselines and fonts of text, shared by every local output; docs/rendering.md), `svg.ts`, `raster.ts`, `html.ts` (local rendering), `browser.ts` and `renderer.ts` (`compileDeck`, `createRenderer`; the webview entry, docs/rendering.md), `lint.ts` (JSON, layout and Google checks, docs/lint.md), `compare.ts` (local vs Google images, docs/compare.md), `google/` (Slides API), `template.ts`, `cli.ts`.
+- `packages/slides` (`kumu`): `spec/` (JSON validation and resolution), `deck.ts` and `theme.ts` (Slides requests), `engine.ts` (`loadDeck`), `compile.ts` (exclusive use of shared settings), `scene.ts` (lines, baselines and fonts of text, shared by every local output; docs/rendering.md), `svg.ts`, `raster.ts`, `html.ts` (local rendering), `compile-deck.ts` (`kumu/compile`: `compileDeck`) and `viewer.ts` with `renderer.ts` (`kumu/viewer`: `mountViewer`, `createRenderer`; the webview entries, docs/rendering.md. `kumu/viewer` must not import the compile modules), `lint.ts` (JSON, layout and Google checks, docs/lint.md), `compare.ts` (local vs Google images, docs/compare.md), `google/` (Slides API), `template.ts`, `cli.ts`.
 - `packages/docs` (`kumu-docs`, private): `doc.md` → Google Docs (`md.ts`, `doc.ts`, `write.ts`, `google.ts`), checks of the built document (`check.ts`, `lint.ts`), `cli.ts` (`kumu` hands a `doc.md` with `apiVersion: docs/v1` in its front matter to it). Expected values: `fixtures/docs/expected/`. See packages/docs/README.md.
 - `fixtures/python/`: a deck the old Python implementation built (`local.json`, `meta.json`). Frozen input for the lint and render samples; never rewrite it.
 - `fixtures/slides/`: expected output per theme (resolved form, phrases, masters, requests, `local.json`, meta), specimen pages, page hashes, schema. `fixtures/spec/`, `fixtures/lint/expected/`, `fixtures/template/`, `fixtures/docs/expected/` and `fixtures/text.json` are expected values too.
@@ -24,7 +24,7 @@ bunx tsc --noEmit -p .        # must pass
 bun run test:node             # build dist/npm, pack it, install the tarball in an empty folder, run Node, types, npx, bunx
 OD_LIVE_FOLDER=<Drive folder ID> bun test packages/slides/test/live.test.ts   # real Google; opt-in only, see docs/live-check.md
 OD_LIVE_FOLDER=<Drive folder ID> bun test packages/docs/test/live.test.ts     # the same for kumu-docs
-bun packages/slides/tools/gen_viewer.ts   # rerun after editing browser.ts, viewer.ts, svg.ts, html-entry.ts
+bun packages/slides/tools/gen_viewer.ts   # rerun after editing renderer.ts, viewer.ts, svg.ts, scene.ts, webfonts.ts, html-entry.ts
 bun packages/slides/tools/gen_skill_gallery.ts   # rerun after editing skills/declarative-slides/examples/gallery or the local rendering
 bun packages/slides/tools/gen_fonts.ts   # rerun after adding a font to TEXT or MONO (the fonts a theme's font and mono accept)
 ```
@@ -34,7 +34,7 @@ Before handing off a change, `bun test` and `bunx tsc --noEmit -p .` must pass. 
 ## Rules
 
 - Write against Node APIs (`node:fs`, `node:path`, `node:crypto`, `fetch`); the npm package runs on Node. Bun-only APIs are for `tools/` and tests.
-- The compile modules (`engine.ts`, `theme.ts`, `deck.ts`, `spec/`, `compile.ts`) also go into the browser bundle: they import Node APIs from `#host` and read files through `read.ts`, never from `node:` directly.
+- The compile modules (`engine.ts`, `theme.ts`, `deck.ts`, `spec/`, `compile.ts`) also go into the browser bundle (`kumu/compile`): they import Node APIs from `#host` and read files through `read.ts`, never from `node:` directly.
 - The page JSON is `slides/v1` only, with role-based colors converted to internal names by `spec/colors.ts`. The schema is compared with `fixtures/slides/schema.json`.
 - kumu no longer follows the Python implementation in ai-desktools. Do not narrow a design or keep a quirk to match Python.
 - Decks and documents built by a released kumu carry two things: the page hashes at the end of slide IDs (`pagesOf`: `canonJson` of the page's requests after normalizing IDs, images and links; `fixtures/slides/parity.json` pins them) and the appProperties keys (`dslides_slide_revision`, `dslides_doc_body`, `dslides_doc_fonts`; they keep the old `dslides` prefix on purpose across the rename to kumu). Changing the hash rebuilds every page of those decks once (comments lose their anchors); renaming a key requires explicit migration: `guard` must stop on legacy-only metadata when edits cannot be verified. Do it only on purpose and say so in the release notes.

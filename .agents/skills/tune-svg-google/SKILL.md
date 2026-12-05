@@ -78,7 +78,7 @@ bun .agents/skills/tune-svg-google/compare_pages.ts parity --text --out tmp/cmp
 ## 4. 手元の 3 つの経路を確かめる
 
 - CLI・`createRenderer`・`index.html` は同じ scene で同じ SVG を描く（`scene.test.ts`）。scene の値を変えたら `bun test packages/slides/test/scene.test.ts` を見る。`scene.test.ts` が固定した Google の行が変わったら、その変更は Google から離れている。
-- `scene.ts`・`svg.ts`・`browser.ts`・`viewer.ts`・`html-entry.ts` など、HTML viewer に入る依存先を変えたら `bun packages/slides/tools/gen_viewer.ts` で `viewer.gen.ts` を作り直す。`scene.ts` も `svg.ts`・`renderer.ts` を通じて入る。続けて `bun test packages/slides/test/render.test.ts -t viewer.gen.ts` で、生成済みの bundle が今のコードと一致することを確かめる。
+- `scene.ts`・`svg.ts`・`renderer.ts`・`viewer.ts`・`html-entry.ts` など、HTML viewer に入る依存先を変えたら `bun packages/slides/tools/gen_viewer.ts` で `viewer.gen.ts` を作り直す。`scene.ts` も `svg.ts`・`renderer.ts` を通じて入る。続けて `bun test packages/slides/test/render.test.ts -t viewer.gen.ts` で、生成済みの bundle が今のコードと一致することを確かめる。
 - ブラウザーでの幅を見るときは `compare --browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"` を足し、`drift`（Chrome と engine の行の幅の差、pt）を見る。
 
 ## 5. Google 側を取り直すとき

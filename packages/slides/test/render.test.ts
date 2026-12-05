@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createRenderer } from "../src/browser.ts";
+import { createRenderer } from "../src/viewer.ts";
 import { toHtml } from "../src/html.ts";
 import { fetchFonts, rasterize, renderImages, SIZES, type FontFile } from "../src/raster.ts";
 import { toSvg, type Presentation } from "../src/svg.ts";
