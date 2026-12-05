@@ -213,6 +213,29 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   ui.addEventListener("focusout", (e) => { focused = ui.contains(e.relatedTarget as Node | null); sync(); });
   const onOutside = (e: PointerEvent): void => { if ((menuOpen || palOpen) && !ui.contains(e.target as Node)) { setMenu(false); setPalette(false); } };
   document.addEventListener("pointerdown", onOutside);
+  // 左右に払うか、左右 30% を叩く・押すとページを送る。縦長の画面ではページの上下の余白も叩けるよう、ページの外の stage で受ける。
+  // パネルの上、メニューを閉じる叩き、レーザー・ペンの間、2 本目の指では送らない。マウスで引くのは字を選ぶ操作なので払いにしない
+  stage.style.touchAction = "pan-y pinch-zoom"; // 横の払いをブラウザーのスクロールに取られない（取られると pointercancel になる）
+  let touch: { id: number; x: number; y: number } | null = null;
+  const pointers = new Set<number>();
+  const interactive = (target: EventTarget | null): boolean => target instanceof Element && (ui.contains(target) || !!target.closest("a[href]"));
+  const press = (e: PointerEvent): void => { pointers.add(e.pointerId); touch = null; };
+  document.addEventListener("pointerdown", press, true);
+  stage.addEventListener("pointerdown", (e) => {
+    touch = pointers.size === 1 && e.button === 0 && !mode && !menuOpen && !palOpen && !interactive(e.target) ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  });
+  // 外でマウスを離した場合も終える。複数指の後は、全員が離れるまで次の操作を始めない
+  const release = (e: PointerEvent): void => { pointers.delete(e.pointerId); if (touch?.id === e.pointerId) touch = null; };
+  document.addEventListener("pointerup", release);
+  document.addEventListener("pointercancel", release);
+  stage.addEventListener("pointerup", (e) => {
+    if (touch?.id !== e.pointerId) return;
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y, b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width;
+    touch = null;
+    if (mode || interactive(e.target)) return;
+    if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(page + (dx < 0 ? 1 : -1));
+    else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) show(page + (r > 0.7 ? 1 : -1));
+  });
 
   frame.append(ink, ui);
   stage.append(frame, mark);
@@ -320,6 +343,6 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     show, next: () => show(page + 1), prev: () => show(page - 1),
     update(d, ds) { generation++; settled = false; cur = d; if (ds) diagnostics = ds; fonts = renderer.ready(d).catch(() => ({})); show(page, true); }, // ライブの更新で変わったデッキを描き直す（増えた字の書体も取る）
     get page() { return page; },
-    destroy() { generation++; document.fonts.removeEventListener("loadingdone", onFonts); root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
+    destroy() { generation++; document.fonts.removeEventListener("loadingdone", onFonts); root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); document.removeEventListener("pointerdown", press, true); document.removeEventListener("pointerup", release); document.removeEventListener("pointercancel", release); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
   };
 }
