@@ -33,7 +33,7 @@ jobs:
       - name: lint で止まるデッキは載せない
         run: bun packages/slides/src/cli.ts lint docs/architecture/deck.json --copyright "© 2026 mats16"
       - run: bun packages/slides/src/cli.ts html docs/architecture/deck.json --copyright "© 2026 mats16" --out _site
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -45,4 +45,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
