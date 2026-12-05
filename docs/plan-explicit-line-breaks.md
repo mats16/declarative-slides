@@ -8,7 +8,7 @@
 
 | 経路 | 使う所 | 求めるもの | Google との一致 |
 |---|---|---|---|
-| F フロントエンド | CDN から配る `dslides/browser`・`dslides/viewer`。アプリと `index.html` | ライブラリと JSON と Web フォントだけで描ける。書体のファイル（TTF）を読む処理も、字幅・kern の表も要らない。使う側の手間が少ない | 要らない。多少のずれは許す（F は手元の SVG 描画の副産物） |
+| F フロントエンド | CDN から配る `kumu/browser`・`kumu/viewer`。アプリと `index.html` | ライブラリと JSON と Web フォントだけで描ける。書体のファイル（TTF）を読む処理も、字幅・kern の表も要らない。使う側の手間が少ない | 要らない。多少のずれは許す（F は手元の SVG 描画の副産物） |
 | G Google と CLI | CLI の `new`・`build`・`plan`・`render`・`compare` | Google と行の切れ目をそろえる | 確かめた条件の中でそろえる |
 
 どちらの経路でも、字幅・kern の表をライブラリに新しく同梱しない（同梱するのは今の `fonts.gen.ts` だけ）。
@@ -77,8 +77,8 @@ F で測るときの決まり:
 ```html
 <div id="deck"></div>
 <script type="module">
-  import { compileDeck } from "https://esm.sh/dslides/browser";
-  import { mountViewer } from "https://esm.sh/dslides/viewer";
+  import { compileDeck } from "https://esm.sh/kumu/browser";
+  import { mountViewer } from "https://esm.sh/kumu/viewer";
   const c = await compileDeck(deckJson, { copyright: "© …" });
   mountViewer(document.getElementById("deck"), c.presentation);
 </script>

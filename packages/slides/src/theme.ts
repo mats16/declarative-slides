@@ -429,12 +429,12 @@ export function resolved(deck: { reqs: Dict[] }, p: Dict): Dict[] {
   }
   const ls = p.layouts.filter((l: Dict) => isBlank(l) && !kinds.has(l.objectId));
   const layout = ls.find((l: Dict) => l.layoutProperties.displayName === BLANK)?.objectId ?? (p.layouts.length === kinds.size + 1 && ls.length ? ls[0].objectId : null);
-  if (!layout) throw new OdError(`レイアウト「${BLANK}」がない。dslides template で作ったテンプレートから複製したプレゼンではない（dslides new で作る）`);
+  if (!layout) throw new OdError(`レイアウト「${BLANK}」がない。kumu template で作ったテンプレートから複製したプレゼンではない（kumu new で作る）`);
   const lay: Record<string, string> = { "@LAYOUT": layout };
   for (const [i, k] of kinds) lay[k] = i;
   const raw = JSON.stringify(deck.reqs);
   const miss = [...new Set([...raw.matchAll(/"(@(?:COVER|SECTION)\d+)"/g)].map((m) => m[1]!))].filter((k) => !(k in lay)).sort();
-  if (miss.length) throw new OdError(`デッキに表紙・扉のパターン ${miss.join(", ")} のレイアウトがない（テンプレートを作り直す前に複製したデッキ）。番号を変えるか、dslides new で作り直す`);
+  if (miss.length) throw new OdError(`デッキに表紙・扉のパターン ${miss.join(", ")} のレイアウトがない（テンプレートを作り直す前に複製したデッキ）。番号を変えるか、kumu new で作り直す`);
   return JSON.parse(JSON.stringify(refont(deck.reqs, deckFont(p))).replace(/"(@LAYOUT|@COVER\d+|@SECTION\d+)"/g, (_, k: string) => JSON.stringify(lay[k])));
 }
 
@@ -506,8 +506,8 @@ export function themeDiff(name: string, t: Theme, p: Dict): string[] {
   const pats = (x: Theme) => Object.fromEntries(["cover", "section"].map((k) => [k, (x[k] ?? []).map((l: Layout) => l.layout)]));
   if (!isDeepStrictEqual(pats(want), pats(have)))
     throw new OdError(`テーマ ${name} の表紙・扉のパターン ${JSON.stringify(pats(want))} が、デッキのもの ${JSON.stringify(pats(have))} と違う。マスターの色と書体だけでは合わせられないので、`
-      + `dslides template ${name} --presentation <テンプレート> でテンプレートを合わせ直し、dslides new で作り直す`);
+      + `kumu template ${name} --presentation <テンプレート> でテンプレートを合わせ直し、kumu new で作り直す`);
   const bare = ["cover", "section"].flatMap((k) => (t[k] ?? []).filter((l: Layout) => !("tone" in l)).map((l: Layout) => l.layout));
-  if (bare.length) throw new OdError(`テーマ ${name} のファイルの表紙・扉「${bare.join("」「")}」に地の明るさ（tone）がない。dslides template ${name} --presentation <テンプレート> --write-theme <フォルダ> で測って書き込んでから組む`);
+  if (bare.length) throw new OdError(`テーマ ${name} のファイルの表紙・扉「${bare.join("」「")}」に地の明るさ（tone）がない。kumu template ${name} --presentation <テンプレート> --write-theme <フォルダ> で測って書き込んでから組む`);
   return [...new Set([...Object.keys(want), ...Object.keys(have)])].filter((k) => !isDeepStrictEqual(want[k], have[k]));
 }

@@ -1,4 +1,4 @@
-# declarative-slides
+# kumu
 
 [English](README.md) | 日本語
 
@@ -8,55 +8,55 @@
 
 | パッケージ | 中身 |
 |---|---|
-| `dslides` | JSON のページ（`slides/v1`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `dslides` |
+| `kumu` | JSON のページ（`slides/v1`）を解いて配置し、SVG・WebP・`index.html` に描くか、Google Slides に組む。CLI は `kumu` |
 | `@od/core` | 公開しない共通の部分（字幅の表、和文の改行、BudouX、色のコントラスト、偶数への丸め） |
 
-`d2docs` は `doc.md`（markdown）を Google Docs に組み、組んだ文書を点検して元の文書と照らす。CLI は `d2docs`。npm にはまだ公開しない。頭に `apiVersion: docs/v1` と書いた `doc.md` を渡せば、`dslides` でも同じコマンド（`new`・`build`・`check`・`init`）が動く（[packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)）。
+`kumu-docs` は `doc.md`（markdown）を Google Docs に組み、組んだ文書を点検して元の文書と照らす。CLI は `kumu-docs`。npm にはまだ公開しない。頭に `apiVersion: docs/v1` と書いた `doc.md` を渡せば、`kumu` でも同じコマンド（`new`・`build`・`check`・`init`）が動く（[packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)）。
 
-手元の描画は、行を決めてから描く。CLI は書体のファイルの字幅で、ブラウザー（`dslides/browser`・`dslides/viewer`・`index.html`）は読み込んだ Web フォントを測って決める。アプリはライブラリと JSON だけで描ける。ページにその書体の `@font-face` がなければ、ブラウザーのライブラリが Google Fonts から取る（`createRenderer({ webFonts: false })` で止める）。Google に組むとき（`new`・`build`・`plan`）は、CLI が書体のファイルで決めた行の切れ目に改行（`\v`）を入れて渡すので、Google の行も手元の行になる。そのため、書体を取れなければ止まる。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
+手元の描画は、行を決めてから描く。CLI は書体のファイルの字幅で、ブラウザー（`kumu/browser`・`kumu/viewer`・`index.html`）は読み込んだ Web フォントを測って決める。アプリはライブラリと JSON だけで描ける。ページにその書体の `@font-face` がなければ、ブラウザーのライブラリが Google Fonts から取る（`createRenderer({ webFonts: false })` で止める）。Google に組むとき（`new`・`build`・`plan`）は、CLI が書体のファイルで決めた行の切れ目に改行（`\v`）を入れて渡すので、Google の行も手元の行になる。そのため、書体を取れなければ止まる。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
 
 仕組み（配置の決め方、和文の改行、SVG と Google Slides がそろう理由）を説明するスライドは <https://mats16.github.io/kumu/>（リポジトリを `kumu` に改名したあと）。このリポジトリ自身で [docs/architecture](docs/architecture/deck.json) から組んでいる。[ビルドと Pages の設定手順](docs/architecture/README.md)。
 
 ## 今の段階
 
-`dslides` は ai-desktools の Python の実装（`build_slides.py`）を移して始めたが、もう Python には合わせない。解いた形・止める文・組む要求・presentations.get の形は、このリポジトリの期待値（`fixtures/`。`OD_WRITE_FIXTURES=1 bun test` で書き直す）と比べる。旧キーだけを持つデッキ・文書は画面での修正を確かめられないので、通常の build は止まる。画面での修正を原稿に戻し、初回だけ `build --force` で移行する（0.1.1 より後の版で、ページのハッシュと appProperties のキーを変えた）。そのとき全スライドを作り直し、コメントは付け先を失うことがある。残りの作業は issue #12。
+`kumu` は ai-desktools の Python の実装（`build_slides.py`）を移して始めたが、もう Python には合わせない。解いた形・止める文・組む要求・presentations.get の形は、このリポジトリの期待値（`fixtures/`。`OD_WRITE_FIXTURES=1 bun test` で書き直す）と比べる。旧キーだけを持つデッキ・文書は画面での修正を確かめられないので、通常の build は止まる。画面での修正を原稿に戻し、初回だけ `build --force` で移行する（0.1.1 より後の版で、ページのハッシュと appProperties のキーを変えた）。そのとき全スライドを作り直し、コメントは付け先を失うことがある。残りの作業は issue #12。
 
 ## 入れ方
 
-パッケージ名と CLI 名を `dslides` に変更した。`v0.1.0-rc.2` までの配布物は `d2slides` のままで、リポジトリを改名しても中身は変わらない。`dslides` の初回リリースまでは、この変更を含む checkout で Bun 1.4.5 を使い、`bun install --frozen-lockfile` と `bun run build:bin` を実行する。以下の例の `dslides` を `./dist/dslides` と読み替えて使う。
+パッケージ名と CLI 名を `dslides` から `kumu` に変更した。`v0.2.0` までの配布物は `dslides`（`v0.1.0-rc.2` までは `d2slides`）のままで、リポジトリを改名しても中身は変わらない。`kumu` の初回リリースまでは、この変更を含む checkout で Bun 1.4.5 を使い、`bun install --frozen-lockfile` と `bun run build:bin` を実行する。以下の例の `kumu` を `./dist/kumu` と読み替えて使う。
 
-`dslides` の初回リリース後は [GitHub Releases](https://github.com/mats16/declarative-slides/releases) の単体バイナリを使える。macOS arm64・Linux x64・arm64 向けで、Node も Bun も要らない（[macOS でのダウンロード](docs/release.md#macos-でのダウンロード)）。
+`kumu` の初回リリース後は [GitHub Releases](https://github.com/mats16/declarative-slides/releases) の単体バイナリを使える。macOS arm64・Linux x64・arm64 向けで、Node も Bun も要らない（[macOS でのダウンロード](docs/release.md#macos-でのダウンロード)）。
 
 PyPI への公開は、同梱物の許諾の作業（#38）と初回の設定が済んでから始める。**以下は最初の PyPI 公開後に使えるコマンド**：
 
 ```sh
-uvx dslides --version            # uv がある環境（PyPI の wheel。中身は Node も Bun も要らない単体バイナリ）
-pip install dslides              # pip しかない環境（pipx run dslides でもよい）
+uvx kumu --version            # uv がある環境（PyPI の wheel。中身は Node も Bun も要らない単体バイナリ）
+pip install kumu              # pip しかない環境（pipx run kumu でもよい）
 ```
 
-PyPI の wheel は macOS arm64・Linux x64・arm64（glibc）向け。rc は TestPyPI に出す予定で、公開後は `uvx --default-index https://test.pypi.org/simple/ --from dslides==<版> dslides` で使える（[公開手順](docs/release.md)）。
+PyPI の wheel は macOS arm64・Linux x64・arm64（glibc）向け。rc は TestPyPI に出す予定で、公開後は `uvx --default-index https://test.pypi.org/simple/ --from kumu==<版> kumu` で使える（[公開手順](docs/release.md)）。
 
 ## 使い方
 
 ```sh
-dslides lint deck.json --copyright "© 2026 Example, Inc. All rights reserved."   # 点検（JSON・配置。--presentation <URL> で保存したデッキも。docs/lint.md）
-dslides render deck.json --copyright … --out render              # p-01.webp …（既定は medium の 800×450、品質 80）
-dslides render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
-dslides html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける。書体は使う字だけの WOFF2）
-dslides template save <テンプレートの URL> --out tpl                # masters・layouts と装飾の画像を保存する
-dslides render deck.json --copyright … --template tpl --out render  # 保存したテンプレートで、表紙・扉の装飾まで手元で描く
-dslides serve deck.json --copyright …                            # ブラウザーで開き、JSON を直すたびに描き直す（--no-open は URL を出すだけ）
-dslides build <Google Slides の URL> deck.json --copyright …     # 変わったページだけを組む
-dslides thumbnails <Google Slides の URL> --size large --lossless --out img
-dslides compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
-dslides compare deck.json --google cmp/google/medium --copyright … --out cmp             # 保存した画像で比べ直す（Google を呼ばない）
-dslides schema --brief                                           # JSON（slides/v1）の早見表
+kumu lint deck.json --copyright "© 2026 Example, Inc. All rights reserved."   # 点検（JSON・配置。--presentation <URL> で保存したデッキも。docs/lint.md）
+kumu render deck.json --copyright … --out render              # p-01.webp …（既定は medium の 800×450、品質 80）
+kumu render deck.json --copyright … --pages 3,5 --base64      # [{"page", "mimeType", "data"}]
+kumu html deck.json --copyright … --out view                  # 1 つの index.html（file:// で開ける。書体は使う字だけの WOFF2）
+kumu template save <テンプレートの URL> --out tpl                # masters・layouts と装飾の画像を保存する
+kumu render deck.json --copyright … --template tpl --out render  # 保存したテンプレートで、表紙・扉の装飾まで手元で描く
+kumu serve deck.json --copyright …                            # ブラウザーで開き、JSON を直すたびに描き直す（--no-open は URL を出すだけ）
+kumu build <Google Slides の URL> deck.json --copyright …     # 変わったページだけを組む
+kumu thumbnails <Google Slides の URL> --size large --lossless --out img
+kumu compare deck.json --presentation <Google Slides の URL> --copyright … --out cmp   # Google の画像の大きさで手元を描いて比べる（cmp/google に保存）
+kumu compare deck.json --google cmp/google/medium --copyright … --out cmp             # 保存した画像で比べ直す（Google を呼ばない）
+kumu schema --brief                                           # JSON（slides/v1）の早見表
 ```
 
 ライブラリからは、JSON のファイルのパスか JSON の値をそのまま渡すと、1 つで開ける `index.html` の中身が返る（書体・画像・lint の結果を埋め込む。値で渡したときは、中のパスと `assetsDirs` をカレントディレクトリから解く）。
 
 ```ts
-import { htmlSlides } from "dslides";
+import { htmlSlides } from "kumu";
 const html = await htmlSlides("deck.json", { copyright: "© 2026 Example, Inc." });
 const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "見出し", body: [] });
 ```
@@ -65,7 +65,7 @@ const html2 = await htmlSlides({ apiVersion: "slides/v1", kind: "page", title: "
 
 タイトルの位置や本文の領域、フッターの位置はテーマの `pageLayouts`・`footer` で変え、ページは `pageLayout` で版面を選ぶ（組み込みは `page`・`image-left`・`image-right` と、表紙の `cover`・扉の `divider`）。表紙や扉の装飾の画像は、版面の領域（`areas`）か、ページの背景（`background`。半透明の色を `overlay` で重ねる）に置き、画像は `"fit": "cover"` で枠を埋めて中央で切れる。書き方と見本は [docs/slides-layouts.md](docs/slides-layouts.md) と `fixtures/parity/deck_layouts.json`。
 
-全部のコマンドは `dslides` を引数なしで動かすと出る。Google のトークンは `GOOGLE_OAUTH_ACCESS_TOKEN`、なければ `GOOGLE_APPLICATION_CREDENTIALS` か gcloud の ADC から取る。
+全部のコマンドは `kumu` を引数なしで動かすと出る。Google のトークンは `GOOGLE_OAUTH_ACCESS_TOKEN`、なければ `GOOGLE_APPLICATION_CREDENTIALS` か gcloud の ADC から取る。
 
 AI エージェント（Claude Code など）にスライドを組ませるときは、利用者向けのスキル [skills/declarative-slides](skills/declarative-slides/SKILL.md) を入れる（JSON を書き、lint と WebP で確かめ、頼まれたら Google Slides に公開する）。文書は [skills/declarative-docs](skills/declarative-docs/SKILL.md)（doc.md を書き、Google Docs に組んで check で確かめる）。
 
@@ -80,7 +80,7 @@ bun install
 bun test
 bunx tsc --noEmit -p .
 OD_WRITE_FIXTURES=1 bun test   # 意図して出力を変えたら fixtures/ の期待値を書き直す（PR に理由を書く）
-bun run build:bin   # 単体バイナリ dist/dslides（Node も Bun も要らない）。sh tools/smoke_bin.sh dist/dslides で動かす
+bun run build:bin   # 単体バイナリ dist/kumu（Node も Bun も要らない）。sh tools/smoke_bin.sh dist/kumu で動かす
 bun run build:npm   # 公開する npm パッケージ dist/npm（依存と @od/core をまとめた JS、型、wasm・テーマ）
 bun run test:node   # dist/npm を pack した tarball を空のフォルダに入れ、Node・npx・bunx で動かす
 OD_LIVE_FOLDER=<Drive のフォルダの ID> bun test packages/slides/test/live.test.ts   # 本物の Google で組む（渡したときだけ。docs/live-check.md）

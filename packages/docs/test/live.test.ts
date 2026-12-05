@@ -4,12 +4,12 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { trash } from "dslides/google";
+import { trash } from "kumu/google";
 import { main } from "../src/cli.ts";
 
 const FOLDER = process.env.OD_LIVE_FOLDER;
 const SAMPLES = join(import.meta.dir, "..", "..", "..", "fixtures", "docs", "samples");
-const work = mkdtempSync(join(tmpdir(), "d2docs-live-"));
+const work = mkdtempSync(join(tmpdir(), "kumu-docs-live-"));
 // 見本の画像の URL は実在しないので、手元の画像にする（手元の画像を Google に運ぶ carry も通る）
 writeFileSync(join(work, "doc.md"), readFileSync(join(SAMPLES, "themed.md"), "utf8").replace("https://example.com/c.png", "gcp/bigquery.png"));
 // 表紙・箇条書き・引用・表・コード・改ページのある見本。mermaid は npx で mermaid-cli と Chrome を取ってくるので外し、画像とロゴは手元の画像にする
@@ -18,7 +18,7 @@ writeFileSync(join(work, "basic.md"), readFileSync(join(SAMPLES, "basic.md"), "u
 const opts = ["--copyright", "© Example", "--logo", "gcp/bigquery.png", "--assets", join(SAMPLES, "..", "..", "assets"), "--theme-file", join(SAMPLES, "themes", "letter.json"), "--out", join(work, "out")];
 const made: string[] = [];
 
-/** d2docs を同じプロセスで動かし、終了コードと標準出力を返す。 */
+/** kumu-docs を同じプロセスで動かし、終了コードと標準出力を返す。 */
 async function cli(...args: string[]): Promise<[number, string]> {
   const out: string[] = [], w = process.stdout.write;
   process.stdout.write = ((s: string) => (out.push(s), true)) as typeof w;
@@ -37,7 +37,7 @@ afterAll(async () => {
 describe.skipIf(!FOLDER)("Google Docs", () => {
   test("new で組み、check で doc.md と同じになり、直していなければ build が止まらない", async () => {
     const day = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-    const [, built] = await cli("new", FOLDER!, `${day}_試し_米国向け_d2docs`, join(work, "doc.md"));
+    const [, built] = await cli("new", FOLDER!, `${day}_試し_米国向け_kumu-docs`, join(work, "doc.md"));
     const did = JSON.parse(built).documentId;
     made.push(did);
     const [code, text] = await cli("check", did, join(work, "doc.md"));
@@ -48,7 +48,7 @@ describe.skipIf(!FOLDER)("Google Docs", () => {
 
   test("表紙・箇条書き・引用・表・コードも、組んだ文書が doc.md と同じになる", async () => {
     const day = new Date().toISOString().slice(0, 10).replaceAll("-", "");
-    const [, built] = await cli("new", FOLDER!, `${day}_試し_Lakebase の検討_d2docs`, join(work, "basic.md"));
+    const [, built] = await cli("new", FOLDER!, `${day}_試し_Lakebase の検討_kumu-docs`, join(work, "basic.md"));
     const did = JSON.parse(built).documentId;
     made.push(did);
     const [, text] = await cli("check", did, join(work, "basic.md"));

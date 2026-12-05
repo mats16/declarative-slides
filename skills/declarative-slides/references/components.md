@@ -2,7 +2,7 @@
 
 Every page type and component, with the keys it takes, a short example, and a rendered sample page. Each sample is a page of [examples/gallery/](../examples/gallery/) (a 24-page deck that passes lint without errors). Open the image to see how the component looks, and the JSON file to see a full page that uses it.
 
-The meaning and allowed values of each key are in `dslides schema --brief` (it matches the installed version). How to choose between components is in [authoring.md](authoring.md).
+The meaning and allowed values of each key are in `kumu schema --brief` (it matches the installed version). How to choose between components is in [authoring.md](authoring.md).
 
 ## Contents
 
@@ -223,8 +223,8 @@ Keys: `rows` (required; cells are markup strings or `{"text", "colspan", "rowspa
 Code or a terminal session. Same page as `table` above.
 
 ```json
-{"type": "code", "text": "cd slides\ndslides lint deck.json", "highlightLines": [2]}
-{"type": "code", "title": "ターミナル", "text": "$ dslides --version\n0.1.0"}
+{"type": "code", "text": "cd slides\nkumu lint deck.json", "highlightLines": [2]}
+{"type": "code", "title": "ターミナル", "text": "$ kumu --version\n0.1.0"}
 ```
 
 Keys: `text` (required), `highlightLines` (1-based lines in accent bold), `fontSize`, `title` (draws a terminal window; lines starting with `$ ` are commands, others output).

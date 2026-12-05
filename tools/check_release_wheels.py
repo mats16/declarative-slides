@@ -19,19 +19,19 @@ def check(folder: Path, tag: str, prerelease: str) -> str:
     # 印を見て TestPyPI か PyPI かを選ぶので、版と食い違ったら出さない
     if prerelease not in ("true", "false") or (prerelease == "true") != ("-" in tag):
         sys.exit(f"GitHub の prerelease の印（{prerelease}）が版 {v} と合わない")
-    want = {f"dslides-{v}-py3-none-{t}.whl": t for t in TAGS.values()}
+    want = {f"kumu-{v}-py3-none-{t}.whl": t for t in TAGS.values()}
     got = sorted(p.name for p in folder.glob("*.whl"))
     if got != sorted(want): sys.exit(f"wheel は {', '.join(sorted(want))} のはずが、{', '.join(got) or 'ない'}")
     lines = (line.split(maxsplit=1) for line in (folder / "SHA256SUMS").read_text().splitlines() if line.strip())
     sums = {name: digest for digest, name in lines}
-    info = f"dslides-{v}.dist-info"
+    info = f"kumu-{v}.dist-info"
     for name, t in want.items():
         if sums.get(name) != hashlib.sha256((folder / name).read_bytes()).hexdigest():
             sys.exit(f"{name} の SHA-256 が SHA256SUMS と合わない（行がないか、値が違う）")
         with zipfile.ZipFile(folder / name) as z:
             meta = Parser().parsestr(z.read(f"{info}/METADATA").decode())
             wheel = Parser().parsestr(z.read(f"{info}/WHEEL").decode())
-        if (meta["Name"], meta["Version"]) != ("dslides", v): sys.exit(f"{name} の METADATA は {meta['Name']} {meta['Version']}")
+        if (meta["Name"], meta["Version"]) != ("kumu", v): sys.exit(f"{name} の METADATA は {meta['Name']} {meta['Version']}")
         if wheel.get_all("Tag") != [f"py3-none-{t}"]: sys.exit(f"{name} の WHEEL のタグは {wheel.get_all('Tag')}")
     return v
 

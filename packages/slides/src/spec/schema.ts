@@ -152,7 +152,7 @@ export function specCheck(o: unknown, schema: Schema, loc: string, extra: Types 
   const bad = Object.keys(o).filter((k) => !has(known, k));
   if (bad.length) {
     const near = bad.map((k) => nearKey(k, Object.keys(known))).filter(Boolean);
-    throw new OdError(`${loc}: 知らないキー ${bad.join(", ")}（${near.length ? `近いもの: ${near.join("・")}。` : ""}書けるもの: ${Object.keys(known).join("・")}。新しい版のキーなら dslides を更新する）`);
+    throw new OdError(`${loc}: 知らないキー ${bad.join(", ")}（${near.length ? `近いもの: ${near.join("・")}。` : ""}書けるもの: ${Object.keys(known).join("・")}。新しい版のキーなら kumu を更新する）`);
   }
   const lack = Object.keys(need).filter((k) => !(k in o));
   if (lack.length) throw new OdError(`${loc}: ${lack.join(", ")} がない`);
@@ -166,7 +166,7 @@ export function specCheck(o: unknown, schema: Schema, loc: string, extra: Types 
 /** キー k の説明（型ごとのものがあれば、そちら）。 */
 export const specUnit = (kind: string, k: string): string | undefined => SPEC_UNIT[`${kind}.${k}`] || SPEC_UNIT[k] || undefined;
 
-/** 書く形の早見表（dslides schema --brief）。 */
+/** 書く形の早見表（kumu schema --brief）。 */
 export function specBrief(): string {
   const short: Record<string, string> = { s: "文字", sn: "文字か数", md: "記法", n: "数", f: "正か負の数", p: "正の数", i: "整数", pi: "1 以上", b: "真偽", c: "色", els: "部品の並び", kids: "部品の並び",
     w: '正の数か "fit"', nh: "正の数か行ごとの並び", ints: "1 からの番号の並び", nums: "比の並び", ns: "文字か整数", hn: "0 以上の行の数", rows: "行の並び。セルは記法か {…}", strs: "文字の並び", litems: "項目の並び。記法か {…}", pt: "id（id.辺）か [x, y]" };
@@ -178,7 +178,7 @@ export function specBrief(): string {
       return `${k}${k in need ? "*" : ""}（${ty}${u ? "。" + u : ""}）`;
     }).join(" ");
   };
-  const lines = [`# ${API_VERSION} の早見表（全部は dslides schema。* は要るキー）`,
+  const lines = [`# ${API_VERSION} の早見表（全部は kumu schema。* は要るキー）`,
     `ファイルの先頭: {"apiVersion": "${API_VERSION}", "kind": "deck"・"page"・"component"}。deck は 1 ページ 1 ファイルを pages に並べる`,
     `色: ${COLOR_NAMES.join("・")}（役割の名前だけ。値はテーマが決める。文字の色は塗りと地から決まる）`,
     "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12)（p12.json のページ） <br>（段落の中の改行）。\\n で段落、どの段落も「- 」で始めると箇条書き", "",
@@ -195,7 +195,7 @@ export function specBrief(): string {
 
 const NO_SIZE_ = ["icon", "num", "arrow"], NO_H_ = ["row", "stack", "grid", "gantt", "list"], NO_ESC_ = ["row", "stack", "grid", "frame", "list"];
 
-/** 書く形の JSON Schema（dslides schema が出す）。 */
+/** 書く形の JSON Schema（kumu schema が出す）。 */
 export function specSchema(): Obj {
   const md = "記法: **太字** ***強調の色の太字*** {32:文字}（32pt） [名前](URL) [名前](#p12) <br>（段落の中の改行）。太字・強調・大きさの中に書式を入れられる（**{32:48}**）。"
     + "\\n で段落、どの段落も「- 」で始めると箇条書き。`コード` は ` を外して本文の書体のまま";
@@ -246,7 +246,7 @@ export function specSchema(): Obj {
     layouts: { type: "array", items: { anyOf: [{ type: "string" }, { type: "object", properties: { layout: { type: "string" }, w: pos, tone: { enum: Object.keys(TONES) },
       pageLayout: { type: "string", not: { const: "section" }, description: "このパターンの版面（cover 系・divider 系の版面の名前。既定は cover・divider）" } },
       required: ["layout"], additionalProperties: false }] },
-    description: "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は dslides template が書き込む" } };
+    description: "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は kumu template が書き込む" } };
   const n0 = { type: "number", minimum: 0 }, spot = { type: "object", properties: { x: n0, y: n0, w: pos }, additionalProperties: false };
   const area = { type: "object", properties: { x: n0, y: n0, w: pos, h: pos }, required: ["x", "y", "w", "h"], additionalProperties: false };
   t.footer = { type: "object", properties: { copyright: spot, pageNumber: spot }, additionalProperties: false,
@@ -306,7 +306,7 @@ export function specSchema(): Obj {
   delete defs.deck.properties.type;
   delete defs.theme.properties.type;
   const root = (ref: string, k8s: string): Obj => ({ allOf: [{ $ref: `#/$defs/${ref}` }], properties: { kind: { const: k8s } }, required: ["apiVersion", "kind"] });
-  return schemaRoleColors({ $schema: "https://json-schema.org/draft/2020-12/schema", $id: `https://github.com/mats16/declarative-slides/${API_VERSION}`, title: `dslides のページ（${API_VERSION}）`,
+  return schemaRoleColors({ $schema: "https://json-schema.org/draft/2020-12/schema", $id: `https://github.com/mats16/declarative-slides/${API_VERSION}`, title: `kumu のページ（${API_VERSION}）`,
     anyOf: [root("deck", "deck"), root("page", "page"), root("element", "component"), root("theme", "theme")], $defs: defs });
 }
 
@@ -341,7 +341,7 @@ export function specOutHits(deck: EscDeck): string[] {
     const at = key.indexOf(".raw.");
     const [t, k] = at < 0 ? [key, ""] : [key.slice(0, at), key.slice(at + 5)];
     const p = specPromoted(t, k);
-    const hint = p ? `。形の ${p} で書ける（dslides upgrade で書き換える）` : "。ほかの資料でも要るなら、形に足す提案にする";
+    const hint = p ? `。形の ${p} で書ける（kumu upgrade で書き換える）` : "。ほかの資料でも要るなら、形に足す提案にする";
     return `p${pages.get(sid)}: ${key}（${loc}）${hint}`;
   });
 }

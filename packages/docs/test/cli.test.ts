@@ -1,12 +1,12 @@
-// d2docs の CLI。Google は呼ばない（fetch を差し替える）。
+// kumu-docs の CLI。Google は呼ばない（fetch を差し替える）。
 import { afterEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { OdError } from "@od/core/errors";
-import { net } from "dslides/google";
-import { main as dslides } from "../../slides/src/cli.ts";
+import { net } from "kumu/google";
+import { main as kumu } from "../../slides/src/cli.ts";
 import { isDoc, main } from "../src/cli.ts";
 import { fromMd, readMd } from "../src/md.ts";
 import { fakeApi } from "./fake.ts";
@@ -14,7 +14,7 @@ import { fakeApi } from "./fake.ts";
 const realNet = { ...net };
 const realPath = process.env.PATH;
 const realExitCode = process.exitCode;
-const work = () => mkdtempSync(join(tmpdir(), "d2docs-cli-"));
+const work = () => mkdtempSync(join(tmpdir(), "kumu-docs-cli-"));
 const quiet = async (f: () => Promise<number>): Promise<[number, string]> => {
   const out: string[] = [], w = process.stdout.write;
   process.stdout.write = ((s: string) => (out.push(s), true)) as typeof w;
@@ -39,7 +39,7 @@ const p = (t: string, style = "NORMAL_TEXT") => ({ paragraph: { elements: [{ tex
 
 describe("CLI", () => {
   test("登録したコマンドを直接起動できる", () => {
-    const r = spawnSync(join(import.meta.dir, "../../../node_modules/.bin/d2docs"), ["--version"], { encoding: "utf8" });
+    const r = spawnSync(join(import.meta.dir, "../../../node_modules/.bin/kumu-docs"), ["--version"], { encoding: "utf8" });
     expect(r.status).toBe(0);
     expect(r.stdout.trim()).toBe("0.0.0");
   });
@@ -103,17 +103,17 @@ describe("CLI", () => {
     rmSync(d, { recursive: true });
   });
 
-  test("dslides は頭が apiVersion: docs/v1 の doc.md を文書として扱う", async () => {
+  test("kumu は頭が apiVersion: docs/v1 の doc.md を文書として扱う", async () => {
     const d = work();
     writeFileSync(join(d, "doc.md"), "---\napiVersion: docs/v1\nname: x\n---\n本文\n");
     writeFileSync(join(d, "plain.md"), "---\nname: x\n---\n本文\n");
     fakeApi();
-    await expect(dslides(["new", "folder", "x", join(d, "doc.md"), "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_"); // d2docs の new（引数 3 つ）として止まる
-    await expect(dslides(["build", "doc1", join(d, "plain.md")])).rejects.toThrow("apiVersion: docs/v1 がない");
+    await expect(kumu(["new", "folder", "x", join(d, "doc.md"), "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_"); // kumu-docs の new（引数 3 つ）として止まる
+    await expect(kumu(["build", "doc1", join(d, "plain.md")])).rejects.toThrow("apiVersion: docs/v1 がない");
     rmSync(d, { recursive: true });
   });
 
-  test("dslides は同名のファイルがあっても文書名や対象 ID を入力にしない", async () => {
+  test("kumu は同名のファイルがあっても文書名や対象 ID を入力にしない", async () => {
     const d = work(), cwd = process.cwd();
     try {
       process.chdir(d);
@@ -122,13 +122,13 @@ describe("CLI", () => {
       writeFileSync("plain.md", "---\nname: 別の入力\n---\n本文\n");
       const api = fakeApi({ get: (u) => u.includes("/files?") ? { id: "made" } : undefined });
       const [, out] = await quiet(async () => {
-        await dslides(["new", "folder", "20261204_notes.md", "input.md", "--copyright", "© X"]);
+        await kumu(["new", "folder", "20261204_notes.md", "input.md", "--copyright", "© X"]);
         return 0;
       });
       expect(JSON.parse(out).documentId).toBe("made");
       expect(api.calls.some((c) => c.method === "POST" && c.body?.name === "20261204_notes.md")).toBe(true);
       for (const cmd of ["build", "check"]) {
-        await expect(dslides([cmd, "input.md", "plain.md"])).rejects.toThrow("plain.md の頭に apiVersion: docs/v1 がない");
+        await expect(kumu([cmd, "input.md", "plain.md"])).rejects.toThrow("plain.md の頭に apiVersion: docs/v1 がない");
       }
     } finally {
       process.chdir(cwd);
@@ -142,7 +142,7 @@ describe("CLI", () => {
       writeFileSync(path, "---\r\napiVersion: docs/v1 <!-- 文書の形式 -->\r\nname: x\r\n---\r\n本文<!-- 注記 -->です。\r\n");
       expect(isDoc(path)).toBe(true);
       expect(fromMd(path).meta.apiVersion).toBe("docs/v1");
-      await expect(dslides(["new", "folder", "x", path, "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_");
+      await expect(kumu(["new", "folder", "x", path, "--copyright", "© X"])).rejects.toThrow("YYYYMMDD_");
       const r = spawnSync(process.execPath, [join(import.meta.dir, "../../slides/src/cli.ts"), "init", path], { cwd: d, encoding: "utf8" });
       expect(r.status).toBe(0);
       expect(isDoc(join(d, "doc.md"))).toBe(true);

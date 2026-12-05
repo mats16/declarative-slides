@@ -1,12 +1,12 @@
 ---
 name: declarative-slides
 description: >-
-  Write slide decks as declarative JSON (slides/v1) with the dslides CLI - lint the JSON and look at every page rendered from SVG to WebP until it reads well. Separately, publish a finished deck.json to Google Slides and check the pages Google draws. Use when asked to make or revise slides or a presentation 「スライドを作って」「このページを直して」「見た目を確かめて」, when a folder has deck.json with "apiVersion": "slides/v1", or when asked to put a finished deck on Google Slides 「Google Slides に公開して」「Google で組んで」「Google の見た目を確かめて」.
+  Write slide decks as declarative JSON (slides/v1) with the kumu CLI - lint the JSON and look at every page rendered from SVG to WebP until it reads well. Separately, publish a finished deck.json to Google Slides and check the pages Google draws. Use when asked to make or revise slides or a presentation 「スライドを作って」「このページを直して」「見た目を確かめて」, when a folder has deck.json with "apiVersion": "slides/v1", or when asked to put a finished deck on Google Slides 「Google Slides に公開して」「Google で組んで」「Google の見た目を確かめて」.
 ---
 
-# Building slides from declarative JSON (dslides)
+# Building slides from declarative JSON (kumu)
 
-Write each page as JSON, then render it locally with `dslides` to check it. dslides decides positions, sizes, line breaks and colors, so the JSON only says what to show and with which component.
+Write each page as JSON, then render it locally with `kumu` to check it. kumu decides positions, sizes, line breaks and colors, so the JSON only says what to show and with which component.
 
 This skill covers two separate tasks:
 
@@ -16,25 +16,25 @@ This skill covers two separate tasks:
 ## Setup: find the CLI
 
 ```sh
-dslides --version
+kumu --version
 ```
 
-Release assets through `v0.1.0-rc.2` still contain `d2slides`; a repository rename does not change their filenames, package names or executable names. The runner table and archive fallback below require a release published as `dslides`. Until the first such release, use Bun 1.4.5 in a checkout containing the rename: run `bun install --frozen-lockfile` and `bun run build:bin`, then read `dslides` below as `./dist/dslides` from that checkout (or its absolute path).
+Release assets through `v0.2.0` still contain `dslides` (through `v0.1.0-rc.2`, `d2slides`); a repository rename does not change their filenames, package names or executable names. The runner table and archive fallback below require a release published as `kumu`. Until the first such release, use Bun 1.4.5 in a checkout containing the rename: run `bun install --frozen-lockfile` and `bun run build:bin`, then read `kumu` below as `./dist/kumu` from that checkout (or its absolute path).
 
-For a `dslides` release, if it is not on PATH, run it with whatever runner the environment has (read `dslides` below as that command). They all run the same CLI.
+For a `kumu` release, if it is not on PATH, run it with whatever runner the environment has (read `kumu` below as that command). They all run the same CLI.
 
 | Runner available | Command |
 |---|---|
-| uv | `uvx --from <matching release wheel URL or local .whl> dslides` |
-| Node 24 or later | `npx -y dslides` |
-| Bun | `bunx --bun dslides` |
-| None | Download the standalone binary (`dslides-darwin-arm64`, `-linux-x64`, `-linux-arm64`) from [GitHub Releases](https://github.com/mats16/declarative-slides/releases) with `curl -LO`, then `chmod +x` it |
+| uv | `uvx --from <matching release wheel URL or local .whl> kumu` |
+| Node 24 or later | `npx -y kumu` |
+| Bun | `bunx --bun kumu` |
+| None | Download the standalone binary (`kumu-darwin-arm64`, `-linux-x64`, `-linux-arm64`) from [GitHub Releases](https://github.com/mats16/declarative-slides/releases) with `curl -LO`, then `chmod +x` it |
 
-Get release assets from [GitHub Releases](https://github.com/mats16/declarative-slides/releases). For uv, choose the wheel matching the host: `macosx_13_0_arm64` for Apple Silicon macOS, `manylinux_2_28_x86_64` for glibc Linux x64, or `manylinux_2_28_aarch64` for glibc Linux ARM64. For example, the Apple Silicon macOS wheel of a `dslides` release is `dslides-<PEP 440 version>-py3-none-macosx_13_0_arm64.whl`. Use `uvx dslides` only when the configured PyPI index actually provides the package.
+Get release assets from [GitHub Releases](https://github.com/mats16/declarative-slides/releases). For uv, choose the wheel matching the host: `macosx_13_0_arm64` for Apple Silicon macOS, `manylinux_2_28_x86_64` for glibc Linux x64, or `manylinux_2_28_aarch64` for glibc Linux ARM64. For example, the Apple Silicon macOS wheel of a `kumu` release is `kumu-<PEP 440 version>-py3-none-macosx_13_0_arm64.whl`. Use `uvx kumu` only when the configured PyPI index actually provides the package.
 
-If npm cannot resolve the package, use the release's `.tgz` URL with `npx -y <tgz URL>` or `bunx --bun 'dslides@<tgz URL>'`. Bun requires the package name before the URL. If no asset supports the host, report that rather than choosing another platform's asset.
+If npm cannot resolve the package, use the release's `.tgz` URL with `npx -y <tgz URL>` or `bunx --bun 'kumu@<tgz URL>'`. Bun requires the package name before the URL. If no asset supports the host, report that rather than choosing another platform's asset.
 
-To keep a deck looking the same when it is rendered again later, reuse its release-specific asset URL or pin a version that the registry actually lists (`npx -y dslides@<published-version>`, `bunx --bun dslides@<published-version>`). Record the CLI version with the deck.
+To keep a deck looking the same when it is rendered again later, reuse its release-specific asset URL or pin a version that the registry actually lists (`npx -y kumu@<published-version>`, `bunx --bun kumu@<published-version>`). Record the CLI version with the deck.
 
 The first render downloads fonts (Noto Sans JP and others) from Google Fonts into `~/.cache/d2slides/fonts`. Without network access it stops.
 
@@ -78,13 +78,13 @@ Put one page in each file and list them in order in `pages` of `deck.json`. Ever
 
 - Choosing components, markup, images and icons, and common mistakes: [references/authoring.md](references/authoring.md).
 - Every page type and component with its keys, an example, and an image of a rendered page: [references/components.md](references/components.md). Before using a component for the first time in a deck, open its image to see how it looks.
-- For what each key means and its allowed values, print `dslides schema --brief` when you need it (it matches the installed version; do not write keys from memory).
+- For what each key means and its allowed values, print `kumu schema --brief` when you need it (it matches the installed version; do not write keys from memory).
 - A 4-page sample that passes as is: [examples/minimal/](examples/minimal/). A page that uses each component: [examples/gallery/](examples/gallery/) (copy the closest page and change its content).
 
 ### 3. Fix what lint reports
 
 ```sh
-dslides lint deck.json --copyright "…"
+kumu lint deck.json --copyright "…"
 ```
 
 - Read `diagnostics` in the output. If there is any `severity: "error"`, the exit code is 1. Always fix errors. A warn may stay if there is a reason, but tell the user which ones you left.
@@ -94,15 +94,15 @@ dslides lint deck.json --copyright "…"
 ### 4. Render to WebP and look
 
 ```sh
-dslides render deck.json --copyright "…" --out render              # render/p-01.webp … drawn from SVG (800×450)
-dslides render deck.json --copyright "…" --pages 2 --size large --out render   # details at 1600×900
+kumu render deck.json --copyright "…" --out render              # render/p-01.webp … drawn from SVG (800×450)
+kumu render deck.json --copyright "…" --pages 2 --size large --out render   # details at 1600×900
 ```
 
 **Open the images one page at a time and look at them.** lint only reads positions and lines, so problems such as too much space, crowding, or a page that does not get its point across show only in the images. The checklist for what to look at is in [references/visual-review.md](references/visual-review.md).
 
 After a fix, go back to step 3 and repeat until both lint and the images pass.
 
-If the user wants to page through the deck themselves, give them `dslides html deck.json --copyright "…" --out view` (a single `view/index.html` that opens on its own) or `dslides serve deck.json --copyright "…"` (re-renders each time the JSON is saved; http://localhost:8080 by default).
+If the user wants to page through the deck themselves, give them `kumu html deck.json --copyright "…" --out view` (a single `view/index.html` that opens on its own) or `kumu serve deck.json --copyright "…"` (re-renders each time the JSON is saved; http://localhost:8080 by default).
 
 ## Rules
 
@@ -110,4 +110,4 @@ If the user wants to page through the deck themselves, give them `dslides html d
 - `raw` (writing outside the defined shapes) is the last resort. lint flags it for review.
 - Write only words, numbers and names found in the material the user gave you. Put a source line (`source`) on pages with numbers.
 - Always fix the JSON, never the output.
-- When the JSON is right and the result is still wrong (Google and local differ, a lint false positive, an automatic color that does not fit its ground), the fix belongs in dslides. Work around it in the JSON only as far as the user needs, and leave an issue: [references/reporting-issues.md](references/reporting-issues.md).
+- When the JSON is right and the result is still wrong (Google and local differ, a lint false positive, an automatic color that does not fit its ground), the fix belongs in kumu. Work around it in the JSON only as far as the user needs, and leave an issue: [references/reporting-issues.md](references/reporting-issues.md).

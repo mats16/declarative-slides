@@ -29,5 +29,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$RELEASE" /mnt/sources/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false \
-            --title "$RELEASE" --notes "dslides の単体バイナリと npm の tarball に入っている LGPL・MPL の部品の、対応するソースの写し。中身と組み直す手順は docs/licenses.md と、各リリースの THIRD_PARTY_LICENSES.md にある。"
+            --title "$RELEASE" --notes "kumu の単体バイナリと npm の tarball に入っている LGPL・MPL の部品の、対応するソースの写し。中身と組み直す手順は docs/licenses.md と、各リリースの THIRD_PARTY_LICENSES.md にある。"
           sh tools/archive_sources.sh --check

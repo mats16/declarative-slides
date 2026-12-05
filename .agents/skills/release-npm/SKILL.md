@@ -1,9 +1,9 @@
 ---
 name: release-npm
-description: Release dslides to npm and GitHub Releases (version bump, v* tag, draft release, publish). Use when asked 「リリースして」「npm に出して」「rc を出して」「リリースが止まっている」, or to check where a release is stuck.
+description: Release kumu to npm and GitHub Releases (version bump, v* tag, draft release, publish). Use when asked 「リリースして」「npm に出して」「rc を出して」「リリースが止まっている」, or to check where a release is stuck.
 ---
 
-# dslides の npm リリース
+# kumu の npm リリース
 
 決まりと初回の npm 側の設定は [docs/release.md](../../../docs/release.md) にある。先に読む。ここには、エージェントが進める順番と止まりやすい所だけを書く。
 
@@ -49,8 +49,8 @@ gh run list --workflow publish.yml --event release --branch "$release_tag" --com
    git tag v<版> origin/main && git push origin v<版>
    ```
    `release.yml` がタグと版を比べ、テスト・型・tarball・3 つのバイナリを確かめて、下書きのリリースを作る。
-3. 下書きの中身（`dslides-<版>.tgz`・バイナリ・`SHA256SUMS`）を確かめ、GitHub で Publish する。公開は人がする。
-4. `publish.yml` が tarball を `SHA256SUMS` と版で確かめて `npm publish` する。結果は https://www.npmjs.com/package/dslides で見る。`PYPI_PUBLISH` が入っていれば、同じ run の `pypi` が wheel を TestPyPI（prerelease）か PyPI に出し、`pypi-install` が 3 つの runner で入れて確かめる（docs/release.md）。
+3. 下書きの中身（`kumu-<版>.tgz`・バイナリ・`SHA256SUMS`）を確かめ、GitHub で Publish する。公開は人がする。
+4. `publish.yml` が tarball を `SHA256SUMS` と版で確かめて `npm publish` する。結果は https://www.npmjs.com/package/kumu で見る。`PYPI_PUBLISH` が入っていれば、同じ run の `pypi` が wheel を TestPyPI（prerelease）か PyPI に出し、`pypi-install` が 3 つの runner で入れて確かめる（docs/release.md）。
 
 ## してはいけないこと
 

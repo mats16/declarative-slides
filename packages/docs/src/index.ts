@@ -1,4 +1,4 @@
-// d2docs のライブラリ入口（Node/Bun）。doc.md を読んで Doc にし（fromMd）、Google Docs に組み（build）、組んだ文書を確かめる（lintDoc・fidelity・conform）。
+// kumu-docs のライブラリ入口（Node/Bun）。doc.md を読んで Doc にし（fromMd）、Google Docs に組み（build）、組んだ文書を確かめる（lintDoc・fidelity・conform）。
 export { Doc, runs, type Block, type DocOpts, type Run, type RunStyle } from "./doc.ts";
 export { fromMd, metaOf, type MdOpts } from "./md.ts";
 export { build, builtFonts, bodyHash, exportDoc, fingerprint, newDoc, type BuildOpts, type BuildResult } from "./google.ts";

@@ -1,4 +1,4 @@
-// 利用者向けのスキル（skills/declarative-docs）の見本とリンクが、今の d2docs からずれていないかを見る。
+// 利用者向けのスキル（skills/declarative-docs）の見本とリンクが、今の kumu-docs からずれていないかを見る。
 import { expect, test } from "bun:test";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -7,7 +7,7 @@ import { fromMd } from "../src/md.ts";
 
 const SKILL = join(import.meta.dir, "../../../skills/declarative-docs");
 
-test("見本の doc.md は dslides が文書として扱い、警告なしに読める", () => {
+test("見本の doc.md は kumu が文書として扱い、警告なしに読める", () => {
   const f = join(SKILL, "examples/doc.md");
   expect(isDoc(f)).toBe(true);
   expect(fromMd(f).warnings).toEqual([]);

@@ -130,6 +130,6 @@ export const themeIndex = (files: string[]): Record<string, string> => Object.fr
 export function themeNamed(name: string, files: Record<string, string>): Theme {
   if (!/^[A-Za-z0-9_-]+$/.test(name)) throw new OdError(`テーマの名前 ${JSON.stringify(name)} は英数字と - _ だけにする（themes/docs/<名前>.json のファイルの名前）`);
   if (files[name]) return loadTheme(readTheme(files[name]));
-  if (name !== STANDARD) throw new OdError(`テーマ ${name} がない（--theme-file で ${name}.json を渡す）。d2docs themes が一覧を出す`);
+  if (name !== STANDARD) throw new OdError(`テーマ ${name} がない（--theme-file で ${name}.json を渡す）。kumu-docs themes が一覧を出す`);
   return defaultTheme();
 }

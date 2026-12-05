@@ -8,8 +8,8 @@ tag=${tag##*-}
 d=$(mktemp -d)
 trap 'rm -rf "$d"' EXIT
 python3 -m zipfile -e "$whl" "$d"
-bin=$(echo "$d"/dslides-*.data/scripts/dslides)
-[ -f "$bin" ] || { echo "$whl に dslides がない" >&2; exit 1; }
+bin=$(echo "$d"/kumu-*.data/scripts/kumu)
+[ -f "$bin" ] || { echo "$whl に kumu がない" >&2; exit 1; }
 fail() { echo "$whl: $*" >&2; exit 1; }
 
 case $tag in

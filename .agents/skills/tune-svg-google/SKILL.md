@@ -24,7 +24,7 @@ bun .agents/skills/tune-svg-google/compare_pages.ts parity --pages 4 --out tmp/c
 bun .agents/skills/tune-svg-google/compare_pages.ts parity --text --out tmp/cmp
 ```
 
-- `compare_pages.ts` は `compare.test.ts` と同じ読み方（見本ごとのテーマ・テンプレート・assets）で比べる。見本は 5 つの名前、`--size` は既定で large。CLI の `dslides compare --google` でも測れるが、テーマを渡す引数がなく white・blue を測れない。
+- `compare_pages.ts` は `compare.test.ts` と同じ読み方（見本ごとのテーマ・テンプレート・assets）で比べる。見本は 5 つの名前、`--size` は既定で large。CLI の `kumu compare --google` でも測れるが、テーマを渡す引数がなく white・blue を測れない。
 - 差の画像は左から Google・手元・差（Google を薄くして、違う画素を赤）。Read で開いて見る。横に 3 枚並ぶので、細部は `--pages` で 1 ページに絞って見る。
 - `--text` は、ページの行に `文字の外 0.21%・行 12 枠（測れない 1）・行の差 1・dx … pt・dy … pt` を足し、続けて枠ごとの差（`wrap`・`wrap?`・`width`・`range`・`moved`・`shrink?`）と測れなかった枠を出す（compare.md の「行の比較」）。差の画像では、差のある枠を青く囲む。
 - 差の大きいページから見る。`expected.json` の `notes` に、もう分かっている差（ページ番号を描かない、字の形の 1 画素のずれなど）がある。それは追わない。
@@ -88,7 +88,7 @@ design の層を直したり、見本を足したりすると、Google への要
 1. `OD_WRITE_FIXTURES=1 bun test` で `fixtures/slides/` を書き直し、もう一度 `bun test`。PR に理由を書く。
 2. 見本を Google で組み直し、画像を取り直す（[docs/live-check.md](../../../docs/live-check.md)、compare.md の「残ること」）。Drive に書き、外に出る操作なので、**ユーザーに確かめ、テスト専用のフォルダを教えてもらってから**行う。
    ```sh
-   dslides compare fixtures/parity/deck.json --presentation <デッキ> --size large --out cmp …   # cmp/google/large に保存
+   kumu compare fixtures/parity/deck.json --presentation <デッキ> --size large --out cmp …   # cmp/google/large に保存
    ```
    small・medium・large を取り、`fixtures/compare/<見本>/<size>` に置く。`presentation.json` は medium にだけ残す。
 

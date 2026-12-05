@@ -1,6 +1,6 @@
-# When dslides itself is wrong
+# When kumu itself is wrong
 
-You can see a problem in your own deck, but some problems are in dslides, not in the JSON. Those must be fixed in the library. Work around them in the deck only as far as the user needs now, and leave an issue so the library gets fixed.
+You can see a problem in your own deck, but some problems are in kumu, not in the JSON. Those must be fixed in the library. Work around them in the deck only as far as the user needs now, and leave an issue so the library gets fixed.
 
 ## Contents
 
@@ -21,20 +21,20 @@ It is probably a library problem when:
 - The CLI stops with a stack trace or an English runtime error instead of a Japanese message.
 - An error message or this skill points at a file, key or command that does not exist, or this skill describes behavior that differs from the CLI.
 
-When unsure, check the key in `dslides schema --brief` and the sample pages in [components.md](components.md) first. If the JSON matches them and the result is still wrong, treat it as a library problem.
+When unsure, check the key in `kumu schema --brief` and the sample pages in [components.md](components.md) first. If the JSON matches them and the result is still wrong, treat it as a library problem.
 
 ## What to do in the deck now
 
 - Do not edit the generated output (SVG, WebP, or the Google deck by hand) to hide it. The next build would undo it.
 - If the user needs the page now, use the smallest JSON workaround (an explicit `color`, a shorter text, a `w`), and add an `authorNotes` line to that page saying what the workaround is for. Add the issue URL to the note once the issue exists, so the workaround can be removed after the fix.
-- Tell the user what you found, what you worked around, and that the real fix belongs in dslides.
+- Tell the user what you found, what you worked around, and that the real fix belongs in kumu.
 
 ## Making a small reproduction
 
 1. Make a new, empty folder with a `deck.json` and one page file.
 2. Copy only what still shows the problem, and remove the rest. Replace customer names, numbers and wording with neutral text (「見出しの文」「本文」). Use the images in [examples/gallery/img/](../examples/gallery/img/) instead of the user's images when the image itself is not the cause.
 3. Run the same commands again in that folder and confirm the problem is still there: `lint`, `render` (and `compare` for a Google difference).
-4. Record `dslides --version`, how it was run (`npx`, `bunx`, `uvx`, or the binary), the OS, and the theme.
+4. Record `kumu --version`, how it was run (`npx`, `bunx`, `uvx`, or the binary), the OS, and the theme.
 
 ## Writing and filing the issue
 
@@ -53,12 +53,12 @@ Reproduction:
 ```json
 {"apiVersion": "slides/v1", "kind": "page", …}
 ```
-Command: `dslides render deck.json --copyright "© Example" --out render`
+Command: `kumu render deck.json --copyright "© Example" --out render`
 
 Expected: <what should happen>
 Actual: <what happens; quote the lint diagnostic or error message as printed>
 
-Version: dslides <version> (<runner>, <OS>), theme <name>
+Version: kumu <version> (<runner>, <OS>), theme <name>
 ````
 
 - Use a short English title that names the symptom (`Body text stays dark on a dark background image`).

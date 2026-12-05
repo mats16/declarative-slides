@@ -18,7 +18,7 @@ const run = (t: string, st: object = {}) => ({ textRun: { content: t, textStyle:
 const para = (els: object[], ps: object = {}) => ({ paragraph: { elements: els, paragraphStyle: { namedStyleType: "NORMAL_TEXT", ...ps } } });
 
 describe("doc.md と組んだ文書の照合", () => {
-  const dir = mkdtempSync(join(tmpdir(), "d2docs-check-"));
+  const dir = mkdtempSync(join(tmpdir(), "kumu-docs-check-"));
   const md = join(dir, "doc.md");
   writeFileSync(md, `---
 name: 試し｜Internal Only

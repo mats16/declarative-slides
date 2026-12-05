@@ -1,17 +1,17 @@
-# d2docs
+# kumu-docs
 
-markdown で書いた文書（`doc.md`）を Google Docs に組み、組んだ文書を点検して doc.md と照らすパッケージ。ai-desktools の `build-docs`（`docs.py`・`doc_lint.py`）を移して始めた。npm にはまだ公開しない。スライドは [dslides](https://www.npmjs.com/package/dslides)。
+markdown で書いた文書（`doc.md`）を Google Docs に組み、組んだ文書を点検して doc.md と照らすパッケージ。ai-desktools の `build-docs`（`docs.py`・`doc_lint.py`）を移して始めた。npm にはまだ公開しない。スライドは [kumu](https://www.npmjs.com/package/kumu)。
 
-この checkout で `bun install` してから、Bun 1.4.5 で実行する（`bun run d2docs <コマンド>`。以下は `node_modules/.bin` を PATH に入れた例）。Node 向けの配布物はまだ作らない。doc.md の頭に `apiVersion: docs/v1` と書けば、`dslides new`・`build`・`check`・`init` に doc.md を渡しても d2docs として動く（`themes`・`lint`・`export` と、doc.md を省いたときは d2docs で）。
+この checkout で `bun install` してから、Bun 1.4.5 で実行する（`bun run kumu-docs <コマンド>`。以下は `node_modules/.bin` を PATH に入れた例）。Node 向けの配布物はまだ作らない。doc.md の頭に `apiVersion: docs/v1` と書けば、`kumu new`・`build`・`check`・`init` に doc.md を渡しても kumu-docs として動く（`themes`・`lint`・`export` と、doc.md を省いたときは kumu-docs で）。
 
 ```sh
-d2docs new <Drive のフォルダ> 20261204_<名前> doc.md --copyright "© 2026 Example, Inc. All rights reserved."   # 空の Google Doc を作って組む
-d2docs build <文書の URL> doc.md --copyright …       # 組み直す（URL は変わらない。画面で直されているか、未解決のコメントがあれば止まる。--force）
-d2docs check <文書の URL> doc.md                       # JSON・テキスト・lint・PDF・ページの画像（pdftoppm があれば）と、doc.md との照合
-d2docs lint doc.json                                   # documents.get の JSON だけを点検する（Google を呼ばない）
-d2docs export <文書の URL> out.docx                    # Word か PDF で書き出す
-d2docs themes --theme-file themes/docs/acme.json      # テーマの名前と説明
-d2docs init recipes/poc/templates/poc_plan/doc.md      # テンプレートを写して ./doc.md を作る
+kumu-docs new <Drive のフォルダ> 20261204_<名前> doc.md --copyright "© 2026 Example, Inc. All rights reserved."   # 空の Google Doc を作って組む
+kumu-docs build <文書の URL> doc.md --copyright …       # 組み直す（URL は変わらない。画面で直されているか、未解決のコメントがあれば止まる。--force）
+kumu-docs check <文書の URL> doc.md                       # JSON・テキスト・lint・PDF・ページの画像（pdftoppm があれば）と、doc.md との照合
+kumu-docs lint doc.json                                   # documents.get の JSON だけを点検する（Google を呼ばない）
+kumu-docs export <文書の URL> out.docx                    # Word か PDF で書き出す
+kumu-docs themes --theme-file themes/docs/acme.json      # テーマの名前と説明
+kumu-docs init recipes/poc/templates/poc_plan/doc.md      # テンプレートを写して ./doc.md を作る
 ```
 
 doc.md の書き方・テーマのファイルの形は、ai-desktools の `skills/build-docs/`（SKILL.md・themes.md）にある。設定のファイルは読まないので、著作権表示（`--copyright`・`OD_COPYRIGHT`）、テーマのファイル（`--theme-file`）、既定のテーマ（`--default-theme`）、表紙のロゴ（`--logo`）、画像のフォルダ（`--assets`）、言語（`--lang`）は引数で渡す。

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// dslides の CLI。JSON のページを解いて、手元に描く（SVG・WebP・index.html）か、Google Slides に組む。
+// kumu の CLI。JSON のページを解いて、手元に描く（SVG・WebP・index.html）か、Google Slides に組む。
 import { existsSync, readFileSync, watch, writeFileSync, mkdirSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -29,8 +29,8 @@ import { upgradeRaw } from "./upgrade.ts";
 import type { Presentation } from "./svg.ts";
 import { deckTheme, loadTheme, useBrand, wsTheme, type Dict } from "./theme.ts";
 
-const USAGE = `usage: dslides <コマンド> [引数]
-  dslides --version                         版（リリースのタグと npm の版と同じ）
+const USAGE = `usage: kumu <コマンド> [引数]
+  kumu --version                         版（リリースのタグと npm の版と同じ）
   手元（Google を呼ばない）:
     schema [--brief]                          JSON のページの書く形（JSON Schema か早見表）
     lint <deck.json> [--presentation <デッキ>]   JSON・配置の点検と組むときの警告（docs/lint.md）。--presentation は保存したデッキに
@@ -62,7 +62,7 @@ const USAGE = `usage: dslides <コマンド> [引数]
     --assets <フォルダ>  asset() で探すフォルダ（何度でも）
     --fonts <フォルダ>   書体のファイルを置く・取ってくるフォルダ（既定 ~/.cache/d2slides/fonts）
     --template <フォルダ>  template save で保存したテンプレート。その masters・layouts で組み、表紙・扉の装飾も手元で描く
-  文書: 頭に apiVersion: docs/v1 と書いた doc.md を渡すと、d2docs のコマンド（new・build・check・init）として動く`;
+  文書: 頭に apiVersion: docs/v1 と書いた doc.md を渡すと、kumu-docs のコマンド（new・build・check・init）として動く`;
 
 type Args = { pos: string[]; flags: Map<string, string[]>; bools: Set<string> };
 const BOOLS = new Set(["--brief", "--base64", "--lossless", "--force", "--text", "--no-open"]);
@@ -179,7 +179,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   if ((cmd === "build" || cmd === "check") && a.pos.length === 3) md = a.pos[2];
   if (cmd === "init" && a.pos.length === 2) md = a.pos[1];
   if (md?.endsWith(".md") && existsSync(md)) {
-    const docs = await import("../../docs/src/cli.ts"); // d2docs は dslides に依存するので、パッケージの依存にすると循環する
+    const docs = await import("../../docs/src/cli.ts"); // kumu-docs は kumu に依存するので、パッケージの依存にすると循環する
     if (!docs.isDoc(md)) throw new OdError(`${md} の頭に apiVersion: docs/v1 がない（文書として組むなら --- で挟んだ頭に書く）`);
     process.exitCode = await docs.main(argv);
     return;

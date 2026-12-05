@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { OdError } from "@od/core/errors";
-import { net } from "dslides/google";
+import { net } from "kumu/google";
 import { Doc, runs } from "../src/doc.ts";
 import { bodyHash, build, builtFonts, FONTS, STAMP } from "../src/google.ts";
 import { fromMd } from "../src/md.ts";
@@ -18,7 +18,7 @@ const SAMPLES = join(ROOT, "fixtures", "docs", "samples");
 const realNet = { ...net };
 const tmps: string[] = [];
 const tmp = () => {
-  const d = mkdtempSync(join(tmpdir(), "d2docs-"));
+  const d = mkdtempSync(join(tmpdir(), "kumu-docs-"));
   tmps.push(d);
   return d;
 };
