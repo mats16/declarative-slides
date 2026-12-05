@@ -1,0 +1,115 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "kicker": "組む",
+ "title": "変わったページだけを組み直す build",
+ "lead": "スライドの ID の末尾に、ページの要求から取ったハッシュ（canonJson）を付ける",
+ "body": [
+  {
+   "type": "frame",
+   "h": 2.7,
+   "items": [
+    {
+     "type": "text",
+     "text": "**Google のデッキ**",
+     "x": 0,
+     "y": 0.22,
+     "w": 2.4
+    },
+    {
+     "type": "text",
+     "text": "**今の原稿**",
+     "x": 0,
+     "y": 2.02,
+     "w": 2.4
+    },
+    {
+     "type": "tag",
+     "text": "p1 …a1f3",
+     "x": 3.0,
+     "y": 0,
+     "w": 2.4,
+     "h": 0.75,
+     "fill": "CARD",
+     "id": "o1"
+    },
+    {
+     "type": "tag",
+     "text": "p2 …b7c2",
+     "x": 6.0,
+     "y": 0,
+     "w": 2.4,
+     "h": 0.75,
+     "fill": "CARD",
+     "id": "o2"
+    },
+    {
+     "type": "tag",
+     "text": "p3 …c4e8",
+     "x": 9.0,
+     "y": 0,
+     "w": 2.4,
+     "h": 0.75,
+     "fill": "CARD",
+     "id": "o3"
+    },
+    {
+     "type": "tag",
+     "text": "p1 …a1f3",
+     "x": 3.0,
+     "y": 1.8,
+     "w": 2.4,
+     "h": 0.75,
+     "fill": "CARD",
+     "id": "n1"
+    },
+    {
+     "type": "tag",
+     "text": "p2 …d90e",
+     "x": 6.0,
+     "y": 1.8,
+     "w": 2.4,
+     "h": 0.75,
+     "fill": "ACCENT_SOFT",
+     "id": "n2"
+    },
+    {
+     "type": "tag",
+     "text": "p3 …c4e8",
+     "x": 9.0,
+     "y": 1.8,
+     "w": 2.4,
+     "h": 0.75,
+     "fill": "CARD",
+     "id": "n3"
+    },
+    {
+     "type": "arrow",
+     "from": "o1",
+     "to": "n1",
+     "label": "残す"
+    },
+    {
+     "type": "arrow",
+     "from": "o2",
+     "to": "n2",
+     "color": "ACCENT",
+     "dash": true,
+     "label": "作り直す"
+    },
+    {
+     "type": "arrow",
+     "from": "o3",
+     "to": "n3",
+     "label": "残す"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "fill": "PANEL",
+   "text": "画面で直したページは guard が見つけて止める。原稿に戻すか、build --force で作り直す"
+  }
+ ],
+ "takeaway": "直していないページのコメントは、付け先を失わない"
+}

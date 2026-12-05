@@ -1,0 +1,117 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "kicker": "位置",
+ "title": "位置と大きさは、作りから同じになる",
+ "lead": "手元の描画と lint は、Google から読み戻すのと同じ presentations.get の形を入力にする",
+ "body": [
+  {
+   "type": "frame",
+   "h": 3.0,
+   "items": [
+    {
+     "type": "tag",
+     "text": "design<br>位置・大きさ・改行",
+     "x": 0,
+     "y": 1.05,
+     "w": 2.3,
+     "h": 0.9,
+     "fill": "INVERSE",
+     "id": "d"
+    },
+    {
+     "type": "tag",
+     "text": "Slides API の要求",
+     "x": 3.1,
+     "y": 0.2,
+     "w": 2.5,
+     "h": 0.6,
+     "fill": "CARD",
+     "id": "q"
+    },
+    {
+     "type": "tag",
+     "text": "Google Slides",
+     "x": 6.4,
+     "y": 0.2,
+     "w": 2.2,
+     "h": 0.6,
+     "fill": "ACCENT_SOFT",
+     "id": "g"
+    },
+    {
+     "type": "tag",
+     "text": "presentations.get",
+     "x": 9.4,
+     "y": 0.2,
+     "w": 2.7,
+     "h": 0.6,
+     "fill": "CARD",
+     "id": "pg"
+    },
+    {
+     "type": "tag",
+     "text": "presentationOf",
+     "x": 3.1,
+     "y": 2.2,
+     "w": 2.5,
+     "h": 0.6,
+     "fill": "CARD",
+     "id": "pl"
+    },
+    {
+     "type": "tag",
+     "text": "scene → SVG・lint",
+     "x": 9.4,
+     "y": 2.2,
+     "w": 2.7,
+     "h": 0.6,
+     "fill": "ACCENT_SOFT",
+     "id": "s"
+    },
+    {
+     "type": "arrow",
+     "from": "d",
+     "to": "q",
+     "route": "bent"
+    },
+    {
+     "type": "arrow",
+     "from": "d",
+     "to": "pl",
+     "route": "bent"
+    },
+    {
+     "type": "arrow",
+     "from": "q",
+     "to": "g",
+     "label": "build"
+    },
+    {
+     "type": "arrow",
+     "from": "g",
+     "to": "pg",
+     "label": "読み戻す"
+    },
+    {
+     "type": "arrow",
+     "from": "pl",
+     "to": "s",
+     "label": "同じ形"
+    },
+    {
+     "type": "arrow",
+     "from": "pg",
+     "to": "s",
+     "label": "compare・lint",
+     "dash": true
+    }
+   ]
+  }
+ ],
+ "takeaway": {
+  "text": "そろえるのは字の描き方だけに絞れる",
+  "subtitle": "新しいデザインは design の層が presentations.get の形を作れば、描画を書かなくてよい"
+ },
+ "source": "[docs/rendering.md の「構成」](https://github.com/mats16/declarative-slides/blob/main/docs/rendering.md)"
+}

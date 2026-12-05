@@ -1,0 +1,15 @@
+{"apiVersion": "slides/v1", "kind": "page",
+ "kicker": "モジュール",
+ "title": "モジュールは解く・置く・行を決める・描く・組むに分かれる",
+ "body": [
+  {"type": "table", "columnRatios": [1, 2, 4], "monoColumns": [2], "fontSize": 11, "zebra": true, "rowHeight": 0.42,
+   "rows": [["層", "モジュール", "役割"],
+     ["解く", "spec/", "JSON を確かめ、色の役割を内部の名前にして既定値を埋める"],
+     ["置く", "spec/page.ts, deck.ts, theme.ts", "部品の位置と大きさを決め、Slides の要求と presentations.get の形を作る"],
+     ["行を決める", "scene.ts, breaks.ts", "行・ベースライン・字の書体と幅を決め、Google に渡す改行も入れる"],
+     ["描く", "svg.ts, raster.ts, html.ts", "SVG と WebP（resvg）、1 つで開ける index.html"],
+     ["組む", "google/", "変わったページだけを Slides API で作り直す"],
+     ["確かめる", "lint.ts, compare.ts", "崩れの点検と、Google の画像との画素の比べ"],
+     ["守る", "compile.ts", "テーマ・字幅などの共通の値を、1 回の組みの間だけ持つ"]]}],
+ "source": "[AGENTS.md の Layout](https://github.com/mats16/declarative-slides/blob/main/AGENTS.md)",
+ "speakerNotes": "packages/core は字幅の表・和文の改行・BudouX・色のコントラストを持ち、スライドと文書（docs）の両方が使う。"}
