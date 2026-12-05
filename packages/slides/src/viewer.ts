@@ -221,7 +221,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   // 左右に払うか、左右 30% を叩く・押すとページを送る。縦長の画面ではページの上下の余白も叩けるよう、ページの外の stage で受ける。
   // パネルの上、メニューを閉じる叩き、レーザー・ペンの間、2 本目の指では送らない。マウスで引くのは字を選ぶ操作なので払いにしない
   stage.style.touchAction = "pan-y pinch-zoom"; // 横の払いをブラウザーのスクロールに取られない（取られると pointercancel になる）
-  let touch: { id: number; x: number; y: number } | null = null, drag = 0;
+  let touch: { id: number; x: number; y: number; moved: boolean; direction: number; samples: { x: number; t: number }[] } | null = null, drag = 0;
   const pointers = new Set<number>();
   const interactive = (target: EventTarget | null): boolean => target instanceof Element && (ui.contains(target) || !!target.closest("a[href]"));
   // 払う間はページを指について動かす（動かないと、払いを受けているか分からない）。離したら元に戻し、ずれを返す
@@ -232,11 +232,26 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   const press = (e: PointerEvent): void => { pointers.add(e.pointerId); back(letGo()); };
   document.addEventListener("pointerdown", press, true);
   stage.addEventListener("pointerdown", (e) => {
-    touch = pointers.size === 1 && e.button === 0 && !mode && !menuOpen && !palOpen && !interactive(e.target) ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+    touch = pointers.size === 1 && e.button === 0 && !mode && !menuOpen && !palOpen && !interactive(e.target) ? { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, direction: 0, samples: [{ x: e.clientX, t: e.timeStamp }] } : null;
     if (touch) stopTurn(); // 滑っている途中のページをつかんだら、動きを終えてから指につける
   });
+  // 全体の平均では、途中で止めたり引き返した操作にも最初の勢いが残る。直近 100ms の同じ向きの動きだけで予測する
+  function velocity(e: PointerEvent): number {
+    if (!touch) return 0;
+    touch.moved ||= Math.hypot(e.clientX - touch.x, e.clientY - touch.y) >= 10;
+    const samples = touch.samples, last = samples[samples.length - 1]!, direction = Math.sign(e.clientX - last.x);
+    if (direction) {
+      if (touch.direction && direction !== touch.direction) samples.splice(0, samples.length - 1);
+      touch.direction = direction;
+    }
+    samples.push({ x: e.clientX, t: e.timeStamp });
+    while (samples.length > 1 && samples[0]!.t < e.timeStamp - 100) samples.shift();
+    const first = samples[0]!, dt = e.timeStamp - first.t;
+    return dt > 0 && dt <= 100 ? (e.clientX - first.x) / dt : 0;
+  }
   stage.addEventListener("pointermove", (e) => {
     if (touch?.id !== e.pointerId || e.pointerType === "mouse" || !slide) return;
+    velocity(e);
     const dx = e.clientX - touch.x, i = page + (dx < 0 ? 1 : -1), end = i < 0 || i >= renderer.pageCount(cur);
     drag = end ? dx / 3 : dx; // 先のないほうへは重く動かし、送れないことを見せる
     slide.style.transform = ink.style.transform = `translateX(${drag}px)`;
@@ -250,10 +265,13 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   document.addEventListener("pointercancel", release);
   stage.addEventListener("pointerup", (e) => {
     if (touch?.id !== e.pointerId) return;
-    const dx = e.clientX - touch.x, dy = e.clientY - touch.y, b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width, moved = letGo();
+    const v = velocity(e), dx = e.clientX - touch.x, dy = e.clientY - touch.y, tapped = !touch.moved;
+    const b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width, width = frame.getBoundingClientRect().width, moved = letGo();
+    // Apple の予測停止位置と同じ考え方で、止めて離せば半幅、払えば直近の速度を加える。200ms はこのビューアーの調整値
+    const projected = dx + v * 200;
     if (mode || interactive(e.target) || (e.pointerType === "mouse" && document.getSelection()?.isCollapsed === false)) return back(moved);
-    if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1, moved);
-    else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) turn(r > 0.7 ? 1 : -1, moved);
+    if (e.pointerType !== "mouse" && width > 0 && Math.abs(dx) >= Math.max(40, width * 0.1) && projected * Math.sign(dx) >= width / 2 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1, moved);
+    else if (tapped && Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) turn(r > 0.7 ? 1 : -1, moved);
     else back(moved);
   });
   // 払い・叩きで送るときは、前のページを押し出して次のページを横から入れる（瞬時に替わると、どちらへ送ったか分からない）。キーとボタンは Google の発表と同じく瞬時に替える
