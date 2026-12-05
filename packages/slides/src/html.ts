@@ -4,12 +4,13 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { extname, join, resolve } from "node:path";
-import { pickWidths, readFont } from "@od/core/font";
+import { readFont } from "@od/core/font";
 import { sfntTables, subsetTables, toWoff2 } from "@od/core/subset";
 import { localDeck } from "./browser.ts";
 import { loadDeck, presentationOf, type DeckInput, type Loaded, type LoadOpts } from "./engine.ts";
 import { esc, toSvg, type Presentation, type ResolveImage } from "./svg.ts";
-import { fetchFonts, type FontFile } from "./raster.ts";
+import { fetchFonts, fontMetrics, type FontFile } from "./raster.ts";
+import { breakLines } from "./breaks.ts";
 import { lint, locate, type Diagnostic } from "./lint.ts";
 import { deckFont } from "./theme.ts";
 import { VIEWER_JS } from "./viewer.gen.ts";
@@ -37,9 +38,8 @@ export function toHtml(deck: Presentation, opts: { fonts: FontFile[]; resolveIma
     if (u && /^(data:image\/|https?:\/\/)/i.test(u)) images[ref] = u;
   }
   const origins = new Set(Object.values(images).filter((u) => /^https?:/i.test(u)).map((u) => new URL(u).origin));
-  // デッキの字（JSON の字はデッキの文字をすべて含む）と箇条書きの印だけを埋め込む。行はこの字幅で決める（CLI の画像と同じ行）
+  // デッキの字（JSON の字はデッキの文字をすべて含む）と箇条書きの印だけを埋め込む。行は、ブラウザーがこの書体を測って決める（字形の番号と hmtx は変えないので、送り幅は元の TTF と同じ）
   const used = new Set([...JSON.stringify(deck), "●"]);
-  const metrics = opts.fonts.map((f) => pickWidths(readFont(f.data, f.family, f.weight), used));
   const css = opts.fonts.map((f) => {
     // 字形を絞るのは、名前を保ったまま絞れると許諾を確かめた書体だけ（SIL OFL の予約名を名前に含まない Noto。Cascadia は「Cascadia Code」を予約する）。
     // ほかの書体は中身を変えずに WOFF2 にする（形式を変えるだけなら名前を保てる）。CFF の書体（OTTO）は glyf がないので、これも丸ごと。
@@ -49,7 +49,7 @@ export function toHtml(deck: Presentation, opts: { fonts: FontFile[]; resolveIma
     return `@font-face{font-family:'${f.family.replace(/['\\]/g, "")}';font-weight:${f.weight};src:url(data:font/woff2;base64,${src}) format('woff2')}`;
   }).join("") + "html,body{margin:0;height:100%}#od-root{height:100%}";
   const js = VIEWER_JS.replace(/<\/script/gi, "<\\/script");
-  const data = JSON.stringify({ deck, images, metrics, diagnostics: opts.diagnostics ?? [] }).replace(/</g, "\\u003c"); // </script> で JSON が切れないように
+  const data = JSON.stringify({ deck, images, diagnostics: opts.diagnostics ?? [] }).replace(/</g, "\\u003c"); // </script> で JSON が切れないように
   const csp = [`default-src 'none'`, `script-src ${sha(js)}`, `style-src ${sha(css)}`, `font-src data:`, `img-src data: ${[...origins].join(" ")}`.trim()].join("; ");
   return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
@@ -103,13 +103,22 @@ export function deckFonts(dir: string, l: Loaded, p: Presentation, selection?: n
   return fetchFonts(dir, [...new Set([deckFont(l.pages), ...[...used].map((f) => f.slice(0, f.lastIndexOf(":")))])]);
 }
 
+/** デッキの書体を取り（dir になければ Google Fonts から）、Google に送る要求の行の切れ目に \v を入れる（breaks.ts）。取った書体を返す。
+ * 書体を取れなければ止める（書体のファイルで決めた行でなければ、Google の行とそろわない） */
+export async function fixLines(dir: string, l: Loaded): Promise<FontFile[]> {
+  const fonts = await deckFonts(dir, l, presentationOf(l) as Presentation);
+  breakLines(l, fontMetrics(fonts));
+  return fonts;
+}
+
 /** JSON のページ（ファイルのパスか値）から、そのまま開ける index.html の中身を作る（組む・書体・画像・lint をまとめて行う）。
  * fontsDir は書体を置くフォルダ（既定 ~/.cache/d2slides/fonts。なければ Google Fonts から取る） */
 export async function htmlSlides(input: DeckInput, o: Partial<LoadOpts> & { fontsDir?: string; title?: string } = {}): Promise<string> {
   const opts = { ...o, copyright: o.copyright ?? "" };
   const l = await loadDeck(input, opts);
+  // CLI の行（Google と同じ行）の切れ目に \v を入れて渡す。ブラウザーは \v で改行し、自分の字幅で収まらないときだけさらに折り返す
+  const fonts = await fixLines(o.fontsDir ?? FONTS_DIR, l);
   const p0 = presentationOf(l) as Presentation;
-  const fonts = await deckFonts(o.fontsDir ?? FONTS_DIR, l, p0);
   const metrics = fonts.map((f) => readFont(f.data, f.family, f.weight));
   const { presentation: p, diagnostics } = localDeck(l, locate(await lint(p0, { copyright: opts.copyright, metrics, warnings: l.deck.warnings, pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs }), l.deck));
   return toHtml(p, { fonts, resolveImage: await imageResolver(p, l.deck.images, o.files), title: o.title ?? l.deck.name, diagnostics });

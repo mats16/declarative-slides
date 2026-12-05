@@ -18,7 +18,7 @@ import { saveTemplate } from "./google/pages.ts";
 import { thumbnails } from "./google/thumbs.ts";
 import { compare, googleReference, readReference } from "./compare.ts";
 import { deckThemeTools } from "./google/tools.ts";
-import { deckFonts as fontsFor, FONTS_DIR, htmlSlides, imageResolver } from "./html.ts";
+import { deckFonts as fontsFor, fixLines, FONTS_DIR, htmlSlides, imageResolver } from "./html.ts";
 import { audit, template } from "./template.ts";
 import { renderImages, SIZES, type FontFile, type Size } from "./raster.ts";
 import { lint, locate, type Diagnostic } from "./lint.ts";
@@ -125,9 +125,11 @@ async function deckLint(a: Args, l: Loaded, p: Presentation, google?: Dict, font
     pageLayouts: l.deck.pageLayouts, layoutDefs: l.deck.layoutDefs }), l.deck);
 }
 
-async function local(a: Args): Promise<[Loaded, Presentation]> {
+/** fix なら、Google に送る要求と同じく行の切れ目に \v を入れる（手元で描くだけなら要らない。\v の有無で行は変わらない） */
+async function local(a: Args, fix = false): Promise<[Loaded, Presentation]> {
   need(a, 2);
   const l = await loadDeck(a.pos[1]!, loadOpts(a));
+  if (fix) await fixLines(fontsDir(a), l);
   return [l, presentationOf(l) as Presentation];
 }
 
@@ -146,6 +148,7 @@ async function remote(a: Args, pid: string, file: string, fields: string) {
   const t = loadTheme(mark, o.themeFiles);
   // テーマのファイルがないデッキ（ほかの人のテーマ）は、デッキが持つ値で組み、マスターは書き換えない
   const l = await loadDeck(file, t ? o : { ...o, deck: { masters: p.masters, layouts: p.layouts } });
+  await fixLines(fontsDir(a), l); // Google に送る要求は、書体のファイルで決めた行の切れ目に \v を入れる。書体がなければ止める
   return { p, mark, own: t ? ([mark!, t] as [string, Dict]) : null, l, o };
 }
 
@@ -191,14 +194,14 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       const mark = google ? deckTheme(google) : null;
       const theme = loadTheme(mark, loadOpts(a).themeFiles);
       const opts = google && theme ? targetOpts(a, google, a.pos[1]!).o : loadOpts(a);
-      const l = await loadDeck(a.pos[1]!, opts), p = presentationOf(l);
-      const ds = await deckLint(a, l, p, google, undefined, theme ? [mark!, theme] : undefined);
+      const l = await loadDeck(a.pos[1]!, opts), fonts = await fixLines(fontsDir(a), l), p = presentationOf(l);
+      const ds = await deckLint(a, l, p, google, fonts, theme ? [mark!, theme] : undefined);
       out({ file: a.pos[1], slides: l.deck.slides.length, diagnostics: ds });
       if (ds.some((d) => d.severity === "error")) process.exitCode = 1;
       return;
     }
     case "requests":
-      return out((await local(a))[0].requests);
+      return out((await local(a, true))[0].requests);
     case "render": {
       const [l, p] = await local(a);
       const selected = pages(a);

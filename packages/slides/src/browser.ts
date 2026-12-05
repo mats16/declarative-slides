@@ -2,15 +2,14 @@
 // wasm（resvg・WebP）と Google の認証・API は入れない。webview ではブラウザ自身が SVG を描くため（計画の「アプリに組み込む（webview）」）。
 // lint は入れない（CLI だけ）。人がアプリの中で JSON を組むことはないため。
 import { OdError } from "@od/core/errors";
-import type { Metrics } from "@od/core/font";
 import { loadDeck, presentationOf, type DeckInput, type Loaded, type LoadOpts } from "./engine.ts";
 import type { Diagnostic } from "./lint.ts";
 import { FileInputError } from "./read.ts";
 import { SpecSourceError, type SpecSources } from "./spec/files.ts";
 import type { Presentation, ResolveImage } from "./svg.ts";
 
-export { createRenderer, type FontInput, type RenderedPage, type Renderer } from "./renderer.ts";
-export type { DeckInput, Diagnostic, Metrics, Presentation, ResolveImage };
+export { createRenderer, type RenderedPage, type Renderer } from "./renderer.ts";
+export type { DeckInput, Diagnostic, Presentation, ResolveImage };
 
 export type CompileOptions = Omit<LoadOpts, "run">;
 export type Compiled = {

@@ -2,7 +2,7 @@
 // 行・ベースライン・字の書体は scene.ts が決め、ここは描くだけ（CLI の画像とブラウザーが同じ行になる）。
 import type { Metrics } from "@od/core/font";
 import { chars } from "@od/core/py";
-import { Faces, LINE, TEXT_X, drawSize, layoutText, paragraphs, pt, shapeTextFrame, size, type Piece } from "./scene.ts";
+import { Faces, type Glyphs, LINE, TEXT_X, drawSize, layoutText, paragraphs, pt, shapeTextFrame, size, type Piece } from "./scene.ts";
 
 export { pt };
 
@@ -27,8 +27,12 @@ export interface SvgOptions {
   fonts?: Set<string>;
   /** 描く書体の字幅（readFont）。行をこの字幅で決める。渡さなければ字幅の見積もりで決める（書体のない下書き） */
   metrics?: Metrics[];
+  /** 字幅の部品（ブラウザーで Web フォントを測る）。渡せば metrics より先に使う */
+  glyphs?: Glyphs;
   /** 描いた文字の枠をここに足す */
   frames?: TextFrame[];
+  /** 文字（shape.text・セルの text）→ 折り返して始めた行の最初の字の番号（UTF-16）。CLI が Google に渡す改行（breaks.ts） */
+  breaks?: Map<Obj, number[]>;
 }
 
 const EMU_PT = 12700;
@@ -50,11 +54,11 @@ class Ctx {
   scheme = new Map<string, string>();
   slides: Obj[];
   opts: SvgOptions;
-  faces: Faces;
+  faces: Glyphs;
   constructor(slides: Obj[], opts: SvgOptions) {
     this.slides = slides;
     this.opts = opts;
-    this.faces = new Faces(opts.metrics ?? [], (m) => this.warn(m));
+    this.faces = opts.glyphs ?? new Faces(opts.metrics ?? [], (m) => this.warn(m));
   }
   /** { rgbColor } か { themeColor } を #rrggbb に。分からなければ null */
   color(c: Obj | undefined): string | null {
@@ -184,6 +188,7 @@ function tspan(ctx: Ctx, p: Piece, dflt: string): string {
 /** 箱（x, y, w, h。余白を引いたあと）に段落を描く */
 function drawText(ctx: Ctx, text: Obj | undefined, x: number, y: number, w: number, h: number, valign: string | undefined, cell = false): string {
   const { lines, height } = layoutText(ctx.faces, text, w, cell);
+  if (text && ctx.opts.breaks) ctx.opts.breaks.set(text, lines.filter((l) => l.soft).map((l) => l.at));
   if (!lines.some((l) => l.pieces.some((q) => q.text.trim()))) return "";
   const dflt = ctx.scheme.get("DARK1") ?? "#000000";
   const off = valign === "MIDDLE" ? (h - height) / 2 : valign === "BOTTOM" ? h - height : 0;
@@ -207,8 +212,8 @@ function drawText(ctx: Ctx, text: Obj | undefined, x: number, y: number, w: numb
       const st = l.para.runs[0]?.st ?? {};
       bul = `<circle cx="${num(x + pt(ps.indentFirstLine) - l.big * 0.32)}" cy="${num(by - l.big * 0.3)}" r="${num(l.big * 0.22)}" fill="${ctx.color(st.foregroundColor?.opaqueColor) ?? dflt}"/>`;
     }
-    // data-od-w は engine が決めた行の幅。ブラウザーの幅と比べる（compare の drift）
-    return `${bul}<text x="${num(lx)}" y="${num(by)}" text-anchor="${anchor}" xml:space="preserve"${l.pieces.some((q) => q.text.trim()) ? ` data-od-w="${num(l.w)}"` : ""}>${l.pieces.map((q) => tspan(ctx, q, dflt)).join("")}</text>`;
+    // data-od-w は engine が決めた行の幅（compare の drift）、data-od-max は行に使える幅。ブラウザーが描いた幅と比べる（viewer の layout/width-drift）
+    return `${bul}<text x="${num(lx)}" y="${num(by)}" text-anchor="${anchor}" xml:space="preserve"${l.pieces.some((q) => q.text.trim()) ? ` data-od-w="${num(l.w)}" data-od-max="${num(x + w - left)}"` : ""}>${l.pieces.map((q) => tspan(ctx, q, dflt)).join("")}</text>`;
   }).join("");
 }
 

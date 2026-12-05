@@ -9,7 +9,7 @@ import type { mountViewer } from "../src/viewer.ts";
 
 const CHROME = process.env.OD_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-async function inBrowser(run: (mount: typeof mountViewer) => void): Promise<void> {
+async function inBrowser(run: (mount: typeof mountViewer) => void | Promise<void>): Promise<void> {
   const dir = mkdtempSync(join(tmpdir(), "od-viewer-"));
   try {
     const bundle = await Bun.build({ entrypoints: [join(import.meta.dir, "../src/viewer.ts")], target: "browser", format: "esm" });
@@ -19,7 +19,7 @@ async function inBrowser(run: (mount: typeof mountViewer) => void): Promise<void
     writeFileSync(html, `<!doctype html><meta charset="utf-8"><div id="root" style="height:540px"></div><script type="module">
 import { mountViewer } from "${module}";
 const result = document.createElement("pre"); result.id = "viewer-result";
-try { (${run.toString()})(mountViewer); result.textContent = "pass"; }
+try { await (${run.toString()})(mountViewer); result.textContent = "pass"; }
 catch (e) { result.textContent = String(e); }
 document.body.append(result);
 </script>`);
@@ -31,11 +31,44 @@ document.body.append(result);
   }
 }
 
+test.skipIf(!existsSync(CHROME))("デッキ更新は同じ SVG でも書体を待ち、古い準備と閉じた後の完了を反映しない", async () => {
+  await inBrowser(async (mount) => {
+    const root = document.getElementById("root")!, done: (() => void)[] = [];
+    let reports = 0;
+    const deck = { slides: [{}] };
+    const viewer = mount(root, deck, { renderer: {
+      ready: () => new Promise((resolve) => done.push(() => resolve({}))),
+      pageCount: () => 1,
+      renderPage: () => ({ svg: '<svg xmlns="http://www.w3.org/2000/svg" id="page" viewBox="0 0 960 540"/>', notes: "", fonts: [], warnings: [] }),
+    }, onDiagnostics: () => reports++ });
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const check = (ok: boolean, why: string) => { if (!ok) throw new Error(why); };
+    const hidden = () => root.querySelector<SVGSVGElement>("#page")!.style.visibility === "hidden";
+    viewer.update(deck);
+    done[0]!(); await tick();
+    check(hidden() && reports === 0, "初回の準備は更新後のページを見せない");
+    done[1]!(); await tick();
+    check(!hidden() && reports === 1, "今のデッキの書体がそろったら見せる");
+    const svg = root.querySelector("#page");
+    viewer.update(deck);
+    check(hidden() && root.querySelector("#page") === svg, "同じ SVG も更新の書体を待つ");
+    viewer.update(deck);
+    done[2]!(); await tick();
+    check(hidden() && reports === 1, "前の更新の準備も反映しない");
+    done[3]!(); await tick();
+    check(!hidden() && reports === 2, "最後の更新だけが表示・診断する");
+    viewer.update(deck);
+    viewer.destroy();
+    done[4]!(); await tick();
+    check(root.childElementCount === 0 && reports === 2, "閉じた後に表示・診断しない");
+  });
+}, 60_000);
+
 test.skipIf(!existsSync(CHROME))("操作ボタンの Space を奪わず、メニューと色の窓に入り、閉じると戻る", async () => {
   await inBrowser((mount) => {
     const root = document.getElementById("root")!;
     const viewer = mount(root, { slides: [{}, {}] }, { renderer: {
-      fonts: [], pageCount: (d) => d.slides!.length,
+      ready: async () => ({}), pageCount: (d) => d.slides!.length,
       renderPage: () => ({ svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"/>', notes: "", fonts: [], warnings: [] }),
     } });
     const check = (ok: boolean, message: string) => { if (!ok) throw new Error(message); };
@@ -90,7 +123,7 @@ test.skipIf(!existsSync(CHROME))("同じページへの移動は線を残し、�
     const root = document.getElementById("root")!;
     const deck = { slides: [{}, {}] };
     const viewer = mount(root, deck, { renderer: {
-      fonts: [], pageCount: (d) => d.slides!.length,
+      ready: async () => ({}), pageCount: (d) => d.slides!.length,
       renderPage: () => ({ svg: '<svg xmlns="http://www.w3.org/2000/svg" id="page" viewBox="0 0 960 540"/>', notes: "", fonts: [], warnings: [] }),
     } });
     const strokes = root.querySelector("#page")!.nextElementSibling!.firstElementChild!;

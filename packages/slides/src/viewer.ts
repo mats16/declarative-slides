@@ -1,7 +1,11 @@
 // browser が作った SVG を並べて見せる（ページ送り、画面に合わせた拡大縮小、全画面、ノート）。配置は決めない。操作はページの左下に重ね、ホバーのときだけ見せる。
 // 厳しい CSP（script-src 'self'）で動くように、eval も new Function もインラインのハンドラーも使わない。見た目は CSSOM（el.style）で書き、style 属性の文字列を書かない。
-import type { FontInput, Presentation, Renderer } from "./browser.ts";
+import type { Presentation, Renderer } from "./browser.ts";
 import type { Diagnostic } from "./lint.ts";
+import { createRenderer } from "./renderer.ts";
+import { missingFonts } from "./webfonts.ts";
+
+export { missingFonts };
 
 export type Viewer = {
   show(i: number): void; next(): void; prev(): void;
@@ -10,7 +14,7 @@ export type Viewer = {
   readonly page: number; destroy(): void;
 };
 
-const DRIFT_PT = 2; // ブラウザーの行の幅と engine の行の幅の差がこれを超えたら知らせる。samples の 0.97 pt（docs/rendering.md）は出さず、compare の画素の許容（2.4 pt）より小さく
+const OVER_PT = 0.5; // ブラウザーが描いた行が、行に使える幅をこれより超えたら知らせる（測りの丸めは 0.05 pt 未満。docs/rendering.md）
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, css: Partial<CSSStyleDeclaration> = {}, text = ""): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -19,31 +23,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, css: Partial<CSSStyle
   return e;
 }
 
-// FontFaceSet.check は未登録の family にも true を返すため、登録と読み込みも調べる。
-export function missingFonts(required: string[], faces: Iterable<Pick<FontFace, "family" | "weight" | "status">>, check: (font: string) => boolean): string[] {
-  const registered = [...faces];
-  const family = (s: string): string => s.replace(/^["']|["']$/g, "").toLowerCase();
-  return required.filter((key) => {
-    const split = key.lastIndexOf(":");
-    const name = key.slice(0, split), weight = Number(key.slice(split + 1));
-    const found = registered.some((face) => {
-      const weights = face.weight.replace(/normal/g, "400").replace(/bold/g, "700").split(/\s+/).map(Number);
-      return family(face.family) === family(name) && face.status === "loaded" && weight >= weights[0]! && weight <= (weights[1] ?? weights[0]!);
-    });
-    return !found || !check(`${weight} 12px "${name}"`);
-  });
-}
-
-/** root の中にビューアーを作る。fonts は FontFace で登録する（@font-face で読んである書体は渡さなくてよい）。diagnostics は lint の結果（CLI と同じデータ）。
+/** root の中にビューアーを作る。renderer を省くと createRenderer() で描く（書体はページの @font-face か、なければ Google Fonts から取る）。diagnostics は lint の結果（CLI と同じデータ）。
+ * 書体がそろうまではページを見せない（代わりの書体の幅で行を決めない）。書体があとから届いたら描き直す。
  * onDiagnostics は、ページを見せて書体を読み終えたあとに、そのページを描いて分かった指摘（layout/render・layout/font-missing・layout/width-drift）を受け取る */
-export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer: Renderer; start?: number; fonts?: FontInput[]; diagnostics?: Diagnostic[]; onDiagnostics?: (page: number, ds: Diagnostic[]) => void }): Viewer {
+export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer?: Renderer; start?: number; diagnostics?: Diagnostic[]; onDiagnostics?: (page: number, ds: Diagnostic[]) => void } = {}): Viewer {
   let cur = deck, page = 0, notesOpen = false, checksOpen = false, diagnostics = o.diagnostics ?? [];
-  const fonts = o.fonts ?? o.renderer.fonts;
-  const loaded = Promise.all(fonts.map((f) => {
-    const face = new FontFace(f.family, f.data instanceof Uint8Array ? f.data.slice().buffer : f.data, { weight: String(f.weight ?? 400) });
-    (document.fonts as unknown as Set<FontFace>).add(face); // lib.dom の型に add がない
-    return face.load().catch(() => null);
-  }));
+  const renderer = o.renderer ?? createRenderer();
+  let fonts = renderer.ready(cur).catch((): Record<string, string> => ({}));
 
   Object.assign(root.style, { display: "flex", flexDirection: "column", background: "#202124", color: "#e8eaed", font: "13px system-ui, sans-serif", height: "100%", outline: "none" });
   root.tabIndex = 0;
@@ -232,14 +218,10 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   stage.append(frame, mark);
   root.replaceChildren(stage, notes, checks);
 
-  let slide: SVGSVGElement | null = null, shown = "";
-  function show(i: number, reset = false): void {
-    const n = o.renderer.pageCount(cur);
-    const next = Math.max(0, Math.min(n - 1, i));
-    if (reset || next !== page) clearStrokes();
-    if (!n) return;
-    page = next;
-    const r = o.renderer.renderPage(cur, page);
+  let slide: SVGSVGElement | null = null, shown = "", settled = false, generation = 0;
+  /** 見ているページを描き（中身が同じなら SVG を差し替えない）、点検の欄を替える。描いて分かった指摘を返す */
+  function paint(): { fonts: string[]; rendered: Diagnostic[] } {
+    const n = renderer.pageCount(cur), r = renderer.renderPage(cur, page);
     if (r.svg !== shown) {
       const doc = new DOMParser().parseFromString(r.svg, "image/svg+xml"); // innerHTML ではなく XML として読む（SVG の中の文字は escape 済み）
       const svg = document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
@@ -247,7 +229,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
       svg.setAttribute("width", "100%");
       svg.setAttribute("height", "100%");
       svg.style.display = "block";
-      svg.style.setProperty("text-spacing-trim", "space-all"); // Chrome の既定は続く約物（「）、」）を詰め、engine の行の幅と Google からずれる
+      svg.style.setProperty("text-spacing-trim", "space-all"); // Chrome の既定は続く約物（「）、」）を詰め、測った行の幅（webfonts.ts）からずれる
       Object.assign(frame.style, { aspectRatio: String(ratio), width: `min(100cqw, calc(100cqh * ${ratio}))` });
       slide?.remove();
       frame.prepend(svg);
@@ -259,31 +241,50 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
       glow.setAttribute("r", String(W * 0.012));
       dot.setAttribute("r", String(W * 0.006));
     }
+    if (slide) slide.style.visibility = settled ? "" : "hidden"; // 同じ SVG の更新でも、新しい書体がそろうまで見せない
     num.value = String(page + 1);
     num.title = `${page + 1} / ${n}`;
     num.setAttribute("aria-label", `ページ番号（全 ${n} ページ）`);
     notes.textContent = r.notes || "（ノートなし）";
-    const at = page, svg = slide!, rendered: Diagnostic[] = r.warnings.map((m) => ({ rule: "layout/render", layer: "layout", severity: "warn", page: at + 1, message: m }));
-    const list = (extra: Diagnostic[]): void => {
-      const ds = [...diagnostics.filter((d) => d.page === at + 1 || d.page === 0), ...extra]; // デッキ全体の指摘はどのページにも出す
-      checkLabel.textContent = `点検 ${ds.length}`;
-      checks.textContent = ds.map((d) => `${d.severity === "error" ? "要修正" : "要確認"} [${d.rule}] ${d.page ? "" : "デッキ: "}${d.message}${d.where ? `（${d.where}）` : ""}`).join("\n") || "（指摘なし）";
-    };
+    const rendered: Diagnostic[] = r.warnings.map((m) => ({ rule: "layout/render", layer: "layout", severity: "warn", page: page + 1, message: m }));
     list(rendered);
+    return { fonts: r.fonts, rendered };
+  }
+  function list(extra: Diagnostic[]): void {
+    const ds = [...diagnostics.filter((d) => d.page === page + 1 || d.page === 0), ...extra]; // デッキ全体の指摘はどのページにも出す
+    checkLabel.textContent = `点検 ${ds.length}`;
+    checks.textContent = ds.map((d) => `${d.severity === "error" ? "要修正" : "要確認"} [${d.rule}] ${d.page ? "" : "デッキ: "}${d.message}${d.where ? `（${d.where}）` : ""}`).join("\n") || "（指摘なし）";
+  }
+  function show(i: number, reset = false): void {
+    const n = renderer.pageCount(cur);
+    const next = Math.max(0, Math.min(n - 1, i));
+    if (reset || next !== page) clearStrokes();
+    if (!n) return;
+    page = next;
+    paint();
     if (location.hash !== `#p${page + 1}`) history.replaceState(null, "", `#p${page + 1}`);
-    // 書体が使えていなければ印を出す（黙って代わりの書体で描かない。計画の「書体をそろえる」）。行の幅もブラウザーで測り、engine とずれたら知らせる
-    void loaded.then(() => document.fonts.ready).then(() => {
-      if (page !== at || slide !== svg) return; // 読み終える前にページが替わった
-      const bad = missingFonts(r.fonts, document.fonts as unknown as Iterable<FontFace>, (font) => document.fonts.check(font));
+    // 書体がそろったら描き直し、使えない書体には印を出す（黙って代わりの書体で描かない。計画の「書体をそろえる」）。行の幅もブラウザーで測り、engine とずれたら知らせる
+    const at = page, version = generation;
+    void fonts.then((reasons) => {
+      if (generation !== version || page !== at || !slide || !frame.isConnected) return; // 読み終える前にデッキ・ページが替わったか、閉じた
+      settled = true;
+      const { fonts: used, rendered } = paint();
+      slide.style.visibility = "";
+      const svg = slide, text = new Map<string, string>();
+      for (const span of Array.from(svg.querySelectorAll("tspan[font-family]"))) {
+        const key = `${span.getAttribute("font-family")!.replace(/^["']|["']$/g, "")}:${span.getAttribute("font-weight") ?? "400"}`;
+        text.set(key, (text.get(key) ?? "") + span.textContent);
+      }
+      const bad = missingFonts(used, document.fonts as unknown as Iterable<FontFace>, (font, key) => document.fonts.check(font, text.get(key) || " "));
       mark.textContent = bad.length ? `書体がない: ${bad.join("、")}` : "";
       mark.style.display = bad.length ? "block" : "none";
-      const found = [...rendered, ...bad.map((f): Diagnostic => ({ rule: "layout/font-missing", layer: "layout", severity: "warn", page: at + 1, message: `書体 ${f} が使えない（代わりの書体で描いている）` }))];
+      const found = [...rendered, ...bad.map((f): Diagnostic => ({ rule: "layout/font-missing", layer: "layout", severity: "warn", page: at + 1, message: `書体 ${f} が使えない（代わりの書体で描いている。${reasons[f] ?? "ページの @font-face か Google Fonts に、この書体・太さがない"}）` }))];
       let worst: [number, string] = [0, ""];
-      for (const t of Array.from(svg.querySelectorAll<SVGTextElement>("text[data-od-w]"))) {
-        const d = t.getComputedTextLength() - Number(t.dataset.odW);
-        if (Math.abs(d) > Math.abs(worst[0])) worst = [d, t.textContent ?? ""];
+      for (const t of Array.from(svg.querySelectorAll<SVGTextElement>("text[data-od-max]"))) {
+        const d = t.getComputedTextLength() - Number(t.dataset.odMax);
+        if (d > worst[0]) worst = [d, t.textContent ?? ""];
       }
-      if (Math.abs(worst[0]) > DRIFT_PT) found.push({ rule: "layout/width-drift", layer: "layout", severity: "warn", page: at + 1, message: `「${[...worst[1].trim()].slice(0, 20).join("")}」の行の幅が、ブラウザーと engine で ${worst[0] > 0 ? "+" : ""}${worst[0].toFixed(1)} pt 違う（折り返しが Google とずれうる）` });
+      if (worst[0] > OVER_PT) found.push({ rule: "layout/width-drift", layer: "layout", severity: "warn", page: at + 1, message: `「${[...worst[1].trim()].slice(0, 20).join("")}」の行が、ブラウザーで枠から ${worst[0].toFixed(1)} pt はみ出す（切れる所のない語か、ブラウザーの字幅のずれ）` });
       list(found);
       o.onDiagnostics?.(at + 1, found);
     });
@@ -306,16 +307,18 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     else return;
     e.preventDefault();
   };
+  const onFonts = (): void => show(page); // ページの書体があとから届いた（世代が変われば描き直す）
   const onHash = (): void => { const m = /^#p(\d+)$/.exec(location.hash); if (m) show(Number(m[1]) - 1); }; // ページへのリンク（#p12）
   root.addEventListener("keydown", onKey);
   window.addEventListener("hashchange", onHash);
+  document.fonts.addEventListener("loadingdone", onFonts);
   const h = /^#p(\d+)$/.exec(location.hash);
   show(o.start ?? (h ? Number(h[1]) - 1 : 0));
   root.focus();
   return {
     show, next: () => show(page + 1), prev: () => show(page - 1),
-    update(d, ds) { cur = d; if (ds) diagnostics = ds; show(page, true); }, // ライブの更新で変わったデッキを描き直す
+    update(d, ds) { generation++; settled = false; cur = d; if (ds) diagnostics = ds; fonts = renderer.ready(d).catch(() => ({})); show(page, true); }, // ライブの更新で変わったデッキを描き直す（増えた字の書体も取る）
     get page() { return page; },
-    destroy() { root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
+    destroy() { generation++; document.fonts.removeEventListener("loadingdone", onFonts); root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
   };
 }

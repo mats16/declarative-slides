@@ -1,58 +1,22 @@
 {
- "1": [
-  "p10 #8 wrap?「move team cost  move」",
-  "p12 #17 wrap?「model private Azure 」",
-  "p15 #13 wrap?「クラスターオーケス トレーション」",
-  "p18 #13 wrap「レイテンシーデータウェアハウス の  チ」",
-  "p19 #14 wrap?「noteb ook」"
- ],
- "2": [
-  "p2 #4 wrap「notebook with with c」",
-  "p6 #11 wrap?「team every fast Tabl」",
-  "p12 #11 range「access throughput, T」",
-  "p16 #8 wrap?「SQL pipeline, every 」",
-  "p18 #8 wrap?「private で ノー トブックから」"
- ],
+ "1": [],
+ "2": [],
  "3": [
   "p1 #13 測れない「処理時間を  45 分から  6 分に。」",
-  "p1 #17 測れない「latency, notebook  p」",
-  "p4 #18 wrap?「dashboard, cluster w」",
-  "p5 #16 wrap?「platform latency to 」",
-  "p14 #7 wrap?「コン ピューティ ング」",
-  "p15 #17 wrap?「セキュリティ は」"
+  "p1 #17 測れない「latency, notebook  p」"
  ],
  "4": [
-  "p6 #18 wrap?「カタログをレ イテンシーに」",
-  "p8 #12 wrap「チェックポイン トはマテリアラ イズドビ」",
-  "p10 #17 wrap「WAVE Delta every  cl」",
   "p10 #12 測れない「2026 年  Q4 に  3」",
-  "p10 #16 測れない「保つ。」",
-  "p13 #3 wrap?「WAVE WAVE workspace 」",
-  "p13 #13 wrap?「コンピューティン グカタログ」",
-  "p17 #15 range「latency  every  lake」",
-  "p18 #11 wrap「model workspace  pip」"
+  "p10 #16 測れない「保つ。」"
  ],
  "5": [
   "p1 #8 width「速さを口座に道だけを まとめる。権限は残」",
-  "p5 #18 wrap「dashboard of Tableau」",
   "p7 #11 測れない「売上は 前年比  +12.5 %」",
-  "p7 #15 測れない「コン ピューティ ングに」",
-  "p10 #15 wrap?「パイプラインコン ピューティング」",
-  "p11 #5 wrap「セキュリティ と」",
-  "p12 #10 wrap「プラットフォーム」",
-  "p13 #6 wrap?「simple AWS Unity the」",
-  "p18 #18 range「secure cost simple k」",
-  "p20 #8 測れない「プライベート リンクレイテン シー」"
+  "p7 #15 測れない「コン ピュー ティング に」"
  ],
  "6": [
-  "p1 #15 wrap?「コンピューティ ングに」",
-  "p2 #4 wrap?「query simple WAVE De」",
-  "p6 #6 wrap?「dashboard は ス トリーミング」",
-  "p9 #6 wrap?「noteboo k で  Azure の」",
   "p9 #11 測れない「応答は  99.9 %  の月で」",
   "p9 #15 測れない「残る。まとめる。監査の 口座に共有する。」",
-  "p12 #18 wrap「データウェアハウス に」",
-  "p19 #18 wrap?「move the platform  t」",
   "p21 #9 測れない「処理時間を  45 分から  6 分に」",
   "p21 #13 測れない「集計を利用者の 速さを夜間の 権限は速さ」"
  ]

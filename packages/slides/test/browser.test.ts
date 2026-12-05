@@ -29,7 +29,9 @@ test("ブラウザー向けの compileDeck は node:・Google・wasm・lint を�
   expect(r.success).toBe(true);
   expect(r.outputs.length).toBe(1); // 隣に置くファイル（wasm・テーマ）がない
   const js = await r.outputs[0]!.text();
-  for (const re of [/["']node:/, /googleapis/, /\.wasm/, /^\/\/ \S*\/(lint|raster|google\/\w+)\.ts$/m]) expect(js).not.toMatch(re);
+  // Google の API と、書体のファイルを読む処理（font.ts の readFont・gposKern）は入れない。書体は Google Fonts の CSS で取る
+  for (const re of [/["']node:/, /(?<!fonts\.)googleapis/, /\.wasm/, /^\/\/ \S*\/(lint|raster|font|subset|google\/\w+)\.ts$/m]) expect(js).not.toMatch(re);
+  expect(js).toMatch(/^\/\/ \S*\/webfonts\.ts$/m);
   writeFileSync(join(dir, "browser.mjs"), js);
   const web = (await import(join(dir, "browser.mjs"))) as typeof import("../src/browser.ts");
 
@@ -361,16 +363,21 @@ Object.assign(globalThis, { od: { compileDeck, createRenderer, mountViewer } });
     const renderer = od.createRenderer({ resolveImage: (u) => (u === "/img/logo.png" ? "od-asset://img/logo.png" : null) });
     const root = document.getElementById("root")!;
     root.style.height = "540px";
-    let seen = (_: string[]) => {};
+    let seen = (_: string[]) => {}, hint = "";
     const found = new Promise<string[]>((r) => { seen = r; });
-    const viewer = od.mountViewer(root, c1.presentation as Presentation, { renderer, diagnostics: c1.diagnostics, onDiagnostics: (_p, ds) => seen(ds.map((d) => d.rule)) });
-    const svg = root.querySelector("svg[data-od-id]")!;
+    const viewer = od.mountViewer(root, c1.presentation as Presentation, { renderer, diagnostics: c1.diagnostics, onDiagnostics: (_p, ds) => { hint = ds.find((d) => d.rule === "layout/font-missing")?.message ?? ""; seen(ds.map((d) => d.rule)); } });
+    const draft = root.querySelector<SVGSVGElement>("svg[data-od-id]")!;
+    check(draft.style.visibility === "hidden", "書体がそろうまではページを見せない");
+    const ds = await found;
+    check(ds.includes("layout/font-missing"), "書体がないことをデータで返す");
+    check(hint.includes("fonts.googleapis.com") && hint.includes("@font-face"), `取れなかった書体に、許可する URL と @font-face の書き方を示す: ${hint}`);
+    const svg = root.querySelector<SVGSVGElement>("svg[data-od-id]")!;
+    check(svg.style.visibility === "", "書体を待ったあとはページを見せる");
     check(svg.querySelector('image[href="od-asset://img/logo.png"]'), "独自の scheme の画像を描く");
     check(!document.querySelector("svg script") && !svg.querySelector('a[href^="javascript"]') && !(window as any).bad, "スクリプトも javascript: のリンクも描かない");
     check(svg.querySelector('a[href="https://example.com/"]'), "https のリンクは残す");
     check(svg.textContent!.includes("</text><script>window.bad=1</script> &"), "文字はそのまま見せる");
     check(svg.querySelector('[data-od-path="/0/body/0"]')?.textContent?.includes("危ない"), "要素から元の JSON の場所に戻れる");
-    check((await found).includes("layout/font-missing"), "書体がないことをデータで返す");
 
     const c2 = await od.compileDeck(deck("直した"), opts);
     viewer.update(c2.presentation!, c2.diagnostics);
@@ -383,7 +390,8 @@ Object.assign(globalThis, { od: { compileDeck, createRenderer, mountViewer } });
 
   const png = [...readFileSync(join(ROOT, "fixtures/assets/gcp/bigquery.png"))];
   const test = `const violations = [];
-document.addEventListener("securitypolicyviolation", (e) => violations.push(e.violatedDirective + " " + e.blockedURI));
+// Google Fonts は CSP で止まる（止まったことを layout/font-missing で返すかを見る）。ほかの違反は出さない
+document.addEventListener("securitypolicyviolation", (e) => { if (!e.blockedURI.startsWith("https://fonts.googleapis.com/")) violations.push(e.violatedDirective + " " + e.blockedURI); });
 const out = document.createElement("pre"); out.id = "result";
 (${run.toString()})(globalThis.od, ${JSON.stringify(png)})
   .then((r) => { out.textContent = violations.length ? "CSP: " + violations.join(", ") : r; }, (e) => { out.textContent = String(e); })

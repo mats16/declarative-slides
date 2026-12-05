@@ -33,14 +33,18 @@ const japanese = (data: Uint8Array): boolean => {
 };
 
 const text: Record<string, [boolean, number[], number[]]> = {};
+const vertical: Record<string, [number, number]> = {};
+const box = (m: Metrics, f: string) => { vertical[f] = [pyRound(m.ascent / m.upem, 4), pyRound(m.descent / m.upem, 4)]; };
 for (const f of TEXT) {
   const [m, data] = (await metrics(f, 400))!;
+  box(m, f);
   const [b] = await metrics(f, BOLD_WEIGHT[f] ?? 700);
   text[f] = [japanese(data), widths(m, f), widths(b, f)];
 }
 const mono: Record<string, number> = {};
 for (const f of MONO) {
   const [m] = (await metrics(f, 400))!;
+  box(m, f);
   const ws = new Set(ASCII.map((c) => m.widths[c]));
   if (ws.size !== 1) throw new Error(`${f} は英数字の幅がそろっていない（等幅でない）`);
   mono[f] = Math.round(pyRound(m.widths["0"]! / m.upem, 3) * 1000);
@@ -53,6 +57,12 @@ export const TEXT_FONTS: Record<string, [boolean, number[], number[]]> = ${JSON.
 
 /** 等幅の書体 → 英数字の送り幅（em の 1000 倍） */
 export const MONO_FONTS: Record<string, number> = ${JSON.stringify(mono)};
+
+/** 本文と等幅の書体 → [ascent, descent]（字の大きさに対する割合。hhea）。ブラウザーは書体のファイルを読まずに、行の高さをこれで決める */
+export const FONT_VERTICAL: Record<string, [number, number]> = ${JSON.stringify(vertical)};
+
+/** 太字（700）のない書体。ブラウザーは Google Fonts から 400 を取り、太字を合成して描く */
+export const SINGLE_WEIGHT: string[] = ${JSON.stringify(Object.keys(BOLD_WEIGHT))};
 `;
 writeFileSync(join(import.meta.dir, "../../core/src/fonts.gen.ts"), out);
 console.log(Object.entries(text).map(([f, [jp]]) => `${f}${jp ? "" : "（欧文）"}`).join("、"));

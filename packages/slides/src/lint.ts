@@ -13,7 +13,7 @@ import { PAGE_HASH } from "./google/build.ts";
 import { compile } from "./compile.ts";
 import { flatten, mag, noteText, PAGE_KEY, pageKey, paras, ptext } from "./google/notes.ts";
 import { boxes as elementBoxes, matchBoxes } from "./geometry.ts";
-import { Faces, layoutText, shapeTextFrame } from "./scene.ts";
+import { Faces, family, layoutText, shapeTextFrame } from "./scene.ts";
 import { specWhere } from "./spec/files.ts";
 import { cells, hexof, solid } from "./template.ts";
 import { deckFont, deckMark, isBlank, markValues, type Dict } from "./theme.ts";
@@ -75,6 +75,7 @@ export const RULES = {
   "layout/render": { layer: "layout", severity: "warn" },
   "layout/font-missing": { layer: "layout", severity: "warn" },
   "layout/width-drift": { layer: "layout", severity: "warn" },
+  "layout/wrap-unverified": { layer: "layout", severity: "warn", label: "Google に渡した改行で、行がそろうと確かめていない" },
   "layout/text-on-image": { layer: "layout", severity: "warn" },
   "google/added-page": { layer: "google", severity: "warn" },
   "google/added-element": { layer: "google", severity: "warn" },
@@ -209,10 +210,14 @@ const centerIn = (b: Box, box: Box): boolean => {
   return box[0]! <= cx && cx <= box[0]! + box[2]! && box[1]! <= cy && cy <= box[1]! + box[3]!;
 };
 
+// Google に \v を渡して行がそろうと確かめた書体（parity・samples・corpus・fit と、正の kern の見本。docs/rendering.md の「Google に改行を渡す」）
+const VERIFIED = new Set([FONT, MONO_DEFAULT]);
+
 /** 1 回の lint で使う、scene の行（字幅は書体のファイルか見積もり） */
 class Lines {
   faces: Faces;
-  constructor(metrics: Metrics[]) { this.faces = new Faces(metrics); }
+  measured: boolean;
+  constructor(metrics: Metrics[]) { this.faces = new Faces(metrics); this.measured = metrics.length > 0; }
   /** 図形の文字の行の数と高さ（EMU）。大きさの分からない字（プレースホルダーの継承）があれば null */
   of(sh: Dict, width: number): { n: number; h: number } | null {
     const ps = paras(sh.text);
@@ -221,6 +226,22 @@ class Lines {
     if (avail <= 0) return null;
     const { lines, height } = layoutText(this.faces, sh.text, avail);
     return { n: lines.length, h: (height / 72) * EMU };
+  }
+  /** Google と行がそろうと確かめていない形の理由。なければ null。
+   * 確かめたのは、Noto Sans JP と Cascadia Mono の書体のファイルで測り、行の字がすべて書式の書体にあり、切れる所のない 1 字だけで枠より広い行がないもの */
+  unverified(sh: Dict, width: number): string | null {
+    if (!this.measured || !sh.text) return null;
+    const avail = shapeTextFrame(sh.shapeType, { x: 0, y: 0, w: width / 12700, h: 0 }).w;
+    const { lines } = layoutText(this.faces, sh.text, avail);
+    for (const l of lines) for (const q of l.pieces) {
+      if (!q.text.trim()) continue;
+      if (q.family !== family(q.st)) return `「${cut(q.text, 10)}」を ${family(q.st)} にない字としてほかの書体（${q.family}）で描く`;
+      const missing = chars(q.text).find((c) => /\S/u.test(c) && !this.faces.has(c, q.family, q.weight));
+      if (missing) return `字「${missing}」を ${q.family} の書体のファイルで測れず、字幅を見積もっている`;
+      if (!VERIFIED.has(q.family)) return `書体 ${q.family} の行を Google で確かめていない`;
+    }
+    const wide = lines.find((l) => l.w > avail + 0.01);
+    return wide ? `切れる所のない「${cut(wide.pieces.map((q) => q.text).join(""), 10)}」が枠より広い` : null;
   }
   /** 文字の下端の見込み（EMU）。上下の中央・下のそろえも見る */
   bottom(sh: Dict, b: Box): number | null {
@@ -503,6 +524,11 @@ function lintIn(p: Dict, o: LintOpts): Diagnostic[] {
       if (!box || bot === null || e.shape.shapeProperties?.contentAlignment === "BOTTOM") continue;
       const over = bot - (box[1]! + box[3]!);
       if (over > INSET * EMU) hit("layout/text-overflow", i, `文字が塗りの箱の下から ${f2(over / EMU)} in はみ出す見込み「${cut(shapeText(e), 20)}」。言葉を削るか、row の itemRatios で箱を広げる`, e.objectId);
+    }
+    // shortcut: 表のセルの行は見ない。表のセルで Google と行がずれる例が出たら足す
+    for (const [e, b] of els) {
+      const why = e.shape && L.unverified(e.shape, b[2]!);
+      if (why) hit("layout/wrap-unverified", i, `Google に渡した改行で、行がそろうと確かめていない: ${why}「${cut(shapeText(e), 20)}」。Google の画像で行を見る`, e.objectId);
     }
     for (const [e, b] of els) {
       const tol = 0.01 * EMU;

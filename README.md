@@ -13,7 +13,7 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 
 `d2docs` compiles Markdown documents (`doc.md`) into Google Docs, checks the built document, and compares it with the source. Its CLI is `d2docs`; it is not yet published to npm. `dslides` runs the same commands (`new`, `build`, `check`, `init`) when the `doc.md` passed to it has `apiVersion: docs/v1` in its front matter ([packages/docs/README.md](https://github.com/mats16/declarative-slides/blob/main/packages/docs/README.md)).
 
-Local rendering decides the lines from the glyph widths in the font files before drawing (the same lines in the CLI, the browser and `index.html`). How it works and the measured values are in [docs/rendering.md](docs/rendering.md).
+Local rendering decides the lines before drawing. The CLI reads the glyph widths from the font files; the browser (`dslides/browser`, `dslides/viewer`, `index.html`) measures the web fonts it has loaded, so an app only needs the library and the JSON. When the page has no `@font-face` for a font, the browser library loads it from Google Fonts (turn this off with `createRenderer({ webFonts: false })`). When building in Google Slides (`new`, `build`, `plan`), the CLI puts a line break (`\v`) at each place where it wrapped a line with the font files, so Google shows the same lines; it stops if it cannot get the fonts. How it works and the measured values are in [docs/rendering.md](docs/rendering.md).
 
 ## Status
 

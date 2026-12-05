@@ -63,7 +63,7 @@ bun .agents/skills/tune-svg-google/compare_pages.ts parity --text --out tmp/cmp
    ```sh
    bun test packages/slides/test/compare.test.ts -t 見本を保存した
    ```
-   行の切れ目の値（`scene.ts` の `FIT`・`KERN_FIT`）は `fixtures/fit` で振る（gen_fit.ts。docs/rendering.md）。控えで見つけた差を直したら、その種は控えでなくなる。新しい種の見本を作って Google で組み、確かめる（下の 5）。
+   行の切れ目は Google の折り返しを予測せず、CLI が `\v` で Google に渡す（`breaks.ts`、docs/rendering.md の「Google に改行を渡す」）。行の差が出たら、仮説 H（Google の幅は送り幅 + 正の kern を超えない）が崩れたかを `fixtures/fit`・`gen_kern_fit.ts` の見本で確かめる。控えで見つけた差を直したら、その種は控えでなくなる。新しい種の見本を作って Google で組み、確かめる（下の 5）。
    ```sh
    bun test packages/slides/test/compare.test.ts
    ```

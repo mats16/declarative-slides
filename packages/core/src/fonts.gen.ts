@@ -5,3 +5,9 @@ export const TEXT_FONTS: Record<string, [boolean, number[], number[]]> = {"BIZ U
 
 /** 等幅の書体 → 英数字の送り幅（em の 1000 倍） */
 export const MONO_FONTS: Record<string, number> = {"BIZ UDGothic":500,"Cascadia Mono":586,"IBM Plex Mono":600,"Inconsolata":500,"M PLUS 1 Code":500,"Noto Sans Mono":600,"Roboto Mono":600,"Source Code Pro":600};
+
+/** 本文と等幅の書体 → [ascent, descent]（字の大きさに対する割合。hhea）。ブラウザーは書体のファイルを読まずに、行の高さをこれで決める */
+export const FONT_VERTICAL: Record<string, [number, number]> = {"BIZ UDGothic":[0.8799,0.1201],"BIZ UDPGothic":[0.8799,0.1201],"BIZ UDPMincho":[0.8799,0.1201],"DM Sans":[0.992,0.31],"IBM Plex Sans JP":[1.06,0.44],"Klee One":[1.16,0.288],"Kosugi Maru":[0.8799,0.1201],"LINE Seed JP":[0.932,0.168],"M PLUS 1p":[1.075,0.32],"M PLUS 2":[1.16,0.288],"M PLUS Rounded 1c":[1.075,0.32],"Murecho":[1.16,0.288],"Noto Sans JP":[1.16,0.288],"Noto Serif JP":[1.151,0.286],"Sawarabi Gothic":[1.11,0.272],"Shippori Mincho":[1.16,0.288],"Zen Kaku Gothic New":[1.16,0.288],"Zen Maru Gothic":[1.16,0.288],"Zen Old Mincho":[1.16,0.288],"Cascadia Mono":[0.9277,0.2344],"IBM Plex Mono":[1.025,0.275],"Inconsolata":[0.859,0.19],"M PLUS 1 Code":[1,0.235],"Noto Sans Mono":[1.069,0.293],"Roboto Mono":[1.0479,0.271],"Source Code Pro":[0.984,0.273]};
+
+/** 太字（700）のない書体。ブラウザーは Google Fonts から 400 を取り、太字を合成して描く */
+export const SINGLE_WEIGHT: string[] = ["Klee One","Kosugi Maru","Sawarabi Gothic"];
