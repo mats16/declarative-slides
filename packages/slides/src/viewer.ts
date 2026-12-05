@@ -36,6 +36,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   // 100cqw・100cqh（stage の中身の幅・高さ）で、ページの比のまま stage に収まる大きさにする。操作パネルをページの左下に重ねるため、SVG の外の枠をページの大きさにそろえる
   const stage = el("div", { flex: "1", minHeight: "0", display: "flex", alignItems: "center", justifyContent: "center", padding: "12px", position: "relative", containerType: "size" });
   const frame = el("div", { position: "relative", maxWidth: "100%", maxHeight: "100%", containerType: "inline-size" });
+  const pages = el("div", { position: "absolute", inset: "0", overflow: "hidden" }); // ページだけを切り、上に開くメニューや色の窓は切らない
   const mark = el("div", { position: "absolute", top: "16px", right: "16px", background: "#d93025", color: "#fff", padding: "2px 8px", borderRadius: "4px", display: "none" });
   const notes = el("aside", { display: "none", maxHeight: "30%", overflow: "auto", padding: "8px 16px", background: "#2d2e30", whiteSpace: "pre-wrap" });
   const checks = el("aside", { display: "none", maxHeight: "30%", overflow: "auto", padding: "8px 16px", background: "#2d2e30", whiteSpace: "pre-wrap" });
@@ -233,11 +234,35 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     const dx = e.clientX - touch.x, dy = e.clientY - touch.y, b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width;
     touch = null;
     if (mode || interactive(e.target) || (e.pointerType === "mouse" && document.getSelection()?.isCollapsed === false)) return;
-    if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(page + (dx < 0 ? 1 : -1));
-    else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) show(page + (r > 0.7 ? 1 : -1));
+    if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+    else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) turn(r > 0.7 ? 1 : -1);
   });
+  // 払い・叩きで送るときは、前のページを押し出して次のページを横から入れる（瞬時に替わると、どちらへ送ったか分からない）。キーとボタンは Google の発表と同じく瞬時に替える
+  let outgoing: HTMLDivElement | null = null, motions: Animation[] = [];
+  function stopTurn(): void {
+    for (const motion of motions) motion.cancel();
+    motions = [];
+    outgoing?.remove();
+    outgoing = null;
+  }
+  function turn(d: 1 | -1): void {
+    const old = slide, from = page;
+    show(page + d);
+    if (page === from || !old || !slide || slide === old || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const leaving = el("div", { position: "absolute", inset: "0", pointerEvents: "none" });
+    leaving.inert = true; // 退出中のページのリンクへ Tab で入らない
+    leaving.append(old);
+    slide.after(leaving);
+    outgoing = leaving;
+    const timing = { duration: 250, easing: "ease-out" };
+    motions = [
+      slide.animate([{ transform: `translateX(${d * 100}%)` }, { transform: "none" }], timing),
+      old.animate([{ transform: "none" }, { transform: `translateX(${-d * 100}%)` }], timing),
+    ];
+    motions[1]!.finished.then(() => leaving.remove(), () => leaving.remove());
+  }
 
-  frame.append(ink, ui);
+  frame.append(pages, ink, ui);
   stage.append(frame, mark);
   root.replaceChildren(stage, notes, checks);
 
@@ -255,7 +280,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
       svg.style.setProperty("text-spacing-trim", "space-all"); // Chrome の既定は続く約物（「）、」）を詰め、測った行の幅（webfonts.ts）からずれる
       Object.assign(frame.style, { aspectRatio: String(ratio), width: `min(100cqw, calc(100cqh * ${ratio}))` });
       slide?.remove();
-      frame.prepend(svg);
+      pages.prepend(svg);
       slide = svg;
       shown = r.svg;
       W = vb?.width || 960;
@@ -279,6 +304,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     checks.textContent = ds.map((d) => `${d.severity === "error" ? "要修正" : "要確認"} [${d.rule}] ${d.page ? "" : "デッキ: "}${d.message}${d.where ? `（${d.where}）` : ""}`).join("\n") || "（指摘なし）";
   }
   function show(i: number, reset = false): void {
+    stopTurn();
     const n = renderer.pageCount(cur);
     const next = Math.max(0, Math.min(n - 1, i));
     if (reset || next !== page) clearStrokes();
@@ -343,6 +369,6 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     show, next: () => show(page + 1), prev: () => show(page - 1),
     update(d, ds) { generation++; settled = false; cur = d; if (ds) diagnostics = ds; fonts = renderer.ready(d).catch(() => ({})); show(page, true); }, // ライブの更新で変わったデッキを描き直す（増えた字の書体も取る）
     get page() { return page; },
-    destroy() { generation++; document.fonts.removeEventListener("loadingdone", onFonts); root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); document.removeEventListener("pointerdown", press, true); document.removeEventListener("pointerup", release); document.removeEventListener("pointercancel", release); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
+    destroy() { stopTurn(); generation++; document.fonts.removeEventListener("loadingdone", onFonts); root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); document.removeEventListener("pointerdown", press, true); document.removeEventListener("pointerup", release); document.removeEventListener("pointercancel", release); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
   };
 }
