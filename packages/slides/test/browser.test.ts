@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { compileDeck, localDeck, type CompileOptions, type Presentation } from "../src/compile-deck.ts";
@@ -28,8 +28,8 @@ async function withDir<T>(run: (dir: string) => Promise<T>): Promise<T> {
 test("kumu/viewer は描く部品だけを持ち、組む部品（engine・spec・theme・deck）を読まない", async () => {
   const r = await Bun.build({ entrypoints: [join(SRC, "viewer.ts")], target: "browser", format: "esm" });
   expect(r.success).toBe(true);
-  const js = await r.outputs[0]!.text(), modules = js.match(/^\/\/ \S+\.ts$/gm)!.map((m) => m.slice(3));
-  expect(modules.filter((m) => m.startsWith("packages/slides/")).sort()).toEqual(["renderer", "scene", "svg", "viewer", "webfonts"].map((f) => `packages/slides/src/${f}.ts`));
+  const js = await r.outputs[0]!.text(), modules = js.match(/^\/\/ \S+\.ts$/gm)!.map((m) => relative(SRC, resolve(m.slice(3))));
+  expect(modules.filter((m) => !m.startsWith("../")).sort()).toEqual(["renderer", "scene", "svg", "viewer", "webfonts"].map((f) => `${f}.ts`));
   expect(js).not.toMatch(/["']node:|\.wasm/);
   const web = await import(join(SRC, "viewer.ts"));
   expect([typeof web.createRenderer, typeof web.mountViewer, typeof web.missingFonts]).toEqual(["function", "function", "function"]);

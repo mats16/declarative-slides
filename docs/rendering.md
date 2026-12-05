@@ -75,10 +75,10 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 
 ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint、書体のファイルを読む処理（`@od/core/font`）を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
 
-組んだデッキを見せるだけの、いちばん軽い形。書体の `<link>` も設定も要らない（書体はライブラリが用意する。下の「ブラウザーの字幅と書体」）。
+画像のない、組んだデッキを見せる形。書体の `<link>` も設定も要らない（書体はライブラリが用意する。下の「ブラウザーの字幅と書体」）。`mountViewer` は親の高さに合わせるので、親に高さを指定する。
 
 ```html
-<div id="deck"></div>
+<div style="height: 100vh"><div id="deck"></div></div>
 <script type="module">
   import { mountViewer } from "https://esm.sh/@mats16/kumu/viewer";
   const presentation = await (await fetch("deck.presentation.json")).json(); // compileDeck の presentation を保存したもの
@@ -86,10 +86,20 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 </script>
 ```
 
+画像がある場合も `viewer` だけでよい。画像を配信し、`presentation` 内の画像参照を公開 URL に対応付ける。上の高さを指定した `#deck` に、次のように描く（キーと URL は配信する画像に合わせる）。
+
+```js
+import { createRenderer, mountViewer } from "https://esm.sh/@mats16/kumu/viewer";
+const presentation = await (await fetch("deck.presentation.json")).json();
+const imageUrls = { "/img/logo.png": "/assets/logo.png" };
+const renderer = createRenderer({ resolveImage: (ref) => imageUrls[ref] ?? null });
+mountViewer(document.getElementById("deck"), presentation, { renderer });
+```
+
 ブラウザーの中で JSON から組む形:
 
 ```html
-<div id="deck"></div>
+<div style="height: 100vh"><div id="deck"></div></div>
 <script type="module">
   import { compileDeck } from "https://esm.sh/@mats16/kumu/compile";
   import { mountViewer } from "https://esm.sh/@mats16/kumu/viewer";
