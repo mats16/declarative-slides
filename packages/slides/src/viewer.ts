@@ -232,7 +232,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     if (touch?.id !== e.pointerId) return;
     const dx = e.clientX - touch.x, dy = e.clientY - touch.y, b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width;
     touch = null;
-    if (mode || interactive(e.target)) return;
+    if (mode || interactive(e.target) || (e.pointerType === "mouse" && document.getSelection()?.isCollapsed === false)) return;
     if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(page + (dx < 0 ? 1 : -1));
     else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) show(page + (r > 0.7 ? 1 : -1));
   });

@@ -150,7 +150,7 @@ test.skipIf(!existsSync(CHROME))("同じページへの移動は線を残し、�
 }, 60_000);
 
 test.skipIf(!existsSync(CHROME))("タッチの払いと左右 30% の叩き・クリックでページを送り、マウスで引く・中央・パネル・ペンの間は送らない", async () => {
-  await inBrowser((mount) => {
+  await inBrowser(async (mount) => {
     const root = document.getElementById("root")!;
     document.body.style.height = "540px"; // mount は root の高さを 100% にするので、親の高さがないとページが 0 × 0 になる
     const viewer = mount(root, { slides: [{}, {}, {}] }, { renderer: {
@@ -210,6 +210,22 @@ test.skipIf(!existsSync(CHROME))("タッチの払いと左右 30% の叩き・�
       check(viewer.page === 0 && link.isConnected, "リンクの子を押してもページを替えない");
     }
     check(clicks === 2, "リンクのクリックを残す");
+    const text = document.createElementNS(ns, "text"); text.textContent = "選択する文字"; svg.append(text);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const selection = document.getSelection()!;
+    viewer.show(1);
+    for (const r of [0.1, 0.9]) {
+      text.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType: "mouse", clientX: at(r), clientY: y, bubbles: true }));
+      text.dispatchEvent(new PointerEvent("pointermove", { pointerId: 1, pointerType: "mouse", clientX: at(r) + 8, clientY: y, bubbles: true }));
+      // 合成イベントは字を選ばないので、短いドラッグでブラウザーが作る選択をここで置く
+      const range = document.createRange(); range.setStart(text.firstChild!, 0); range.setEnd(text.firstChild!, 1);
+      selection.removeAllRanges(); selection.addRange(range);
+      text.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType: "mouse", clientX: at(r) + 8, clientY: y, bubbles: true }));
+      check(viewer.page === 1 && selection.toString() === "選" && text.isConnected, "8px のドラッグで選んだ字とページを左右とも残す");
+      selection.removeAllRanges();
+    }
+    touch(at(0.9), at(0.9), "mouse"); check(viewer.page === 2, "選択を消した後のクリックは送る");
+    viewer.show(0);
     touch(at(0.9), at(0.9), "touch", root.querySelector('[aria-label="そのほかの操作"]')!); check(viewer.page === 0, "パネルの上では送らない");
     root.dispatchEvent(new KeyboardEvent("keydown", { key: "L", shiftKey: true, bubbles: true }));
     touch(at(0.6), at(0.3)); check(viewer.page === 0, "ペンの間は送らない");
