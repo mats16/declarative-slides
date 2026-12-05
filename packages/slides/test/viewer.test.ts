@@ -148,3 +148,87 @@ test.skipIf(!existsSync(CHROME))("同じページへの移動は線を残し、�
     viewer.destroy();
   });
 }, 60_000);
+
+test.skipIf(!existsSync(CHROME))("タッチの払いと左右 30% の叩き・クリックでページを送り、マウスで引く・中央・パネル・ペンの間は送らない", async () => {
+  await inBrowser(async (mount) => {
+    const root = document.getElementById("root")!;
+    document.body.style.height = "540px"; // mount は root の高さを 100% にするので、親の高さがないとページが 0 × 0 になる
+    const viewer = mount(root, { slides: [{}, {}, {}] }, { renderer: {
+      ready: async () => ({}), pageCount: (d) => d.slides!.length,
+      renderPage: () => ({ svg: '<svg xmlns="http://www.w3.org/2000/svg" id="page" viewBox="0 0 960 540"/>', notes: "", fonts: [], warnings: [] }),
+    } });
+    const frame = root.querySelector("#page")!.parentElement!, b = frame.parentElement!.getBoundingClientRect();
+    const check = (ok: boolean, message: string) => { if (!ok) throw new Error(message); };
+    const at = (r: number) => b.left + b.width * r, y = b.top + b.height / 2;
+    const touch = (x0: number, x1: number, pointerType = "touch", target: Element = frame) => {
+      target.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType, clientX: x0, clientY: y, bubbles: true }));
+      target.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType, clientX: x1, clientY: y, bubbles: true }));
+    };
+    touch(at(0.9), at(0.9)); check(viewer.page === 1, "右 30% を叩くと次へ");
+    touch(at(0.1), at(0.1)); check(viewer.page === 0, "左 30% を叩くと前へ");
+    touch(at(0.5), at(0.5)); check(viewer.page === 0, "中央を叩いても送らない");
+    touch(at(0.9), at(0.9), "mouse"); check(viewer.page === 1, "マウスで右 30% を押すと次へ");
+    touch(at(0.6), at(0.3), "mouse"); check(viewer.page === 1, "マウスで引いても送らない");
+    touch(at(0.1), at(0.1), "mouse"); check(viewer.page === 0, "マウスで左 30% を押すと前へ");
+    touch(at(0.9), at(0.9), "touch", frame.parentElement!); check(viewer.page === 1, "ページの外の余白を叩いても送る");
+    viewer.show(0);
+    touch(at(0.6), at(0.3)); check(viewer.page === 1, "左へ払うと次へ");
+    touch(at(0.3), at(0.6)); check(viewer.page === 0, "右へ払うと前へ");
+    const pointer = (target: Element | Document, type: string, id: number, pointerType = "touch") => target.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType, clientX: at(0.9), clientY: y, bubbles: true }));
+    pointer(frame, "pointerdown", 1, "mouse"); pointer(document, "pointerup", 1, "mouse");
+    touch(at(0.9), at(0.9), "mouse"); check(viewer.page === 1, "外でマウスを離した後も次のクリックで送る");
+    viewer.show(0);
+    pointer(frame, "pointerdown", 1); pointer(frame, "pointerdown", 2); pointer(frame, "pointerdown", 3);
+    pointer(frame, "pointerup", 3); check(viewer.page === 0, "3 本目の指でも送らない");
+    pointer(frame, "pointerup", 2); pointer(frame, "pointerdown", 4); pointer(frame, "pointerup", 4);
+    check(viewer.page === 0, "最初の指が残る間は、新しい指でも送らない");
+    pointer(frame, "pointerup", 1);
+    touch(at(0.9), at(0.9)); check(viewer.page === 1, "全部離した後はタップで送る");
+    viewer.show(0);
+    pointer(frame, "pointerdown", 1); pointer(frame, "pointercancel", 1); pointer(frame, "pointerup", 1);
+    check(viewer.page === 0, "取り消した操作では送らない");
+    touch(at(0.9), at(0.9)); check(viewer.page === 1, "取り消した後はタップで送る");
+    viewer.show(0);
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "n", bubbles: true }));
+    const notes = root.querySelector("aside")!;
+    pointer(notes, "pointerdown", 1); pointer(frame, "pointerdown", 2); pointer(frame, "pointerup", 2);
+    check(viewer.page === 0, "ノート上の指が残る間も送らない");
+    pointer(notes, "pointerup", 1);
+    pointer(frame, "pointerdown", 1); pointer(notes, "pointerdown", 2); pointer(frame, "pointerup", 1);
+    check(viewer.page === 0, "ページを押した後にノートへ指を置いても送らない");
+    pointer(notes, "pointerup", 2);
+    touch(at(0.9), at(0.9)); check(viewer.page === 1, "ノート上も全部離した後は送る");
+    viewer.show(0);
+    const svg = root.querySelector("#page")!, ns = "http://www.w3.org/2000/svg";
+    const link = document.createElementNS(ns, "a"), label = document.createElementNS(ns, "text");
+    link.setAttribute("href", "https://example.com/"); link.append(label); svg.append(link);
+    let clicks = 0;
+    link.addEventListener("click", (e) => { e.preventDefault(); clicks++; });
+    for (const pointerType of ["mouse", "touch"]) {
+      touch(at(0.9), at(0.9), pointerType, label);
+      label.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      check(viewer.page === 0 && link.isConnected, "リンクの子を押してもページを替えない");
+    }
+    check(clicks === 2, "リンクのクリックを残す");
+    const text = document.createElementNS(ns, "text"); text.textContent = "選択する文字"; svg.append(text);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const selection = document.getSelection()!;
+    viewer.show(1);
+    for (const r of [0.1, 0.9]) {
+      text.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType: "mouse", clientX: at(r), clientY: y, bubbles: true }));
+      text.dispatchEvent(new PointerEvent("pointermove", { pointerId: 1, pointerType: "mouse", clientX: at(r) + 8, clientY: y, bubbles: true }));
+      // 合成イベントは字を選ばないので、短いドラッグでブラウザーが作る選択をここで置く
+      const range = document.createRange(); range.setStart(text.firstChild!, 0); range.setEnd(text.firstChild!, 1);
+      selection.removeAllRanges(); selection.addRange(range);
+      text.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType: "mouse", clientX: at(r) + 8, clientY: y, bubbles: true }));
+      check(viewer.page === 1 && selection.toString() === "選" && text.isConnected, "8px のドラッグで選んだ字とページを左右とも残す");
+      selection.removeAllRanges();
+    }
+    touch(at(0.9), at(0.9), "mouse"); check(viewer.page === 2, "選択を消した後のクリックは送る");
+    viewer.show(0);
+    touch(at(0.9), at(0.9), "touch", root.querySelector('[aria-label="そのほかの操作"]')!); check(viewer.page === 0, "パネルの上では送らない");
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "L", shiftKey: true, bubbles: true }));
+    touch(at(0.6), at(0.3)); check(viewer.page === 0, "ペンの間は送らない");
+    viewer.destroy();
+  });
+}, 60_000);
