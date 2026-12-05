@@ -1,0 +1,110 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "kicker": "動く場所",
+ "title": "同じ compile を CLI・ブラウザー・ライブラリが使う",
+ "lead": "Node の API は #host の 1 か所から借り、ブラウザー向けのまとめでは差し替える",
+ "body": [
+  {
+   "type": "frame",
+   "h": 3.2,
+   "items": [
+    {
+     "type": "tag",
+     "text": "host.ts<br>node:fs・node:path",
+     "x": 0,
+     "y": 0.3,
+     "w": 2.6,
+     "h": 0.8,
+     "fill": "CARD",
+     "id": "node"
+    },
+    {
+     "type": "tag",
+     "text": "host-browser.ts<br>渡した files だけ",
+     "x": 0,
+     "y": 2.1,
+     "w": 2.6,
+     "h": 0.8,
+     "fill": "CARD",
+     "id": "web"
+    },
+    {
+     "type": "tag",
+     "text": "compile<br>spec・engine・deck・theme",
+     "x": 4.0,
+     "y": 1.15,
+     "w": 3.2,
+     "h": 0.9,
+     "fill": "INVERSE",
+     "id": "core"
+    },
+    {
+     "type": "tag",
+     "text": "CLI<br>lint・render・build",
+     "x": 9.2,
+     "y": 0,
+     "w": 2.9,
+     "h": 0.8,
+     "fill": "CARD",
+     "id": "cli"
+    },
+    {
+     "type": "tag",
+     "text": "ライブラリ<br>htmlSlides（Node）",
+     "x": 9.2,
+     "y": 1.2,
+     "w": 2.9,
+     "h": 0.8,
+     "fill": "CARD",
+     "id": "lib"
+    },
+    {
+     "type": "tag",
+     "text": "ブラウザー<br>kumu/browser・viewer",
+     "x": 9.2,
+     "y": 2.4,
+     "w": 2.9,
+     "h": 0.8,
+     "fill": "CARD",
+     "id": "br"
+    },
+    {
+     "type": "arrow",
+     "from": "node.right",
+     "to": "core.top",
+     "label": "#host",
+     "color": "MUTED"
+    },
+    {
+     "type": "arrow",
+     "from": "web.right",
+     "to": "core.bottom",
+     "label": "#host",
+     "color": "MUTED"
+    },
+    {
+     "type": "arrow",
+     "from": "core",
+     "to": "cli",
+     "route": "bent"
+    },
+    {
+     "type": "arrow",
+     "from": "core",
+     "to": "lib"
+    },
+    {
+     "type": "arrow",
+     "from": "core",
+     "to": "br",
+     "route": "bent"
+    }
+   ]
+  }
+ ],
+ "takeaway": {
+  "text": "組む部品はどこでも同じなので、出力の形だけを足せばよい",
+  "subtitle": "ブラウザーのまとめには lint・Google の API・画像の wasm を入れない"
+ }
+}

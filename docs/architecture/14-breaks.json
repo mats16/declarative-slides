@@ -1,0 +1,86 @@
+{
+ "apiVersion": "slides/v1",
+ "kind": "page",
+ "kicker": "行",
+ "title": "行は手元で決め、切れ目を改行にして Google に渡す",
+ "lead": "Google の折り返しを予測するのをやめ、Google の字幅を超えない安全側の幅で決める",
+ "body": [
+  {
+   "type": "frame",
+   "h": 1.75,
+   "items": [
+    {
+     "type": "text",
+     "text": "**手元（書体のファイルで行を決める）**",
+     "x": 0,
+     "y": 0,
+     "w": 5.0
+    },
+    {
+     "type": "text",
+     "id": "l",
+     "text": "取り込みと整形を 1 本の***\\\\v***<br>流れにまとめる",
+     "x": 0,
+     "y": 0.45,
+     "w": 4.6,
+     "h": 1.2,
+     "fontSize": 16,
+     "borderColor": "RULE",
+     "fill": "CARD",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "text": "**Google（\\\\v で必ず改行する）**",
+     "x": 7.5,
+     "y": 0,
+     "w": 4.6
+    },
+    {
+     "type": "text",
+     "id": "r",
+     "text": "取り込みと整形を 1 本の<br>流れにまとめる",
+     "x": 7.5,
+     "y": 0.45,
+     "w": 4.6,
+     "h": 1.2,
+     "fontSize": 16,
+     "borderColor": "RULE",
+     "fill": "CARD",
+     "valign": "middle"
+    },
+    {
+     "type": "arrow",
+     "from": "l",
+     "to": "r",
+     "color": "ACCENT",
+     "lineWidth": 2,
+     "label": "\\\\v 入りで送る"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "items": [
+    {
+     "type": "stat",
+     "value": "8",
+     "unit": "枠",
+     "caption": "予測で合わせきれなかった枠",
+     "subtitle": "396 枠の見本（fixtures/fit）",
+     "fill": "PANEL"
+    },
+    {
+     "type": "stat",
+     "value": "0",
+     "unit": "件",
+     "caption": "改行を渡したあとの行の差",
+     "subtitle": "parity 21・corpus 126・fit 27 ページ",
+     "fill": "INVERSE"
+    }
+   ]
+  }
+ ],
+ "source": "[docs/rendering.md の「Google に改行を渡す」](https://github.com/mats16/kumu/blob/main/docs/rendering.md)（2026-12-05 に測った値）",
+ "speakerNotes": "行に収めるかは、送り幅の和と正の kern の和が、枠の幅から 0.1 pt 引いた値以下かで決める。index.html にも同じ \\v を渡すので、ブラウザーも CLI の行で描く。"
+}

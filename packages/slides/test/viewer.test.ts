@@ -112,7 +112,11 @@ test.skipIf(!existsSync(CHROME))("操作ボタンの Space を奪わず、メニ
     key(root, " ");
     check(viewer.page === 1, "ビューアー自身の Space はページを送る");
     const num = root.querySelector("input")!;
-    num.focus(); key(num, "Escape");
+    num.focus(); key(num, "1");
+    check(menu.parentElement!.style.opacity === "1", "ページ番号のキー操作でもパネルを出す");
+    // 非アクティブな文書では、フォーカスが移っても focusout が届かないことがある
+    root.addEventListener("focusout", (e) => e.stopPropagation(), { capture: true, once: true });
+    key(num, "Escape");
     check(document.activeElement === root && menu.parentElement!.style.opacity === "0", "ページ番号から Escape で戻るとパネルも隠す");
     viewer.destroy();
   });

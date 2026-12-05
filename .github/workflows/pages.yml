@@ -1,0 +1,42 @@
+# 仕組みを説明するデッキ（docs/architecture）を、main の kumu 自身で index.html に組み、GitHub Pages に載せる。描画を直したときも組み直すため、packages の変更でも動かす。
+name: Pages
+on:
+  push:
+    branches: [main]
+    paths: ["docs/architecture/**", "packages/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - name: lint で止まるデッキは載せない
+        run: bun packages/slides/src/cli.ts lint docs/architecture/deck.json --copyright "© 2026 mats16"
+      - run: bun packages/slides/src/cli.ts html docs/architecture/deck.json --copyright "© 2026 mats16" --out _site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
