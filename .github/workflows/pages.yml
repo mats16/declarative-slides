@@ -3,7 +3,13 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["docs/architecture/**", "packages/**", ".github/workflows/pages.yml"]
+    paths:
+      - "docs/architecture/**"
+      - "packages/**"
+      - ".github/workflows/pages.yml"
+      - ".bun-version"
+      - "package.json"
+      - "bun.lock"
   workflow_dispatch:
 
 permissions:

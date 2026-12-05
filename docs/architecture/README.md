@@ -17,9 +17,9 @@ bun packages/slides/src/cli.ts html docs/architecture/deck.json --copyright "© 
 ## GitHub Pages に公開する
 
 1. リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** にする。初回に必要な設定で、ワークフロー自体は Pages を有効化しない。
-2. この変更を `main` にマージする。[Pages ワークフロー](../../.github/workflows/pages.yml) がデッキを検査して HTML を組み、公開する。以後はデッキ・`packages/`・ワークフローの変更で更新される。Actions の **Pages → Run workflow** でも実行できる。
+2. この変更を `main` にマージする。[Pages ワークフロー](../../.github/workflows/pages.yml) がデッキを検査して HTML を組み、公開する。以後はデッキ・`packages/`・ワークフロー・ルートの `package.json`・`bun.lock`・`.bun-version` の変更で更新される。Actions の **Pages → Run workflow** でも実行できる。
 3. Actions の `deploy` ジョブが成功したら、`github-pages` 環境に表示された URL を開いてページ送りを確認する。
 
-公開先は `https://mats16.github.io/<リポジトリ名>/`。README のリンクとデッキ内のソースリンクは `kumu` への改名後を前提にしている。改名前の公開先は `https://mats16.github.io/declarative-slides/` になる。
+現在の公開先は <https://mats16.github.io/declarative-slides/>。リポジトリを `kumu` に改名すると、公開先も `https://mats16.github.io/kumu/` に変わる。改名時は両方の README の Pages リンクを更新し、**Pages → Run workflow** で再公開する。GitHub のソースリンクは改名後にリダイレクトされるが、Pages の旧 URL はリダイレクトされない。
 
 lint は `error` があると公開を止める。`warn` は公開を止めない。8 ページの `layout/arrow-mid` は、高さの異なる箱を比較する図への警告として残している。

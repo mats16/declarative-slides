@@ -15,7 +15,7 @@ A library that compiles declarative slide JSON into both local SVG and Google Sl
 
 Local rendering decides the lines before drawing. The CLI reads the glyph widths from the font files; the browser (`kumu/browser`, `kumu/viewer`, `index.html`) measures the web fonts it has loaded, so an app only needs the library and the JSON. When the page has no `@font-face` for a font, the browser library loads it from Google Fonts (turn this off with `createRenderer({ webFonts: false })`). When building in Google Slides (`new`, `build`, `plan`), the CLI puts a line break (`\v`) at each place where it wrapped a line with the font files, so Google shows the same lines; it stops if it cannot get the fonts. How it works and the measured values are in [docs/rendering.md](docs/rendering.md).
 
-A slide deck that explains the architecture (layout, line breaking, and how SVG and Google Slides stay the same) is at <https://mats16.github.io/kumu/> (after the repository is renamed to `kumu`). It is built with this repository from [docs/architecture](docs/architecture/deck.json); see the [build and Pages setup instructions](docs/architecture/README.md).
+A slide deck that explains the architecture (layout, line breaking, and how SVG and Google Slides stay the same) is at <https://mats16.github.io/declarative-slides/>. It is built with this repository from [docs/architecture](docs/architecture/deck.json); see the [build and Pages setup instructions](docs/architecture/README.md).
 
 ## Status
 

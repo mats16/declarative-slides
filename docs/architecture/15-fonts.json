@@ -70,7 +70,7 @@
     },
     {
      "type": "tag",
-     "text": "同じ行と字幅",
+     "text": "書体から測った字幅",
      "x": 9.3,
      "y": 1.1,
      "w": 2.8,
@@ -113,8 +113,8 @@
   {
    "type": "text",
    "fill": "PANEL",
-   "text": "書体がなければ止める。代わりの書体の幅で決めた行は、Google の行と合わないため"
+   "text": "CLI は書体が取れなければ止める。ブラウザー単独の表示は、取得に失敗すると代替書体で描き、警告する"
   }
  ],
- "source": "[docs/rendering.md の「書体」](https://github.com/mats16/kumu/blob/main/docs/rendering.md)"
+ "source": "[docs/rendering.md の「書体」](https://github.com/mats16/declarative-slides/blob/main/docs/rendering.md)"
 }
