@@ -1,6 +1,6 @@
 # 行の決定と描画データを共通にする（#6）
 
-手元の描画（CLI の画像・ブラウザー・`index.html`・`compare`）は、どれも同じ行・ベースライン・書体で描く。行は書体のファイルの字幅で 1 か所（`packages/slides/src/scene.ts`）が決め、形式ごとに折り返さない。
+手元の描画（CLI の画像・ブラウザー・`index.html`・`compare`）は、どれも同じ行・ベースライン・書体で描く。行は 1 か所（`packages/slides/src/scene.ts`）が決め、形式ごとに折り返さない。字幅の出どころだけが経路で違う。CLI は書体のファイル、ブラウザーは読み込んだ Web フォントを測る（下の「ブラウザーの字幅と書体」）。
 
 ## 構成
 
@@ -15,15 +15,15 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 
 決めたこと:
 
-- 手元の描画のために Google への要求は変えない。Google は要求の改行（`\v`）のほかを自分で折り返すので、scene は Google と同じ字幅（Google Fonts の同じ書体）と同じ折り返しの決まりで行を決め、Google と同じ行にする。すべての行を明示の改行で送る形は、今は取らない（2026-12-04 から Python との一致は理由にしない。取るなら、組んであるデッキが次の build で全ページを作り直すことになる）。
+- 行は手元（scene）が決め、CLI はその切れ目に改行（`\v`）を入れて Google に渡す（下の「Google に改行を渡す」。2026-12-05 から）。Google の折り返しを予測するのはやめた（予測の模型は、`fixtures/fit` の 396 枠で 8 枠より減らせなかった）。
 - デザインの選び方は今のテーマの選び方（`deck.json` の `theme`、テンプレートの目印）のまま。デッキに `design` の ID は足さず、schema も変えない。scene は内部の型で、JSON に書かない。デザインを足すときは、design の層が presentations.get の形を作れば、形式ごとの描画は書かなくてよい。
 
 ## 書体
 
-- 字幅・ascent・descent は渡した書体のファイル（`fetchFonts` が取る Google Fonts の TTF）から読む（`@od/core/font` の `readFont`。cmap の format 4・12、hmtx、hhea）。Noto Sans JP は upem 1000、ascent 1160、descent 288。書体のファイルがないとき（組む段階の見積もり）の字幅は `@od/core/fonts.gen.ts` の表で、テーマの `font`・`mono` に書ける書体ごとに、ファイルの値を 2 桁（等幅は 3 桁）に丸めたもの（`packages/slides/tools/gen_fonts.ts` が作る）。
+- CLI の字幅・ascent・descent は渡した書体のファイル（`fetchFonts` が取る Google Fonts の TTF）から読む（`@od/core/font` の `readFont`。cmap の format 4・12、hmtx、hhea）。Noto Sans JP は upem 1000、ascent 1160、descent 288。書体のファイルがないとき（組む段階の見積もり）の字幅は `@od/core/fonts.gen.ts` の表で、テーマの `font`・`mono` に書ける書体ごとに、ファイルの値を 2 桁（等幅は 3 桁）に丸めたもの（`packages/slides/tools/gen_fonts.ts` が作る）。
 - 書体（書体の名前と太さ）がなければ止める（`checkFonts`。ブラウザーでは「書体がない」の印）。代わりの書体では描かない。
 - 字がその書体になければ、渡したほかの書体で字を持つものを名指しして描く（例: Cascadia Mono の中の和文は Noto Sans JP）。同じ太さを優先し、なければ選んだ書体の太さで計測・描画する。resvg・ブラウザーが勝手に選ぶ書体に任せない。どの書体にもない字（絵文字など）は警告を出す。
-- 書体を渡さないとき（`createRenderer()` を書体なしで使う下書き）は、字幅の見積もりで行を決める。ブラウザーに WOFF・WOFF2 を渡す場合は、元の TTF・OTF から読んだ `metrics` も渡す。省くと警告を出し、見積もりで描く。
+- ブラウザーは書体のファイルを読まない。字幅は読み込んだ Web フォントを測り、ascent・descent は `fonts.gen.ts` の `FONT_VERTICAL`（テーマに書ける書体ごとの 2 つの値）から取る（下の「ブラウザーの字幅と書体」）。DOM がないとき（Node・Web Worker の `createRenderer()`）は、字幅の見積もりで行を決める（下書き）。
 
 ## 行の高さとベースライン
 
@@ -44,7 +44,7 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 
 - 測り方: 字の行ごとに、Google の画像と手元の画像を 0.05 画素刻みでずらし、差の二乗の和がいちばん小さいずれを取った（parity の 509 行）。large の画素で、左ぞろえの字は手元が +0.67、中央ぞろえは −0.18、右ぞろえは −0.95 ずれていた。字の大きさ（9〜88 pt）と表のセルかどうかによらない。中央を挟んで左右が対称なので、左右の余白が片側 0.4〜0.5 pt 違う（中央の −0.18 と、図形の縁の −0.3 前後は、Google の画像全体の位置のずれ。字の側では直さない）。
 - 振った値（6 つの見本の large の合計）: 7.2 は 27.67%、7.0 は 26.85%、6.9 は 24.83%、6.85 は 23.72%、6.82 は 23.18%、6.8 は 23.09%、**6.79 は 23.05%**、6.78 は 23.07%、6.77 は 23.25%、6.75 は 23.62%、6.7 は 24.87%、6.6 は 27.01%、6.5 は 27.99%。
-- 行の切れ目は変えない。余白を狭めて広がった幅（2 × 0.41 pt）は、行に収める余裕（`FIT`）から引く。もとの「Google は 0.5 pt はみ出しても収め、1.0 pt で送る」は、7.2 pt の余白で測った値で、余白が 0.41 pt ずつ狭ければ、はみ出しの 0.5〜1.0 pt は、ほぼ枠の中に収まるかどうかにあたる。
+- 行に収めるかは、この余白で引いた幅で決める（下の「禁則・kern・行に収める余裕」）。
 - small・medium: medium は 71 ページが減り、増えたページはない。small は 29 ページが 0.14% 以内で増えた。small の Google の画像は 1 画素が 2.4 pt で、ずらして合う位置を測ると、7.2 でも 6.79 でも 0 だった（字を画素にそろえて縮めている見込み）。合わせ込みは large で決める。
 
 ## 表・箇条書き・円柱（large の画像で測った）
@@ -56,14 +56,29 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 
 ## 3 つの経路の行
 
-- CLI とブラウザー: 同じ scene と同じ字幅なので、同じ SVG になる。`index.html` は使う字の字幅だけを JSON に埋め込み、ブラウザーの中でも同じ行を決める（`scene.test.ts` が parity・samples の全ページで、CLI・書体を渡した `createRenderer`・`index.html` の字幅の 3 つが同じ SVG を描くことを見る）。
-- Google: parity・samples で手元が折り返す段落（parity p3・p5・p19・p20、samples p3・p7）を Google の画像と目で比べ、同じ行だった。`scene.test.ts` がその行を固定する。
+- CLI とブラウザー: 同じ scene で、同じ書体を測る。`index.html` は字幅を埋め込まず、埋め込んだ WOFF2 をブラウザーが測る。CLI は `index.html` に、行の切れ目に `\v` を入れた presentation を渡すので（下の「Google に改行を渡す」）、ブラウザーは CLI の行で改行し、自分の字幅で収まらないときだけさらに折り返す（`scene.test.ts` が headless Chrome で、parity・samples・corpus 1 の全ページの行が CLI と同じことを見る）。
+  - ブラウザーだけで組むとき（`compileDeck`。`\v` なし）は、ブラウザーの判定（余白 0）で行を決めるので、CLI（余白 0.1 pt）と境目の行が 1 語ずれうる（2026-12-05、corpus 1 で 790 行のうち 6 行、fit 1 で 692 行のうち 2 行）。和文に続く英字の kern の組では、Chrome が文字の種類の分かれ目で kern を当てないぶん、もっと離れうる（48 pt の長い行で 1 行 8 pt）。
+- Google: CLI が行の切れ目に `\v` を入れて渡すので、Google の行も手元の行になる（下の「Google に改行を渡す」）。parity p19・p20 の行を、`\v` 入りで組んだ Google の画像と目で比べ、`scene.test.ts` が固定する。
 - ブラウザーの実際の幅: SVG の行に engine の幅（`data-od-w`）を書き、`compare --browser` が Chrome の幅との差がいちばん大きい行を `drift` に出す。parity では 0.04 pt 以下、samples では書式が混ざる 1 行（p3）だけ Chrome が 0.97 pt 狭い（kern を入れる前は、どちらも 0.6〜2.3 pt 狭かった）。
 - Chrome は既定で続く約物（「）、」「）。」）を字の半分詰める（`text-spacing-trim`）。Google は詰めないので、ビューアーと compare のページでは詰めを止める。止めないと、約物が続く行で 6 pt ずれた。
 
-## アプリに組み込む（webview）
+## アプリに組み込む（webview・CDN）
 
-アプリは `dslides/browser` と `dslides/viewer` だけを読む。CLI の `index.html` と同じ `createRenderer`・`mountViewer` で描く。ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
+アプリは `dslides/browser` と `dslides/viewer` だけを読む。CLI の `index.html` と同じ `createRenderer`・`mountViewer` で描く。ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint、書体のファイルを読む処理（`@od/core/font`）を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
+
+いちばん短い形。書体の `<link>` も設定も要らない（書体はライブラリが用意する。下の「ブラウザーの字幅と書体」）。
+
+```html
+<div id="deck"></div>
+<script type="module">
+  import { compileDeck } from "https://esm.sh/dslides/browser";
+  import { mountViewer } from "https://esm.sh/dslides/viewer";
+  const c = await compileDeck(deckJson, { copyright: "© …" });
+  mountViewer(document.getElementById("deck"), c.presentation);
+</script>
+```
+
+画像やファイルを渡すアプリの形:
 
 ```ts
 import { compileDeck, createRenderer } from "dslides/browser";
@@ -71,9 +86,9 @@ import { mountViewer } from "dslides/viewer";
 
 const files = { "img/logo.png": bytes };  // ページの JSON・手元の画像・テーマ・テンプレート・asset。ホストのファイルは読まない
 const c = await compileDeck(deckJson, { copyright: "© …", theme: "navy", files });
-const renderer = createRenderer({ fonts, resolveImage: (ref) => (ref.startsWith("/") ? `app-asset://${ref}` : null) });
+const renderer = createRenderer({ resolveImage: (ref) => (ref.startsWith("/") ? `app-asset://${ref}` : null) });
 const viewer = mountViewer(root, c.presentation!, { renderer, diagnostics: c.diagnostics, onDiagnostics: (page, ds) => … });
-// JSON を直したら組み直して渡す。中身の変わらないページは描き直さない
+// JSON を直したら組み直して渡す。中身の変わらないページは描き直さない。増えた字の書体も取る
 const next = await compileDeck(edited, { … });
 if (next.presentation) viewer.update(next.presentation, next.diagnostics);
 ```
@@ -83,6 +98,42 @@ if (next.presentation) viewer.update(next.presentation, next.diagnostics);
 - ID はページごとに振り直す（3 ページ目は `p3`、その要素は `p3_1`…）。ほかのページを直しても ID と SVG は変わらず、`createRenderer` は同じ中身のページを描き直さずに前の結果を返す。`viewer.update` は、見ているページの SVG が同じなら差し替えない。
 - SVG のページと要素は `data-od-id` と `data-od-path`（元の JSON の JSON Pointer）を持ち、ファイルから読んだページは `data-od-file` も持つ。手元の画像の参照は `@IMG<番号>` でなくそのパスなので、`resolveImage` はパスから独自の scheme の URL を返せる。返した URL は CSP の `img-src` に足す。
 - 描いてから分かること（描けなかったもの、使えない書体、行の幅の差）は、`onDiagnostics` に `layout/render`・`layout/font-missing`・`layout/width-drift` の指摘として渡す。
+- `createRenderer` を直接使って描くときは、先に `await renderer.ready(presentation)` を呼ぶ。待たずに描くと字幅の見積もりで行を決め、`renderPage` の `warnings` に書く。`ready` は何度呼んでもよく、足りない書体だけを取る。
+
+## ブラウザーの字幅と書体
+
+ブラウザーは、字幅も kern も書体のファイルから読まず、読み込んだ Web フォントを、描くのと同じ SVG の `<text>` で測る（`webfonts.ts` の `DomGlyphs`）。0.2.0 までは、アプリが書体のファイル（`fonts`）か字幅（`metrics`）を `createRenderer` に渡し、ブラウザーの中で TTF を読んでいた。
+
+測り方:
+
+- 見えない大きさ 0 の SVG に `<text>` を置き、描く SVG と同じ `xml:space="preserve"`（付けないと空白の幅が 0）、`text-spacing-trim: space-all`（続く約物を詰めない）、`font-family`（tspan と同じ 1 つの名前）で測る。
+- 同じ書式の字の並び（段落の中の 1 つの書式）を 1 つの `<text>` に置き、字の位置（`getStartPositionOfChar`）の差を字の送り幅にする。Chrome は文字の種類ごとに分けて字を組み、分かれ目の組には kern を当てない（「バンバン (j」の「(j」）。組ごとに測った kern を足すと、描く幅より 2 pt 広くなった（24 pt）。字の幅だけは 1 字ずつ測る。測った値は覚えておき、書体が変わったら捨てる。
+- 改行すると文字の組み方も変わるため、行の候補を描くのと同じ書式の並びで測り、枠を超える候補は送る。確定した行の幅も測り直す（和文のあとに続く `(j` は、行頭では正の kern が戻る）。
+- canvas の `measureText` では測らない。Chrome の canvas は、kern を止めても続く約物を詰め、カタカナの組に kern を当てない（描く SVG と幅が食い違う。docs/plan-explicit-line-breaks.md の「ブラウザーで測った値」）。
+- 速さ: parity（21 ページ）を初めて描くときの測りは、headless Chrome で 35〜65 ms だった（samples の 22 ページも同じくらい）。
+
+書体の用意（`renderer.ready`。`mountViewer` は自分で呼ぶ）:
+
+1. デッキで使う「書体・太さ」と、それぞれで描く字を集める。
+2. 書体の名前ごとに、誰の書体かを決める。ライブラリが足していない `@font-face` が `document.fonts` にあれば、ページの書体（`index.html` が埋め込む WOFF2、自前の配信）として使い、取りに行かない。なければ Google Fonts から取る。
+3. Google Fonts へは「書体・太さ」だけを送り、デッキの字を `text=` などの URL の引数に含めない。ブラウザーが CSS の `unicode-range` から必要な書体のファイルを選ぶ。編集で字が増えても、同じ CSS を使う。太字のない書体（`SINGLE_WEIGHT`）は 400 を取り、ブラウザーが太字を合成する。
+4. 足した `<link>` の `data-od-font`（書体:太さ）・`data-od-state`（`loading`・`loaded`・`error`）で、取ったものと状態を document の中で分け合う。同じ document の別の viewer も、別の URL から読んだライブラリの別のコピーも、同じ `<link>` を待つ（`webfonts.test.ts`）。
+5. CSS の `load` を待ってから（読み込む前は `@font-face` がなく、書体を待てない）、その書体の `@font-face` が `document.fonts` に載るのを待ち（Chrome・Safari は `load` のあと少し遅れて載せる）、`document.fonts.load()` で書体を待つ。そろったかは `load()` が返した書体と読み込み済みの書体で決める（Safari は読み込んだ直後の `check()` がまだ false を返す）。`error` の `<link>` は外して 1 度だけ足し直し、次の `ready` でもまた 1 度だけ足し直す。10 秒待っても届かなければ描く（あとから届けば描き直す）。
+6. そろわない書体は `layout/font-missing` に理由を書く（CSP なら許可する URL か、`@font-face` を書いて `webFonts: false` にする方法）。ページの書体に太さがなければ取りに行かずに知らせる（ブラウザーは太字を合成し、その幅で測る）。
+7. 読み込んだ書体が増えたら（`document.fonts` の `loadingdone` も含む）、覚えた字幅とページの SVG を捨てて描き直す。
+
+`mountViewer` は書体がそろうまでページを見せない（代わりの書体の幅で決めた行を見せない）。
+
+調整できること（どれも省ける）:
+
+- `createRenderer({ webFonts: false })`: Google Fonts に繋がない。すべての書体をページの書体として扱う（CSP で外のサーバーを止めている webview、`index.html`）。
+- `createRenderer({ webFonts: "https://…/css2" })`: Google Fonts の css2 と同じ形で答える別の URL（社内の写しなど）から取る。
+
+制限:
+
+- ページの書体に字がないこと（字形がない）は調べない（ブラウザーは代わりの書体で描き、その幅で測る）。
+- ascent・descent は `fonts.gen.ts` の書体だけ。ほかの書体（テンプレートの装飾の書体など）は Noto Sans JP の値で行の高さを決める。
+- 確かめたブラウザー（2026-12-05、macOS）: Chrome 158、Firefox 161、Safari 27.2。parity・samples・corpus 1 の全行（1,804 行）が、`index.html` と同じ WOFF2 でも Google Fonts から取っても、CLI の行と同じだった。CSS・書体の読み込みを待つ動き（`<link>` の分け合い、遅れ、失敗と取り直し）の試験（`webfonts.test.ts`）は Chrome だけで回す。
 
 ## 禁則・kern・行に収める余裕（#18）
 
@@ -90,14 +141,28 @@ parity p19・p20 を Google で組み、手元と行を比べて決めた。
 
 - 禁則: 行頭に句読点・閉じ括弧を置かず、行末に開き括弧を置かない（前の字ごと次の行へ送る）。Google は小書きのかな（ッ・ュ・ォ など）と長音（ー）も行頭に置かない（Chrome の既定より厳しい）ので、engine も置かない（`scene.ts` の `NO_START`）。組む側（`@od/core/text`）は文節の切れ目に改行を入れるので、Google が行の中で折り返すのは、行より長い語（長いカタカナの語、英字だけの段落）の中だけ。
 - kern: 字幅に、書体の GPOS の kern（pair 調整）を足す（`@od/core/font` の `gposKern`）。同じ書式・同じ書体の続く字だけを詰め、行の終わりの字は次の行の字と詰めない。Noto Sans JP では「Tableau, AWS, and Azure keep WAVE」が 1.1% 狭くなる。かなの組（「スペ」など）も詰める。
-- 行に収める余裕（2026-12-04 に測り直した）: Google は、行に収めるかを決めるとき kern を書体の値の 0.83 倍だけ数え、その幅が箱（余白 7.2 pt）を 0.89 pt 超えるまで収める（`scene.ts` の `KERN_FIT`・`FIT`）。描く幅は書体の kern のまま（描く側が字を詰める）。
-  - 測り方: 1 行の文字（英字の短い語・長い文、カタカナの短い語・長い語）を、engine の幅（kern あり）より o pt 狭い枠に置いた 396 枠（`packages/slides/tools/gen_fit.ts`、`fixtures/fit`。Noto Sans JP と Cascadia Mono、普通と太字、10・14・24 pt、o は −1.25〜+1.25 pt を 0.25 pt 刻み）を Google で組み、送った o を見た。
-  - 分かったこと: 等幅（kern がない）は字の大きさ・太さによらず o = 0 で収め +0.25 で送る。Noto Sans JP は、kern の和が大きい行ほど早く送る（kern −5 pt の 24 pt の英文は o = −0.5 で送る）。kern を除いた幅でも、幅に比例する差でも揃わず、kern を数える倍率で揃う。
-  - 振った値（Google と送るかが違う枠の数）: 前の値（kern 1 倍・0.75 pt）は 27、kern 1 倍は 25、0.7 倍は 14、0.75 倍は 12、0.8 倍は 9、**0.81〜0.85 倍は 8〜9**、0.9 倍は 10。太さで分けて振っても同じ値（普通 0.84、太字 0.85）。字の幅を格子（0.01〜1 pt）に丸める模型は、どれも 11〜139 枠違った。
-  - 残る差: 行の切れ目から 0.3 pt 以内の枠は、3 枠に 1 枠ほど Google と違う（[compare.md](compare.md) の「差分テストの見本」）。模型の残りの差（396 枠のうち 8 枠）と同じ大きさで、Google の字幅を正確に知らなければ詰められない。
+- 行に収める余裕（2026-12-05）: 行に収めるかは「送り幅の和 + 字を広げる kern（正の値）の和 ≦ 枠の幅 − 余白」で決める（`scene.ts` の `wrap`）。余白は字幅の部品が持ち、書体のファイル（CLI）は 0.1 pt（`MARGIN`）、ブラウザーは 0。描く幅（kern をすべて当てた幅）はこの判定の幅を超えないので、収めた行の字は枠からはみ出さない。
+  - 前の形（2026-12-04）: Google の折り返しを予測し、kern を書体の値の 0.83 倍だけ数え、箱を 0.89 pt 超えるまで収めていた（`KERN_FIT`・`FIT`）。1 行の文字を engine の幅より o pt 狭い枠に置いた 396 枠（`packages/slides/tools/gen_fit.ts`、`fixtures/fit`）で、Google と送るかが違う枠を 8 枠より減らせなかった（kern の倍率、字幅の丸め、可変書体の既定の太さの kern をどう振っても）。
+  - そこで、Google の字幅を超えない安全側の幅で行を決め、切れ目を `\v` で渡す形にした（下の「Google に改行を渡す」）。
 - 行より長い語: Google は、行より長い英字の語を前の語の後ろで字で切らず、次の行の頭に置いてから、そこでも入らない分だけ字で切る（CSS の `overflow-wrap: break-word` と同じ。`scene.ts` の `wrap` の `brk`）。
 - 通貨の記号: Google は「¥」などと続く数字の間で切らない（UAX #14 の PR × NU）。engine は通貨の記号を行末に置かない（`NO_END`）。
 - 等幅の太字: Google は Cascadia Mono の太字を普通の太さで描く（`fixtures/fit` の 10〜24 pt、parity p8 の赤の行）。engine も普通の太さで測って描く（`scene.ts` の `NO_BOLD`）。
+
+## Google に改行を渡す
+
+CLI は、Google に送る要求を組むとき、書体のファイルで行を決め、折り返して始めた行の頭に `\v` を入れる（`breaks.ts` の `breakLines`。`new`・`build`・`plan`・`requests` と、保存したデッキを点検する `lint`）。Google は `\v` で必ず改行し、そのほかを自分の字幅で折り返す。手元の行は Google の幅で収まる行だけなので、Google の行も手元の行になる。
+
+- 前提とする仮説 H: Google が行に収めるかを決める幅は、同じ書体のファイルの「送り幅の和 + 正の kern の和」を超えない。
+  - kern なしの送り幅の和が枠の幅以下の行を、Google はどの見本でも送らなかった（`fixtures/fit` の 396 枠、明示の改行の見本 68 枠）。
+  - 正の kern を多く含む 1 行（「バンパン」「(j[j」「fVfY」、10・24・48 pt、普通と太字）を、判定の幅ちょうどの枠と送り幅だけの幅の枠に置いた 32 枠（`packages/slides/tools/gen_kern_fit.ts`）を、Google はすべて 1 行に収めた（2026-12-05）。送り幅だけの枠は正の kern で 4〜38 pt はみ出すので、Google は行に収めるかを決めるとき正の kern を数えていない見込み。G の判定は Google より早めに送る。
+- 確かめたこと（2026-12-05。`\v` 入りで Google に組み直し、large の画像を `compare --text` で比べた）: parity（21 ページ）・corpus seed 1〜6（126 ページ）・fit（27 ページ）で、行の差（`wrap`・`wrap?`）が 0。前の予測の形では、corpus で 30 件ほど、fit で 10 件あった。`fixtures/compare` の parity・corpus・fit の画像は、このとき取り直した。
+- 入れ方: `\v` は行の終わりの空白のあとに入れる（Google の中で検索したとき、語がつながったまま見つかる）。同じ要素の文字範囲（書式・リンク・箇条書き）は、`\v` の数だけ番号をずらし、`\v` を前の字の範囲に入れる（`\v` の書式が前の字と同じになり、行の高さを変えない）。`breaks.test.ts` が、`\v` を除くと元の文字・元の範囲と同じこと、`\v` 入りの文字を scene が折り返し直さないことを見る。
+- 結合した絵文字や分解したアクセントは、元の文字列の書記素境界（`Intl.Segmenter`）にある切れ目だけを採用する。採用した同じ位置で、文字と範囲の番号の両方を書き換える。書記素の中にある切れ目は文字に保存しない。
+- 書体を取れなければ、Google に送る要求を組まずに止める（`fetchFonts` が止める）。
+- 一致を主張できる行の外（Noto Sans JP・Cascadia Mono 以外の書体、書式の書体にない字をほかの書体で描く行、切れる所のない字だけで枠より広い行）にも `\v` を入れ、lint が `layout/wrap-unverified` を出す。
+- ページのハッシュ: `\v` を入れた要素のあるページだけ要求が変わる（parity では 21 ページのうち 2 ページ）。組んであるデッキは、次の build でそのページを作り直す（コメントの位置が失われる）。
+- `html`・`serve` も `\v` を入れて `index.html` に渡す（ブラウザーが CLI の行で描くため）。手元で描くだけの `render`・`compare` は入れない（入れても行は変わらない）。ブラウザーの `compileDeck` も入れない。ブラウザーで組んだ要求は Google に送らない。
+- ライブラリから Google に組むときは、`loadDeck` のあとに `fixLines(書体のフォルダ, loaded)`（か `breakLines(loaded, metrics)`）を呼んでから `build` に渡す。
 
 ## 矢印の自動の配置
 
@@ -105,7 +170,7 @@ parity p19・p20 を Google で組み、手元と行を比べて決めた。
 
 ## index.html の書体
 
-使う字（デッキの JSON の字と箇条書きの印）だけの WOFF2 を埋め込む（`@od/core/subset`）。字形の番号は変えず、使わない字形の中身だけを空にする。GSUB の置き換えの先（縦書き・異体字・合字）と複合の字形の部品は残す。表は変換せず、まとめて Brotli で縮める（node の `zlib`）。
+使う字（デッキの JSON の字と箇条書きの印）だけの WOFF2 を埋め込む（`@od/core/subset`）。行はブラウザーがこの書体を測って決める（字幅の JSON は埋め込まない）。Google Fonts には繋がない（`webFonts: false`）。字形の番号は変えず、使わない字形の中身だけを空にする。GSUB の置き換えの先（縦書き・異体字・合字）と複合の字形の部品は残す。表は変換せず、まとめて Brotli で縮める（node の `zlib`）。
 
 | 見本 | 書体（TTF） | 埋め込んだ WOFF2 | index.html |
 |---|---|---|---|

@@ -11,6 +11,7 @@ import { fileId, folderId } from "../src/google/drive.ts";
 import { type FetchInit, net, SLOW, TIMEOUT } from "../src/google/net.ts";
 import { PAGE_KEY, STAMP, noteReqs, noteText, notesOf, pageKey, ptext, revision } from "../src/google/notes.ts";
 import { loadDeck } from "../src/engine.ts";
+import { fixLines } from "../src/html.ts";
 import { matchFx } from "./fixtures.ts";
 import { DRIVE, HOLD, PACED, SAFE, SLIDES, UPLOAD, WAITED, config, pace, request, thumbs, user, windowEnd } from "../src/google/request.ts";
 
@@ -442,8 +443,9 @@ describe("pages_of", () => {
     }
   });
 
-  test("記法を網羅した見本（fixtures/parity）: ページのハッシュが期待値（fixtures/slides/parity.json）と同じ（14pt の箇条書きの字下げ 7.0 を含む）", async () => {
+  test("記法を網羅した見本（fixtures/parity）: ページのハッシュが期待値（fixtures/slides/parity.json）と同じ（14pt の箇条書きの字下げ 7.0 と、行の切れ目の \\v を含む）", async () => {
     const l = await loadDeck(join(ROOT, "fixtures", "parity", "deck.json"), { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures", "assets")] });
+    await fixLines(join(ROOT, "tmp/fonts"), l); // build が送るのと同じ要求（書体のファイルで決めた行の切れ目に \v）
     const [, digest] = pagesOf(l.deck, l.requests);
     matchFx("slides/parity.json", Object.fromEntries(Object.entries(l.deck.pageNames).map(([n, s]) => [n, digest[s]])));
   });

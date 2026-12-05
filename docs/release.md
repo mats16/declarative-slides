@@ -1,5 +1,10 @@
 # リリース（#8）
 
+## 次回のリリースノート
+
+- Google Slides に送る要求へ、書体の字幅で決めた行の切れ目の `\v` を入れる。要求が変わるページだけ、既存のデッキの次の `build` で作り直す（parity では21ページ中2ページ）。作り直したページのコメントの位置は失われる。
+- ブラウザーの `createRenderer` の `fonts`・`metrics` と、`mountViewer` の `fonts` を廃止する。ページの `@font-face` か Google Fonts を使い、`createRenderer` を直接呼ぶアプリは描く前に `await renderer.ready(presentation)` を呼ぶ。`mountViewer` は準備を待つ。オフラインのアプリは `@font-face` を用意して `webFonts: false` を渡す。
+
 同じタグから、単体バイナリ（GitHub Releases）と npm の `dslides`、PyPI の `dslides`（wheel）を出す。バイナリはスキルにも git にも入れない。
 
 以下の配布物名と公開手順は、新名称 `dslides` 向け。`v0.1.0-rc.2` までの配布物は `d2slides` のままで、リポジトリを改名してもファイル名やコマンド名は変わらない。新名称での初回リリースまでは、この変更を含む checkout で `bun install --frozen-lockfile` と `bun run build:bin` を実行し、`./dist/dslides` を使う。

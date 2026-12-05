@@ -1,8 +1,7 @@
 // ページを SVG にする（browser.ts の入口の、組んだデッキを描く側）。組む部品を読まないので、CLI の index.html にはこれと viewer だけが入る。
-import { readFont, type Metrics } from "@od/core/font";
 import { pageBases, pageNotes, toSvg, type Presentation, type ResolveImage } from "./svg.ts";
+import { DomGlyphs, fontNeeds, loadWebFonts } from "./webfonts.ts";
 
-export type FontInput = { family: string; weight?: number; data: ArrayBuffer | Uint8Array };
 export type RenderedPage = {
   svg: string;
   notes: string;
@@ -11,38 +10,45 @@ export type RenderedPage = {
   /** ページで使う書体と太さ（"Noto Sans JP:700"）。viewer が、書体が使えているかを見るのに使う */
   fonts: string[];
 };
-export type Renderer = { fonts: FontInput[]; pageCount(deck: Presentation): number; renderPage(deck: Presentation, i: number): RenderedPage };
+export type Renderer = {
+  pageCount(deck: Presentation): number;
+  renderPage(deck: Presentation, i: number): RenderedPage;
+  /** デッキで使う書体をそろえる（ページにある @font-face か、なければ Google Fonts。足りないものだけを取る。何度呼んでもよい）。
+   * そろわなかった書体・太さ（"Noto Sans JP:700"）→ 理由を返す。DOM がなければ何もしない */
+  ready(deck: Presentation): Promise<Record<string, string>>;
+};
 
 const CACHE = 256; // 覚えておくページの数（直している間の前の版も含む）
 
-/** 書体と画像の解き方を 1 度だけ受け取り、ページごとに描く。masters は、デッキが masters を持たないとき（ページだけを渡すアプリ）に使う。
- * 行は書体の字幅で決める（fonts の TTF・OTF を読むか、metrics をそのまま使う）。WOFF・WOFF2 は metrics がなければ警告し、字幅の見積もりで決める。
- * 同じ中身のページ（ページ、ページの並び、masters・layouts が同じ）は描き直さず、前の結果を返す。resolveImage は同じ参照に同じ URL を返すこと */
-export function createRenderer(o: { masters?: Presentation["masters"]; layouts?: Presentation["layouts"]; fonts?: FontInput[]; metrics?: Metrics[]; resolveImage?: ResolveImage } = {}): Renderer {
-  const unmeasured: string[] = [];
-  const metrics = o.metrics ?? (o.fonts ?? []).flatMap((f) => {
-    const data = f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data);
-    const tag = String.fromCharCode(...data.subarray(0, 4));
-    if (tag === "wOFF" || tag === "wOF2") {
-      unmeasured.push(`${f.family}:${f.weight ?? 400}`);
-      return [];
-    }
-    return [readFont(data, f.family, f.weight ?? 400)];
-  });
+/** 画像の解き方を 1 度だけ受け取り、ページごとに描く。masters は、デッキが masters を持たないとき（ページだけを渡すアプリ）に使う。
+ * ブラウザーでは、行を読み込んだ Web フォントの字幅で決める（ready で書体をそろえてから描く）。webFonts: false なら Google Fonts に繋がず、ページの @font-face だけを使う。
+ * webFonts に URL を渡すと、Google Fonts の css2 の代わりにそこから取る（同じ形で答える社内の写しなど）。
+ * DOM がなければ（Node、Web Worker）字幅の見積もりで決める（下書き）。
+ * 同じ中身のページ（ページ、ページの並び、masters・layouts、書体が同じ）は描き直さず、前の結果を返す。resolveImage は同じ参照に同じ URL を返すこと */
+export function createRenderer(o: { masters?: Presentation["masters"]; layouts?: Presentation["layouts"]; resolveImage?: ResolveImage; webFonts?: boolean | string } = {}): Renderer {
+  const glyphs = typeof document === "undefined" ? undefined : new DomGlyphs();
   const cache = new Map<string, RenderedPage>();
   return {
-    fonts: o.fonts ?? [],
     pageCount: (deck) => deck.slides?.length ?? 0,
+    async ready(deck) {
+      if (!glyphs) return {};
+      const { masters, layouts } = pageBases(deck, o), need = fontNeeds([deck.slides, masters, layouts]);
+      const reasons = await loadWebFonts(need, o.webFonts);
+      for (const k of need.keys()) glyphs.ready.add(k); // 届かなかった書体も、ブラウザーが代わりに描く書体で測る（描く幅と測る幅をそろえる）
+      return reasons;
+    },
     renderPage(deck, i) {
-      // 同じオブジェクトを直して渡す場合も、ページの外の変更を見落とさない。
-      const key = JSON.stringify([pageBases(deck, o), deck.pageSize, deck.slides?.map((s) => s.objectId), i, deck.slides?.[i] ?? null]), hit = cache.get(key);
+      // 同じオブジェクトを直して渡す場合も、ページの外の変更を見落とさない。書体が変われば（世代）描き直す
+      const key = JSON.stringify([glyphs?.sync() ?? 0, pageBases(deck, o), deck.pageSize, deck.slides?.map((s) => s.objectId), i, deck.slides?.[i] ?? null]), hit = cache.get(key);
       if (hit) {
         cache.delete(key);
         cache.set(key, hit);
         return hit;
       }
-      const warnings = unmeasured.map((f) => `書体 ${f} の字幅がない（WOFF・WOFF2 は metrics を渡す。字幅の見積もりで描く）`), fonts = new Set<string>();
-      const svg = toSvg(deck, i, { masters: o.masters, layouts: o.layouts, resolveImage: o.resolveImage, warnings, fonts, metrics });
+      const warnings: string[] = [], fonts = new Set<string>();
+      glyphs?.unready.clear();
+      const svg = toSvg(deck, i, { masters: o.masters, layouts: o.layouts, resolveImage: o.resolveImage, warnings, fonts, glyphs });
+      for (const f of glyphs?.unready ?? []) warnings.push(`書体 ${f} をそろえる前に描いた（字幅の見積もりで行を決めた。renderer.ready を待ってから描き直す）`);
       const page = { svg, notes: pageNotes(deck, i), warnings, fonts: [...fonts] };
       cache.set(key, page);
       if (cache.size > CACHE) cache.delete(cache.keys().next().value!);

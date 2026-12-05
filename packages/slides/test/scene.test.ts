@@ -1,13 +1,15 @@
 // 行を engine（scene.ts）で決め、CLI・ブラウザー・Google で同じ行にする（#6）。書体のファイルの字幅、使う字だけの WOFF2、保存したテンプレート。
 import { describe, expect, test } from "bun:test";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 import { readFont, type Metrics } from "@od/core/font";
 import { FONT, MONO_DEFAULT } from "@od/core/brand";
 import { useFont, useMono } from "@od/core/text";
 import { subsetTables, toSfnt } from "@od/core/subset";
-import { createRenderer } from "../src/browser.ts";
 import { main } from "../src/cli.ts";
 import { loadDeck, presentationOf } from "../src/engine.ts";
 import { setToken } from "../src/google/auth.ts";
@@ -16,10 +18,12 @@ import { saveTemplate } from "../src/google/pages.ts";
 import { htmlSlides, imageResolver, toHtml } from "../src/html.ts";
 import { checkFonts, fetchFonts, fontMetrics, rasterPixels, renderImages, type FontFile } from "../src/raster.ts";
 import { Faces, layoutText, weight } from "../src/scene.ts";
+import { breakLines } from "../src/breaks.ts";
 import { toSvg, type Presentation } from "../src/svg.ts";
 import { loadTheme, themePages } from "../src/theme.ts";
 
 const ROOT = join(import.meta.dir, "..", "..", "..");
+const CHROME = process.env.OD_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const B = { copyright: "© Example", company: "Example", assetsDirs: [join(ROOT, "fixtures/assets")] };
 const pt = (v: number) => ({ magnitude: v, unit: "PT" });
 const textOf = (runs: [string, object?][], ps: object = {}) => ({ textElements: [{ paragraphMarker: { style: ps } }, ...runs.map(([content, style]) => ({ textRun: { content, style: style ?? {} } }))] });
@@ -193,13 +197,11 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
     expect(layoutText(faces, textOf([["あ「AAAA", st]]), 30).lines.map((l) => l.pieces.map((p) => p.text).join(""))).toEqual(["あ", "「AAA", "A"]);
   });
 
-  test("同じ書体のバッファーでも名前・太さは登録ごとに保ち、ブラウザーと同じ行になる", () => {
+  test("同じ書体のバッファーでも名前・太さは登録ごとに保つ", () => {
     const shared = [400, 700].map((weight) => ({ ...fonts[0]!, weight }));
     const aliases = ["Noto Sans JP", "Alias"].map((family) => ({ ...fonts[0]!, family }));
     expect(fontMetrics(shared).map((m) => m.weight)).toEqual([400, 700]);
     expect(fontMetrics(aliases).map((m) => m.family)).toEqual(["Noto Sans JP", "Alias"]);
-    const p = { slides: [{ pageElements: [box("t", 118.4, textOf([["W".repeat(20), { fontFamily: "Noto Sans JP", fontSize: pt(20), bold: true }]]))] }] };
-    expect(toSvg(p, 0, { metrics: fontMetrics(shared) })).toBe(createRenderer({ fonts: shared }).renderPage(p, 0).svg);
   });
 
   test("cmap（format 4・12）と hmtx と hhea を読む", () => {
@@ -251,8 +253,8 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
       await main(["html", join(ROOT, "fixtures/parity/deck.json"), "--template", dir, "--fonts", cache, "--out", join(dir, "view"), "--copyright", B.copyright, "--assets", B.assetsDirs[0]!]);
       const html = readFileSync(join(dir, "view/index.html"), "utf8");
       const data = JSON.parse(/<script type="application\/json" id="od-data">([^]*?)<\/script>/.exec(html)![1]!);
-      expect(data.metrics.filter((m: { family: string }) => m.family === "Template Face").map((m: { weight: number }) => m.weight)).toEqual([400, 700]);
-      expect(html).toContain("@font-face{font-family:'Template Face'");
+      expect(data.metrics).toBeUndefined(); // 字幅はブラウザーが埋め込んだ書体を測る
+      expect([...html.matchAll(/@font-face\{font-family:'Template Face';font-weight:(\d+)/g)].map((m) => m[1])).toEqual(["400", "700"]);
     } finally {
       console.log = print;
       rmSync(dir, { recursive: true, force: true });
@@ -303,9 +305,10 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
       ["parity", 19, ["データウェア", "ハウスの", "チェックポイ", "ント"]],
       ["parity", 19, ["サーバーレ", "スコン", "ピューティ", "ング"]],
       ["parity", 19, ["アプリケーションプラット", "フォーム。次の文"]],
-      // kern と行に収める余裕（#18）。列ごとに 1 行目の幅（kern あり）の −0.15%・−0.5%・−1.0%
-      ["parity", 20, ["Tableau, AWS, and Azure keep WAVE", "data", "Tableau, AWS, and Azure keep", "WAVE data", "Tableau, AWS, and Azure keep", "WAVE data"]],
-      ["parity", 20, ["AWS の Tableau ア", "プリケーションプ", "ラットフォーム", "AWS の Tableau ア", "プリケーションプ", "ラットフォーム", "AWS の Tableau", "アプリケーション", "プラットフォーム"]],
+      // kern と行に収める余裕（#18）。列ごとに 1 行目の幅（kern あり）の −0.15%・−0.5%・−1.0%。行に収めるかは送り幅 + 正の kern に 0.1 pt の余白で決め、
+      // 切れ目に \v を入れて Google に渡すので、どの列も同じ行になる（2026-12-05 に \v 入りで組み直した Google の画像で確かめた）
+      ["parity", 20, ["Tableau, AWS, and Azure keep", "WAVE data", "Tableau, AWS, and Azure keep", "WAVE data", "Tableau, AWS, and Azure keep", "WAVE data"]],
+      ["parity", 20, ["AWS の Tableau", "アプリケーション", "プラットフォーム", "AWS の Tableau", "アプリケーション", "プラットフォーム", "AWS の Tableau", "アプリケーション", "プラットフォーム"]],
     ];
     for (const [name, page, lines] of want) {
       const [p] = await load(name);
@@ -315,19 +318,43 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
     }
   });
 
-  test("CLI の画像とブラウザー（createRenderer に書体を渡す・index.html の字幅）が同じ SVG を描く", async () => {
-    for (const name of ["parity", "samples"]) {
-      const [p] = await load(name);
-      const html = toHtml(p, { fonts });
-      const data = JSON.parse(/<script type="application\/json" id="od-data">([^]*?)<\/script>/.exec(html)![1]!);
-      const fromFiles = createRenderer({ fonts }), fromHtml = createRenderer({ metrics: data.metrics });
-      for (let i = 0; i < p.slides!.length; i++) {
-        const cli = toSvg(p, i, { metrics: fontMetrics(fonts) });
-        expect(fromFiles.renderPage(p, i).svg).toBe(cli);
-        expect(fromHtml.renderPage(p, i).svg).toBe(cli);
+  test.skipIf(!existsSync(CHROME))("ブラウザーが index.html の書体を測って決めた行が、CLI の行と同じ（parity・samples・corpus 1 の全ページ）", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "od-web-lines-"));
+    try {
+      const r = await Bun.build({ entrypoints: [join(import.meta.dir, "../src/renderer.ts")], target: "browser", format: "esm" });
+      if (!r.success) throw new Error(r.logs.map(String).join("\n"));
+      const module = `data:text/javascript;base64,${Buffer.from(await r.outputs[0]!.text()).toString("base64")}`;
+      for (const name of ["parity", "samples", "corpus/1"]) {
+        // index.html と同じく、CLI が行の切れ目に \v を入れた presentation を渡す（htmlSlides）
+        const l = await loadDeck(join(ROOT, "fixtures", name, "deck.json"), B);
+        breakLines(l, fontMetrics(fonts));
+        const p = presentationOf(l) as Presentation;
+        const style = /<style>([^]*?)<\/style>/.exec(toHtml(p, { fonts }))![1]!; // index.html と同じ @font-face（使う字だけの WOFF2）
+        const html = join(dir, `${name.replace("/", "-")}.html`);
+        writeFileSync(html, `<!doctype html><meta charset="utf-8"><style>${style}</style><script type="application/json" id="deck">${JSON.stringify(p).replace(/</g, "\\u003c")}</script><script type="module">
+import { createRenderer } from "${module}";
+const deck = JSON.parse(document.getElementById("deck").textContent), r = createRenderer({ webFonts: false }), out = document.createElement("pre");
+out.id = "lines";
+const reasons = await r.ready(deck), t0 = performance.now(), pages = deck.slides.map((_, i) => r.renderPage(deck, i));
+out.textContent = JSON.stringify({ reasons, ms: performance.now() - t0, warnings: pages.flatMap((pg) => pg.warnings), svgs: pages.map((pg) => pg.svg) });
+document.body.append(out);
+</script>`);
+        const { stdout } = await promisify(execFile)(CHROME, ["--headless=new", "--disable-gpu", "--no-first-run", `--user-data-dir=${join(dir, "profile")}`,
+          "--virtual-time-budget=20000", "--dump-dom", pathToFileURL(html).href], { timeout: 120_000, maxBuffer: 64 << 20 });
+        const got = JSON.parse(/<pre id="lines">([^]*?)<\/pre>/.exec(stdout)![1]!.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
+        expect({ name, reasons: got.reasons, warnings: got.warnings.filter((w: string) => w.includes("書体")) }).toEqual({ name, reasons: {}, warnings: [] });
+        const diff = p.slides!.flatMap((_, i) => {
+          const cli = svgLines(toSvg(p, i, { metrics: fontMetrics(fonts) })), web = svgLines(got.svgs[i]);
+          return JSON.stringify(cli) === JSON.stringify(web) ? [] : [{ page: i + 1, cli: cli.filter((l) => !web.includes(l)), web: web.filter((l) => !cli.includes(l)) }];
+        });
+        console.log(`${name}: ${p.slides!.length} ページを ${Math.round(got.ms)} ms で測って描いた`);
+        if (name === "corpus/1") expect(p.slides!.some((s) => JSON.stringify(s).includes("\\u000b"))).toBe(true);
+        expect({ name, diff }).toEqual({ name, diff: [] });
       }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
-  }, 120_000);
+  }, 240_000);
 
   test("htmlSlides はファイルのパスでも JSON の値でも、同じ index.html を作る", async () => {
     const file = join(ROOT, "fixtures/parity/arch_dark.json");
@@ -380,13 +407,6 @@ describe.skipIf(!fonts.length)("書体のファイルの字幅", () => {
     const faces = [...html.matchAll(/src:url\(data:font\/woff2;base64,([^)]+)\) format\('woff2'\)/g)].map((m) => Buffer.from(m[1]!, "base64"));
     expect(faces.length).toBe(fonts.length);
     for (const f of faces) expect(f.subarray(0, 4).toString("latin1")).toBe("wOF2");
-    const packed = fonts.map((f, i) => ({ ...f, data: faces[i]! }));
-    const draft = createRenderer({ fonts: packed }).renderPage(p, 0);
-    expect(draft.svg).toContain("<svg");
-    expect(draft.warnings.some((w) => w.includes("WOFF・WOFF2 は metrics を渡す"))).toBe(true);
-    const measured = createRenderer({ fonts: packed, metrics: fontMetrics(fonts) }).renderPage(p, 0);
-    expect(measured.svg).toBe(toSvg(p, 0, { metrics: fontMetrics(fonts) }));
-    expect(measured.warnings.some((w) => w.includes("字幅がない"))).toBe(false);
     const before = fonts.reduce((a, f) => a + f.data.length, 0), after = faces.reduce((a, f) => a + f.length, 0);
     expect(after).toBeLessThan(before / 15); // parity は 11.6 MB → 0.56 MB（Noto Sans JP は字を絞り、Cascadia Mono は丸ごと）
     // 字形を絞った書体（WOFF2 の中身と同じ表）で描いても、画素は変わらない

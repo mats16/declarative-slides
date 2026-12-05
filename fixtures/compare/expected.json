@@ -147,7 +147,7 @@
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
-   "large": 0.0065
+   "large": 0.0066
   },
   "15": {
    "small": 0.0592,
@@ -166,7 +166,7 @@
    "large": 0.0041
   },
   "17": {
-   "small": 0.0758,
+   "small": 0.0757,
    "medium": 0.0299,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
@@ -208,8 +208,8 @@
    "large": 0.0018
   },
   "20": {
-   "small": 0.0067,
-   "medium": 0.0143,
+   "small": 0.007,
+   "medium": 0.0144,
    "structure": [
     "google google-only Google だけにある placeholder SLIDE_NUMBER"
    ],
