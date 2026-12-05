@@ -130,7 +130,7 @@ test.skipIf(!existsSync(CHROME))("同じページへの移動は線を残し、�
       ready: async () => ({}), pageCount: (d) => d.slides!.length,
       renderPage: () => ({ svg: '<svg xmlns="http://www.w3.org/2000/svg" id="page" viewBox="0 0 960 540"/>', notes: "", fonts: [], warnings: [] }),
     } });
-    const strokes = root.querySelector("#page")!.nextElementSibling!.firstElementChild!;
+    const strokes = root.querySelector("#page")!.parentElement!.nextElementSibling!.firstElementChild!;
     const add = () => strokes.append(document.createElementNS("http://www.w3.org/2000/svg", "polyline"));
     const count = (n: number) => { if (strokes.childElementCount !== n) throw new Error(`線が ${n} 本でない`); };
     add(); viewer.prev(); count(1);
@@ -284,5 +284,52 @@ test.skipIf(!existsSync(CHROME))("連続するページ送り・更新・破棄�
     const old = root.querySelector("#p0")!, next = root.querySelector("#p1")!;
     viewer.destroy();
     check(!root.firstChild && !old.getAnimations().length && !next.getAnimations().length, "破棄で両方の動きを取り消す");
+  });
+}, 60_000);
+
+test.skipIf(!existsSync(CHROME))("短い埋め込みでもメニューと色の窓を切らず、退出中のリンクへフォーカスしない", async () => {
+  await inBrowser(async (mount) => {
+    document.body.style.height = "160px";
+    document.body.style.paddingTop = "300px";
+    const root = document.getElementById("root")!;
+    root.style.width = "500px";
+    const viewer = mount(root, { slides: [{}, {}] }, { renderer: {
+      ready: async () => ({}), pageCount: (d) => d.slides!.length,
+      renderPage: (_, i) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" id="p${i}" viewBox="0 0 960 540"><a href="#target" id="link${i}"><text x="10" y="30">リンク</text></a></svg>`, notes: "", fonts: [], warnings: [] }),
+    } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const check = (ok: boolean, message: string) => { if (!ok) throw new Error(message); };
+    const stage = root.firstElementChild!, b = stage.getBoundingClientRect();
+    const hit = (target: Element) => {
+      const r = target.getBoundingClientRect();
+      const found = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      check(!!found && target.contains(found), "枠外の操作もポインターで押せる");
+      (found as HTMLElement).click();
+    };
+    const more = root.querySelector<HTMLButtonElement>('[aria-label="そのほかの操作"]')!;
+    more.focus();
+    more.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    more.click();
+    const first = root.querySelector('[role="menu"] button')!;
+    check(first.getBoundingClientRect().bottom < b.top, "メニューの項目が stage の外にある");
+    hit(first);
+    check(root.querySelector<HTMLElement>("aside")!.style.display === "block", "枠外のノート項目が動く");
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "N", bubbles: true }));
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "L", shiftKey: true, bubbles: true }));
+    root.querySelector<HTMLButtonElement>('[aria-label="ペンの色"]')!.click();
+    hit(root.querySelector('[aria-label="ペンの色: 青"]')!);
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    const area = stage.getBoundingClientRect(), y = area.top + area.height / 2;
+    stage.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType: "touch", clientX: area.left + area.width * 0.7, clientY: y, bubbles: true }));
+    stage.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType: "touch", clientX: area.left + area.width * 0.3, clientY: y, bubbles: true }));
+    const current = root.querySelector<SVGAElement>("#link1")!, previous = root.querySelector<SVGAElement>("#link0")!;
+    check(!!current && !!previous, "退出中と入場中のページを用意する");
+    current.focus();
+    check(document.activeElement === current, "現在のリンクへフォーカスできる");
+    previous.focus();
+    check(document.activeElement === current, "退出中のリンクへフォーカスを移さない");
+    const clip = current.closest("svg")!.parentElement!;
+    check(getComputedStyle(clip).overflow === "hidden" && !clip.contains(more), "スライドだけを切り抜く");
+    viewer.destroy();
   });
 }, 60_000);
