@@ -2,7 +2,7 @@
 // kumu/viewer の入口。描くのに要るものはここから出し、組む部品（engine・spec・theme）は読まない（見せるだけのページが軽く済む。browser.test.ts が見る）。
 // 厳しい CSP（script-src 'self'）で動くように、eval も new Function もインラインのハンドラーも使わない。見た目は CSSOM（el.style）で書き、style 属性の文字列を書かない。
 import type { Diagnostic } from "./lint.ts";
-import { createRenderer, type Renderer } from "./renderer.ts";
+import { createRenderer, type RenderedPage, type Renderer } from "./renderer.ts";
 import type { Presentation } from "./svg.ts";
 import { missingFonts } from "./webfonts.ts";
 
@@ -221,22 +221,46 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   // 左右に払うか、左右 30% を叩く・押すとページを送る。縦長の画面ではページの上下の余白も叩けるよう、ページの外の stage で受ける。
   // パネルの上、メニューを閉じる叩き、レーザー・ペンの間、2 本目の指では送らない。マウスで引くのは字を選ぶ操作なので払いにしない
   stage.style.touchAction = "pan-y pinch-zoom"; // 横の払いをブラウザーのスクロールに取られない（取られると pointercancel になる）
-  let touch: { id: number; x: number; y: number } | null = null, drag = 0;
+  let touch: { id: number; x: number; y: number; moved: boolean; direction: number; samples: { x: number; t: number }[] } | null = null, drag = 0;
   const pointers = new Set<number>();
   const interactive = (target: EventTarget | null): boolean => target instanceof Element && (ui.contains(target) || !!target.closest("a[href]"));
   // 払う間はページを指について動かす（動かないと、払いを受けているか分からない）。離したら元に戻し、ずれを返す
   const letGo = (): number => { const dx = drag; drag = 0; if (slide) slide.style.transform = ""; ink.style.transform = ""; touch = null; return dx; };
+  // 払う間は隣のページを横に並べて見せる（送るときの動きと同じ並び。隣が見えないと、ページだけが浮いて動く）
+  let peek: { i: number; side: number; r: RenderedPage; svg: SVGSVGElement; layer: HTMLDivElement } | null = null;
+  const dropPeek = (): void => { peek?.layer.remove(); peek = null; };
   const press = (e: PointerEvent): void => { pointers.add(e.pointerId); back(letGo()); };
   document.addEventListener("pointerdown", press, true);
   stage.addEventListener("pointerdown", (e) => {
-    touch = pointers.size === 1 && e.button === 0 && !mode && !menuOpen && !palOpen && !interactive(e.target) ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+    touch = pointers.size === 1 && e.button === 0 && !mode && !menuOpen && !palOpen && !interactive(e.target) ? { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, direction: 0, samples: [{ x: e.clientX, t: e.timeStamp }] } : null;
     if (touch) stopTurn(); // 滑っている途中のページをつかんだら、動きを終えてから指につける
   });
+  // 全体の平均では、途中で止めたり引き返した操作にも最初の勢いが残る。直近 100ms の同じ向きの動きだけで予測する
+  function velocity(e: PointerEvent): number {
+    if (!touch) return 0;
+    touch.moved ||= Math.hypot(e.clientX - touch.x, e.clientY - touch.y) >= 10;
+    const samples = touch.samples, last = samples[samples.length - 1]!, direction = Math.sign(e.clientX - last.x);
+    if (direction) {
+      if (touch.direction && direction !== touch.direction) samples.splice(0, samples.length - 1);
+      touch.direction = direction;
+    }
+    samples.push({ x: e.clientX, t: e.timeStamp });
+    const cutoff = e.timeStamp - 100;
+    // 境界をまたぐ移動も数えるため、直前の点を残して窓の始点を補間する
+    while (samples.length > 2 && samples[1]!.t <= cutoff) samples.shift();
+    const first = samples[0]!, next = samples[1]!, start = Math.max(first.t, cutoff), dt = e.timeStamp - start;
+    const x = start > first.t ? first.x + (next.x - first.x) * (start - first.t) / (next.t - first.t) : first.x;
+    return dt > 0 ? (e.clientX - x) / dt : 0;
+  }
   stage.addEventListener("pointermove", (e) => {
     if (touch?.id !== e.pointerId || e.pointerType === "mouse" || !slide) return;
-    const dx = e.clientX - touch.x, end = dx > 0 ? page === 0 : page === renderer.pageCount(cur) - 1;
+    velocity(e);
+    const dx = e.clientX - touch.x, i = page + (dx < 0 ? 1 : -1), end = i < 0 || i >= renderer.pageCount(cur);
     drag = end ? dx / 3 : dx; // 先のないほうへは重く動かし、送れないことを見せる
     slide.style.transform = ink.style.transform = `translateX(${drag}px)`;
+    if (!dx || end || peek?.i !== i) dropPeek();
+    if (dx && !end && !peek) paintPeek(i);
+    if (peek) peek.svg.style.transform = `translateX(calc(${peek.side}% + ${drag}px))`;
   });
   // 外でマウスを離した場合も終える。複数指の後は、全員が離れるまで次の操作を始めない
   const release = (e: PointerEvent): void => { pointers.delete(e.pointerId); if (touch?.id === e.pointerId) back(letGo()); };
@@ -244,10 +268,13 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   document.addEventListener("pointercancel", release);
   stage.addEventListener("pointerup", (e) => {
     if (touch?.id !== e.pointerId) return;
-    const dx = e.clientX - touch.x, dy = e.clientY - touch.y, b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width, moved = letGo();
+    const v = velocity(e), dx = e.clientX - touch.x, dy = e.clientY - touch.y, tapped = !touch.moved;
+    const b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width, width = frame.getBoundingClientRect().width, moved = letGo();
+    // Apple の予測停止位置と同じ考え方で、止めて離せば半幅、払えば直近の速度を加える。200ms はこのビューアーの調整値
+    const projected = dx + v * 200;
     if (mode || interactive(e.target) || (e.pointerType === "mouse" && document.getSelection()?.isCollapsed === false)) return back(moved);
-    if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1, moved);
-    else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) turn(r > 0.7 ? 1 : -1, moved);
+    if (e.pointerType !== "mouse" && width > 0 && Math.abs(dx) >= Math.max(40, width * 0.1) && projected * Math.sign(dx) >= width / 2 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1, moved);
+    else if (tapped && Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) turn(r > 0.7 ? 1 : -1, moved);
     else back(moved);
   });
   // 払い・叩きで送るときは、前のページを押し出して次のページを横から入れる（瞬時に替わると、どちらへ送ったか分からない）。キーとボタンは Google の発表と同じく瞬時に替える
@@ -261,12 +288,21 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   const still = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** 指で dx だけずらしたページを元の位置へ戻す */
   function back(dx: number): void {
-    if (dx && slide && !still()) for (const layer of [slide, ink]) motions.push(layer.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 150, easing: "ease-out" }));
+    if (!dx || !slide || still()) return dropPeek();
+    const timing = { duration: 150, easing: "ease-out" };
+    for (const layer of [slide, ink]) motions.push(layer.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], timing));
+    if (!peek) return;
+    const leaving = peek.svg, layer = peek.layer, side = peek.side; // 隣のページも外へ戻す
+    peek = null;
+    const motion = leaving.animate([{ transform: `translateX(calc(${side}% + ${dx}px))` }, { transform: `translateX(${side}%)` }], timing);
+    motions.push(motion);
+    motion.finished.then(() => layer.remove(), () => layer.remove());
   }
   /** dx は指でずらしてあった分。そこから続けて滑らせる */
   function turn(d: 1 | -1, dx = 0): void {
     const old = slide, from = page;
-    show(page + d);
+    show(page + d, false, true); // 払う間に隣に見せていたページは、paint がそのまま入ってくるページにする
+    dropPeek();
     if (page === from || !old || !slide || slide === old) return back(dx);
     if (still()) return;
     const leaving = el("div", { position: "absolute", inset: "0", pointerEvents: "none" });
@@ -288,18 +324,40 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   root.replaceChildren(stage, notes, checks);
 
   let slide: SVGSVGElement | null = null, shown = "", settled = false, generation = 0;
+  function toSvg(text: string): SVGSVGElement {
+    const doc = new DOMParser().parseFromString(text, "image/svg+xml"); // innerHTML ではなく XML として読む（SVG の中の文字は escape 済み）
+    const svg = document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    Object.assign(svg.style, { display: "block", position: "absolute", top: "0", left: "0" }); // 隣に並べるページと同じ置き方にし、そのまま入れ替えられるようにする
+    svg.style.setProperty("text-spacing-trim", "space-all"); // Chrome の既定は続く約物（「）、」）を詰め、測った行の幅（webfonts.ts）からずれる
+    return svg;
+  }
+  function paintPeek(i: number): void {
+    if (!slide) return;
+    const r = renderer.renderPage(cur, i);
+    if (!peek) {
+      peek = { i, side: i > page ? 100 : -100, r, svg: toSvg(r.svg), layer: el("div", { position: "absolute", inset: "0", pointerEvents: "none" }) };
+      peek.layer.inert = true; // SVG 自体の inert は効かないので、HTML の親でフォーカスも止める
+      peek.layer.append(peek.svg);
+      slide.after(peek.layer);
+    } else if (peek.r.svg !== r.svg) {
+      const svg = toSvg(r.svg);
+      peek.svg.replaceWith(svg);
+      peek.svg = svg;
+    }
+    peek.r = r;
+    Object.assign(peek.svg.style, { pointerEvents: "none", visibility: slide.style.visibility, transform: `translateX(calc(${peek.side}% + ${drag}px))` });
+  }
   /** 見ているページを描き（中身が同じなら SVG を差し替えない）、点検の欄を替える。描いて分かった指摘を返す */
   function paint(): { fonts: string[]; rendered: Diagnostic[] } {
-    const n = renderer.pageCount(cur), r = renderer.renderPage(cur, page);
+    const n = renderer.pageCount(cur), ready = peek?.i === page ? peek : null, r = ready?.r ?? renderer.renderPage(cur, page);
     if (r.svg !== shown) {
-      const doc = new DOMParser().parseFromString(r.svg, "image/svg+xml"); // innerHTML ではなく XML として読む（SVG の中の文字は escape 済み）
-      const svg = document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
+      const svg = ready?.svg ?? toSvg(r.svg);
+      if (ready) { peek = null; ready.layer.remove(); svg.style.transform = svg.style.pointerEvents = ""; }
       const vb = svg.viewBox.baseVal, ratio = vb && vb.width && vb.height ? vb.width / vb.height : 16 / 9;
-      svg.setAttribute("width", "100%");
-      svg.setAttribute("height", "100%");
-      svg.style.display = "block";
-      svg.style.setProperty("text-spacing-trim", "space-all"); // Chrome の既定は続く約物（「）、」）を詰め、測った行の幅（webfonts.ts）からずれる
       Object.assign(frame.style, { aspectRatio: String(ratio), width: `min(100cqw, calc(100cqh * ${ratio}))` });
+      if (touch) svg.style.transform = `translateX(${drag}px)`;
       slide?.remove();
       pages.prepend(svg);
       slide = svg;
@@ -311,6 +369,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
       dot.setAttribute("r", String(W * 0.006));
     }
     if (slide) slide.style.visibility = settled ? "" : "hidden"; // 同じ SVG の更新でも、新しい書体がそろうまで見せない
+    if (settled && peek) paintPeek(peek.i);
     num.value = String(page + 1);
     num.title = `${page + 1} / ${n}`;
     num.setAttribute("aria-label", `ページ番号（全 ${n} ページ）`);
@@ -324,7 +383,8 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     checkLabel.textContent = `点検 ${ds.length}`;
     checks.textContent = ds.map((d) => `${d.severity === "error" ? "要修正" : "要確認"} [${d.rule}] ${d.page ? "" : "デッキ: "}${d.message}${d.where ? `（${d.where}）` : ""}`).join("\n") || "（指摘なし）";
   }
-  function show(i: number, reset = false): void {
+  function show(i: number, reset = false, swiping = false): void {
+    if (!swiping) { letGo(); dropPeek(); }
     stopTurn();
     const n = renderer.pageCount(cur);
     const next = Math.max(0, Math.min(n - 1, i));
@@ -387,8 +447,8 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   show(o.start ?? (h ? Number(h[1]) - 1 : 0));
   root.focus();
   return {
-    show, next: () => show(page + 1), prev: () => show(page - 1),
-    update(d, ds) { generation++; settled = false; cur = d; if (ds) diagnostics = ds; fonts = renderer.ready(d).catch(() => ({})); show(page, true); }, // ライブの更新で変わったデッキを描き直す（増えた字の書体も取る）
+    show: (i) => show(i), next: () => show(page + 1), prev: () => show(page - 1),
+    update(d, ds) { dropPeek(); generation++; settled = false; cur = d; if (ds) diagnostics = ds; fonts = renderer.ready(d).catch(() => ({})); show(page, true); }, // ライブの更新で変わったデッキを描き直す（増えた字の書体も取る）
     get page() { return page; },
     destroy() { stopTurn(); generation++; document.fonts.removeEventListener("loadingdone", onFonts); root.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onOutside); document.removeEventListener("pointerdown", press, true); document.removeEventListener("pointerup", release); document.removeEventListener("pointercancel", release); window.removeEventListener("hashchange", onHash); root.replaceChildren(); },
   };

@@ -130,6 +130,12 @@ if (next.presentation) viewer.update(next.presentation, next.diagnostics);
 - 描いてから分かること（描けなかったもの、使えない書体、行の幅の差）は、`onDiagnostics` に `layout/render`・`layout/font-missing`・`layout/width-drift` の指摘として渡す。
 - `createRenderer` を直接使って描くときは、先に `await renderer.ready(presentation)` を呼ぶ。待たずに描くと字幅の見積もりで行を決め、`renderPage` の `warnings` に書く。`ready` は何度呼んでもよく、足りない書体だけを取る。
 
+### タッチでのページ送り
+
+ドラッグ中は現在のページと隣のページが指に追従する。離したときは、表示スライドの幅の半分を基準に送り先を決める。止めて離せば半幅未満は元へ戻り、半幅以上なら次へ進む。払って離すときは、直近 100ms の速度から 200ms 先の移動量を足した予測位置で判定する。短い動きの誤判定を避けるため、最低でも 40 CSS px と表示幅の 10% の両方を満たす必要がある。引き返したら反転前の速度を捨て、一度ドラッグした操作をタップとして扱わない。
+
+[Apple HIG の Gestures](https://developer.apple.com/design/human-interface-guidelines/gestures) と [Motion](https://developer.apple.com/design/human-interface-guidelines/motion) の、指への追従・予測可能な結果・取り消しを考慮し、[SwiftUI の predictedEndTranslation](https://developer.apple.com/documentation/swiftui/draggesture/value/predictedendtranslation) と同じく速度を含む予測位置を用いる。Apple の公開資料は確定の数値や計算式を定めていない。上記の閾値・時間・直線予測はこのビューアーの調整値であり、UIKit の内部処理の再現ではない。
+
 ## ブラウザーの字幅と書体
 
 ブラウザーは、字幅も kern も書体のファイルから読まず、読み込んだ Web フォントを、描くのと同じ SVG の `<text>` で測る（`webfonts.ts` の `DomGlyphs`）。0.2.0 までは、アプリが書体のファイル（`fonts`）か字幅（`metrics`）を `createRenderer` に渡し、ブラウザーの中で TTF を読んでいた。
