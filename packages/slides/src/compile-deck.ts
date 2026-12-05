@@ -1,4 +1,5 @@
-// アプリ（webview）と CLI が共有する入口。JSON を組み、SVG を作るだけで、DOM にも、ホストのファイルにも、ネットにも触らない。node でもブラウザでも同じに動く。
+// アプリ（webview）と CLI が共有する、JSON を組む入口（kumu/compile）。DOM にも、ホストのファイルにも、ネットにも触らない。node でもブラウザでも同じに動く。
+// 描くのは kumu/viewer（createRenderer・mountViewer）。組んだデッキを見せるだけのページは、組む部品を読まずに済む。
 // wasm（resvg・WebP）と Google の認証・API は入れない。webview ではブラウザ自身が SVG を描くため（計画の「アプリに組み込む（webview）」）。
 // lint は入れない（CLI だけ）。人がアプリの中で JSON を組むことはないため。
 import { OdError } from "@od/core/errors";
@@ -8,7 +9,6 @@ import { FileInputError } from "./read.ts";
 import { SpecSourceError, type SpecSources } from "./spec/files.ts";
 import type { Presentation, ResolveImage } from "./svg.ts";
 
-export { createRenderer, type RenderedPage, type Renderer } from "./renderer.ts";
 export type { DeckInput, Diagnostic, Presentation, ResolveImage };
 
 export type CompileOptions = Omit<LoadOpts, "run">;

@@ -1,4 +1,4 @@
-// index.html に埋め込む JS（src/html-entry.ts をまとめたもの）を src/viewer.gen.ts に書く。browser.ts・viewer.ts・svg.ts を直したら回す:
+// index.html に埋め込む JS（src/html-entry.ts をまとめたもの）を src/viewer.gen.ts に書く。renderer.ts・viewer.ts・svg.ts・scene.ts・webfonts.ts を直したら回す:
 //   bun packages/slides/tools/gen_viewer.ts
 // 生成した文字列をモジュールに持つのは、node でも `bun build --compile` のバイナリでも、ファイルを読まずに index.html を書けるようにするため。
 import { writeFileSync } from "node:fs";

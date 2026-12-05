@@ -16,7 +16,7 @@ try {
   mkdirSync(dest, { recursive: true });
   const [packed] = JSON.parse(run("npm", ["pack", join(root, "dist/npm"), "--json", "--pack-destination", dest]));
   const files = packed.files.map((f) => f.path);
-  for (const want of ["cli.js", "index.js", "browser.js", "viewer.js", "types/slides/src/index.d.ts", "README.md", "README.ja.md", "LICENSE", "THIRD_PARTY_LICENSES.md"]) assert.ok(files.includes(want), `${want} が tarball にない`);
+  for (const want of ["cli.js", "index.js", "compile-deck.js", "viewer.js", "types/slides/src/index.d.ts", "types/slides/src/compile-deck.d.ts", "types/slides/src/viewer.d.ts", "README.md", "README.ja.md", "LICENSE", "THIRD_PARTY_LICENSES.md"]) assert.ok(files.includes(want), `${want} が tarball にない`);
   for (const ext of [/^index_bg-.*\.wasm$/, /^webp_enc_simd-.*\.wasm$/, /^webp_dec-.*\.wasm$/, /^blank-.*\.pptx$/]) assert.ok(files.some((f) => ext.test(f)), `${ext} が tarball にない`);
   console.log(`${packed.filename}: ${files.length} ファイル、${(packed.size / 1e6).toFixed(1)} MB（展開 ${(packed.unpackedSize / 1e6).toFixed(1)} MB）`);
   const tgz = join(dest, packed.filename);
@@ -36,13 +36,14 @@ try {
 import assert from "node:assert/strict";
 import { lint, loadDeck, presentationOf } from "@mats16/kumu";
 import { readFileSync } from "node:fs";
-import { compileDeck, createRenderer } from "@mats16/kumu/browser";
+import { compileDeck } from "@mats16/kumu/compile";
+import { createRenderer } from "@mats16/kumu/viewer";
 const deck = await loadDeck(${JSON.stringify(cover)}, { copyright: "Node smoke", run: "node" });
 assert.ok(JSON.stringify(deck.requests).includes("Node smoke"));
 const p = presentationOf(deck);
 assert.ok((await lint(p, { copyright: "Node smoke" })).every((d) => d.rule && d.layer));
 assert.ok(createRenderer().renderPage(p, 0).svg.startsWith("<svg"));
-// ブラウザーの入口は、渡したファイルだけを読む
+// kumu/compile は、渡したファイルだけを読む。kumu/viewer の createRenderer は DOM がなくても描く
 const files = { ${JSON.stringify(cover)}: readFileSync(${JSON.stringify(cover)}) };
 const c = await compileDeck(${JSON.stringify(cover)}, { copyright: "Node smoke", files });
 assert.ok(createRenderer().renderPage(c.presentation, 0).svg.includes('data-od-id="p1"'));
@@ -51,7 +52,7 @@ assert.equal(missing.presentation, null);
 assert.equal(missing.diagnostics[0].rule, "json/spec");
 `);
   run("node", ["lib.mjs"]);
-  writeFileSync(join(d, "types.ts"), `import { loadDeck, htmlSlides, type DeckInput } from "@mats16/kumu";\nimport { createRenderer } from "@mats16/kumu/browser";\nimport { mountViewer } from "@mats16/kumu/viewer";\nexport const f: [typeof loadDeck, typeof createRenderer, typeof mountViewer] = [loadDeck, createRenderer, mountViewer];\nconst input: DeckInput = [${JSON.stringify(cover)}, { title: "値のページ", body: [] }];\nexport const mixed = () => Promise.all([loadDeck(input, { copyright: "" }), htmlSlides(input)]);\nexport const paths = () => Promise.all([loadDeck([${JSON.stringify(cover)}], { copyright: "" }), htmlSlides([${JSON.stringify(cover)}])]);\n`);
+  writeFileSync(join(d, "types.ts"), `import { loadDeck, htmlSlides, type DeckInput } from "@mats16/kumu";\nimport { compileDeck } from "@mats16/kumu/compile";\nimport { createRenderer, mountViewer, type Presentation } from "@mats16/kumu/viewer";\nexport const f: [typeof loadDeck, typeof createRenderer, typeof mountViewer] = [loadDeck, createRenderer, mountViewer];\nexport const show = async (root: HTMLElement) => { const p: Presentation | null = (await compileDeck({ title: \"型\" }, { copyright: \"\" })).presentation; if (p) mountViewer(root, p, { renderer: createRenderer() }); };\nconst input: DeckInput = [${JSON.stringify(cover)}, { title: "値のページ", body: [] }];\nexport const mixed = () => Promise.all([loadDeck(input, { copyright: "" }), htmlSlides(input)]);\nexport const paths = () => Promise.all([loadDeck([${JSON.stringify(cover)}], { copyright: "" }), htmlSlides([${JSON.stringify(cover)}])]);\n`);
   run(join(root, "node_modules/.bin/tsc"), ["--noEmit", "--strict", "--module", "nodenext", "--moduleResolution", "nodenext", "--target", "es2022", "--lib", "es2022,dom", "--skipLibCheck", "false", "--types", "node", "--typeRoots", join(root, "node_modules/@types"), "types.ts"]);
 
   // CLI（npx と bunx。wasm を読む render と、書体を埋め込む html も通す）

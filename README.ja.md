@@ -13,7 +13,7 @@
 
 `kumu-docs` は `doc.md`（markdown）を Google Docs に組み、組んだ文書を点検して元の文書と照らす。CLI は `kumu-docs`。npm にはまだ公開しない。頭に `apiVersion: docs/v1` と書いた `doc.md` を渡せば、`kumu` でも同じコマンド（`new`・`build`・`check`・`init`）が動く（[packages/docs/README.md](https://github.com/mats16/kumu/blob/main/packages/docs/README.md)）。
 
-手元の描画は、行を決めてから描く。CLI は書体のファイルの字幅で、ブラウザー（`kumu/browser`・`kumu/viewer`・`index.html`）は読み込んだ Web フォントを測って決める。アプリはライブラリと JSON だけで描ける。ページにその書体の `@font-face` がなければ、ブラウザーのライブラリが Google Fonts から取る（`createRenderer({ webFonts: false })` で止める）。Google に組むとき（`new`・`build`・`plan`）は、CLI が書体のファイルで決めた行の切れ目に改行（`\v`）を入れて渡すので、Google の行も手元の行になる。そのため、書体を取れなければ止まる。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
+手元の描画は、行を決めてから描く。CLI は書体のファイルの字幅で、ブラウザー（`kumu/viewer`・`index.html`）は読み込んだ Web フォントを測って決める。アプリはライブラリと JSON だけで描ける。組んだデッキを見せるだけなら、ページは `kumu/viewer`（`mountViewer`・`createRenderer`）だけを読む。`kumu/compile`（`compileDeck`）はブラウザーの中でページの JSON を組むときだけ読む（[docs/rendering.md](docs/rendering.md)）。ページにその書体の `@font-face` がなければ、ブラウザーのライブラリが Google Fonts から取る（`createRenderer({ webFonts: false })` で止める）。Google に組むとき（`new`・`build`・`plan`）は、CLI が書体のファイルで決めた行の切れ目に改行（`\v`）を入れて渡すので、Google の行も手元の行になる。そのため、書体を取れなければ止まる。仕組みと測った値は [docs/rendering.md](docs/rendering.md)。
 
 仕組み（配置の決め方、和文の改行、SVG と Google Slides がそろう理由）を説明するスライドは <https://mats16.github.io/kumu/>。このリポジトリ自身で [docs/architecture](docs/architecture/deck.json) から組んでいる。[ビルドと Pages の設定手順](docs/architecture/README.md)。
 

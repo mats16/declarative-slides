@@ -10,7 +10,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./browser": "./src/browser.ts",
+    "./compile": "./src/compile-deck.ts",
     "./viewer": "./src/viewer.ts",
     "./google": "./src/google/index.ts"
   },

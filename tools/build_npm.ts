@@ -14,14 +14,14 @@ async function bundle(entrypoints: string[], target: "node" | "browser"): Promis
   if (!r.success) throw new Error(r.logs.map(String).join("\n"));
 }
 await bundle(["index.ts", "cli.ts"], "node");
-await bundle(["browser.ts", "viewer.ts"], "browser");
+await bundle(["compile-deck.ts", "viewer.ts"], "browser");
 
 // 型は tsc で書き、@od/core と .ts の import を、パッケージの中の .js に向け直す
 const tsconfig = join(root, "tmp/tsconfig.npm.json");
 writeFileSync(tsconfig, JSON.stringify({
   extends: "../tsconfig.json",
   compilerOptions: { noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: "../packages", outDir: "../dist/npm/types" },
-  include: ["../packages/core/src"], files: ["index.ts", "browser.ts", "viewer.ts", "files.d.ts"].map((f) => `../packages/slides/src/${f}`),
+  include: ["../packages/core/src"], files: ["index.ts", "compile-deck.ts", "viewer.ts", "files.d.ts"].map((f) => `../packages/slides/src/${f}`),
 }));
 const tsc = Bun.spawnSync([join(root, "node_modules/.bin/tsc"), "-p", tsconfig], { stdout: "inherit", stderr: "inherit" });
 if (tsc.exitCode !== 0) throw new Error("型の宣言を書けない");
@@ -53,6 +53,6 @@ writeFileSync(join(out, "package.json"), JSON.stringify({
   engines: { node: ">=24" },
   bin: { "kumu": "./cli.js" },
   types: "./types/slides/src/index.d.ts",
-  exports: { ".": entry("index"), "./browser": entry("browser"), "./viewer": entry("viewer"), "./package.json": "./package.json" },
+  exports: { ".": entry("index"), "./compile": entry("compile-deck"), "./viewer": entry("viewer"), "./package.json": "./package.json" },
 }, null, 2) + "\n");
 console.log(`${out} に @mats16/kumu@${pkg.version} を組んだ`);

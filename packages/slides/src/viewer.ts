@@ -1,11 +1,15 @@
-// browser が作った SVG を並べて見せる（ページ送り、画面に合わせた拡大縮小、全画面、ノート）。配置は決めない。操作はページの左下に重ね、ホバーのときだけ見せる。
+// 組んだデッキ（kumu/compile か CLI の結果）を描いて並べて見せる（ページ送り、画面に合わせた拡大縮小、全画面、ノート）。配置は決めない。操作はページの左下に重ね、ホバーのときだけ見せる。
+// kumu/viewer の入口。描くのに要るものはここから出し、組む部品（engine・spec・theme）は読まない（見せるだけのページが軽く済む。browser.test.ts が見る）。
 // 厳しい CSP（script-src 'self'）で動くように、eval も new Function もインラインのハンドラーも使わない。見た目は CSSOM（el.style）で書き、style 属性の文字列を書かない。
-import type { Presentation, Renderer } from "./browser.ts";
 import type { Diagnostic } from "./lint.ts";
-import { createRenderer } from "./renderer.ts";
+import { createRenderer, type Renderer } from "./renderer.ts";
+import type { Presentation } from "./svg.ts";
 import { missingFonts } from "./webfonts.ts";
 
-export { missingFonts };
+export { createRenderer, missingFonts };
+export type { RenderedPage, Renderer } from "./renderer.ts";
+export type { Presentation, ResolveImage } from "./svg.ts";
+export type { Diagnostic };
 
 export type Viewer = {
   show(i: number): void; next(): void; prev(): void;

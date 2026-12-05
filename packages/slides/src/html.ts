@@ -1,4 +1,4 @@
-// デッキを 1 つの index.html にする（JSON、browser と viewer の JS、書体、画像を埋め込む）。file:// で開いても、外のファイルもネットも読まない。
+// デッキを 1 つの index.html にする（JSON、renderer と viewer の JS、書体、画像を埋め込む）。file:// で開いても、外のファイルもネットも読まない。
 // スクリプトとスタイルはハッシュで CSP に載せるので、'unsafe-inline' なしで動く。
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { homedir } from "node:os";
 import { extname, join, resolve } from "node:path";
 import { readFont } from "@od/core/font";
 import { sfntTables, subsetTables, toWoff2 } from "@od/core/subset";
-import { localDeck } from "./browser.ts";
+import { localDeck } from "./compile-deck.ts";
 import { loadDeck, presentationOf, type DeckInput, type Loaded, type LoadOpts } from "./engine.ts";
 import { esc, toSvg, type Presentation, type ResolveImage } from "./svg.ts";
 import { fetchFonts, fontMetrics, type FontFile } from "./raster.ts";
