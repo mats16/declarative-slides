@@ -239,8 +239,9 @@ test.skipIf(!existsSync(CHROME))("払うと前のページを押し出して次�
     document.body.style.height = "540px";
     const viewer = mount(root, { slides: [{}, {}, {}] }, { renderer: {
       ready: async () => ({}), pageCount: (d) => d.slides!.length,
-      renderPage: (_, i) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" id="p${i}" viewBox="0 0 960 540"/>`, notes: "", fonts: [], warnings: [] }),
+      renderPage: (_, i) => ({ svg: `<svg xmlns="http://www.w3.org/2000/svg" id="p${i}" viewBox="0 0 960 540"><a id="link${i}" href="#target"><text x="0" y="20">リンク</text></a></svg>`, notes: "", fonts: [], warnings: [] }),
     } });
+    await Promise.resolve();
     const check = (ok: boolean, message: string) => { if (!ok) throw new Error(message); };
     const frame = root.querySelector("#p0")!.parentElement!, b = frame.getBoundingClientRect(), y = b.top + b.height / 2;
     const p0 = root.querySelector<SVGSVGElement>("#p0")!;
@@ -249,7 +250,9 @@ test.skipIf(!existsSync(CHROME))("払うと前のページを押し出して次�
     const controls = frame.nextElementSibling as HTMLElement, controlsX = controls.getBoundingClientRect().left;
     const near = (t: string | null | undefined, px: number) => !!t?.startsWith("translateX(") && Math.abs(parseFloat(t.slice(11)) - px) < 0.5;
     const ev = (type: string, r: number, pointerType = "touch") => frame.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType, clientX: b.left + b.width * r, clientY: y, bubbles: true }));
-    ev("pointerdown", 0.3); ev("pointermove", 0.6);
+    ev("pointerdown", 0.3); ev("pointermove", 0.3);
+    check(!root.querySelector("#p-1") && !root.querySelector("#p1"), "横に動かなければ隣を描かない");
+    ev("pointermove", 0.6);
     check(near(p0.style.transform, (b.width * 0.3) / 3), "最初のページで右へ引くと重く動く");
     check(ink.style.transform === p0.style.transform && ink.parentElement === frame && frame.style.overflow === "hidden", "線も同じ距離を動かし、ページの枠で切る");
     check(controls.style.transform === "" && controls.getBoundingClientRect().left === controlsX, "操作パネルは動かさない");
@@ -259,14 +262,36 @@ test.skipIf(!existsSync(CHROME))("払うと前のページを押し出して次�
     const pageBack = p0.getAnimations()[0]!, inkBack = ink.getAnimations()[0]!;
     check(JSON.stringify((pageBack.effect as KeyframeEffect).getKeyframes()) === JSON.stringify((inkBack.effect as KeyframeEffect).getKeyframes()) && pageBack.startTime === inkBack.startTime, "ページと線を同じ位置から同時に戻す");
     pageBack.finish(); inkBack.finish();
-    ev("pointerdown", 0.6); ev("pointermove", 0.5); ev("pointercancel", 0.5);
+    check(!root.querySelector("#p1"), "先のないほうへ引いても隣のページは出さない");
+    ev("pointerdown", 0.6); ev("pointermove", 0.5);
+    const peek = root.querySelector<SVGSVGElement>("#p1");
+    const m = /^translateX\(calc\(100% - ([\d.]+)px\)\)$/.exec(peek?.style.transform ?? "");
+    check(!!m && Math.abs(Number(m[1]) - b.width * 0.1) < 0.5, `引く間は次のページを右隣に並べて動かす: ${peek?.style.transform}`);
+    const hiddenLink = peek!.querySelector<SVGAElement>("a")!;
+    hiddenLink.focus();
+    check(document.activeElement !== hiddenLink, "隣のページにはフォーカスを入れない");
+    ev("pointermove", 0.6);
+    check(!peek!.isConnected && !root.querySelector("#p-1"), "開始位置まで戻れば隣を外し、範囲外を描かない");
+    ev("pointermove", 0.5);
+    const cancelled = root.querySelector<SVGSVGElement>("#p1")!;
+    ev("pointercancel", 0.5);
+    check(cancelled.getAnimations().length === 1, "戻すときは隣のページも外へ戻す");
+    cancelled.getAnimations()[0]!.finish();
+    await Promise.resolve();
+    check(!cancelled.isConnected, "戻し終えたら隣のページを外す");
     check(p0.style.transform === "" && ink.style.transform === "" && ink.getAnimations().length === 1 && strokes.childElementCount === 1, "キャンセルも線を残して一緒に戻す");
     ev("pointerdown", 0.6, "mouse"); ev("pointermove", 0.3, "mouse");
     check(p0.style.transform === "", "マウスで引いてもページを動かさない");
     ev("pointerup", 0.3, "mouse");
     ev("pointerdown", 0.6); ev("pointermove", 0.3);
     check(near(p0.style.transform, -b.width * 0.3), "払う間はページが指について動く");
+    const beside = root.querySelector("#p1");
     ev("pointerup", 0.3);
+    check(root.querySelectorAll("#p1").length === 1 && root.querySelector("#p1") === beside, "送るときは隣に見せていたページを描き直さず、そのまま入れる");
+    const activeLink = beside!.querySelector<SVGAElement>("a")!;
+    activeLink.focus();
+    check(document.activeElement === activeLink, "送ったページのリンクにはフォーカスできる");
+    root.focus();
     const old = root.querySelector("#p0"), next = root.querySelector("#p1");
     check(viewer.page === 1 && !!old && !!next && old.getAnimations().length === 1 && next.getAnimations().length === 1, "払うと前と次のページを滑らせる");
     check(strokes.childElementCount === 0 && ink.style.transform === "" && ink.getAnimations().length === 0, "ページが替われば線を消し、戻す動きも残さない");
@@ -278,6 +303,22 @@ test.skipIf(!existsSync(CHROME))("払うと前のページを押し出して次�
     check(!root.querySelector("#p0") && !!root.querySelector("#p1"), "滑り終えたら前のページを外す");
     root.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     check(viewer.page === 2 && !root.querySelector("#p1") && root.querySelector("#p2")!.getAnimations().length === 0, "キーでは瞬時に替える");
+    viewer.show(0);
+    ev("pointerdown", 0.6); ev("pointermove", 0.4);
+    const interrupted = root.querySelector("#p1")!;
+    viewer.show(2);
+    check(!interrupted.isConnected && !root.querySelector("#p1"), "直接のページ送りでドラッグ中の隣を外す");
+    ev("pointermove", 0.3); ev("pointerup", 0.3);
+    check(viewer.page === 2 && root.querySelector<SVGSVGElement>("#p2")!.style.transform === "", "ページ送り後に古い指の操作を続けない");
+    viewer.show(0);
+    ev("pointerdown", 0.6); ev("pointermove", 0.4);
+    root.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    check(viewer.page === 2 && !root.querySelector("#p1"), "キーで送っても隣を残さない");
+    ev("pointerup", 0.4);
+    viewer.update({ slides: [] });
+    ev("pointerdown", 0.6); ev("pointermove", 0.4);
+    check(!root.querySelector("#p3"), "空のデッキへ更新した後も範囲外を描かない");
+    ev("pointerup", 0.4);
     viewer.destroy();
   });
 }, 60_000);
