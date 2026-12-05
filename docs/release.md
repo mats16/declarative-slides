@@ -5,23 +5,25 @@
 - Google Slides に送る要求へ、書体の字幅で決めた行の切れ目の `\v` を入れる。要求が変わるページだけ、既存のデッキの次の `build` で作り直す（parity では21ページ中2ページ）。作り直したページのコメントの位置は失われる。
 - ブラウザーの `createRenderer` の `fonts`・`metrics` と、`mountViewer` の `fonts` を廃止する。ページの `@font-face` か Google Fonts を使い、`createRenderer` を直接呼ぶアプリは描く前に `await renderer.ready(presentation)` を呼ぶ。`mountViewer` は準備を待つ。オフラインのアプリは `@font-face` を用意して `webFonts: false` を渡す。
 
-同じタグから、単体バイナリ（GitHub Releases）と npm の `dslides`、PyPI の `dslides`（wheel）を出す。バイナリはスキルにも git にも入れない。
+同じタグから、単体バイナリ（GitHub Releases）と npm の `kumu`、PyPI の `kumu`（wheel）を出す。バイナリはスキルにも git にも入れない。
 
-以下の配布物名と公開手順は、新名称 `dslides` 向け。`v0.1.0-rc.2` までの配布物は `d2slides` のままで、リポジトリを改名してもファイル名やコマンド名は変わらない。新名称での初回リリースまでは、この変更を含む checkout で `bun install --frozen-lockfile` と `bun run build:bin` を実行し、`./dist/dslides` を使う。
+以下の配布物名と公開手順は、新名称 `kumu` 向け。`v0.2.0` までの配布物は `dslides`（`v0.1.0-rc.2` までは `d2slides`）のままで、リポジトリを改名してもファイル名やコマンド名は変わらない。新名称での初回リリースまでは、この変更を含む checkout で `bun install --frozen-lockfile` と `bun run build:bin` を実行し、`./dist/kumu` を使う。
+
+GitHub のリポジトリは現在 `mats16/declarative-slides`。パッケージ名とは別に、リンク・npm の repository・Trusted Publisher のリポジトリ指定にはこの名前を使う。GitHub 側を改名するときは、これらと対応ソースの URL を一緒に更新し、npm の repository と公開元リポジトリが一致することを確かめてから、改名後のタグ・リリースを出す。
 
 ## 出すもの
 
 | ファイル | 中身 |
 |---|---|
-| `dslides-darwin-arm64`・`-linux-x64`・`-linux-arm64` | `bun build --compile` の単体バイナリ（Node も Bun も要らない。darwin-arm64 で約 94 MB） |
-| `dslides-<版>-py3-none-<タグ>.whl`（3 つ） | 単体バイナリを OS・CPU ごとの wheel に詰めたもの。版は PEP 440（`0.1.0-rc.1` → `0.1.0rc1`）。prerelease は TestPyPI、正式な版は PyPI に出す（変数 `PYPI_PUBLISH` を入れるまでは出さない。[pypi.md](pypi.md)） |
-| `dslides-<版>.tgz` | npm に出す tarball（`dist/npm` を `npm pack` したもの） |
-| `slides-v1.schema.json` | `dslides schema` の JSON Schema |
+| `kumu-darwin-arm64`・`-linux-x64`・`-linux-arm64` | `bun build --compile` の単体バイナリ（Node も Bun も要らない。darwin-arm64 で約 94 MB） |
+| `kumu-<版>-py3-none-<タグ>.whl`（3 つ） | 単体バイナリを OS・CPU ごとの wheel に詰めたもの。版は PEP 440（`0.1.0-rc.1` → `0.1.0rc1`）。prerelease は TestPyPI、正式な版は PyPI に出す（変数 `PYPI_PUBLISH` を入れるまでは出さない。[pypi.md](pypi.md)） |
+| `kumu-<版>.tgz` | npm に出す tarball（`dist/npm` を `npm pack` したもの） |
+| `slides-v1.schema.json` | `kumu schema` の JSON Schema |
 | `SHA256SUMS` | 上の全部の SHA-256 |
 | `THIRD_PARTY_LICENSES.md` | 単体バイナリに同梱した依存と Bun の許諾、target ごとの SPDX の式、LGPL の部品を組み直す手順（wheel にも入れる。npm の tarball には Bun を除いた版を入れる。[licenses.md](licenses.md)） |
 | `bun-runtime-<target>.txt` | バイナリに埋め込んだ Bun の `--revision` と SHA-256 |
 
-npm の tarball は依存を持たない。非公開の `@od/core` も、pptxgenjs・resvg・jSquash・BudouX も JS にまとめ、wasm・白紙の pptx は隣のファイルにする（組み込みのテーマは JS に入る）。まとめた依存の許諾は `THIRD_PARTY_LICENSES.md` に書く。入口は `dslides`（Node）、`dslides/browser`、`dslides/viewer` と CLI の `dslides`。型の宣言も入れる。組むのは `tools/build_npm.ts`、`packages/slides/package.json` の名前・版・説明・repository を写す。
+npm の tarball は依存を持たない。非公開の `@od/core` も、pptxgenjs・resvg・jSquash・BudouX も JS にまとめ、wasm・白紙の pptx は隣のファイルにする（組み込みのテーマは JS に入る）。まとめた依存の許諾は `THIRD_PARTY_LICENSES.md` に書く。入口は `kumu`（Node）、`kumu/browser`、`kumu/viewer` と CLI の `kumu`。型の宣言も入れる。組むのは `tools/build_npm.ts`、`packages/slides/package.json` の名前・版・説明・repository を写す。
 
 Windows は、使う人が出てから足す。
 
@@ -30,12 +32,12 @@ Windows は、使う人が出てから足す。
 ```sh
 bun run test:node                      # dist/npm を組み、pack した tarball を空のフォルダに入れて、Node の import・型・npx・bunx を通す
 node tools/smoke_node.mjs dist/release # tarball を dist/release に残す（中身は npm pack --dry-run dist/npm でも見られる）
-bun run build:bin && sh tools/smoke_bin.sh dist/dslides   # 手元の OS・CPU のバイナリを、PATH に Node・Bun のない状態で動かす
+bun run build:bin && sh tools/smoke_bin.sh dist/kumu   # 手元の OS・CPU のバイナリを、PATH に Node・Bun のない状態で動かす
 # wheel（darwin-arm64 の例）。check_wheel.sh はタグがバイナリの要求を満たすかを見る
 bun tools/licenses.ts dist/THIRD_PARTY_LICENSES.md --binary
-python3 tools/build_wheel.py dist/dslides darwin-arm64 "$(jq -r .version packages/slides/package.json)" dist
-sh tools/check_wheel.sh dist/dslides-*.whl && uvx --no-index --from dist/dslides-*.whl dslides --version
-uvx twine check --strict dist/dslides-*.whl   # PyPI が受け付ける METADATA か（twine を取るのでネットワークが要る）
+python3 tools/build_wheel.py dist/kumu darwin-arm64 "$(jq -r .version packages/slides/package.json)" dist
+sh tools/check_wheel.sh dist/kumu-*.whl && uvx --no-index --from dist/kumu-*.whl kumu --version
+uvx twine check --strict dist/kumu-*.whl   # PyPI が受け付ける METADATA か（twine を取るのでネットワークが要る）
 ```
 
 どちらの点検もレジストリに繋がない（tarball は依存を持たないので `npm install --offline` で入る）。render は書体を `~/.cache/d2slides/fonts` から読み、なければ Google Fonts から取る。
@@ -57,35 +59,35 @@ Trusted Publishing は、npm にパッケージがあってから登録する。
 1. npmjs.com で 2FA を有効にし、Granular Access Token を作る。権限は Read and write、対象は All packages（まだパッケージがない）、期限は最短、Bypass 2FA を付ける。
 2. GitHub の environment `npm` に、secret `NPM_TOKEN` として登録する。`publish.yml` の `npm publish` は、この secret を `NODE_AUTH_TOKEN` で渡す。
 3. 最初の版を「出す手順」どおりにリリースする。Actions がトークンで出す（`--provenance` を付けるので、初回から出どころの証明が付く）。
-4. npmjs.com の `dslides` → Settings → Trusted Publisher に、GitHub Actions・`mats16/declarative-slides`・workflow `publish.yml`・environment `npm` を登録する。登録から 2 日以内に OIDC で 1 度も出さないと失効するので、続けて次の版を出す。npm 11.5.1 以上が要る（`node-version: 24` は最新の 24.x を使い、v24.5.0 から 11.5.1 以上が入っている）。
-5. 次の版を出す前に、npm のトークンと GitHub の secret `NPM_TOKEN` を消し、`publish.yml` の `NODE_AUTH_TOKEN` の行を外して main に入れる。その状態で次の版を出し、OIDC で公開できることを確かめる。必要なら `dslides` の Publishing access を「Require 2FA and disallow tokens」にする。
+4. npmjs.com の `kumu` → Settings → Trusted Publisher に、GitHub Actions・`mats16/declarative-slides`・workflow `publish.yml`・environment `npm` を登録する。登録から 2 日以内に OIDC で 1 度も出さないと失効するので、続けて次の版を出す。npm 11.5.1 以上が要る（`node-version: 24` は最新の 24.x を使い、v24.5.0 から 11.5.1 以上が入っている）。
+5. 次の版を出す前に、npm のトークンと GitHub の secret `NPM_TOKEN` を消し、`publish.yml` の `NODE_AUTH_TOKEN` の行を外して main に入れる。その状態で次の版を出し、OIDC で公開できることを確かめる。必要なら `kumu` の Publishing access を「Require 2FA and disallow tokens」にする。
 
 その後は、リリースの公開で npm に出る（トークンを置かない）。GitHub の environment `npm` に承認者を付ければ、出す前に止められる。
 
 ### 初回だけ（PyPI・TestPyPI 側の設定）
 
-PyPI と TestPyPI は、パッケージがまだなくても pending publisher を登録でき、初回からトークンが要らない。ただし pending publisher は名前を押さえない。最初に上げるまでに他の人が `dslides` を取れば失敗するので、登録したら間を空けずに出す。
+PyPI と TestPyPI は、パッケージがまだなくても pending publisher を登録でき、初回からトークンが要らない。ただし pending publisher は名前を押さえない。最初に上げるまでに他の人が `kumu` を取れば失敗するので、登録したら間を空けずに出す。
 
 1. 前提を済ませる：同梱物の許諾（#38）を済ませ、wheel 用の `License-Expression` を `tools/build_wheel.py` に書く（[pypi.md](pypi.md)）。済むまで、次からの手順に進まない。
-2. https://pypi.org/simple/dslides/ と https://test.pypi.org/simple/dslides/ で既存の配布物を下調べする。404 でも、予約名や類似名などの制限で登録できないことがある。手順 4 の pending publisher 登録で名前の受理を確かめる（登録しても名前は予約されない）。
+2. https://pypi.org/simple/kumu/ と https://test.pypi.org/simple/kumu/ で既存の配布物を下調べする。404 でも、予約名や類似名などの制限で登録できないことがある。手順 4 の pending publisher 登録で名前の受理を確かめる（登録しても名前は予約されない）。
 3. GitHub に environment `testpypi` と `pypi` を作る（`pypi` には承認者を付けるとよい）。
-4. test.pypi.org と pypi.org の Your projects → Publishing → Add a new pending publisher で、GitHub・`mats16`・`declarative-slides`・workflow `publish.yml`・environment（TestPyPI は `testpypi`、PyPI は `pypi`）を、権限のある人がブラウザーで登録する。プロジェクト名は `dslides`。
+4. test.pypi.org と pypi.org の Your projects → Publishing → Add a new pending publisher で、GitHub・owner `mats16`・repository `declarative-slides`・workflow `publish.yml`・environment（TestPyPI は `testpypi`、PyPI は `pypi`）を、権限のある人がブラウザーで登録する。プロジェクト名は `kumu`。
 5. リポジトリの変数（Settings → Secrets and variables → Actions → Variables）`PYPI_PUBLISH` を小文字の `true` にする。`pypi-gate` が shell で大文字小文字を区別して比べ、合うときだけ `pypi` が environment に入る。
-6. 先に rc を出し、TestPyPI に上がって `pypi-install` が 3 つとも通ることを確かめる。手元でも `uvx --default-index https://test.pypi.org/simple/ --from dslides==<版> dslides --version` で入れられる。それから正式な版を出す（PyPI の最初の版になる）。
+6. 先に rc を出し、TestPyPI に上がって `pypi-install` が 3 つとも通ることを確かめる。手元でも `uvx --default-index https://test.pypi.org/simple/ --from kumu==<版> kumu --version` で入れられる。それから正式な版を出す（PyPI の最初の版になる）。
 
 ### wheel が一部だけ公開された場合
 
 PyPI・TestPyPI は同じファイル名を上書きできない。単にジョブを再実行すると、既に出た wheel で止まる。
 
 1. 対象リリースの wheel 3 つと `SHA256SUMS` を空のフォルダへ取り、`python3 tools/check_release_wheels.py <フォルダ> <タグ> <true|false>` で確かめる（最後は GitHub の prerelease の印）。
-2. 対象の索引の版別 JSON（PyPI は `https://pypi.org/pypi/dslides/<PEP440の版>/json`、TestPyPI はホストを `test.pypi.org` にする）の `urls` で、公開済みの `filename` と `digests.sha256` を `SHA256SUMS` と照合する。違えば復旧を止めて調べる。同じ版の差し替えはせず、修正は新しい版で出す。
+2. 対象の索引の版別 JSON（PyPI は `https://pypi.org/pypi/kumu/<PEP440の版>/json`、TestPyPI はホストを `test.pypi.org` にする）の `urls` で、公開済みの `filename` と `digests.sha256` を `SHA256SUMS` と照合する。違えば復旧を止めて調べる。同じ版の差し替えはせず、修正は新しい版で出す。
 3. 公開済みのファイルと SHA が一致していれば、未公開の wheel **だけ**を別の空フォルダへコピーする。対象プロジェクトのアップロード権限を持つ人が、`uvx twine upload --repository-url <URL> <未公開フォルダ>/*.whl` で残りを出す。URL は TestPyPI が `https://test.pypi.org/legacy/`、PyPI が `https://upload.pypi.org/legacy/`。これはローカルからの手動復旧なので、GitHub の Trusted Publisher では認証できず、対象索引の API トークンなどの認証が別途必要。
 4. 版別 JSON に 3 つとも同じ SHA で揃ったことを再確認する。`pypi-install` は失敗した `pypi` に依存してスキップされるので、workflow と同じ `uvx`・空の venv の `pip` の点検を 3 つの OS・CPU で行い、対象タグの版が動くことを確認して復旧を記録する。
 
-`d2docs`（`packages/docs`）は `private: true` で、パッケージとしては公開しない。中身は、dslides の CLI が頭に `apiVersion: docs/v1` と書いた doc.md を受けたときに読むので、dslides の npm（別のチャンク）・単体バイナリ・wheel に入る。d2docs を単独で公開するときは、d2docs が読む dslides の `google`（認証・取り直し・Drive）を `@od/core` に移し、まとめ方（`tools/build_npm.ts`）・公開手順・Trusted Publisher を設定する。
+`kumu-docs`（`packages/docs`）は `private: true` で、パッケージとしては公開しない。中身は、kumu の CLI が頭に `apiVersion: docs/v1` と書いた doc.md を受けたときに読むので、kumu の npm（別のチャンク）・単体バイナリ・wheel に入る。kumu-docs を単独で公開するときは、kumu-docs が読む kumu の `google`（認証・取り直し・Drive）を `@od/core` に移し、まとめ方（`tools/build_npm.ts`）・公開手順・Trusted Publisher を設定する。
 
 ## macOS でのダウンロード
 
-バイナリは Bun が付ける ad-hoc 署名だけで、Developer ID の署名と公証はしていない。ブラウザーで落とすと検疫の属性が付き、Gatekeeper に止められることがある。`curl -LO` で落とすか、`xattr -d com.apple.quarantine dslides-darwin-arm64` で属性を外す。どちらの場合も、ダウンロード後に `chmod +x dslides-darwin-arm64` で実行権限を付けてから `./dslides-darwin-arm64 --version` で確かめる。Intel の Mac 向けは出さない。公証は Apple Developer Program のアカウントを用意してから足す。
+バイナリは Bun が付ける ad-hoc 署名だけで、Developer ID の署名と公証はしていない。ブラウザーで落とすと検疫の属性が付き、Gatekeeper に止められることがある。`curl -LO` で落とすか、`xattr -d com.apple.quarantine kumu-darwin-arm64` で属性を外す。どちらの場合も、ダウンロード後に `chmod +x kumu-darwin-arm64` で実行権限を付けてから `./kumu-darwin-arm64 --version` で確かめる。Intel の Mac 向けは出さない。公証は Apple Developer Program のアカウントを用意してから足す。
 
 手元の確認（2026-12-03、macOS 26.7、社用の端末）では、検疫の属性を付けたバイナリが 1 度目は終了コード 137 で止められて消え、2 度目は動いた。端末の保護ソフトの影響を切り分けていないので、利用者の環境での結果とはみなさない。

@@ -24,12 +24,12 @@ subtitle: 2026 年 12 月 4 日
 
 | Key | Content |
 |---|---|
-| `apiVersion` | Always `docs/v1`. dslides treats the file as a document only with it |
+| `apiVersion` | Always `docs/v1`. kumu treats the file as a document only with it |
 | `name` | Material name (required). Only the trailing confidentiality label after `｜` appears in the footer |
 | `theme` | Theme name ([themes.md](themes.md)). If omitted, `--default-theme`, else `standard` (A4, 10.5pt body, navy headings) |
 | `title`, `subtitle` | Title and subtitle (date, addressee) at the top of page 1. No cover page |
 | `cover:` (a list of `  - <line>`) and `cover_left` | A cover page instead: the title lines large in the center, the left-hand words (such as the company name) and the logo (`--logo`) below, then a page break |
-| `template`, `omit` | The template written from (set by `dslides init`), and template sections left out (`  - <section name>` under `omit:`). Used by `check --template` |
+| `template`, `omit` | The template written from (set by `kumu init`), and template sections left out (`  - <section name>` under `omit:`). Used by `check --template` |
 
 A trailing `  # note` on a front matter line is a comment, not part of the value.
 
@@ -79,6 +79,6 @@ flowchart LR
 
 A template is a doc.md that fixes the order of sections (H1), example sentences and bullets, example tables (the header row defines the columns), notes to the writer (`> <担当: SA>`) and tags (`[会社名]`, `[氏名]`: `[ ]` that are not links), plus the theme and cover. It needs `apiVersion: docs/v1` like any doc.md.
 
-- `dslides init <template folder>/doc.md` copies it to `./doc.md` with a placeholder `name:` and `template: <folder name>` (it removes the template-only keys `source` and `skeleton_ok`). It stops if `./doc.md` already exists.
-- `dslides check <URL> doc.md --template <template folder>/doc.md` reports as 要修正 a missing H1 section (write intended omissions under `omit:`), an example table without the same columns (tags in column names match anything), a different cover or theme, and leftover tags and notes. Added or reordered H1 sections are 要確認. H2 inside sections and other tables are free.
+- `kumu init <template folder>/doc.md` copies it to `./doc.md` with a placeholder `name:` and `template: <folder name>` (it removes the template-only keys `source` and `skeleton_ok`). It stops if `./doc.md` already exists.
+- `kumu check <URL> doc.md --template <template folder>/doc.md` reports as 要修正 a missing H1 section (write intended omissions under `omit:`), an example table without the same columns (tags in column names match anything), a different cover or theme, and leftover tags and notes. Added or reordered H1 sections are 要確認. H2 inside sections and other tables are free.
 - To make a template from a company document, copy its sections, order and content (nested bullets, example tables, notes) into the template's doc.md, translating if needed, rather than copying the Google Doc and replacing the text. Record the original's URL as `source:` in its front matter. To compare an initialized document with that original, also add `source: <original URL>` to the initialized doc.md: `init` removes it, and `--template` does not enable this comparison. `check` then compares the skeleton per section with the original (bullets per level, table sizes, number of figures). Fix the differences, or list accepted ones under `skeleton_ok:` in the doc.md being checked as `  - <section name>: <reason>`.

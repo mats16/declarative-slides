@@ -17,33 +17,33 @@ function run(...args: string[]) {
 
 test("バイナリを .data/scripts に実行の権限で置き、RECORD に sha256 と大きさを書く", () => {
   const d = mkdtempSync(join(tmpdir(), "od-wheel-"));
-  const binary = join(d, "dslides-linux-x64"), bytes = "\x7fELF fake";
+  const binary = join(d, "kumu-linux-x64"), bytes = "\x7fELF fake";
   writeFileSync(binary, bytes);
   writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), `# 同梱した依存の許諾\n\n${notices}\n`);
   const r = run(script, binary, "linux-x64", "1.2.3-beta.4", join(d, "out"));
   expect(r.stderr.toString()).toBe("");
   const wheel = r.stdout.toString().trim();
-  expect(wheel.endsWith("/dslides-1.2.3b4-py3-none-manylinux_2_28_x86_64.whl")).toBe(true);
+  expect(wheel.endsWith("/kumu-1.2.3b4-py3-none-manylinux_2_28_x86_64.whl")).toBe(true);
   const files: Record<string, [number, string | null]> = JSON.parse(run("-c", read, wheel).stdout.toString());
   expect(Object.keys(files)).toEqual([
-    "dslides-1.2.3b4.data/scripts/dslides",
-    "dslides-1.2.3b4.dist-info/licenses/LICENSE",
-    "dslides-1.2.3b4.dist-info/licenses/THIRD_PARTY_LICENSES.md",
-    "dslides-1.2.3b4.dist-info/METADATA",
-    "dslides-1.2.3b4.dist-info/WHEEL",
-    "dslides-1.2.3b4.dist-info/RECORD",
+    "kumu-1.2.3b4.data/scripts/kumu",
+    "kumu-1.2.3b4.dist-info/licenses/LICENSE",
+    "kumu-1.2.3b4.dist-info/licenses/THIRD_PARTY_LICENSES.md",
+    "kumu-1.2.3b4.dist-info/METADATA",
+    "kumu-1.2.3b4.dist-info/WHEEL",
+    "kumu-1.2.3b4.dist-info/RECORD",
   ]);
-  expect(files["dslides-1.2.3b4.data/scripts/dslides"]![0]).toBe(0o100755);
-  expect(files["dslides-1.2.3b4.dist-info/WHEEL"]![1]).toContain("Tag: py3-none-manylinux_2_28_x86_64\n");
-  expect(files["dslides-1.2.3b4.dist-info/METADATA"]![1]).toContain("Version: 1.2.3b4\n");
-  expect(files["dslides-1.2.3b4.dist-info/METADATA"]![1]).toContain("License-Expression: MIT AND LGPL-2.1-or-later AND (MIT OR Apache-2.0)\n");
+  expect(files["kumu-1.2.3b4.data/scripts/kumu"]![0]).toBe(0o100755);
+  expect(files["kumu-1.2.3b4.dist-info/WHEEL"]![1]).toContain("Tag: py3-none-manylinux_2_28_x86_64\n");
+  expect(files["kumu-1.2.3b4.dist-info/METADATA"]![1]).toContain("Version: 1.2.3b4\n");
+  expect(files["kumu-1.2.3b4.dist-info/METADATA"]![1]).toContain("License-Expression: MIT AND LGPL-2.1-or-later AND (MIT OR Apache-2.0)\n");
   const digest = createHash("sha256").update(bytes).digest("base64url");
-  expect(files["dslides-1.2.3b4.dist-info/RECORD"]![1]).toContain(`dslides-1.2.3b4.data/scripts/dslides,sha256=${digest},${bytes.length}\n`);
+  expect(files["kumu-1.2.3b4.dist-info/RECORD"]![1]).toContain(`kumu-1.2.3b4.data/scripts/kumu,sha256=${digest},${bytes.length}\n`);
 });
 
 test("表にない target と、書き換えられない版では止める", () => {
   const d = mkdtempSync(join(tmpdir(), "od-wheel-"));
-  const binary = join(d, "dslides");
+  const binary = join(d, "kumu");
   writeFileSync(binary, "");
   writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), "");
   expect(run(script, binary, "linux-x64", "1.0.0", d).stderr.toString()).toContain("linux-x64 の SPDX-License-Expression がない");
@@ -55,7 +55,7 @@ test("表にない target と、書き換えられない版では止める", () 
 function inspect(target: string, commands: Record<string, string>) {
   const d = mkdtempSync(join(tmpdir(), "od-wheel-check-"));
   try {
-    const binary = join(d, "dslides");
+    const binary = join(d, "kumu");
     writeFileSync(binary, "not a binary");
     writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), notices);
     const built = run(script, binary, target, "1.0.0", d);
@@ -115,7 +115,7 @@ test("検査が成功して要求を満たす出力なら、両プラットフ�
 test("公開の前に、wheel 3 つの名前・版・SHA256SUMS と prerelease の印を確かめる", () => {
   const d = mkdtempSync(join(tmpdir(), "od-release-"));
   try {
-    const rel = join(d, "rel"), binary = join(d, "dslides");
+    const rel = join(d, "rel"), binary = join(d, "kumu");
     writeFileSync(binary, "bin");
     writeFileSync(join(d, "THIRD_PARTY_LICENSES.md"), notices);
     const wheels = ["darwin-arm64", "linux-x64", "linux-arm64"].map((t) => run(script, binary, t, "1.0.0-rc.1", rel).stdout.toString().trim());
@@ -131,7 +131,7 @@ test("公開の前に、wheel 3 つの名前・版・SHA256SUMS と prerelease �
     expect(check("v1.0.0-rc.2", "true").stderr.toString()).toContain("のはずが");
     expect(check("v1.0.0-rc.1", "true", sums.slice(1)).stderr.toString()).toContain("SHA-256");
     expect(check("v1.0.0-rc.1", "true", ["0".repeat(64) + sums[0]!.slice(64), ...sums.slice(1)]).stderr.toString()).toContain("SHA-256");
-    writeFileSync(join(rel, "dslides-1.0.0rc1-py3-none-any.whl"), "");
+    writeFileSync(join(rel, "kumu-1.0.0rc1-py3-none-any.whl"), "");
     expect(check("v1.0.0-rc.1", "true").stderr.toString()).toContain("のはずが");
   } finally {
     rmSync(d, { recursive: true, force: true });

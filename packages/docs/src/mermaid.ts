@@ -32,7 +32,7 @@ export function mermaidPng(code: string, t: Theme, base: string): string {
   const out = join(MERMAID_DIR, createHash("sha1").update(JSON.stringify([code, cfg, MERMAID_SCALE, MERMAID_CLI]), "utf8").digest("hex").slice(0, 12) + ".png");
   const abs = join(base, out);
   if (existsSync(abs)) return out;
-  const tmp = mkdtempSync(join(tmpdir(), "d2docs-mermaid-"));
+  const tmp = mkdtempSync(join(tmpdir(), "kumu-docs-mermaid-"));
   try {
     const [src, conf, png] = ["in.mmd", "config.json", "out.png"].map((x) => join(tmp, x)) as [string, string, string];
     writeFileSync(src, code);

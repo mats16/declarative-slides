@@ -129,7 +129,7 @@ export function* specFiles(src: unknown, base: string | null = null, where: stri
     const v = src.apiVersion ?? null;
     if (v !== API_VERSION)
       throw new OdError(`${where}: ` + (v === null ? `apiVersion がない（頭に "apiVersion": "${API_VERSION}" を書く）`
-        : `apiVersion ${show(v)} は読めない（dslides が読むのは ${API_VERSION}）`));
+        : `apiVersion ${show(v)} は読めない（kumu が読むのは ${API_VERSION}）`));
     kind = src.kind ?? null;
     if (!(KINDS as readonly unknown[]).includes(kind)) throw new OdError(`${where}: kind ${show(kind)} はない（${KINDS.join("・")}）`);
   } else kind = has(src, "pages") ? "deck" : has(SPEC_EL, src.type) ? "component" : "page";

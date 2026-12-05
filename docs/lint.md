@@ -1,10 +1,10 @@
 # lint（組んだデッキの点検）
 
-`dslides lint deck.json` は、JSON を組んだ形（presentations.get の形）に決まりをかけ、指摘をデータで返す（`packages/slides/src/lint.ts`）。規則の一覧は下の表。
+`kumu lint deck.json` は、JSON を組んだ形（presentations.get の形）に決まりをかけ、指摘をデータで返す（`packages/slides/src/lint.ts`）。規則の一覧は下の表。
 
 ```sh
-dslides lint deck.json --copyright …                                   # json・layout の層。組むときの警告も json/build に入る
-dslides lint deck.json --copyright … --presentation <Google Slides の URL>   # 保存したデッキに 3 層をかける
+kumu lint deck.json --copyright …                                   # json・layout の層。組むときの警告も json/build に入る
+kumu lint deck.json --copyright … --presentation <Google Slides の URL>   # 保存したデッキに 3 層をかける
 ```
 
 要修正（`severity: "error"`）が 1 つでもあれば 1 で終わる。`html`・`serve` の `index.html` は、同じ結果をページごとに「点検」の欄に出す（⋮ のメニューか C キー）。
@@ -41,18 +41,18 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 
 - ID はこのリポジトリが持つ（`lint.ts` の `RULES`）。形は `<層>/<名前>`。一度出したら変えない（中身を直しても、層を移しても同じ ID のまま。要らなくなった ID は使い回さない）。
 - 各 ID は、短い名前（`[名前]` に出すもの）を `label` に、決まりの出どころ（`slides-lint-001` など）を `cite` に持つ。`label` は 0.1 では `python` という名前だった（ai-desktools の lint.py の指摘の名前と同じ値）。
-- ai-desktools は使う dslides のバージョンを固定し、`rule`・`label`・`Diagnostic` の形を互換テストで追う（#9）。
+- ai-desktools は使う kumu のバージョンを固定し、`rule`・`label`・`Diagnostic` の形を互換テストで追う（#9）。
 
 ## 文と言い回しの点検をどこが持つか
 
 - 表記の決まり（絵文字・長いダッシュ・置き換え忘れ・空疎な言い回し・和欧間のスペースなど、正規表現で決まるもの）は `json` の層にある。引用は前後 12 字を抜き出す。
 - yomiyasu の言い回し（動詞を名詞にした語・直訳の語・たとえの動詞・見出しと箇条の間の読点。deck-lint-027）と、その記録（wording.py、deck-lint-028）は ai-desktools に残す。yomiyasu を取り込み、判断（keep・ask・ok）をワークスペースのファイルに残す仕組みなので、ライブラリに入れない。
 - 出典の表にない数字（deck-lint-026）とワークスペースの点検（`checks.py`）も ai-desktools に残す（資料のフォルダとワークスペースのファイルを読む）。
-- 表記の決まりは `@od/core/textlint` にあり、d2docs の lint（`packages/docs/src/lint.ts`。ID は `text/…`）と分け合う。
+- 表記の決まりは `@od/core/textlint` にあり、kumu-docs の lint（`packages/docs/src/lint.ts`。ID は `text/…`）と分け合う。
 
 ## 規則の一覧
 
-「まだない」は、ai-desktools の `lint.py` にあって dslides にまだない規則。
+「まだない」は、ai-desktools の `lint.py` にあって kumu にまだない規則。
 
 | 指摘 | 層 | ID | 状態 |
 |---|---|---|---|
@@ -71,9 +71,9 @@ type Diagnostic = { rule: RuleId; layer: "json" | "layout" | "google"; severity:
 | 塗りの箱の端と文字の間が 1 字分より狭い | layout | `layout/pad` | TS |
 | 横向きの矢印が両側の箱の上下の中央にない・箱の列の間の矢印が上か下の箱に近い | layout | `layout/arrow-mid` `layout/axis-near` | TS |
 | 文字が枠の下からはみ出し、下の文字に重なる見込み・本文が 8 行を超える見込み・見出しかリードが 2 行の見込み | layout | `layout/text-over` `layout/body-lines` `layout/two-lines` | TS（行は scene で数える） |
-| （dslides だけ）塗りの箱から字がはみ出す・ページからはみ出す | layout | `layout/text-overflow` `layout/off-page` | TS |
-| （dslides だけ）画像の上の文字。半透明の塗りを黒と白の画像に重ねた地の輝度の範囲に文字の色が入れば警告し、外なら近いほうの端とのコントラストを `layout/contrast` で見る（docs/slides-layouts.md） | layout | `layout/text-on-image` | TS |
-| （dslides だけ）画面で足したページ・要素、直した文字、レイアウト、プレースホルダー、テーマの目印 | google | `google/added-page` `google/added-element` `google/edited-text` `google/layout` `google/placeholder` `google/theme-mark` | TS |
+| （kumu だけ）塗りの箱から字がはみ出す・ページからはみ出す | layout | `layout/text-overflow` `layout/off-page` | TS |
+| （kumu だけ）画像の上の文字。半透明の塗りを黒と白の画像に重ねた地の輝度の範囲に文字の色が入れば警告し、外なら近いほうの端とのコントラストを `layout/contrast` で見る（docs/slides-layouts.md） | layout | `layout/text-on-image` | TS |
+| （kumu だけ）画面で足したページ・要素、直した文字、レイアウト、プレースホルダー、テーマの目印 | google | `google/added-page` `google/added-element` `google/edited-text` `google/layout` `google/placeholder` `google/theme-mark` | TS |
 | 話す資料の字数・提供ステージの札・濃紺の地のコード・点線の角丸・赤の囲みの線・結論バンドの数と言い直し・キッカー | json | — | まだない |
 | 本文の下・箱の中・中ほどの空き・列のずれ・線の格子・淡色の帯・コードの箱の上の見出し・濃紺の箱の上の NAVY_BLOCK | layout | — | まだない |
 | 文節の途中の折り返し・最終行が 1〜2 字（BudouX の位置を使う） | layout | — | まだない（build は文節の切れ目で改行して組む。最終行は組むときの警告にもある） |

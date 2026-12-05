@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://github.com/mats16/declarative-slides/slides/v1",
- "title": "dslides のページ（slides/v1）",
+ "title": "kumu のページ（slides/v1）",
  "anyOf": [
   {
    "allOf": [
@@ -3859,7 +3859,7 @@
        }
       ]
      },
-     "description": "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は dslides template が書き込む"
+     "description": "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は kumu template が書き込む"
     },
     "divider": {
      "type": "array",
@@ -3900,7 +3900,7 @@
        }
       ]
      },
-     "description": "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は dslides template が書き込む"
+     "description": "会社のテンプレートから残す表紙・扉のレイアウトの名前（並びの順が variant の番号）。w（文字の幅）と tone（地の明るさ）は kumu template が書き込む"
     }
    },
    "required": [],

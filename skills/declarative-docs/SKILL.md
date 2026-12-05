@@ -1,29 +1,29 @@
 ---
 name: declarative-docs
 description: >-
-  Write Japanese documents (proposals, research reports, explanatory materials, plans) in Markdown (doc.md with apiVersion docs/v1), build them in Google Docs with the dslides CLI, and check the built document (lint, page images, matching against doc.md and a template) until it reads well. Use when asked to write or revise a document 「文書を作って」「提案書を書いて」「Google Docs で組んで」「この文書を直して」, or when a folder has a doc.md whose front matter says apiVersion: docs/v1.
+  Write Japanese documents (proposals, research reports, explanatory materials, plans) in Markdown (doc.md with apiVersion docs/v1), build them in Google Docs with the kumu CLI, and check the built document (lint, page images, matching against doc.md and a template) until it reads well. Use when asked to write or revise a document 「文書を作って」「提案書を書いて」「Google Docs で組んで」「この文書を直して」, or when a folder has a doc.md whose front matter says apiVersion: docs/v1.
 ---
 
-# Building Google Docs from Markdown (dslides)
+# Building Google Docs from Markdown (kumu)
 
-Write the content in `doc.md` (Markdown with a front matter), then let `dslides` build it in Google Docs. dslides decides fonts, sizes, colors and spacing from named styles and the theme, so doc.md only says what to write. Slides are a separate skill (declarative-slides).
+Write the content in `doc.md` (Markdown with a front matter), then let `kumu` build it in Google Docs. kumu decides fonts, sizes, colors and spacing from named styles and the theme, so doc.md only says what to write. Slides are a separate skill (declarative-slides).
 
 **doc.md is the source of truth.** Fix doc.md and rebuild; never fix the built document by hand. A rebuild replaces the whole body, so edits made in Google Docs are lost.
 
 ## Setup: find the CLI
 
 ```sh
-dslides --version
+kumu --version
 ```
 
-Documents need a `dslides` release that contains them (later than `v0.1.0-rc.2`). Until then, use Bun 1.4.5 in a checkout of this repository: run `bun install --frozen-lockfile` and `bun run build:bin`, then read `dslides` below as `./dist/dslides` from that checkout (or its absolute path). Once released, `npx -y dslides`, `bunx --bun dslides`, `uvx dslides` and the standalone binary all run the same CLI (see the declarative-slides skill for choosing one).
+Documents need a `kumu` release that contains them (the first release under that name). Until then, use Bun 1.4.5 in a checkout of this repository: run `bun install --frozen-lockfile` and `bun run build:bin`, then read `kumu` below as `./dist/kumu` from that checkout (or its absolute path). Once released, `npx -y kumu`, `bunx --bun kumu`, `uvx kumu` and the standalone binary all run the same CLI (see the declarative-slides skill for choosing one).
 
 - mermaid diagrams need Node.js: the CLI draws them with a pinned `@mermaid-js/mermaid-cli` through `npx` (the first run takes a few minutes).
 - `check` also writes page images when `pdftoppm` (poppler) is installed. Without it, open the PDF it writes.
 
 Every build takes the copyright notice shown in the footer (`--copyright "© 2026 Example, Inc. All rights reserved."` or the `OD_COPYRIGHT` environment variable). Ask the user for the value. Do not guess it.
 
-**dslides treats a `.md` file as a document only when its front matter has `apiVersion: docs/v1`.** Without it, the command stops with `… の頭に apiVersion: docs/v1 がない`.
+**kumu treats a `.md` file as a document only when its front matter has `apiVersion: docs/v1`.** Without it, the command stops with `… の頭に apiVersion: docs/v1 がない`.
 
 ## Authentication
 
@@ -72,7 +72,7 @@ The whole format (front matter keys, tables, figures, mermaid, sources, quotes, 
 If the user gives a company document template as a doc.md, start from it instead of a blank file:
 
 ```sh
-dslides init <template folder>/doc.md     # copies it to ./doc.md, sets name to a placeholder and adds template: <folder name>
+kumu init <template folder>/doc.md     # copies it to ./doc.md, sets name to a placeholder and adds template: <folder name>
 ```
 
 Replace the `[ ]` tags and the `> <担当: …>` notes with content; `check --template` reports them as 要修正 while they remain. The template's doc.md must itself have `apiVersion: docs/v1`.
@@ -84,8 +84,8 @@ This creates files in Drive and rewrites documents. Ask the following and wait f
 Before `new`, set the front-matter `name:` to the approved Drive title, preserving any confidentiality suffix after `｜` (for example, `name: 20261204_データ基盤の見直し｜Internal Only` for the Drive title `20261204_データ基盤の見直し`). `check` compares the source only when the Drive title contains the part of `name:` before `｜`.
 
 ```sh
-dslides new <Drive folder> 20261204_データ基盤の見直し doc.md --copyright "…"   # first build. Prints {"documentId", "url", …}
-dslides build <document URL or ID> doc.md --copyright "…"                        # rebuild after edits (the URL does not change)
+kumu new <Drive folder> 20261204_データ基盤の見直し doc.md --copyright "…"   # first build. Prints {"documentId", "url", …}
+kumu build <document URL or ID> doc.md --copyright "…"                        # rebuild after edits (the URL does not change)
 ```
 
 - Give the `url` from the output of `new` to the user right away.
@@ -97,7 +97,7 @@ dslides build <document URL or ID> doc.md --copyright "…"                     
 ### 4. Check and look
 
 ```sh
-dslides check <document URL or ID> doc.md [--template <template doc.md>] [--out <folder>]
+kumu check <document URL or ID> doc.md [--template <template doc.md>] [--out <folder>]
 ```
 
 It writes `doc.json`, `text.md`, `doc.pdf` and page images (`p-N.png`) to `--out` (by default a temporary folder it prints), and prints:
@@ -129,4 +129,4 @@ If the output says `照合をしなかった`, validation is incomplete even whe
 - Once people start editing the document together in Google Docs, stop rebuilding it from doc.md, and edit in Google Docs from then on.
 - Page numbers and a table of contents cannot be inserted by the API. If needed, the user inserts page numbers in Google Docs (挿入 → ページ番号); they survive rebuilds (the first `build` after that stops as an edit, so use `--force`).
 - Bullet symbols and numbers are drawn in Arial; the API cannot change them.
-- When doc.md is right and the result is still wrong (a lint false positive, a broken layout no doc.md change explains, an English runtime error), the fix belongs in dslides. Work around it only as far as the user needs, and file an issue at https://github.com/mats16/declarative-slides/issues with a small doc.md that reproduces it (neutral wording, no customer names), `dslides --version` and the OS.
+- When doc.md is right and the result is still wrong (a lint false positive, a broken layout no doc.md change explains, an English runtime error), the fix belongs in kumu. Work around it only as far as the user needs, and file an issue at https://github.com/mats16/declarative-slides/issues with a small doc.md that reproduces it (neutral wording, no customer names), `kumu --version` and the OS.

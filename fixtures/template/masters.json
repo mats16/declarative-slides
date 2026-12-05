@@ -2938,7 +2938,7 @@
     ]
    },
    "diff": {
-    "error": "テーマ navy の表紙・扉のパターン {\"cover\":[\"Title A\",\"Title B\"],\"section\":[\"Sec A\"]} が、デッキのもの {\"cover\":[],\"section\":[]} と違う。マスターの色と書体だけでは合わせられないので、dslides template navy --presentation <テンプレート> でテンプレートを合わせ直し、dslides new で作り直す"
+    "error": "テーマ navy の表紙・扉のパターン {\"cover\":[\"Title A\",\"Title B\"],\"section\":[\"Sec A\"]} が、デッキのもの {\"cover\":[],\"section\":[]} と違う。マスターの色と書体だけでは合わせられないので、kumu template navy --presentation <テンプレート> でテンプレートを合わせ直し、kumu new で作り直す"
    },
    "reqs": [
     {
@@ -3316,7 +3316,7 @@
     ]
    },
    "diff": {
-    "error": "テーマ navy のファイルの表紙・扉「c」に地の明るさ（tone）がない。dslides template navy --presentation <テンプレート> --write-theme <フォルダ> で測って書き込んでから組む"
+    "error": "テーマ navy のファイルの表紙・扉「c」に地の明るさ（tone）がない。kumu template navy --presentation <テンプレート> --write-theme <フォルダ> で測って書き込んでから組む"
    },
    "reqs": [
     {
@@ -6767,7 +6767,7 @@
     ]
    },
    "diff": {
-    "error": "テーマ white の表紙・扉のパターン {\"cover\":[\"Title A\",\"Title B\"],\"section\":[\"Sec A\"]} が、デッキのもの {\"cover\":[],\"section\":[]} と違う。マスターの色と書体だけでは合わせられないので、dslides template white --presentation <テンプレート> でテンプレートを合わせ直し、dslides new で作り直す"
+    "error": "テーマ white の表紙・扉のパターン {\"cover\":[\"Title A\",\"Title B\"],\"section\":[\"Sec A\"]} が、デッキのもの {\"cover\":[],\"section\":[]} と違う。マスターの色と書体だけでは合わせられないので、kumu template white --presentation <テンプレート> でテンプレートを合わせ直し、kumu new で作り直す"
    },
    "reqs": [
     {
@@ -7150,7 +7150,7 @@
     ]
    },
    "diff": {
-    "error": "テーマ white のファイルの表紙・扉「c」に地の明るさ（tone）がない。dslides template white --presentation <テンプレート> --write-theme <フォルダ> で測って書き込んでから組む"
+    "error": "テーマ white のファイルの表紙・扉「c」に地の明るさ（tone）がない。kumu template white --presentation <テンプレート> --write-theme <フォルダ> で測って書き込んでから組む"
    },
    "reqs": [
     {
@@ -10616,7 +10616,7 @@
     ]
    },
    "diff": {
-    "error": "テーマ blue の表紙・扉のパターン {\"cover\":[\"Title A\",\"Title B\"],\"section\":[\"Sec A\"]} が、デッキのもの {\"cover\":[],\"section\":[]} と違う。マスターの色と書体だけでは合わせられないので、dslides template blue --presentation <テンプレート> でテンプレートを合わせ直し、dslides new で作り直す"
+    "error": "テーマ blue の表紙・扉のパターン {\"cover\":[\"Title A\",\"Title B\"],\"section\":[\"Sec A\"]} が、デッキのもの {\"cover\":[],\"section\":[]} と違う。マスターの色と書体だけでは合わせられないので、kumu template blue --presentation <テンプレート> でテンプレートを合わせ直し、kumu new で作り直す"
    },
    "reqs": [
     {
@@ -11000,7 +11000,7 @@
     ]
    },
    "diff": {
-    "error": "テーマ blue のファイルの表紙・扉「c」に地の明るさ（tone）がない。dslides template blue --presentation <テンプレート> --write-theme <フォルダ> で測って書き込んでから組む"
+    "error": "テーマ blue のファイルの表紙・扉「c」に地の明るさ（tone）がない。kumu template blue --presentation <テンプレート> --write-theme <フォルダ> で測って書き込んでから組む"
    },
    "reqs": [
     {

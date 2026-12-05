@@ -6,7 +6,7 @@
    "foo": 1
   },
   "ok": false,
-  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・takeaway・source・speakerNotes・authorNotes・pageLayout・areas・background。新しい版のキーなら dslides を更新する）",
+  "error": "spec（page）: 知らないキー foo（書けるもの: type・title・lead・kicker・body・takeaway・source・speakerNotes・authorNotes・pageLayout・areas・background。新しい版のキーなら kumu を更新する）",
   "warnings": []
  },
  {
@@ -86,7 +86,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphSpacing・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい版のキーなら dslides を更新する）",
+  "error": "spec.body[0]（text）: 知らないキー foo（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphSpacing・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい版のキーなら kumu を更新する）",
   "warnings": []
  },
  {
@@ -214,7 +214,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphSpacing・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい版のキーなら dslides を更新する）",
+  "error": "spec.body[0]（text）: 知らないキー x（書けるもの: type・text・fontSize・color・bold・align・mono・padding・lineSpacing・paragraphSpacing・fill・borderColor・dash・borderWidth・shape・valign・id・w・h・raw。新しい版のキーなら kumu を更新する）",
   "warnings": []
  },
  {
@@ -235,7 +235,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（row）: 知らないキー h（書けるもの: type・items・gap・itemRatios・arrows・valign・id・w。新しい版のキーなら dslides を更新する）",
+  "error": "spec.body[0]（row）: 知らないキー h（書けるもの: type・items・gap・itemRatios・arrows・valign・id・w。新しい版のキーなら kumu を更新する）",
   "warnings": []
  },
  {
@@ -251,7 +251,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（icon）: 知らないキー w（書けるもの: type・icon・size・color・id・raw。新しい版のキーなら dslides を更新する）",
+  "error": "spec.body[0]（icon）: 知らないキー w（書けるもの: type・icon・size・color・id・raw。新しい版のキーなら kumu を更新する）",
   "warnings": []
  },
  {
@@ -274,7 +274,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（row）: 知らないキー raw（書けるもの: type・items・gap・itemRatios・arrows・valign・id・w。新しい版のキーなら dslides を更新する）",
+  "error": "spec.body[0]（row）: 知らないキー raw（書けるもの: type・items・gap・itemRatios・arrows・valign・id・w。新しい版のキーなら kumu を更新する）",
   "warnings": []
  },
  {
@@ -1291,11 +1291,11 @@
    ]
   ],
   "hits": [
-   "p1: text.raw.kind（spec.body[0]）。形の shape で書ける（dslides upgrade で書き換える）",
-   "p1: text.raw.gap（spec.body[0]）。形の paragraphSpacing で書ける（dslides upgrade で書き換える）",
-   "p1: text.raw.color（spec.body[0]）。形の color で書ける（dslides upgrade で書き換える）",
-   "p1: box.raw.fill（spec.body[1]）。形の fill で書ける（dslides upgrade で書き換える）",
-   "p1: box.raw.kind（spec.body[1]）。形の shape で書ける（dslides upgrade で書き換える）"
+   "p1: text.raw.kind（spec.body[0]）。形の shape で書ける（kumu upgrade で書き換える）",
+   "p1: text.raw.gap（spec.body[0]）。形の paragraphSpacing で書ける（kumu upgrade で書き換える）",
+   "p1: text.raw.color（spec.body[0]）。形の color で書ける（kumu upgrade で書き換える）",
+   "p1: box.raw.fill（spec.body[1]）。形の fill で書ける（kumu upgrade で書き換える）",
+   "p1: box.raw.kind（spec.body[1]）。形の shape で書ける（kumu upgrade で書き換える）"
   ],
   "page_names": []
  },
@@ -1585,7 +1585,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（table）.rows[0][0]: 知らないキー bold（書けるもの: type・text・colspan・rowspan・fill・color・align・valign。新しい版のキーなら dslides を更新する）",
+  "error": "spec.body[0]（table）.rows[0][0]: 知らないキー bold（書けるもの: type・text・colspan・rowspan・fill・color・align・valign。新しい版のキーなら kumu を更新する）",
   "warnings": []
  },
  {
@@ -2626,7 +2626,7 @@
    ]
   },
   "ok": false,
-  "error": "spec.body[0]（bars）.lineChart: 知らないキー color（書けるもの: type・values・unit・caption。新しい版のキーなら dslides を更新する）",
+  "error": "spec.body[0]（bars）.lineChart: 知らないキー color（書けるもの: type・values・unit・caption。新しい版のキーなら kumu を更新する）",
   "warnings": []
  },
  {
@@ -14184,7 +14184,7 @@
    "title": "t"
   },
   "ok": false,
-  "error": "spec: apiVersion \"slides/v9\" は読めない（dslides が読むのは slides/v1）",
+  "error": "spec: apiVersion \"slides/v9\" は読めない（kumu が読むのは slides/v1）",
   "warnings": []
  },
  {

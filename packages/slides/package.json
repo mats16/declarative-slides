@@ -1,12 +1,12 @@
 {
-  "name": "dslides",
+  "name": "kumu",
   "version": "0.2.0",
   "private": true,
   "description": "Compile declarative slide JSON into local SVG/WebP/HTML and Google Slides",
   "repository": { "type": "git", "url": "git+https://github.com/mats16/declarative-slides.git", "directory": "packages/slides" },
   "type": "module",
   "bin": {
-    "dslides": "./src/cli.ts"
+    "kumu": "./src/cli.ts"
   },
   "exports": {
     ".": "./src/index.ts",

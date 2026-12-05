@@ -24,7 +24,7 @@ const TARGETS = { "darwin-arm64": "aarch64-apple-darwin", "linux-x64": "x86_64-u
 type Target = keyof typeof TARGETS;
 const LINUX: Target[] = ["linux-x64", "linux-arm64"];
 
-const headers: Record<string, string> = { "User-Agent": "dslides-notices" };
+const headers: Record<string, string> = { "User-Agent": "kumu-notices" };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 async function get(url: string): Promise<string> {
   const cache = join(work, "http", createHash("sha256").update(url).digest("hex"));
@@ -400,22 +400,22 @@ async function bun(): Promise<string> {
     "",
     upstream.trim(),
     "",
-    "## dslides で補った表示",
+    "## kumu で補った表示",
     "",
-    `上の LICENSE.md の表は原文を含まず、表にない部品もある。Bun ${BUN} の scripts/build/deps と Cargo.lock から、dslides の 3 つの target（${Object.keys(TARGETS).join("・")}）に入るものを数えて補った。`,
+    `上の LICENSE.md の表は原文を含まず、表にない部品もある。Bun ${BUN} の scripts/build/deps と Cargo.lock から、kumu の 3 つの target（${Object.keys(TARGETS).join("・")}）に入るものを数えて補った。`,
     "",
-    "## LGPL の部品と、dslides を組み直す手順",
+    "## LGPL の部品と、kumu を組み直す手順",
     "",
-    `単体バイナリは \`bun build --compile\` で、Bun ${BUN} の実行ファイルに dslides の JS を足したもの。Bun は JavaScriptCore・WebKit（LGPL-2.0-or-later・LGPL-2.1-or-later）と tinycc（LGPL-2.1-or-later）を静的にリンクしている。`,
-    "これらのライブラリを変えたものに差し替えて、dslides を組み直せる。",
+    `単体バイナリは \`bun build --compile\` で、Bun ${BUN} の実行ファイルに kumu の JS を足したもの。Bun は JavaScriptCore・WebKit（LGPL-2.0-or-later・LGPL-2.1-or-later）と tinycc（LGPL-2.1-or-later）を静的にリンクしている。`,
+    "これらのライブラリを変えたものに差し替えて、kumu を組み直せる。",
     "",
     `1. Bun の CONTRIBUTING.md の前提環境を整え、変えた WebKit で Bun を組む（上の「JavaScriptCore」の節）。WebKit は oven-sh/WebKit の ${webkit}（scripts/build/deps/webkit.ts の WEBKIT_VERSION）を使い、sync-webkit-source の後で変更する。`,
     "   tinycc も変えるときは、写しを別の絶対パスに展開し、Bun のルートで `git -C <tinycc の絶対パス> apply <Bun の絶対パス>/patches/tinycc/tcc.h.patch` を適用してから変更する。",
     "   `bun scripts/build.ts --profile=debug-local --build-dir=build/debug-local --local-deps=tinycc=<tinycc の絶対パス>` で組む。local-deps は手元の変更を取得し直さずに使い、自動パッチを省くので上の適用が要る。",
-    `2. 同じ版の dslides のソース（${repoUrl} の v<版> のタグ）で \`bun install --frozen-lockfile\` し、`,
-    "   `bun build --compile --compile-executable-path <組んだ bun> packages/slides/src/cli.ts --outfile dslides` を走らせる。",
-    "   `--compile-executable-path` に渡した実行ファイルが、そのまま dslides に入る（渡さずに、組んだ bun で同じ OS・CPU 向けに `--compile` しても、その bun が入る）。",
-    "3. `sh tools/smoke_bin.sh ./dslides` で動くことを確かめる。",
+    `2. 同じ版の kumu のソース（${repoUrl} の v<版> のタグ）で \`bun install --frozen-lockfile\` し、`,
+    "   `bun build --compile --compile-executable-path <組んだ bun> packages/slides/src/cli.ts --outfile kumu` を走らせる。",
+    "   `--compile-executable-path` に渡した実行ファイルが、そのまま kumu に入る（渡さずに、組んだ bun で同じ OS・CPU 向けに `--compile` しても、その bun が入る）。",
+    "3. `sh tools/smoke_bin.sh ./kumu` で動くことを確かめる。",
     "",
     "配っているバイナリに入れた Bun の版と SHA-256 は、リリースの `bun-runtime-<target>.txt` にある。",
     `対応するソース（Bun ${BUN}・oven-sh/WebKit・tinycc・MPL-2.0 のクレート・resvg-js）の写しは ${repoUrl}/releases/tag/${release} にある。`,
@@ -466,7 +466,7 @@ async function bun(): Promise<string> {
     "",
     `Linux GNU は -static-libstdc++・-static-libgcc で libstdc++・libgcc を静的リンクする。Bun の scripts/build/ci-images/spec.ts が固定する GCC sysroot は ${GCC.package}。`,
     `そのパッケージの copyright と、GCC ${GCC.version}（https://github.com/gcc-mirror/gcc/tree/${GCC.commit}）のランタイムの各ファイル・GPL・GCC Runtime Library Exception の原文を載せる。`,
-    "GCC Runtime Library Exception 3.1 は、対象コードを Independent Modules と組み合わせた実行形式の配布を許す追加許諾である。dslides 本体の MIT は変えない。",
+    "GCC Runtime Library Exception 3.1 は、対象コードを Independent Modules と組み合わせた実行形式の配布を許す追加許諾である。kumu 本体の MIT は変えない。",
     "",
     section("####", gcc),
     "## 許諾の本文",

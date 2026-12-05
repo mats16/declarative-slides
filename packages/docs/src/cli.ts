@@ -1,12 +1,12 @@
 #!/usr/bin/env bun
-// d2docs の CLI。doc.md（markdown）を Google Docs に組み、組んだ文書を確かめる。
+// kumu-docs の CLI。doc.md（markdown）を Google Docs に組み、組んだ文書を確かめる。
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { FONT, MONO_DEFAULT, needBrand } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
 import { pyRound } from "@od/core/py";
-import { ApiError, DOCS, fileId, request, tempDir, trash } from "dslides/google";
+import { ApiError, DOCS, fileId, request, tempDir, trash } from "kumu/google";
 import { version } from "../package.json";
 import { compareSkeleton, conform, fidelity, skeleton, textOf } from "./check.ts";
 import type { Doc } from "./doc.ts";
@@ -15,8 +15,8 @@ import { lintDoc, RULES, type Diagnostic } from "./lint.ts";
 import { fromMd, omitMeta, readMd, type MdOpts } from "./md.ts";
 import { API_VERSION, DEFAULT_NOTE, readTheme, STANDARD, themeIndex } from "./theme.ts";
 
-const USAGE = `usage: d2docs <コマンド> [引数]
-  d2docs --version
+const USAGE = `usage: kumu-docs <コマンド> [引数]
+  kumu-docs --version
   手元（Google を呼ばない）:
     themes                                    テーマの名前と説明（--theme-file で渡したものと standard）
     init <テンプレートの doc.md>               テンプレートを写して ./doc.md を作る（name を仮にし、template を足す）
@@ -123,7 +123,7 @@ function lint(a: Args, doc: any, md: Doc | null, font = FONT, mono = MONO_DEFAUL
   return show(r.diagnostics);
 }
 
-/** dslides が文書として組むファイルか（doc.md の頭の apiVersion が docs/v1）。 */
+/** kumu が文書として組むファイルか（doc.md の頭の apiVersion が docs/v1）。 */
 export const isDoc = (path: string) => readMd(path).meta.apiVersion === API_VERSION;
 
 const has = (cmd: string) => spawnSync(cmd, ["-v"], { stdio: "ignore" }).error === undefined;
@@ -193,7 +193,7 @@ export async function main(argv: string[]): Promise<number> {
   if (a.bools.has("--version")) return say(version), 0;
   const mdPath = (i: number) => resolve(pos[i] ?? "doc.md");
   const load = (p: string) => {
-    if (!existsSync(p)) throw new OdError(`${p} がない。資料の doc.md を渡すか、そのフォルダで動かす（テンプレートから書き始めるなら d2docs init <テンプレートの doc.md>）`);
+    if (!existsSync(p)) throw new OdError(`${p} がない。資料の doc.md を渡すか、そのフォルダで動かす（テンプレートから書き始めるなら kumu-docs init <テンプレートの doc.md>）`);
     const d = fromMd(p, mdOpts(a));
     warn(d);
     return d;

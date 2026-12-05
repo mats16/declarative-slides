@@ -1,6 +1,6 @@
 # Writing the JSON
 
-Print every key with `dslides schema --brief` (quick reference) or `dslides schema` (JSON Schema). Each page type and component, with its keys, an example and a rendered image, is in [components.md](components.md). This file covers only how to choose and what is easy to get wrong.
+Print every key with `kumu schema --brief` (quick reference) or `kumu schema` (JSON Schema). Each page type and component, with its keys, an example and a rendered image, is in [components.md](components.md). This file covers only how to choose and what is easy to get wrong.
 
 ## Contents
 
@@ -24,10 +24,10 @@ Print every key with `dslides schema --brief` (quick reference) or `dslides sche
 | `component` | A file with a single component. Use it to try rendering one component |
 
 - Start every file with `"apiVersion": "slides/v1"`. `slides/v1` files (colors written as `NAVY`, `RED`) no longer load.
-- For completion in an editor, save `dslides schema > slides-v1.schema.json` and add `"$schema": "./slides-v1.schema.json"` at the top of a file. dslides ignores `$schema` when it builds.
+- For completion in an editor, save `kumu schema > slides-v1.schema.json` and add `"$schema": "./slides-v1.schema.json"` at the top of a file. kumu ignores `$schema` when it builds.
 - Keys are camelCase (`fontSize`, `borderColor`) and choice values are kebab-case (`round-rectangle`). Colors are role names (`ACCENT`).
 
-`dslides upgrade <file>…` promotes supported `raw` arguments only after compiling the original and proposed files and confirming identical requests and image references. If compilation fails or the output changes (for example, promoting a card fill would remove its default border), the command stops without saving any input file. Supply the same `--theme-file`, `--assets`, and `--template` options used to build the material. If a symlink followed by `..` makes path normalization select a different file, the command refuses the path and reports the actual file to use.
+`kumu upgrade <file>…` promotes supported `raw` arguments only after compiling the original and proposed files and confirming identical requests and image references. If compilation fails or the output changes (for example, promoting a card fill would remove its default border), the command stops without saving any input file. Supply the same `--theme-file`, `--assets`, and `--template` options used to build the material. If a symlink followed by `..` makes path normalization select a different file, the command refuses the path and reports the actual file to use.
 
 References through symlinks and hard links share the proposed contents of their target, while each reference keeps its own folder for relative paths. Supplying several aliases of the same file rewrites and counts that file once. If a reference changes its target during validation, the command stops before saving.
 - Name page files so the order is clear (`01-cover.json`, `02-flow.json`). A link inside a page, `[詳細](#p05)`, points to the page in `p05.json`, so give linked pages that kind of name.

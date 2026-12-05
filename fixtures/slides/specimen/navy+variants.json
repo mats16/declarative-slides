@@ -267,7 +267,7 @@
    "insertText": {
     "objectId": "r0_0004",
     "insertionIndex": 0,
-    "text": "dslides のテンプレート"
+    "text": "kumu のテンプレート"
    }
   },
   {
@@ -26288,7 +26288,7 @@
    "insertText": {
     "objectId": "r0_0548",
     "insertionIndex": 0,
-    "text": "$ dslides html deck.json --out site\nconst ok = (x) => x !== null && x >= 0;\ntotal = sum(rows[i].price * qty for i in ids)"
+    "text": "$ kumu html deck.json --out site\nconst ok = (x) => x !== null && x >= 0;\ntotal = sum(rows[i].price * qty for i in ids)"
    }
   },
   {
@@ -26344,7 +26344,7 @@
     "textRange": {
      "type": "FIXED_RANGE",
      "startIndex": 0,
-     "endIndex": 36
+     "endIndex": 33
     },
     "style": {
      "bold": true,
@@ -26367,7 +26367,7 @@
     "textRange": {
      "type": "FIXED_RANGE",
      "startIndex": 0,
-     "endIndex": 35
+     "endIndex": 32
     },
     "style": {
      "fontFamily": "Cascadia Mono"
@@ -26380,8 +26380,8 @@
     "objectId": "r0_0548",
     "textRange": {
      "type": "FIXED_RANGE",
-     "startIndex": 36,
-     "endIndex": 75
+     "startIndex": 33,
+     "endIndex": 72
     },
     "style": {
      "fontFamily": "Cascadia Mono"
@@ -26394,8 +26394,8 @@
     "objectId": "r0_0548",
     "textRange": {
      "type": "FIXED_RANGE",
-     "startIndex": 76,
-     "endIndex": 121
+     "startIndex": 73,
+     "endIndex": 118
     },
     "style": {
      "fontFamily": "Cascadia Mono"

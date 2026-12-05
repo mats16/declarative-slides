@@ -7,13 +7,13 @@
 ```sh
 B=(--copyright "© Example" --company Example --assets fixtures/assets)
 # Google から画像と形を取って比べる。cmp/google/medium に保存し、デッキのリビジョンが同じなら次は取り直さない
-dslides compare fixtures/parity/deck.json --presentation <デッキ> --size medium --out cmp "${B[@]}"
+kumu compare fixtures/parity/deck.json --presentation <デッキ> --size medium --out cmp "${B[@]}"
 # 保存したもの（thumbnails --out の p-NN.png・p-NN.webp と、あれば presentation.json）で比べ直す。Google を呼ばない
-dslides compare fixtures/parity/deck.json --google fixtures/compare/parity/medium --out cmp "${B[@]}"
+kumu compare fixtures/parity/deck.json --google fixtures/compare/parity/medium --out cmp "${B[@]}"
 # headless の Chrome でも同じ SVG を描いて並べる
-dslides compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+kumu compare … --browser "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # 文字を行の単位（改行・位置・字の比）で比べ、文字の外の画素の割合も出す（large だけ。下の「行の比較」）
-dslides compare fixtures/parity/deck.json --google fixtures/compare/parity/large --text --out cmp "${B[@]}"
+kumu compare fixtures/parity/deck.json --google fixtures/compare/parity/large --text --out cmp "${B[@]}"
 ```
 
 標準出力はページごとの `pixels`（違う画素の割合。`local` は resvg、`browser` は Chrome）と `structure`（形の差）。`--browser` を付けると、Chrome が描いた行の幅と engine が決めた行の幅の差がいちばん大きい行も `drift`（pt）に出す。`--out` には、Google・手元・（ブラウザー）・差（Google を薄くして、違う画素を赤）を横に並べた `compare-p-NN.webp` を書く。参照画像の `p-NN.webp` と名前を分けるので、同じフォルダを渡しても参照を上書きしない。
