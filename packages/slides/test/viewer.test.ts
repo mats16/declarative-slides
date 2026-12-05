@@ -130,7 +130,7 @@ test.skipIf(!existsSync(CHROME))("同じページへの移動は線を残し、�
       ready: async () => ({}), pageCount: (d) => d.slides!.length,
       renderPage: () => ({ svg: '<svg xmlns="http://www.w3.org/2000/svg" id="page" viewBox="0 0 960 540"/>', notes: "", fonts: [], warnings: [] }),
     } });
-    const strokes = root.querySelector("#page")!.parentElement!.nextElementSibling!.firstElementChild!;
+    const strokes = root.querySelector("#page")!.nextElementSibling!.firstElementChild!;
     const add = () => strokes.append(document.createElementNS("http://www.w3.org/2000/svg", "polyline"));
     const count = (n: number) => { if (strokes.childElementCount !== n) throw new Error(`線が ${n} 本でない`); };
     add(); viewer.prev(); count(1);
@@ -243,10 +243,35 @@ test.skipIf(!existsSync(CHROME))("払うと前のページを押し出して次�
     } });
     const check = (ok: boolean, message: string) => { if (!ok) throw new Error(message); };
     const frame = root.querySelector("#p0")!.parentElement!, b = frame.getBoundingClientRect(), y = b.top + b.height / 2;
-    frame.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType: "touch", clientX: b.left + b.width * 0.6, clientY: y, bubbles: true }));
-    frame.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType: "touch", clientX: b.left + b.width * 0.3, clientY: y, bubbles: true }));
+    const p0 = root.querySelector<SVGSVGElement>("#p0")!;
+    const ink = p0.nextElementSibling as SVGSVGElement, strokes = ink.firstElementChild!;
+    strokes.append(document.createElementNS("http://www.w3.org/2000/svg", "polyline"));
+    const controls = frame.nextElementSibling as HTMLElement, controlsX = controls.getBoundingClientRect().left;
+    const near = (t: string | null | undefined, px: number) => !!t?.startsWith("translateX(") && Math.abs(parseFloat(t.slice(11)) - px) < 0.5;
+    const ev = (type: string, r: number, pointerType = "touch") => frame.dispatchEvent(new PointerEvent(type, { pointerId: 1, pointerType, clientX: b.left + b.width * r, clientY: y, bubbles: true }));
+    ev("pointerdown", 0.3); ev("pointermove", 0.6);
+    check(near(p0.style.transform, (b.width * 0.3) / 3), "最初のページで右へ引くと重く動く");
+    check(ink.style.transform === p0.style.transform && ink.parentElement === frame && frame.style.overflow === "hidden", "線も同じ距離を動かし、ページの枠で切る");
+    check(controls.style.transform === "" && controls.getBoundingClientRect().left === controlsX, "操作パネルは動かさない");
+    ev("pointerup", 0.6);
+    check(viewer.page === 0 && p0.style.transform === "" && p0.getAnimations().length === 1, "送れないときは元の位置へ戻す");
+    check(ink.style.transform === "" && ink.getAnimations().length === 1 && strokes.childElementCount === 1, "戻す間も線を残す");
+    const pageBack = p0.getAnimations()[0]!, inkBack = ink.getAnimations()[0]!;
+    check(JSON.stringify((pageBack.effect as KeyframeEffect).getKeyframes()) === JSON.stringify((inkBack.effect as KeyframeEffect).getKeyframes()) && pageBack.startTime === inkBack.startTime, "ページと線を同じ位置から同時に戻す");
+    pageBack.finish(); inkBack.finish();
+    ev("pointerdown", 0.6); ev("pointermove", 0.5); ev("pointercancel", 0.5);
+    check(p0.style.transform === "" && ink.style.transform === "" && ink.getAnimations().length === 1 && strokes.childElementCount === 1, "キャンセルも線を残して一緒に戻す");
+    ev("pointerdown", 0.6, "mouse"); ev("pointermove", 0.3, "mouse");
+    check(p0.style.transform === "", "マウスで引いてもページを動かさない");
+    ev("pointerup", 0.3, "mouse");
+    ev("pointerdown", 0.6); ev("pointermove", 0.3);
+    check(near(p0.style.transform, -b.width * 0.3), "払う間はページが指について動く");
+    ev("pointerup", 0.3);
     const old = root.querySelector("#p0"), next = root.querySelector("#p1");
     check(viewer.page === 1 && !!old && !!next && old.getAnimations().length === 1 && next.getAnimations().length === 1, "払うと前と次のページを滑らせる");
+    check(strokes.childElementCount === 0 && ink.style.transform === "" && ink.getAnimations().length === 0, "ページが替われば線を消し、戻す動きも残さない");
+    const from = (old!.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[0]!.transform;
+    check(near(from as string, -b.width * 0.3) && (old as SVGSVGElement).style.transform === "", "指で動かした位置から続けて滑らせる");
     const [slid] = old!.getAnimations();
     slid!.finish(); // 頭なしの Chrome では描くたびに時間が進まないので、終わりまで飛ばす
     await slid!.finished;

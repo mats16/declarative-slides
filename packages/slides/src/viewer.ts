@@ -221,25 +221,34 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   // 左右に払うか、左右 30% を叩く・押すとページを送る。縦長の画面ではページの上下の余白も叩けるよう、ページの外の stage で受ける。
   // パネルの上、メニューを閉じる叩き、レーザー・ペンの間、2 本目の指では送らない。マウスで引くのは字を選ぶ操作なので払いにしない
   stage.style.touchAction = "pan-y pinch-zoom"; // 横の払いをブラウザーのスクロールに取られない（取られると pointercancel になる）
-  let touch: { id: number; x: number; y: number } | null = null;
+  let touch: { id: number; x: number; y: number } | null = null, drag = 0;
   const pointers = new Set<number>();
   const interactive = (target: EventTarget | null): boolean => target instanceof Element && (ui.contains(target) || !!target.closest("a[href]"));
-  const press = (e: PointerEvent): void => { pointers.add(e.pointerId); touch = null; };
+  // 払う間はページを指について動かす（動かないと、払いを受けているか分からない）。離したら元に戻し、ずれを返す
+  const letGo = (): number => { const dx = drag; drag = 0; if (slide) slide.style.transform = ""; ink.style.transform = ""; touch = null; return dx; };
+  const press = (e: PointerEvent): void => { pointers.add(e.pointerId); back(letGo()); };
   document.addEventListener("pointerdown", press, true);
   stage.addEventListener("pointerdown", (e) => {
     touch = pointers.size === 1 && e.button === 0 && !mode && !menuOpen && !palOpen && !interactive(e.target) ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+    if (touch) stopTurn(); // 滑っている途中のページをつかんだら、動きを終えてから指につける
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (touch?.id !== e.pointerId || e.pointerType === "mouse" || !slide) return;
+    const dx = e.clientX - touch.x, end = dx > 0 ? page === 0 : page === renderer.pageCount(cur) - 1;
+    drag = end ? dx / 3 : dx; // 先のないほうへは重く動かし、送れないことを見せる
+    slide.style.transform = ink.style.transform = `translateX(${drag}px)`;
   });
   // 外でマウスを離した場合も終える。複数指の後は、全員が離れるまで次の操作を始めない
-  const release = (e: PointerEvent): void => { pointers.delete(e.pointerId); if (touch?.id === e.pointerId) touch = null; };
+  const release = (e: PointerEvent): void => { pointers.delete(e.pointerId); if (touch?.id === e.pointerId) back(letGo()); };
   document.addEventListener("pointerup", release);
   document.addEventListener("pointercancel", release);
   stage.addEventListener("pointerup", (e) => {
     if (touch?.id !== e.pointerId) return;
-    const dx = e.clientX - touch.x, dy = e.clientY - touch.y, b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width;
-    touch = null;
-    if (mode || interactive(e.target) || (e.pointerType === "mouse" && document.getSelection()?.isCollapsed === false)) return;
-    if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1);
-    else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) turn(r > 0.7 ? 1 : -1);
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y, b = stage.getBoundingClientRect(), r = (e.clientX - b.left) / b.width, moved = letGo();
+    if (mode || interactive(e.target) || (e.pointerType === "mouse" && document.getSelection()?.isCollapsed === false)) return back(moved);
+    if (e.pointerType !== "mouse" && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) turn(dx < 0 ? 1 : -1, moved);
+    else if (Math.hypot(dx, dy) < 10 && (r < 0.3 || r > 0.7)) turn(r > 0.7 ? 1 : -1, moved);
+    else back(moved);
   });
   // 払い・叩きで送るときは、前のページを押し出して次のページを横から入れる（瞬時に替わると、どちらへ送ったか分からない）。キーとボタンは Google の発表と同じく瞬時に替える
   let outgoing: HTMLDivElement | null = null, motions: Animation[] = [];
@@ -249,10 +258,17 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     outgoing?.remove();
     outgoing = null;
   }
-  function turn(d: 1 | -1): void {
+  const still = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** 指で dx だけずらしたページを元の位置へ戻す */
+  function back(dx: number): void {
+    if (dx && slide && !still()) for (const layer of [slide, ink]) motions.push(layer.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 150, easing: "ease-out" }));
+  }
+  /** dx は指でずらしてあった分。そこから続けて滑らせる */
+  function turn(d: 1 | -1, dx = 0): void {
     const old = slide, from = page;
     show(page + d);
-    if (page === from || !old || !slide || slide === old || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (page === from || !old || !slide || slide === old) return back(dx);
+    if (still()) return;
     const leaving = el("div", { position: "absolute", inset: "0", pointerEvents: "none" });
     leaving.inert = true; // 退出中のページのリンクへ Tab で入らない
     leaving.append(old);
@@ -260,13 +276,14 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     outgoing = leaving;
     const timing = { duration: 250, easing: "ease-out" };
     motions = [
-      slide.animate([{ transform: `translateX(${d * 100}%)` }, { transform: "none" }], timing),
-      old.animate([{ transform: "none" }, { transform: `translateX(${-d * 100}%)` }], timing),
+      slide.animate([{ transform: `translateX(calc(${d * 100}% + ${dx}px))` }, { transform: "none" }], timing),
+      old.animate([{ transform: `translateX(${dx}px)` }, { transform: `translateX(${-d * 100}%)` }], timing),
     ];
     motions[1]!.finished.then(() => leaving.remove(), () => leaving.remove());
   }
 
-  frame.append(pages, ink, ui);
+  pages.append(ink);
+  frame.append(pages, ui);
   stage.append(frame, mark);
   root.replaceChildren(stage, notes, checks);
 
