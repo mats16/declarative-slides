@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "declarative-slides",
+      "name": "kumu-monorepo",
       "devDependencies": {
         "@types/bun": "latest",
         "typescript": "^5.8.0",
@@ -15,21 +15,21 @@
       },
     },
     "packages/docs": {
-      "name": "d2docs",
+      "name": "kumu-docs",
       "version": "0.0.0",
       "bin": {
-        "d2docs": "./src/cli.ts",
+        "kumu-docs": "./src/cli.ts",
       },
       "dependencies": {
         "@od/core": "workspace:*",
-        "dslides": "workspace:*",
+        "kumu": "workspace:*",
       },
     },
     "packages/slides": {
-      "name": "dslides",
+      "name": "kumu",
       "version": "0.0.0",
       "bin": {
-        "dslides": "./src/cli.ts",
+        "kumu": "./src/cli.ts",
       },
       "dependencies": {
         "@jsquash/webp": "^1.5.0",
@@ -66,10 +66,6 @@
 
     "cssomnom": ["cssomnom@0.1.12", "https://registry.npmjs.org/cssomnom/-/cssomnom-0.1.12.tgz", {}, "sha512-nlsLjRxRN2RPomw3r+e+oD3KQBbEbKK0+oBUATbodf5N38FlOMg/5nqV0CdClNvpVsjFLikD63H6dgKTgeuuUg=="],
 
-    "d2docs": ["d2docs@workspace:packages/docs"],
-
-    "dslides": ["dslides@workspace:packages/slides"],
-
     "dom-serializer": ["dom-serializer@3.1.1", "https://registry.npmjs.org/dom-serializer/-/dom-serializer-3.1.1.tgz", { "dependencies": { "domelementtype": "^3.0.0", "domhandler": "^6.0.0", "entities": "^8.0.0" } }, "sha512-4MEa38/QexBob6gFNwu+EGdWvhJ1OKuNwdYY3Y3NyeWDQfnGeDYQUDfIRzWu5B5gsv03so2Uxd28YC6zrsx3Lw=="],
 
     "domelementtype": ["domelementtype@2.3.0", "https://registry.npmjs.org/domelementtype/-/domelementtype-2.3.0.tgz", {}, "sha512-OLETBj6w0OsagBwdXnPdN0cnMfF9opN69co+7ZrbfPGrdpPVNBUj02spi6B1N7wChLQiPn4CSH/zJvXw56gmHw=="],
@@ -95,6 +91,10 @@
     "isarray": ["isarray@1.0.0", "https://registry.npmjs.org/isarray/-/isarray-1.0.0.tgz", {}, "sha512-VLghIWNM6ELQzo7zwmcg0NmTVyWKYjvIeM83yjp0wRDTmUnrM678fQbcKBo6n2CJEF0szoG//ytg+TKla89ALQ=="],
 
     "jszip": ["jszip@3.10.2", "https://registry.npmjs.org/jszip/-/jszip-3.10.2.tgz", { "dependencies": { "lie": "~3.3.0", "pako": "~1.0.2", "readable-stream": "~2.3.6", "setimmediate": "^1.0.5" } }, "sha512-3l+rb15IOWtUhU0H5MFqES/T6Kh7abYwjosBey/vD6hDt8zoEffkSC5Ws5SGtgVw3gBx2NEbhTeSW1+kWkpyTQ=="],
+
+    "kumu": ["kumu@workspace:packages/slides"],
+
+    "kumu-docs": ["kumu-docs@workspace:packages/docs"],
 
     "lie": ["lie@3.3.0", "https://registry.npmjs.org/lie/-/lie-3.3.0.tgz", { "dependencies": { "immediate": "~3.0.5" } }, "sha512-UaiMJzeWRlEujzAuw5LokY1L5ecNQYZKfmyZ9L7wDHb/p5etKaxXhohBcrw0EYby+G/NA52vRSN4N39dxHAIwQ=="],
 

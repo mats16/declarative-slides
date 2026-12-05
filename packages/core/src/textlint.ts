@@ -1,5 +1,5 @@
 // スライドとドキュメントで同じ表記の決まり。
-// dslides の lint.ts と d2docs の lint.ts が読む。言い回し（yomiyasu）・出典の表・記録は ai-desktools に残す（docs/lint.md）。
+// kumu の lint.ts と kumu-docs の lint.ts が読む。言い回し（yomiyasu）・出典の表・記録は ai-desktools に残す（docs/lint.md）。
 import { JA } from "./brand.ts";
 import { chars, strip } from "./py.ts";
 

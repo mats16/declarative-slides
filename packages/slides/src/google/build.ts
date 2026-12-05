@@ -276,7 +276,7 @@ export const GUARD_SRC = "ページのファイル（deck.json）";
 export async function warm(body: string, get?: (u: string) => Promise<unknown>): Promise<string[]> {
   const fetchOne = async (u: string) => {
     try {
-      const r = await net.fetch(u, { headers: { "User-Agent": "dslides" }, timeout: 30, signal: AbortSignal.timeout(30_000) });
+      const r = await net.fetch(u, { headers: { "User-Agent": "kumu" }, timeout: 30, signal: AbortSignal.timeout(30_000) });
       await r.arrayBuffer();
     } catch { /* 読めなくても組む（Google が読めれば通る） */ }
   };
@@ -303,7 +303,7 @@ export async function checkIcons(names: Iterable<string>, checked?: ReadonlySet<
   const one = async (name: string) => {
     let status: number | string;
     try {
-      status = (await net.fetch("https://api.iconify.design/" + name.replace(":", "/") + ".svg", { method: "HEAD", headers: { "User-Agent": "dslides" }, timeout: 15, signal: AbortSignal.timeout(15_000) })).status; // 既定の User-Agent は 403
+      status = (await net.fetch("https://api.iconify.design/" + name.replace(":", "/") + ".svg", { method: "HEAD", headers: { "User-Agent": "kumu" }, timeout: 15, signal: AbortSignal.timeout(15_000) })).status; // 既定の User-Agent は 403
     } catch (e) {
       status = (e as Error).message;
     }
@@ -519,7 +519,7 @@ export function chosen(files: string[], deck: BuildDeck, mark: string | null, de
     const kind = deps.fileKind(f);
     if (kind === "theme") {
       const want = deps.themePath(mark); // そろえるのはデッキのテーマのファイル。別のファイルを渡して違う値を当てたと思わせない
-      if (!want || resolve(f) !== resolve(want)) throw new OdError(`${f}: デッキのテーマのファイルは ${want || `（${mark} のファイルがない）`}（テーマを替えるなら dslides new で作り直す）`);
+      if (!want || resolve(f) !== resolve(want)) throw new OdError(`${f}: デッキのテーマのファイルは ${want || `（${mark} のファイルがない）`}（テーマを替えるなら kumu new で作り直す）`);
     } else if (kind === "page" || kind === "deck") {
       for (const n of deps.specNames(f)) if (n) names.add(n);
     } else {

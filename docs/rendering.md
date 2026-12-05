@@ -64,15 +64,15 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 
 ## アプリに組み込む（webview・CDN）
 
-アプリは `dslides/browser` と `dslides/viewer` だけを読む。CLI の `index.html` と同じ `createRenderer`・`mountViewer` で描く。ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint、書体のファイルを読む処理（`@od/core/font`）を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
+アプリは `kumu/browser` と `kumu/viewer` だけを読む。CLI の `index.html` と同じ `createRenderer`・`mountViewer` で描く。ブラウザー向けのまとめには、Google の認証と API、ファイルの読み書き、画像の wasm（resvg・WebP）、lint、書体のファイルを読む処理（`@od/core/font`）を入れない（`browser.test.ts` が見る）。lint は CLI だけが行う。人がアプリの中で JSON を組むことはないため。
 
 いちばん短い形。書体の `<link>` も設定も要らない（書体はライブラリが用意する。下の「ブラウザーの字幅と書体」）。
 
 ```html
 <div id="deck"></div>
 <script type="module">
-  import { compileDeck } from "https://esm.sh/dslides/browser";
-  import { mountViewer } from "https://esm.sh/dslides/viewer";
+  import { compileDeck } from "https://esm.sh/kumu/browser";
+  import { mountViewer } from "https://esm.sh/kumu/viewer";
   const c = await compileDeck(deckJson, { copyright: "© …" });
   mountViewer(document.getElementById("deck"), c.presentation);
 </script>
@@ -81,8 +81,8 @@ design（spec/・deck.ts・theme.ts）  →  presentations.get の形（localJso
 画像やファイルを渡すアプリの形:
 
 ```ts
-import { compileDeck, createRenderer } from "dslides/browser";
-import { mountViewer } from "dslides/viewer";
+import { compileDeck, createRenderer } from "kumu/browser";
+import { mountViewer } from "kumu/viewer";
 
 const files = { "img/logo.png": bytes };  // ページの JSON・手元の画像・テーマ・テンプレート・asset。ホストのファイルは読まない
 const c = await compileDeck(deckJson, { copyright: "© …", theme: "navy", files });
@@ -183,6 +183,6 @@ CLI は、Google に送る要求を組むとき、書体のファイルで行を
 
 ## テンプレートの装飾
 
-`dslides template save <テンプレート> --out <フォルダ>`（`saveTemplate`）が、Google のテンプレートの masters・layouts を `pages.json` に、装飾の画像を `img-N.png` などに保存する。画像の一時 URL は残さない。`--template <フォルダ>`（`LoadOpts.template`）を付けて組むと、そのテンプレートの masters・layouts と ID で組み、表紙・扉のレイアウトの写真や図形も手元で描く。テンプレートにテーマの目印があれば、そのテーマで組む（違うテーマを指定すると止める）。`pages.json` の画像はフォルダの中の `img-N.png`・`jpg`・`gif` しか読まない。
+`kumu template save <テンプレート> --out <フォルダ>`（`saveTemplate`）が、Google のテンプレートの masters・layouts を `pages.json` に、装飾の画像を `img-N.png` などに保存する。画像の一時 URL は残さない。`--template <フォルダ>`（`LoadOpts.template`）を付けて組むと、そのテンプレートの masters・layouts と ID で組み、表紙・扉のレイアウトの写真や図形も手元で描く。テンプレートにテーマの目印があれば、そのテーマで組む（違うテーマを指定すると止める）。`pages.json` の画像はフォルダの中の `img-N.png`・`jpg`・`gif` しか読まない。
 
 組み込みのテーマ（navy・white・blue）は白紙の pptx から作るので装飾がなく、`--template` なしで同じに描ける。会社のテンプレートの表紙・扉の Google の画像との比べは、そのテンプレートで live の見本を組んだときに `fixtures/compare` に足す。

@@ -163,7 +163,7 @@ const file = ${JSON.stringify(join(root, "fixtures/parity/arch_dark.json"))};
 assert.ok((await htmlSlides(file)).includes("data:font/woff2;base64,"));
 await main(["render", file, "--out", ${JSON.stringify(join(dir, "render"))}, "--size", "small"]);
 assert.ok(existsSync(${JSON.stringify(join(dir, "render/p-01.webp"))}));
-assert.equal(existsSync(${JSON.stringify(join(dir, ".cache/dslides"))}), false);
+assert.equal(existsSync(${JSON.stringify(join(dir, ".cache/kumu"))}), false);
 `;
     const result = Bun.spawnSync([process.execPath, "--eval", code], { cwd: root });
     expect({ exitCode: result.exitCode, stderr: result.stderr.toString() }).toEqual({ exitCode: 0, stderr: "" });

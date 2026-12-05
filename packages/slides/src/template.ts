@@ -1,5 +1,5 @@
 import { compile } from "./compile.ts";
-// dslides のテンプレートを作る・合わせ直す（dslides template）。テーマはテーマのファイル（kind theme）。色は役割の名前で書く。
+// kumu のテンプレートを作る・合わせ直す（kumu template）。テーマはテーマのファイル（kind theme）。色は役割の名前で書く。
 // 作ったテンプレートのマスターには、テーマの値をすべて書く（THEME_MARK）。Drive の説明に description を、プロパティにテーマの名前を書く。
 // 設定のファイルは読まない: テンプレートの ID・作る先のフォルダ・テーマのファイルは呼ぶ側が渡し、作ったテンプレートの URL を残すのも呼ぶ側（record）。
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -240,7 +240,7 @@ export async function audit(url: string): Promise<string> {
   const p = await request("GET", `${SLIDES}/${fileId(url)}`);
   const [w, h] = (["width", "height"] as const).map((k) => p.pageSize[k].magnitude / EMU) as [number, number];
   const out = [`# ${p.title ?? ""}`, "", `- ページの大きさ: ${f2(w)} × ${f2(h)} in` + (pageOk(p.pageSize) ? ""
-    : `。dslides は ${f2(PAGE[0])} × ${PAGE[1]} in でしか組めない。複製を画面の「ファイル → ページ設定 → カスタム」で ${f2(PAGE[0])} × ${PAGE[1]} インチにし、その URL で audit し直す`)];
+    : `。kumu は ${f2(PAGE[0])} × ${PAGE[1]} in でしか組めない。複製を画面の「ファイル → ページ設定 → カスタム」で ${f2(PAGE[0])} × ${PAGE[1]} インチにし、その URL で audit し直す`)];
   const used = usedMasters(p);
   out.push(`- ページ: ${(p.slides ?? []).length} 枚。マスター ${p.masters.length} 個、レイアウト ${p.layouts.length} 個`);
   for (const m of p.masters) {
@@ -251,10 +251,10 @@ export async function audit(url: string): Promise<string> {
       const c = sch[k];
       if (c) out.push(`| ${k} | \`${c}\` | ` + ["FFFFFF", sch.LIGHT1 ?? "FFFFFF", sch.DARK1 ?? "000000"].map((g) => f2(contrast(c, g))).join(" | ") + " |");
     }
-    out.push("", "| レイアウト | プレースホルダー |", "|---|---|"); // dslides が使えるのは、ページ番号の枠だけのもの（isBlank）
+    out.push("", "| レイアウト | プレースホルダー |", "|---|---|"); // kumu が使えるのは、ページ番号の枠だけのもの（isBlank）
     for (const l of p.layouts.filter((l: Dict) => l.layoutProperties.masterObjectId === m.objectId)) {
       const ph = placeholders(l);
-      out.push(`| ${l.layoutProperties.displayName} | ${ph.join(", ") || "なし"}` + (isBlank(l) ? "（dslides が使える Blank）" : "") + " |");
+      out.push(`| ${l.layoutProperties.displayName} | ${ph.join(", ") || "なし"}` + (isBlank(l) ? "（kumu が使える Blank）" : "") + " |");
     }
   }
   const fonts = counter(), sizes = new Map<string, Set<number>>();
@@ -319,7 +319,7 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
   const B = { bold: true };
 
   const make = (d: Deck) => {
-    let s = d.cover({ title: `テーマ「${name}」の見本`, kicker: `社内｜${today}`, sub: "dslides のテンプレート" });
+    let s = d.cover({ title: `テーマ「${name}」の見本`, kicker: `社内｜${today}`, sub: "kumu のテンプレート" });
     d.note(s, "表紙です。小見出しは相手と日付、タイトルは白、副題と小見出しは濃紺の上の赤、社名は濃紺の上の補足の色（SUB_ON_NAVY）です。表紙にはページ番号を置きません。");
 
     s = d.divider({ num: "01", title: "色と部品", sub: "テーマの色の役割と、本文ページの部品" });
@@ -395,7 +395,7 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
       "宣言的に書いたページを、手元と Google で同じ改行で組む。\n", "Same positions and line breaks in SVG and Google Slides.\n",
       ["Pack my box with five dozen liquor jugs. 0123456789", B]] });
     d.code(s, { x: rx, y: Y_BODY, w: hw, h: cb - Y_BODY, title: "等幅の書体（mono）", lines: [
-      "$ dslides html deck.json --out site", "const ok = (x) => x !== null && x >= 0;", "total = sum(rows[i].price * qty for i in ids)"] });
+      "$ kumu html deck.json --out site", "const ok = (x) => x !== null && x >= 0;", "total = sum(rows[i].price * qty for i in ids)"] });
     d.text(s, { x: X - INSET, y: cb + 0.4, w: W + 2 * INSET, h: 0.65, parts: "Declarative slides, rendered twice", size: 32, bold: true, color: HEAD });
     d.text(s, { x: X - INSET, y: cb + 1.15, w: W + 2 * INSET, h: 0.45, parts: "Body text at 18pt: the theme font sets every letter width and line break.", size: 18, color: SUB });
     d.note(s, "書体の見本です。左は本文の書体で、和文、英文、太字の英文を並べています。右は等幅の書体で、=>・!==・>= が矢印や記号 1 字にならず、"
@@ -413,7 +413,7 @@ async function specimenIn(name: string, t: Theme, origin: Part[] = [], o: Specim
     }
   };
 
-  const title = `dslides｜テーマ「${name}」の見本`;
+  const title = `kumu｜テーマ「${name}」の見本`;
   await phrasePrefetch(() => makeAll(new Deck(title, { run: o.run, radius: state.radius })), o.segment ?? budoux); // 文節の切れ目を先にまとめて取る
   return makeDeck(makeAll, title, { run: o.run, radius: state.radius });
 }
@@ -435,7 +435,7 @@ export function pick(p: Dict, names0: Record<string, unknown> | null = null): [D
   if (both.length) throw new OdError(`レイアウト「${both.join("」「")}」が、テーマの cover と section の両方にある。どちらか一方に書く`);
   bad = Object.values(nm).flatMap((v) => v.filter((n) => !ls.some((l) => ln(l) === n)));
   if (bad.length) throw new OdError(`マスター「${master.masterProperties.displayName}」に、テーマの cover・section のレイアウト「${bad.join("」「")}」がない`
-    + "（名前は dslides template audit の表のとおりに書く。合わせ直しなら --from-base で作り直す）");
+    + "（名前は kumu template audit の表のとおりに書く。合わせ直しなら --from-base で作り直す）");
   const extras: Record<string, Dict[]> = {};
   for (const [k, v] of Object.entries(nm)) extras[k] = uniq(v).flatMap((n) => ls.filter((l) => ln(l) === n));
   const kept = Object.values(extras).flat();
@@ -607,17 +607,17 @@ export async function template(name: string, o: TemplateOpts = {}): Promise<Temp
     let origin: Part[] = [], pid: string;
     if (fromBase) {
       const title = `テンプレート（${name}）`;
-      origin = src ? ["ページの大きさとマスターは", ["元のテンプレート", { link: base }]] : ["ページの大きさとマスターは白紙の pptx（dslides の assets/blank.pptx）"];
+      origin = src ? ["ページの大きさとマスターは", ["元のテンプレート", { link: base }]] : ["ページの大きさとマスターは白紙の pptx（kumu の assets/blank.pptx）"];
       if (!src) { // Google Slides に変換して上げる（変換しないと Office のファイルのままで、Slides API が使えない）
         const data = new Uint8Array(readFileSync(BLANK_PPTX));
         pid = (await upload(data, PPTX, { name: title, parent: await themesFolder(o.desk), convert: GSLIDES })).id;
       } else if (!pageOk((await request("GET", `${SLIDES}/${src}?fields=pageSize`)).pageSize)) {
-        throw new OdError(`元のテンプレートのページが ${f2(PAGE[0])} × ${PAGE[1]} in でない。dslides template audit ${base} の指示どおりに直す`);
+        throw new OdError(`元のテンプレートのページが ${f2(PAGE[0])} × ${PAGE[1]} in でない。kumu template audit ${base} の指示どおりに直す`);
       } else {
         pid = (await request("POST", `${DRIVE}/files/${src}/copy?supportsAllDrives=true&fields=id`, { name: title, parents: [await themesFolder(o.desk)] })).id;
       }
     } else if (!o.pid) {
-      throw new OdError(`合わせ直すテンプレートがない（--presentation <テンプレート> で渡す。なければ dslides template ${name} --from-base --folder <フォルダ> で作る）`);
+      throw new OdError(`合わせ直すテンプレートがない（--presentation <テンプレート> で渡す。なければ kumu template ${name} --from-base --folder <フォルダ> で作る）`);
     } else pid = o.pid;
     try {
       const p = await request("GET", `${SLIDES}/${pid}`);

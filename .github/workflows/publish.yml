@@ -24,11 +24,11 @@ jobs:
         run: |
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tgz' --pattern SHA256SUMS --dir rel
           cd rel && sha256sum --check --ignore-missing SHA256SUMS
-          test "v$(tar -xOzf dslides-*.tgz package/package.json | jq -r .version)" = "$TAG"
+          test "v$(tar -xOzf kumu-*.tgz package/package.json | jq -r .version)" = "$TAG"
       - name: npm publish（版に - があれば next のタグで出す）
         env:
           TAG: ${{ github.event.release.tag_name }}
-        run: npm publish ./rel/dslides-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
+        run: npm publish ./rel/kumu-*.tgz --access public --provenance --tag "$(case "$TAG" in *-*) echo next ;; *) echo latest ;; esac)"
 
   pypi-gate:
     # 同梱物の許諾（#38）と License-Expression を済ませ、Trusted Publisher を登録してから、リポジトリの変数 PYPI_PUBLISH を true にする
@@ -88,10 +88,10 @@ jobs:
           INDEX: ${{ github.event.release.prerelease && 'https://test.pypi.org/simple/' || 'https://pypi.org/simple/' }}
         run: |
           for i in $(seq 20); do
-            got=$(uvx --no-cache --default-index "$INDEX" --from "dslides==$V" dslides --version) && break
+            got=$(uvx --no-cache --default-index "$INDEX" --from "kumu==$V" kumu --version) && break
             sleep 30
           done
           test "$got" = "${TAG#v}"
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --no-cache-dir --index-url "$INDEX" "dslides==$V"
-          test "$("$RUNNER_TEMP/venv/bin/dslides" --version)" = "${TAG#v}"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-cache-dir --index-url "$INDEX" "kumu==$V"
+          test "$("$RUNNER_TEMP/venv/bin/kumu" --version)" = "${TAG#v}"

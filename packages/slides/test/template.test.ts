@@ -418,7 +418,7 @@ describe("template", () => {
     g = new FakeGoogle();
     g.pageSize = { width: { magnitude: 9144000 }, height: { magnitude: 5143500 } };
     const e = await thrown(() => run(g, { fromBase: true, base: "https://docs.google.com/presentation/d/BASE1/edit" }));
-    expect(e.message).toBe("元のテンプレートのページが 13.33 × 7.5 in でない。dslides template audit https://docs.google.com/presentation/d/BASE1/edit の指示どおりに直す");
+    expect(e.message).toBe("元のテンプレートのページが 13.33 × 7.5 in でない。kumu template audit https://docs.google.com/presentation/d/BASE1/edit の指示どおりに直す");
     expect(g.calls.some(([m, u]) => u.includes("/copy?") || (m === "PATCH" && u.startsWith(DRIVE)))).toBe(false);
   });
 
@@ -447,7 +447,7 @@ describe("template", () => {
     expect(g.reqs("deleteObject").map((x) => x.deleteObject.objectId).filter((o) => !o.startsWith("r0_"))).toEqual(["s1", "s2"]); // build が前のページを消すだけ
     expect(g.reqs("createSlide").some((x) => x.createSlide.objectId === "keep_slide")).toBe(false);
     expect(g.calls.some(([m, u]) => u.startsWith(UPLOAD) || u.includes("/copy?"))).toBe(false);
-    expect((await thrown(() => run(g, {}))).message).toBe("合わせ直すテンプレートがない（--presentation <テンプレート> で渡す。なければ dslides template acme --from-base --folder <フォルダ> で作る）");
+    expect((await thrown(() => run(g, {}))).message).toBe("合わせ直すテンプレートがない（--presentation <テンプレート> で渡す。なければ kumu template acme --from-base --folder <フォルダ> で作る）");
     const h = new FakeGoogle();
     h.pres.layouts = h.pres.layouts.filter((l: Dict) => l.objectId !== "lc"); // テーマの cover のレイアウトがない
     expect((await thrown(() => run(h, { pid: "tmplpid" }))).message).toContain("テーマの cover・section のレイアウト「Title Slide」がない");

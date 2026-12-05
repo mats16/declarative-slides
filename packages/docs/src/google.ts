@@ -1,10 +1,10 @@
 // Google Docs に組む。
-// 認証・取り直し・Drive は dslides の google のものを使う。
+// 認証・取り直し・Drive は kumu の google のものを使う。
 import { createHash } from "node:crypto";
 import { COPYRIGHT_PT, needBrand } from "@od/core/brand";
 import { OdError } from "@od/core/errors";
 import { canonJson } from "@od/core/json";
-import { carry, del, DOCS, DRIVE, folderId, GDOCS, guard, request, stamp } from "dslides/google";
+import { carry, del, DOCS, DRIVE, folderId, GDOCS, guard, request, stamp } from "kumu/google";
 import type { Block, Doc } from "./doc.ts";
 import type { Theme } from "./theme.ts";
 import { cellReqs, color, font, pt, styleReqs, T_FIELDS, P_FIELDS, tableReqs, Writer, footerText, type Req } from "./write.ts";

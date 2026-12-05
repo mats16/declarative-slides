@@ -72,7 +72,7 @@ test("古い色の名前や知らない名前を書くと止める", async () =>
 test("slides/v2 のファイルは読まない", async () => {
   const d = mkdtempSync(join(tmpdir(), "od-v1-"));
   writeFileSync(join(d, "p.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "page", title: "t" }));
-  await expect(loadDeck(join(d, "p.json"), opts)).rejects.toThrow('apiVersion "slides/v2" は読めない（dslides が読むのは slides/v1）');
+  await expect(loadDeck(join(d, "p.json"), opts)).rejects.toThrow('apiVersion "slides/v2" は読めない（kumu が読むのは slides/v1）');
   writeFileSync(join(d, "old.json"), JSON.stringify({ apiVersion: "slides/v2", kind: "theme", colors: { NAVY: "112233" } }));
   expect(() => readTheme(join(d, "old.json"))).toThrow('ファイルの先頭は {"apiVersion": "slides/v1", "kind": "theme", …}');
   writeFileSync(join(d, "names.json"), JSON.stringify({ apiVersion: "slides/v1", kind: "theme", colors: { NAVY: "112233" } }));
