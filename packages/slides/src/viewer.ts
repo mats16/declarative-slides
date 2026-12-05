@@ -221,7 +221,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   const pointers = new Set<number>();
   const interactive = (target: EventTarget | null): boolean => target instanceof Element && (ui.contains(target) || !!target.closest("a[href]"));
   // 払う間はページを指について動かす（動かないと、払いを受けているか分からない）。離したら元に戻し、ずれを返す
-  const letGo = (): number => { const dx = drag; drag = 0; if (slide) slide.style.transform = ""; touch = null; return dx; };
+  const letGo = (): number => { const dx = drag; drag = 0; if (slide) slide.style.transform = ""; ink.style.transform = ""; touch = null; return dx; };
   const press = (e: PointerEvent): void => { pointers.add(e.pointerId); back(letGo()); };
   document.addEventListener("pointerdown", press, true);
   stage.addEventListener("pointerdown", (e) => {
@@ -232,7 +232,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     if (touch?.id !== e.pointerId || e.pointerType === "mouse" || !slide) return;
     const dx = e.clientX - touch.x, end = dx > 0 ? page === 0 : page === renderer.pageCount(cur) - 1;
     drag = end ? dx / 3 : dx; // 先のないほうへは重く動かし、送れないことを見せる
-    slide.style.transform = `translateX(${drag}px)`;
+    slide.style.transform = ink.style.transform = `translateX(${drag}px)`;
   });
   // 外でマウスを離した場合も終える。複数指の後は、全員が離れるまで次の操作を始めない
   const release = (e: PointerEvent): void => { pointers.delete(e.pointerId); if (touch?.id === e.pointerId) back(letGo()); };
@@ -257,7 +257,7 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
   const still = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
   /** 指で dx だけずらしたページを元の位置へ戻す */
   function back(dx: number): void {
-    if (dx && slide && !still()) motions.push(slide.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 150, easing: "ease-out" }));
+    if (dx && slide && !still()) for (const layer of [slide, ink]) motions.push(layer.animate([{ transform: `translateX(${dx}px)` }, { transform: "none" }], { duration: 150, easing: "ease-out" }));
   }
   /** dx は指でずらしてあった分。そこから続けて滑らせる */
   function turn(d: 1 | -1, dx = 0): void {
@@ -278,7 +278,8 @@ export function mountViewer(root: HTMLElement, deck: Presentation, o: { renderer
     motions[1]!.finished.then(() => leaving.remove(), () => leaving.remove());
   }
 
-  frame.append(pages, ink, ui);
+  pages.append(ink);
+  frame.append(pages, ui);
   stage.append(frame, mark);
   root.replaceChildren(stage, notes, checks);
 
